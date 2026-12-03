@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync, existsSync} from "node:fs";
-import {join, resolve, dirname} from "node:path";
+import {join, resolve, dirname, relative, isAbsolute, sep} from "node:path";
 
 const site = resolve("site");
 const pages = ["index.html", "learning-guide.html"];
@@ -35,7 +35,14 @@ for (const page of pages) {
     for(const href of [...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1])) {
       if (!href.startsWith("./") || href.includes("#")) continue;
       const location = resolve(dirname(join(site,page)),href);
-      assert.ok(location.startsWith(site + "/"), `link escapes site: ${href}`);
+      const relativePath = relative(site, location);
+      assert.ok(
+        relativePath !== "" &&
+        relativePath !== ".." &&
+        !relativePath.startsWith(".." + sep) &&
+        !isAbsolute(relativePath),
+        `link escapes site: ${href}`
+      );
       assert.ok(existsSync(location), `missing ${page} link: ${href}`);
     }
     assert.match(html,/visualizations\/periodogram\.html/);
