@@ -196,10 +196,14 @@ export function analyze(x, {toeplitzSize = Math.min(16, x.length), freqCount = 2
   const eigB = symmetricEigenvalues(toeplitz(biased, M)), eigU = symmetricEigenvalues(toeplitz(unbiased, M));
   const freqs = Array.from({length: freqCount}, (_, i) => 0.5 * i / (freqCount - 1));
   const corrB = freqs.map(f => correlogram(biased, f)), corrU = freqs.map(f => correlogram(unbiased, f));
+  // Round-off scales: |T|₂ ≤ |r[0]| + 2Σ_{1≤k<M}|r[k]| bounds the Toeplitz eigenvalues, and the same l1 sum over
+  // all lags bounds the correlogram. Computed values within 1e-12 of these scales are numerically zero.
+  const l1 = (r, m) => r.slice(0, m).reduce((s, v, k) => s + (k ? 2 : 1) * Math.abs(v), 0);
+  const tolEigU = 1e-12 * l1(unbiased, M), tolCorrU = 1e-12 * l1(unbiased, unbiased.length);
   let worstRatio = 0;
   for (let k = 1; k < unbiased.length; k++) if (unbiased[0] > 0) worstRatio = Math.max(worstRatio, Math.abs(unbiased[k]) / unbiased[0]);
   return {N: x.length, M, biased, unbiased, eigB, eigU, freqs, corrB, corrU,
-    minCorrB: Math.min(...corrB), minCorrU: Math.min(...corrU), worstUnbiasedRatio: worstRatio};
+    minCorrB: Math.min(...corrB), minCorrU: Math.min(...corrU), worstUnbiasedRatio: worstRatio, tolEigU, tolCorrU};
 }
 
 /** Parse user-typed data: numbers separated by commas, spaces or semicolons. */
@@ -251,6 +255,6 @@ export function derivationSteps(x, toeplitzSize = Math.min(16, x.length)) {
     {title: 'The unbiased estimate loses the guarantee', formula: `r̃[k] = r̂[k] · N/(N−|k|);  P̃(0.1) = ${fmt(pU)},  min P̃ = ${fmt(a.minCorrU)},  smallest eigenvalue = ${fmt(a.eigU[0])}`,
       detail: 'Multiplying the lags by N/(N−|k|) multiplies by a window that grows toward the end of the record. Its DTFT is not nonnegative, so the correlogram can dip below zero and the Toeplitz matrix can have negative eigenvalues, an impossible "negative power".'},
     {title: 'The price of each choice', formula: 'E r̂[k] = (1 − |k|/N) r[k]     E r̃[k] = r[k]     Var r̃[k] grows like 1/(N−|k|)',
-      detail: 'The 1/N estimate is biased toward zero at large lags (a triangular, Bartlett window) but its variance stays small. The unbiased estimate removes the bias at the cost of large variance at high lags. For any fixed k both are consistent as N → ∞.'},
+      detail: 'The 1/N estimate is biased toward zero at large lags (a triangular, Bartlett window) but its variance stays small; for white Gaussian noise, Var r̂[k] = (N−|k|)σ⁴/N² and Var r̃[k] = σ⁴/(N−|k|) for k ≠ 0. For a fixed k both bias terms vanish as N → ∞, but consistency also needs the variance to vanish, which wide-sense stationarity alone does not give: it needs an ergodicity condition, such as a Gaussian process with Σ r[k]² < ∞ (true for the white and AR(1) models). The random-phase sinusoid is ergodic for 0 < f₀ < ½ but not at f₀ = 0 or ½, where r̂[k] tends to A²cos²φ·(±1)^k (plus σ² at k = 0) instead of r[k].'},
   ];
 }

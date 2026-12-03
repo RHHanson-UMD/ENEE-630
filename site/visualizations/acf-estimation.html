@@ -35,7 +35,7 @@
 <label for="N" data-for-models="ar1 white harmonic">Record length N<input id="N" type="number" min="4" max="256" step="1" value="32"><small>4 to 256 samples</small></label>
 <label for="a" data-for-models="ar1">AR coefficient a<input id="a" type="number" min="-0.98" max="0.98" step="0.01" value="0.8"><small>|a| &lt; 1 for stationarity</small></label>
 <label for="sigma2">Noise variance σ²<input id="sigma2" type="number" min="0" max="100" step="0.1" value="1"><small>Innovation variance for AR(1)</small></label>
-<label for="amp" data-for-models="harmonic">Sinusoid amplitude A<input id="amp" type="number" min="0" max="10" step="0.1" value="2"><small>Line power A²/4 at ±f₀</small></label>
+<label for="amp" data-for-models="harmonic">Sinusoid amplitude A<input id="amp" type="number" min="0" max="10" step="0.1" value="2"><small>Line power A²/4 at ±f₀ (one line of power A²/2 at f₀ = 0 or ½)</small></label>
 <label for="f0" data-for-models="harmonic">Sinusoid frequency f₀<input id="f0" type="number" min="0" max="0.5" step="0.005" value="0.12"><small>cycles/sample</small></label>
 <label for="M">Toeplitz size M<input id="M" type="number" min="1" max="48" step="1" value="16"><small>Uses lags 0..M−1 (M ≤ N, ≤ 48)</small></label>
 <label for="trials" data-for-models="ar1 white harmonic">Ensemble realizations<input id="trials" type="number" min="2" max="400" step="1" value="200"><small>For the mean ± 1 SD bands</small></label>
@@ -78,7 +78,7 @@
 <dt>“Unbiased is always better.”</dt><dd>Removing the bias multiplies lag k by N/(N−k), which inflates variance where the fewest products are averaged. Mean-square error and validity both matter; most spectral methods use 1/N.</dd>
 <dt>“r̂[k] near k = N − 1 is as reliable as r̂[1].”</dt><dd>Lag N − 1 uses a single product. Watch the orange band widen toward the right of the ACF plot.</dd>
 <dt>“A matrix of estimated correlations is automatically a covariance matrix.”</dt><dd>Only if it is positive semidefinite. The 1/N Toeplitz matrix is; the 1/(N−k) matrix may not be (try the counterexample preset), and algorithms such as Levinson–Durbin or Cholesky can then fail or return unstable models.</dd>
-<dt>“The biased estimator is inconsistent.”</dt><dd>For any fixed lag the bias −(k/N) r[k] vanishes as N → ∞, so it is asymptotically unbiased. The periodogram's well-known inconsistency is a different issue: its variance at each frequency does not shrink with N.</dd>
+<dt>“The biased estimator is inconsistent.”</dt><dd>For any fixed lag the bias −(k/N) r[k] vanishes as N → ∞, so it is asymptotically unbiased. Consistency also needs the variance to vanish, and that requires more than wide-sense stationarity: an ergodicity condition, such as a Gaussian process with Σ r[k]² &lt; ∞ (true for the white and AR(1) models here). The random-phase sinusoid is a counterexample at f₀ = 0 or ½: each record sees one value of φ, and r̂[k] tends to A²cos²φ·(±1)^k (plus σ² at k = 0), not r[k] (try f₀ = 0 with several seeds). For 0 &lt; f₀ &lt; ½ it is ergodic. The periodogram's well-known inconsistency is a different issue: for a Gaussian process with a continuous PSD, its variance at a fixed frequency tends to P²(f) rather than to zero.</dd>
 <dt>“Subtracting the mean doesn't matter.”</dt><dd>These formulas estimate E{x[n+k]x[n]}. For a process with nonzero mean, estimate the mean first (as the course slides also do) and decide explicitly whether you want correlation or covariance. The models here are zero-mean.</dd>
 </dl></section>
 
