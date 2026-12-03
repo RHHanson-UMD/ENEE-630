@@ -4,15 +4,15 @@
 <title>Periodogram Explorer | ENEE 630 Learning Lab</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./periodogram.css">
-<script src="../assets/course.js" defer></script><script type="module" src="./periodogram.js"></script></head><body>
+<script src="../assets/course.js" defer></script><script type="module" src="./periodogram.js"></script><script type="module" src="./periodogram-frequency.js"></script></head><body>
 <a class="skip-link" href="#main">Skip to lesson</a>
 <header class="site-header"><div class="container nav-row"><a class="brand" href="https://rhhanson-umd.github.io/"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>LEARNING LAB</strong><small>RHHanson / UMD</small></span></a>
-<nav class="site-nav" aria-label="Primary"><a href="../index.html">ENEE 630 home</a><a href="#experiment">Experiment</a><a href="#reasoning">Reasoning</a></nav>
+<nav class="site-nav" aria-label="Primary"><a href="../index.html">ENEE 630 home</a><a href="#experiment">Experiment</a><a href="#reasoning">Reasoning</a><a href="#all-frequencies">All frequencies</a></nav>
 <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">&#9790;</button></div></div></header>
 <main id="main"><section class="lesson-intro container"><span class="course-eyebrow">SPECTRAL ESTIMATION / VERIFIED NOV 13, 2026</span>
 <h1>Why averaging a <em>periodogram</em> helps.</h1>
 <p class="lesson-lead">A longer record does not necessarily make one spectral estimate more reliable. For real Gaussian white noise at zero frequency, a single periodogram remains noisy; averages of independent blocks become more concentrated.</p>
-<p class="fine">Original interactive learning example, not a homework solution. Normalized frequency <strong>f = 0 cycles/sample</strong>, independent zero-mean real Gaussian samples, and nonoverlapping blocks throughout.</p></section>
+<p class="fine">Original interactive learning example, not a homework solution. Normalized frequency <strong>f = 0 cycles/sample</strong>, independent zero-mean real Gaussian samples, and nonoverlapping blocks in sections 01–04. <a class="pf-inline" href="#all-frequencies">Sections 05–10</a> extend the estimator to every frequency, colored and non-Gaussian data, and tapers.</p></section>
 <section id="experiment" class="container lesson-shell">
 <div class="panel"><div class="panel-heading"><div><span class="mini-label">01 / CONTROLS</span><h2>Change the experiment</h2></div><button id="reset" type="button" class="secondary-action">Reset example</button></div>
 <form id="parameters" class="control-grid">
@@ -43,5 +43,98 @@
 <details><summary>How the derivation works</summary><p>Let S = Σ x[n]. For independent x[n] distributed N(0, σ²), S is N(0, Nσ²). Therefore Z = S/(σ√N) is standard normal, and I<sub>N</sub>(0) = σ² Z². Since E[Z²] = 1 and Var[Z²] = 2, the expected periodogram is σ² and its variance is 2σ⁴. For K disjoint blocks, their normalized sums are independent standard normals. Averaging K independent squared normals divides the variance by K.</p></details>
 <details><summary>When this conclusion does not directly apply</summary><p>The exact chi-square-one result here requires real, zero-mean, independent Gaussian samples and frequency zero. For colored noise, non-Gaussian noise, nonzero frequencies, overlapping segments, or other window choices, the variance, bias, and independence structure may change. Segment averaging can also reduce frequency resolution and introduce bias when the underlying spectrum is not flat. These effects require separate analysis.</p></details>
 <p class="source-note"><strong>Source alignment:</strong> Topic and transform convention checked against ENEE 630 Recitation 10 (Nov 13, 2026), handwritten notes, pp. 1–3, and Lecture 19 notes (Nov 11, 2026), pp. 2–4. This original demonstration uses newly generated data and does not reproduce course assignments or instructor figures.</p>
-<p class="lesson-back"><a href="../index.html">← Return to ENEE 630</a></p></section></main>
+<p class="lesson-back"><a href="../index.html">← Return to ENEE 630</a></p></section>
+<section id="all-frequencies" class="container lesson-shell" aria-labelledby="pf-title">
+<span class="mini-label">05 / EVERY FREQUENCY</span><h2 id="pf-title" class="pf-title">Beyond f = 0: the periodogram at all frequencies</h2>
+<p class="lesson-lead pf-lead">The sections above use one frequency and white noise. Here the same estimator, P̂(f) = (1/N)|Σ h[n]x[n]e<sup>−j2πfn</sup>|², is examined at every f from 0 to ½ for colored and non-Gaussian data. Exact finite-record results (solid) are kept apart from the large-N approximations (dashed).</p>
+<div class="panel"><div class="panel-heading"><div><span class="mini-label">CONTROLS</span><h3 class="pf-h3">Process, record and taper</h3></div><button id="pf-reset" type="button" class="secondary-action">Reset</button></div>
+<div class="preset-row pf-presets" role="group" aria-label="Examples"><span class="fine">Examples:</span>
+<button type="button" class="pf-chip" data-pf-preset="white">White noise: χ² at the ends</button>
+<button type="button" class="pf-chip" data-pf-preset="ar4rect">AR(4), no taper: leakage</button>
+<button type="button" class="pf-chip" data-pf-preset="ar4hann">AR(4), Hann taper</button>
+<button type="button" class="pf-chip" data-pf-preset="ar2short">AR(2), N = 16: main-lobe bias</button>
+<button type="button" class="pf-chip" data-pf-preset="laplace">Heavy-tailed noise, N = 16</button></div>
+<form id="pf-form" class="control-grid pf-grid" novalidate>
+<label for="pf-process">Process<select id="pf-process"><option value="white">Gaussian white noise</option><option value="uniform">Uniform white noise (not Gaussian)</option><option value="laplace">Laplace white noise (heavy tails)</option><option value="ar1">AR(1), a₁ = 0.9 (supplemental)</option><option value="ar2">AR(2): course data set 2</option><option value="ar4">AR(4): course data set 3</option></select><small>All have noise variance σ² = 1</small></label>
+<label for="pf-taper">Taper h[n]<select id="pf-taper"><option value="rectangular">Rectangular (no taper)</option><option value="hann">Hann</option><option value="hamming">Hamming</option></select><small>Scaled to Σh² = N unless changed below</small></label>
+<label for="pf-n">Record length N<select id="pf-n"><option>16</option><option>32</option><option selected>64</option><option>128</option><option>256</option></select><small>One periodogram per record</small></label>
+<label for="pf-norm">Taper scaling<select id="pf-norm"><option value="energy">Energy: Σh² = N</option><option value="coherent">Coherent gain: Σh = N</option></select><small>See section 07</small></label>
+<label for="pf-trials">Simulated records<select id="pf-trials"><option>200</option><option selected>600</option><option>2000</option></select><small>Independent records for the ensemble</small></label>
+<label for="pf-seed">Random seed<input id="pf-seed" type="number" min="0" max="4294967295" step="1" value="630" inputmode="numeric"><small>Same seed, same records</small></label>
+<label for="pf-denom">Variance relative to<select id="pf-denom"><option value="mean">(E P̂)²: exact identity</option><option value="psd">P(f)²: asymptotic statement</option></select><small>Denominator of the lower plot</small></label>
+<label for="pf-f">Probe frequency f <output id="pf-f-value" for="pf-f">0.1000</output><input id="pf-f" type="range" min="0" max="1" step="0.001" value="0.2"><small>Snaps to the grid j/(4N)</small></label>
+</form>
+<p id="pf-status" class="fine pf-status" role="status"></p></div>
+<div class="metric-grid pf-metrics" aria-label="Values at the probe frequency">
+<div class="metric"><span>True PSD P(f)</span><strong id="pf-psd">—</strong><small id="pf-psd-db">—</small></div>
+<div class="metric"><span>Exact E P̂(f), this N</span><strong id="pf-mean">—</strong><small>Simulated: <span id="pf-sim-mean">—</span></small></div>
+<div class="metric"><span>Exact Var P̂(f), this N</span><strong id="pf-var">—</strong><small>Simulated: <span id="pf-sim-var">—</span></small></div>
+<div class="metric"><span>Large-N approximation of Var</span><strong id="pf-asym">—</strong><small id="pf-asym-note">—</small></div>
+</div>
+<div class="panel plot-panel"><div class="panel-heading"><div><span class="mini-label">MEAN</span><h3 class="pf-h3">Expected periodogram versus the true spectrum</h3></div></div>
+<div class="legend"><span><i class="swatch pf-sw-true"></i> True P(f)</span><span><i class="swatch pf-sw-exact"></i> Exact E P̂(f)</span><span><i class="swatch pf-sw-sim"></i> Ensemble mean</span><span><i class="swatch pf-sw-one"></i> One record</span></div>
+<svg id="pf-mean-plot" viewBox="0 0 720 300" role="img" aria-labelledby="pf-mean-t pf-mean-d"><title id="pf-mean-t">Periodogram mean in decibels against frequency</title><desc id="pf-mean-d">Updated after each change.</desc></svg></div>
+<div class="panel plot-panel"><div class="panel-heading"><div><span class="mini-label">VARIANCE</span><h3 class="pf-h3">Variance at every frequency</h3></div></div>
+<div class="legend"><span><i class="swatch pf-sw-exact"></i> Exact, this N</span><span><i class="swatch pf-sw-sim"></i> Simulated</span><span><i class="swatch pf-sw-asym"></i> Large-N approximation</span></div>
+<svg id="pf-var-plot" viewBox="0 0 720 260" role="img" aria-labelledby="pf-var-t pf-var-d"><title id="pf-var-t">Periodogram variance ratio against frequency</title><desc id="pf-var-d">Updated after each change.</desc></svg>
+<p class="fine">Simulation and exact curves use the grid f = j/(4N). Between DFT bins the exact ratio can rise above 1 because the pseudo-covariance Q(f) is not zero there.</p></div>
+</section>
+
+<section class="container lesson-shell" id="five-effects" aria-labelledby="effects-title">
+<span class="mini-label">06 / FIVE SEPARATE EFFECTS</span><h2 id="effects-title" class="pf-title">Leakage, broadening, bias, variance, resolution</h2>
+<p class="fine pf-lead">These are often blurred together. Each card measures one effect for the current process, taper and N.</p>
+<div class="pf-effects">
+<article><h3>Leakage</h3><strong id="fx-leak">—</strong><p>Power from strong parts of the spectrum reaches weak parts through the kernel’s <em>side lobes</em>. Highest side lobe: <span id="fx-sidelobe">—</span>. It is a bias far from peaks, and it shrinks only with lower side lobes (a taper), not with a larger N alone.</p></article>
+<article><h3>Main-lobe broadening</h3><strong id="fx-width">—</strong><p>The kernel’s main lobe has a width of about 1/N, widened by a taper (first null at <span id="fx-null">—</span> bins). It smears every feature over that width.</p></article>
+<article><h3>Bias near peaks</h3><strong id="fx-local">—</strong><p>The <em>local</em> bias: peaks are flattened and filled in by the main lobe. It falls as N grows because the lobe narrows.</p></article>
+<article><h3>Variance</h3><strong id="fx-var">—</strong><p>Var P̂ / (E P̂)² inside the band, and at f = 0 and ½. It does <em>not</em> fall with N or with tapering. Only averaging independent estimates reduces it.</p></article>
+<article><h3>Resolution</h3><strong id="fx-res">—</strong><p>Two spectral peaks closer than about the half-power width merge into one. This is a property of the mean, unrelated to the random scatter.</p></article>
+</div></section>
+
+<section class="container lesson-shell" id="normalization" aria-labelledby="norm-title">
+<span class="mini-label">07 / NORMALIZATION</span><h2 id="norm-title" class="pf-title">Energy normalization versus coherent gain</h2>
+<p class="fine pf-lead">A taper lowers the data near the record ends, so it must be rescaled. The two usual choices answer different questions. Model: x[n] = A cos(2πf₀n + φ) + w[n], with φ uniform and w white with variance σ². Expected values below are exact for the current taper and N.</p>
+<div class="panel"><form id="norm-form" class="control-grid" novalidate>
+<label for="norm-a">Sinusoid amplitude A <output id="norm-a-value" for="norm-a">1.00</output><input id="norm-a" type="range" min="0" max="3" step="0.05" value="1"></label>
+<label for="norm-s">Noise variance σ² <output id="norm-s-value" for="norm-s">0.10</output><input id="norm-s" type="range" min="0" max="2" step="0.05" value="0.1"></label>
+<label for="norm-bin">Frequency of the sinusoid<select id="norm-bin"><option value="0">On a DFT bin (f₀ = k/N)</option><option value="0.5">Halfway between bins</option></select></label>
+<label for="norm-k">DFT bin k <output id="norm-k-value" for="norm-k">10</output><input id="norm-k" type="range" min="2" max="30" step="1" value="10"></label>
+</form>
+<div class="table-wrap"><table><caption id="norm-caption">Expected values</caption><thead><tr><th scope="col">Quantity</th><th scope="col">Energy: Σh² = N</th><th scope="col">Coherent gain: Σh = N</th></tr></thead><tbody id="norm-rows"></tbody></table></div>
+<p class="fine" id="norm-note"></p>
+<div class="theory-grid pf-norm-grid"><article><h3>Energy (Σh² = N)</h3><p>E P̂(f) = σ² for white noise whatever the taper, so noise <em>PSD levels</em> are correct. A sinusoid’s peak is reduced by the factor ENBW, so reading amplitudes from it underestimates them.</p></article>
+<article><h3>Coherent gain (Σh = N)</h3><p>A bin-centred sinusoid gives the same peak N·A²/4 as the untapered periodogram, so amplitudes read correctly: Â = 2√((peak − floor)/N). The noise floor is inflated to σ²·ENBW, so PSD levels are biased by the equivalent noise bandwidth.</p></article></div></div></section>
+
+<section class="container lesson-theory" id="edges" aria-labelledby="edges-title">
+<span class="mini-label">08 / DC, NYQUIST AND ASSUMPTIONS</span><h2 id="edges-title">Where P² and 2P² come from</h2>
+<div class="theory-grid"><article><h3>Exact, any N</h3><div class="formula">Var P̂(f) = (E P̂(f))² + |Q(f)|²</div><p>Q(f) = (1/N)E[X(f)²] with X(f) = Σh[n]x[n]e<sup>−j2πfn</sup>. Needs only: real, zero-mean, <strong>Gaussian</strong> data (stationarity is not even needed for this line). For i.i.d. non-Gaussian white data add κσ⁴Σh⁴/N², where κ is the excess kurtosis.</p></article>
+<article><h3>Asymptotic, N → ∞</h3><div class="formula">Var P̂(f) ≈ P²(f) for 0 &lt; f &lt; ½,   2P²(f) at f = 0, ½</div><p>Additionally needs: <strong>stationarity</strong>, a <strong>continuous PSD</strong> (no lines), absolutely summable autocorrelation, and a fixed f. Then E P̂ → P and |Q| → 0 inside the band, while Q = E P̂ exactly at f = 0 and ½.</p></article></div>
+<div class="key-comparison"><strong>Why the ends double.</strong> At f = 0 and f = ½ the factors e<sup>−j2πfn</sup> are ±1, so X(f) is a <em>real</em> Gaussian variable and P̂ is a scaled χ²₁ variable: variance twice its squared mean. Elsewhere X(f) has (nearly) independent real and imaginary parts of equal variance, so P̂ is a scaled χ²₂/2 variable: variance equal to its squared mean.</div>
+<details><summary>What does not carry over</summary><p>The factor 2 needs real data: for circular complex data Q = 0 at every f. The ratio 1 inside the band holds exactly only on special grids (for the rectangular taper, f = k/(2N)); between them it oscillates toward 1 as N grows. The fourth-cumulant term vanishes as 1/N for i.i.d. data, but for colored non-Gaussian data a different correction applies, and it is not modelled here. With a line spectrum (a sinusoid), P̂ is not χ² at all.</p></details>
+<details><summary>Note on the course slide (flagged, not corrected)</summary><p>The nonparametric spectral-estimation slides (slide 22) state the large-N variance as “2P²(f) for f ≠ 0 and 1/2, P²(f) otherwise”. The derivation above gives the reverse assignment (P² inside the band, 2P² at 0 and ½), and the exact and simulated curves on this page agree with it. This may be a typesetting slip; it has <strong>not</strong> been confirmed with the course staff, so check the course’s own statement before relying on either form.</p></details>
+<dl class="pf-misc"><dt>“A longer record makes the periodogram more accurate.”</dt><dd>It reduces bias and improves resolution; the variance stays at about P²(f).</dd>
+<dt>“A taper reduces variance.”</dt><dd>With energy scaling it leaves the variance ratio essentially unchanged. Its job is to reduce leakage.</dd>
+<dt>“The variance is P² everywhere.”</dt><dd>Not at f = 0 and ½ for real data, and not at finite N between DFT bins.</dd>
+<dt>“Normalization does not matter as long as it is consistent.”</dt><dd>Energy scaling preserves PSD levels; coherent-gain scaling preserves sinusoid amplitudes. Neither does both.</dd></dl>
+</section>
+
+<section class="container lesson-shell" id="pf-steps" aria-labelledby="pfs-title">
+<div class="panel"><div class="panel-heading"><div><span class="mini-label">09 / STEP THROUGH</span><h2 id="pfs-title" class="pf-h3">The derivation at the probe frequency</h2></div><div class="pf-step-actions"><button id="pfs-prev" type="button" class="secondary-action">◀ Previous</button><button id="pfs-next" type="button" class="secondary-action">Next ▶</button></div></div>
+<p class="fine">Uses the process, taper and N above, with energy scaling.</p>
+<p class="mini-label" id="pfs-count">STEP 1 OF 6</p><h3 id="pfs-step-title" class="pf-h3">—</h3><p class="formula pf-formula" id="pfs-formula">—</p><p class="step-text" id="pfs-detail" aria-live="polite">—</p></div></section>
+
+<section class="container lesson-shell" id="pf-practice" aria-labelledby="pfp-title">
+<div class="panel"><div class="panel-heading"><div><span class="mini-label">10 / PRACTICE</span><h2 id="pfp-title" class="pf-h3">A short taper by hand</h2></div><button id="pfp-new" type="button" class="secondary-action">New problem</button></div>
+<p>Problem <span id="pfp-id">#1</span>: <span id="pfp-text">—</span> Answers within 0.5% are accepted; fractions are fine.</p>
+<form id="pfp-form" class="control-grid" novalidate>
+<label for="pfp-enbw">ENBW in bins, NΣw²/(Σw)²<input id="pfp-enbw" inputmode="decimal" autocomplete="off"></label>
+<label for="pfp-floor">Noise floor with coherent-gain scaling<input id="pfp-floor" inputmode="decimal" autocomplete="off"></label>
+<label for="pfp-gauss">Var P̂(¼)/σ⁴, Gaussian, energy scaling<input id="pfp-gauss" inputmode="decimal" autocomplete="off"></label>
+<label for="pfp-laplace">Same, Laplace noise (κ = 3)<input id="pfp-laplace" inputmode="decimal" autocomplete="off"></label>
+</form>
+<div class="run-actions"><button type="button" id="pfp-check" class="primary-button">Check answers</button><button type="button" id="pfp-hint" class="secondary-action">Hint</button><button type="button" id="pfp-show" class="secondary-action">Show solution</button></div>
+<p id="pfp-feedback" class="fine" role="status"></p><ol id="pfp-hints" class="fine"></ol><div id="pfp-solution" class="step-text" hidden></div>
+<p class="source-note"><strong>Sources for sections 05–10:</strong> ENEE 630 nonparametric spectral estimation slides: data models (slide 9), periodogram mean and the squared Dirichlet kernel (slides 12–14), tapering (slides 15–16) and the periodogram variance statement (slide 22), inspected December 2, 2026. Supplemental (not from the slides): the exact finite-N variance identity, the non-Gaussian term, the AR(1) and non-Gaussian models, the Hamming taper, the coherent-gain comparison and all graphics. Original examples; no homework content.</p>
+</div></section>
+</main>
 <footer><div class="container footer-row"><div class="footer-brand"><span class="brand-mark">RH<span>.</span></span><span>Independent educational project.<br>Not an official University of Maryland website.</span></div><div class="footer-links"><a href="https://rhhanson-umd.github.io/">Portal</a><a href="../index.html">ENEE 630</a><a href="https://github.com/RHHanson-UMD/ENEE-630">Source</a></div></div></footer></body></html>
