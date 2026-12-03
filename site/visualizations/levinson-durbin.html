@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Levinson–Durbin Recursion: Reflection Coefficients and Valid Autocorrelations | ENEE 630 Learning Lab</title>
+<meta name="description" content="Original interactive lesson: the Levinson–Durbin recursion for forward linear prediction, reflection coefficients, prediction-error power, Toeplitz structure, and what singular and invalid autocorrelation sequences do to it.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css">
+<script src="../assets/course.js" defer></script><script type="module" src="./levinson-durbin.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to experiment</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#prediction">Prediction topics</a><a href="#experiment">Experiment</a><a href="#steps">Step through</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div></div></header>
+<main class="lab-shell container" id="main">
+<p class="section-label">LINEAR PREDICTION / ORIGINAL SYNTHETIC EXAMPLE</p>
+<h1>Levinson–Durbin: one order at a time</h1>
+<p>The order-m forward predictor solves an m×m Toeplitz system, and a direct solve costs O(m³) operations per order. The Levinson–Durbin recursion reaches the same answer from the order-(m−1) solution with O(m) work. One number per order, the <strong>reflection coefficient Γ<sub>m</sub></strong>, also says whether the prediction-error power stays positive, reaches zero (a perfectly predictable process) or turns negative (a sequence that is not an autocorrelation at all).</p>
+<p class="lab-muted">Companion to the <a href="./prediction.html">forward/backward predictor</a> (AR(1) only) and the <a href="./acf-estimation.html">autocorrelation estimation</a> lesson, where the 1/N and 1/(N−k) estimates come from.</p>
+
+<section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
+<div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
+<li>derive a<sub>m</sub> = [a<sub>m−1</sub>; 0] + Γ<sub>m</sub>[0; reversed a<sub>m−1</sub>] from the Toeplitz structure of R;</li>
+<li>compute Δ<sub>m−1</sub>, Γ<sub>m</sub> and P<sub>m</sub> = (1 − Γ<sub>m</sub>²)P<sub>m−1</sub> by hand for small orders;</li>
+<li>use the recursion and the singular continuation check to assess Toeplitz validity;</li>
+<li>translate between the lecture's sign of Γ and the partial-correlation sign used elsewhere.</li></ul></div>
+<div><h3 class="ld-h3">Before you start</h3><ul>
+<li>Forward linear prediction and the normal equations R<sub>m</sub>c = r<sub>m</sub>.</li>
+<li>The orthogonality principle: the prediction error is orthogonal to every sample used.</li>
+<li>Autocorrelation r[k] = E{u[n]u*[n−k]} and its Toeplitz matrix.</li>
+<li>Positive (semi)definite matrices and determinants.</li></ul></div></div>
+</section>
+
+<section class="lab-panel" id="experiment" aria-labelledby="exp-title"><h2 id="exp-title">Experiment</h2>
+<div class="lab-controls">
+<label for="source">Autocorrelation source<select id="source"><option value="ar1">AR(1) process</option><option value="ar2">AR(2) process (resonance)</option><option value="ma1">MA(1) process</option><option value="sinusoid">Random-phase sinusoid + white noise</option><option value="record">Estimate from a short record</option><option value="custom">Type r[0], r[1], …</option></select><small>Real, zero-mean, unit-variance innovations</small></label>
+<label for="order">Highest order M<input id="order" type="range" min="1" max="12" step="1" value="6"><output id="order-value" for="order">6</output></label>
+<label for="rho1" data-for="ar1">AR(1) coefficient ρ<input id="rho1" type="range" min="-0.95" max="0.95" step="0.01" value="0.8"><output id="rho1-value" for="rho1">0.80</output></label>
+<label for="ar2rho" data-for="ar2">Pole radius<input id="ar2rho" type="range" min="0" max="0.98" step="0.01" value="0.9"><output id="ar2rho-value" for="ar2rho">0.90</output></label>
+<label for="ar2f" data-for="ar2">Pole frequency (cycles/sample)<input id="ar2f" type="range" min="0" max="0.5" step="0.005" value="0.15"><output id="ar2f-value" for="ar2f">0.150</output></label>
+<label for="theta" data-for="ma1">MA(1) coefficient θ<input id="theta" type="range" min="-1.5" max="1.5" step="0.05" value="0.8"><output id="theta-value" for="theta">0.80</output></label>
+<label for="f0" data-for="sinusoid">Sinusoid frequency f₀<input id="f0" type="range" min="0" max="0.5" step="0.005" value="0.1"><output id="f0-value" for="f0">0.100</output></label>
+<label for="noise" data-for="sinusoid">Noise variance σ²<input id="noise" type="range" min="0" max="1" step="0.01" value="0"><output id="noise-value" for="noise">0.00</output></label>
+<label for="record" data-for="record" class="ld-wide">Record x[0], …, x[N−1]<textarea id="record" rows="1" spellcheck="false">1, 2, 3, 2, 1, -1</textarea><small>2 to 13 numbers; the estimate supplies lags up to N − 1</small></label>
+<label for="estimator" data-for="record">Estimator<select id="estimator"><option value="biased">1/N (biased)</option><option value="unbiased">1/(N−k) (unbiased)</option></select><small>From the autocorrelation lesson</small></label>
+<label for="custom" data-for="custom" class="ld-wide">r[0], r[1], …, r[L]<textarea id="custom" rows="1" spellcheck="false">1, 0.9, 0.1</textarea><small>Any real numbers; nothing forces them to be an autocorrelation</small></label>
+<label for="inspect">Inspect order m<input id="inspect" type="range" min="1" max="6" step="1" value="1"><output id="inspect-value" for="inspect">1</output></label>
+<label for="convention">Show reflection coefficients as<select id="convention"><option value="lecture">Γ_m, lecture sign (= a_m[m])</option><option value="parcor">Opposite sign (−Γ_m)</option></select><small>−Γ is a partial correlation when the relevant block is a valid autocorrelation.</small></label>
+</div>
+<div class="lab-actions"><button type="button" id="reset">Reset</button>
+<span class="ld-preset-label">Presets:</span><button type="button" data-preset="ar1">AR(1): stops after one order</button><button type="button" data-preset="ar2">AR(2): stops after two</button><button type="button" data-preset="ma1">MA(1): nonzero θ</button><button type="button" data-preset="sine">Pure sinusoid: singular</button><button type="button" data-preset="sinenoise">Sinusoid + noise</button><button type="button" data-preset="unbiased">1/(N−k) estimate: invalid</button><button type="button" data-preset="biased">1/N estimate: valid</button><button type="button" data-preset="bad">r = [1, 0.9, 0.1]</button></div>
+<p id="error" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>Sequence status</small><strong id="out-status">—</strong></div>
+<div><small>First order with |Γ| ≥ 1</small><strong id="out-first">—</strong></div>
+<div><small>Final error power P<sub>M</sub> (P<sub>M</sub>/r[0])</small><strong id="out-p">—</strong></div>
+<div><small>Smallest eigenvalue of R<sub>M+1</sub> (Jacobi)</small><strong id="out-eig">—</strong></div>
+<div><small>Recursion vs direct solve, worst coefficient gap</small><strong id="out-diff">—</strong></div>
+<div><small>det R<sub>m+1</sub> vs P<sub>0</sub>⋯P<sub>m</sub>, worst gap / r[0]<sup>m+1</sup></small><strong id="out-det">—</strong></div>
+<div><small>Largest |zero| of A<sub>M</sub>(z)</small><strong id="out-zero">—</strong></div>
+<div><small>Reflection coefficient at the inspected order</small><strong id="out-gamma">—</strong></div>
+</div>
+<p id="verdict" class="ld-verdict" role="status" aria-live="polite"></p>
+<div class="ld-table-wrap"><table class="ld-table">
+<caption id="table-caption">Order by order. Coefficient and determinant gaps compare the recursion with an independent Gaussian-elimination solve.</caption>
+<thead><tr><th scope="col">m</th><th scope="col">Δ<sub>m−1</sub></th><th scope="col" id="th-gamma">Γ<sub>m</sub></th><th scope="col">|Γ<sub>m</sub>|</th><th scope="col">P<sub>m</sub></th><th scope="col">a<sub>m</sub> = [1, −c<sub>1</sub>, …, −c<sub>m</sub>]</th><th scope="col">gap vs direct</th><th scope="col">det gap</th></tr></thead>
+<tbody id="table-body"></tbody></table></div>
+<div class="ld-plots">
+<figure><figcaption><strong>Reflection coefficients</strong><span>Stems: the coefficient at each order, in the chosen sign. The band is |Γ| &lt; 1. The first coefficient outside the band beyond tolerance shows indefiniteness. A coefficient near the edge triggers the numerical cutoff. Later coefficients after indefiniteness are algebraic.</span></figcaption><svg id="plot-gamma" viewBox="0 0 520 280" role="img" aria-labelledby="plot-gamma-t plot-gamma-d"><title id="plot-gamma-t">Reflection coefficients by order</title><desc id="plot-gamma-d">Updated after each change.</desc></svg></figure>
+<figure><figcaption><strong>Prediction-error power</strong><span>P<sub>m</sub> = (1 − Γ<sub>m</sub>²)P<sub>m−1</sub>, starting from P<sub>0</sub> = r[0]. It never increases for a valid sequence; a bar below zero is impossible for any process.</span></figcaption><svg id="plot-power" viewBox="0 0 520 280" role="img" aria-labelledby="plot-power-t plot-power-d"><title id="plot-power-t">Prediction-error power by order</title><desc id="plot-power-d">Updated after each change.</desc></svg></figure>
+<figure><figcaption><strong>Toeplitz matrix R<sub>M+1</sub></strong><span>Entry (i, j) is r[|i − j|]: constant along diagonals, and unchanged when rows and columns are both reversed. The outlined block is R<sub>m+1</sub> at the inspected order.</span></figcaption><svg id="plot-matrix" viewBox="0 0 520 280" role="img" aria-labelledby="plot-matrix-t plot-matrix-d"><title id="plot-matrix-t">Toeplitz autocorrelation matrix</title><desc id="plot-matrix-d">Updated after each change.</desc></svg></figure>
+<figure><figcaption><strong>Zeros of the prediction-error filter A<sub>M</sub>(z)</strong><span>A<sub>M</sub>(z) = Σ a<sub>M</sub>[k]z<sup>−k</sup>. All zeros lie strictly inside the unit circle exactly when every |Γ<sub>m</sub>| &lt; 1 (minimum phase); an exactly singular positive-semidefinite order puts the zeros on the unit circle.</span></figcaption><svg id="plot-zeros" viewBox="0 0 520 280" role="img" aria-labelledby="plot-zeros-t plot-zeros-d"><title id="plot-zeros-t">Zeros in the complex plane</title><desc id="plot-zeros-d">Updated after each change.</desc></svg></figure>
+</div>
+<p class="lab-muted">The AR, MA and sinusoid autocorrelations are closed forms. Every other number on this page is a floating-point evaluation. The recursion stops at the numerical singularity cutoff |1 − Γ<sub>m</sub>²| ≤ 10⁻¹⁰. This cutoff can include nearly singular matrices with nonzero pivots. The eigenvalues and the direct solve are independent algorithms, not the recursion.</p>
+</section>
+
+<section class="lab-panel" aria-labelledby="conv-title"><h2 id="conv-title">Sign conventions</h2>
+<p>Every text agrees on |Γ<sub>m</sub>| and on P<sub>m</sub> = (1 − |Γ<sub>m</sub>|²)P<sub>m−1</sub>. They differ in the sign of Γ<sub>m</sub>, so check the definition before comparing numbers. The values are for the inspected order of the current sequence.</p>
+<table class="ld-conv"><thead><tr><th scope="col">Quantity</th><th scope="col">Definition</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Γ<sub>m</sub> (lecture)</td><td>−Δ<sub>m−1</sub>/P<sub>m−1</sub>; equals the last tap a<sub>m</sub>[m] of the prediction-error filter</td><td id="conv-lecture">—</td></tr>
+<tr><td>Last predictor coefficient c<sub>m</sub>[m]</td><td>Weight on u[n−m] in û[n] = Σ c<sub>k</sub>u[n−k]; since a = [1, −c], it is −Γ<sub>m</sub></td><td id="conv-pred">—</td></tr>
+<tr><td>Partial correlation of u[n] and u[n−m]</td><td>Correlation of the two after removing their projections on u[n−1], …, u[n−m+1]; equals −Γ<sub>m</sub> for real data (−Γ<sub>m</sub>* for complex) when the autocorrelation block is positive semidefinite and the residual variances are positive</td><td id="conv-parcor">—</td></tr>
+<tr><td>Same, computed independently</td><td>From a Schur complement of the (m+1)×(m+1) Toeplitz matrix, without the recursion</td><td id="conv-schur">—</td></tr>
+</tbody></table>
+<p class="lab-muted">Some texts name the partial correlation itself the reflection coefficient, or write the predictor with a plus sign and the error filter as [1, c]. Either flips the sign of every Γ, but not the magnitudes or the validity test.</p>
+</section>
+
+<section class="lab-panel" id="steps" aria-labelledby="steps-title"><h2 id="steps-title">Step through: from order m − 1 to order m</h2>
+<p>The numbers use the current sequence at the inspected order m.</p>
+<div class="lab-actions"><button type="button" id="step-prev">◀ Previous</button><span id="step-count" class="ld-count">Step 1 of 6</span><button type="button" id="step-next">Next ▶</button></div>
+<article class="ld-step" aria-live="polite" aria-atomic="true"><h3 id="step-title" class="ld-h3">—</h3><p id="step-formula" class="lab-formula">—</p><p id="step-detail">—</p></article>
+</section>
+
+<section class="lab-panel" aria-labelledby="worked-title"><h2 id="worked-title">Worked examples</h2>
+<details open><summary>Example 1: AR(1) with ρ = 0.8 stops after one order</summary><p class="lab-formula">r[k] = 0.8^|k|/(1 − 0.64):  r[0] ≈ 2.7778, r[1] ≈ 2.2222.   Γ₁ = −r[1]/r[0] = −0.8,  P₁ = (1 − 0.64)·2.7778 = 1.   Δ₁ = r[2] + a₁[1]r[1] = 0.64r[0] − 0.8·0.8r[0] = 0  ⇒  Γ₂ = 0</p><p>The one-step predictor 0.8·u[n−1] already leaves the white innovation, of power 1. More past samples cannot help, so every later Γ is 0 and P stays at 1. For an AR(p) process, Γ<sub>m</sub> = 0 and P<sub>m</sub> = σ² for every m &gt; p.</p><button type="button" class="ld-load" data-load="ar1">Load into the experiment</button></details>
+<details open><summary>Example 2: r = [1, 0.9, 0.1] is not an autocorrelation</summary><p class="lab-formula">Γ₁ = −0.9,  P₁ = 0.19.   Δ₁ = r[2] + a₁[1]r[1] = 0.1 − 0.81 = −0.71,  Γ₂ = 0.71/0.19 ≈ 3.7368,  P₂ = (1 − 3.7368²)·0.19 ≈ −2.4632</p><p>Every entry satisfies |r[k]| ≤ r[0], so a quick look suggests nothing wrong. But a negative error power is impossible, so no process has this autocorrelation. Independently, the 3×3 Toeplitz matrix has a negative eigenvalue (≈ −0.224). Neighbouring correlations of 0.9 force u[n] and u[n−2] to be strongly correlated, and 0.1 is not enough.</p><button type="button" class="ld-load" data-load="bad">Load into the experiment</button></details>
+<details open><summary>Example 3: a pure sinusoid is perfectly predictable from two samples</summary><p class="lab-formula">r[k] = cos(2π·0.1·k):  Γ₁ = −cos(0.2π) ≈ −0.8090,  P₁ = sin²(0.2π) ≈ 0.3455,  Δ₁ = cos(0.4π) − cos²(0.2π) = −sin²(0.2π)  ⇒  Γ₂ = 1,  P₂ = 0</p><p>u[n] = 2cos(0.2π)u[n−1] − u[n−2] holds exactly for every realization, so the error is zero. R<sub>3</sub> is singular, and both zeros of A<sub>2</sub>(z) lie on the unit circle at e<sup>±j0.2π</sup>, the sinusoid's frequency. Γ₃ would divide by P₂ = 0, so the recursion stops.</p><button type="button" class="ld-load" data-load="sine">Load into the experiment</button></details>
+</section>
+
+<section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
+<dl class="ld-mis">
+<dt>“If |r[k]| ≤ r[0] for every k, the sequence is a valid autocorrelation.”</dt><dd>Necessary, not sufficient. r = [1, 0.9, 0.1] passes that test and fails at order 2. Validity is positive semidefiniteness of every Toeplitz matrix, which the recursion checks through the reflection coefficients and, after an exact singular pivot, consistency of the later lags.</dd>
+<dt>“The recursion gives a different answer from solving the normal equations.”</dt><dd>It gives the same coefficients whenever every leading block of R is nonsingular, even for an invalid sequence. The table's gap column shows agreement to about 10⁻¹⁵. Speed is the gain; the validity information comes free.</dd>
+<dt>“Γ<sub>m</sub> = 0 means the predictor has converged and I can stop.”</dt><dd>Only for an AR model of order below m. With r = [1, 0, 0.5], Γ₁ = 0 and then Γ₂ = −0.5. For MA(1) with θ ≠ 0, every finite-order Γ is nonzero in exact arithmetic. At θ = 0 the process is white noise and all Γ are zero.</dd>
+<dt>“|Γ<sub>m</sub>| = 1 means something went wrong numerically.”</dt><dd>It is a correct answer: the process is perfectly predictable from m past samples, as with a sum of at most m sinusoids. The next order is undefined because it would divide by P<sub>m</sub> = 0.</dd>
+<dt>“The unbiased 1/(N−k) autocorrelation estimate is always the better input.”</dt><dd>It can be indefinite. The record [1, 2, 3, 2, 1, −1] gives |Γ₂| ≈ 1.105. The biased 1/N estimate is always positive semidefinite, which is why autocorrelation-method AR fits use it.</dd>
+</dl>
+</section>
+
+<section class="lab-panel" id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Practice</h2>
+<p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.5% are accepted; fractions such as 3/4 are fine. Use the lecture sign Γ<sub>m</sub> = −Δ<sub>m−1</sub>/P<sub>m−1</sub>.</p>
+<form id="practice-form" class="ld-practice" novalidate>
+<label for="ans-g1">Γ₁<input id="ans-g1" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-p1">P₁<input id="ans-p1" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-g2">Γ₂<input id="ans-g2" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-p2">P₂<input id="ans-p2" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-valid">Valid autocorrelation?<select id="ans-valid"><option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+</form>
+<div class="lab-actions"><button type="submit" form="practice-form">Check answers</button><button type="button" id="practice-hint">Hint</button><button type="button" id="practice-show">Show solution</button><button type="button" id="practice-new">New problem</button></div>
+<p id="practice-feedback" class="ld-verdict" role="status" aria-live="polite"></p>
+<ol id="practice-hints"></ol>
+<div id="practice-solution" class="ld-step" hidden></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="apps-title"><h2 id="apps-title">Applications (supplemental)</h2>
+<p>General engineering context, not claims about course coverage.</p>
+<ul>
+<li><strong>Speech coding:</strong> linear-predictive coders run this recursion on short frames. They transmit reflection coefficients rather than predictor taps, because |Γ| &lt; 1 is easy to quantize and keeps the synthesis filter stable.</li>
+<li><strong>Lattice filters:</strong> the recursion's forward and backward errors form a lattice structure whose stages are the Γ's. Adding an order adds one stage without changing the others.</li>
+<li><strong>AR spectral estimation:</strong> the autocorrelation (Yule–Walker) method uses the biased estimate so that every |Γ| ≤ 1. The P<sub>m</sub> sequence feeds model-order criteria.</li>
+</ul>
+</section>
+
+<section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+<p><strong>Course grounding:</strong> ENEE 630 Lecture 16 (November 2, 2026), notes pp. 1–5 and 8, reviewed on December 3, 2026. The notes cover:</p>
+<ul>
+<li>forward and backward linear prediction;</li>
+<li>the normal equations R<sub>M</sub>c = r and the error power P<sub>M</sub> = r[0] − rᴴc;</li>
+<li>the augmented system R<sub>M+1</sub>a<sub>M</sub> = [P<sub>M</sub>; 0] with a<sub>M</sub> = [1; −c];</li>
+<li>the backward filter as the reversed conjugate;</li>
+<li>the recursion a<sub>m</sub> = [a<sub>m−1</sub>; 0] + Γ<sub>m</sub>[0; a<sup>B*</sup><sub>m−1</sub>] with Δ<sub>m−1</sub> = r<sub>m</sub><sup>BT</sup>a<sub>m−1</sub>, Γ<sub>m</sub> = −Δ<sub>m−1</sub>/P<sub>m−1</sub> and P<sub>m</sub> = (1 − |Γ<sub>m</sub>|²)P<sub>m−1</sub>;</li>
+<li>its O(M²) cost against O(M³) for a direct solve.</li>
+</ul>
+<p>Lecture 17 (November 4, 2026), notes p. 2, restates the a<sub>k</sub> convention. The engine, the independent checks, the validity, singularity and continuation analysis, the sign-convention table, the presets, the worked examples and all graphics are original. No classroom figure, recitation or homework material is reproduced.</p>
+<p><strong>Conventions:</strong> real-valued data. The lecture's notation is complex: there the reversed vectors are also conjugated and |Γ|² replaces Γ². r[k] = E{u[n]u*[n−k]}, as in the notes and the autocorrelation lesson (r[k] = E{x[n+k]x*[n]} is the same quantity). AR processes are written u[n] = c₁u[n−1] + … + v[n] with unit innovation variance. The sinusoid √2·cos(2πf₀n + φ) has unit power, so r[k] = cos(2πf₀k), plus σ² at k = 0.</p>
+</section>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
