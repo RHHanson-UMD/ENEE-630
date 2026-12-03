@@ -3,6 +3,7 @@
 // Convention (course slides, nonparametric spectral estimation): P̂(f) = (1/N)|Σ h[n]x[n]e^{−j2πfn}|²,
 // frequency f in cycles/sample, real zero-mean stationary data. No DOM access in this module.
 import {seededUniform} from './periodogram-engine.js';
+import {fftReal as fft} from './spectral-core.js';
 
 export const LENGTHS = Object.freeze([16, 32, 64, 128, 256]);
 export const TAPERS = Object.freeze(['rectangular', 'hann', 'hamming']);
@@ -196,24 +197,8 @@ export function biasSummary(name, taperKind, N, curves = theoryCurves(name, tape
 
 // ------------------------------------------------------------------ simulation
 
-export function fft(x) {
-  const n = x.length;
-  if (n & (n - 1)) throw new RangeError('FFT length must be a power of two.');
-  const re = Float64Array.from(x), im = new Float64Array(n);
-  for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; } }
-  for (let len = 2; len <= n; len <<= 1) {
-    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
-    for (let i = 0; i < n; i += len) {
-      let cr = 1, ci = 0;
-      for (let j = 0; j < len / 2; j++) {
-        const a = i + j, b = a + len / 2, tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
-        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
-        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
-      }
-    }
-  }
-  return {re, im};
-}
+// fft(x): FFT of a real power-of-two-length sequence, {re, im}; shared in spectral-core.js, re-exported unchanged.
+export {fft};
 
 function innovations(p, seed) {
   const u = seededUniform(seed), s = Math.sqrt(p.sigma2);

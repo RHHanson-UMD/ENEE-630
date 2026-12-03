@@ -11,6 +11,7 @@
  *  No DOM access; deterministic given the arguments.
  */
 import {seededUniform} from './periodogram-engine.js';
+import {fftInPlace as fft} from './spectral-core.js'; // in-place radix-2 FFT, X[k] = Σ x[n]e^{−j2πkn/L}
 
 export const LIMITS = Object.freeze({lengths: [64, 128, 256, 512], maxTrials: 400});
 export const TAPERS = Object.freeze(['rectangular', 'bartlett', 'hann', 'hamming', 'parzen']);
@@ -209,29 +210,6 @@ export function simulate(processName, N, seed, burnIn = 4000) {
     x[n] = s;
   }
   return x.slice(burnIn);
-}
-
-/** In-place radix-2 FFT. */
-function fft(re, im) {
-  const n = re.length;
-  for (let i = 1, j = 0; i < n; i++) {
-    let bit = n >> 1;
-    for (; j & bit; bit >>= 1) j ^= bit;
-    j ^= bit;
-    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
-  }
-  for (let len = 2; len <= n; len <<= 1) {
-    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
-    for (let i = 0; i < n; i += len) {
-      let cr = 1, ci = 0;
-      for (let k = 0; k < len / 2; k++) {
-        const ar = re[i + k + len / 2] * cr - im[i + k + len / 2] * ci, ai = re[i + k + len / 2] * ci + im[i + k + len / 2] * cr;
-        re[i + k + len / 2] = re[i + k] - ar; im[i + k + len / 2] = im[i + k] - ai;
-        re[i + k] += ar; im[i + k] += ai;
-        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
-      }
-    }
-  }
 }
 
 /** Tapered periodogram at f_k = k/M, k = 0..M/2 (M a power of two ≥ N; zero padding only refines the grid). */
