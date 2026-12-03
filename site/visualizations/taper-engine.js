@@ -1,5 +1,6 @@
 /** Pure engine: tapering a random-process periodogram trades local and global bias,
- *  while the variance stays about P(f)^2 whatever the taper or record length.
+ *  while the variance stays about (E P̂(f))^2 whatever the taper or record length (Gaussian process,
+ *  f away from 0 and 1/2), and E P̂(f) → P(f) for a continuous spectrum as N grows.
  *
  *  Conventions (frequencies in cycles/sample, unit sampling interval):
  *    tapered estimate   P̂(f) = (1/N) |Σ_{n=0}^{N-1} h[n] x[n] e^{-j2πfn}|²
@@ -274,7 +275,8 @@ export function ensemble(processName, taperName, N, trials, seed, extra = []) {
   return {freqs, mean, variance, first, h, extra: extra.map((f, j) => ({f, ...stats(xs[j], xs2[j])}))};
 }
 
-/** Average of Var/E² over interior frequencies (≈ 1 for any taper, by slide 22's result). */
+/** Average of Var/E² over interior frequencies (≈ 1 for any taper for a Gaussian process; the case
+ *  wording on slide 22 appears reversed relative to this, see the discrepancy register). */
 export function normalizedVariance(processName, ens, margin = 0.05) {
   const E = expectedTapered(processName, ens.h, ens.freqs);
   let s = 0, n = 0;
@@ -299,8 +301,8 @@ export function derivationSteps(processName, taperName, N, probe) {
       detail: 'Far-away strong peaks leak in through the side lobes. When the spectrum has a large dynamic range this dominates weak regions. Lower side lobes fix it.'},
     {title: 'At the probe frequency', formula: `f = ${probe.toFixed(3)}:  E P̂ = ${f4(E)},  P = ${f4(P)}  (${db(errDb)})`,
       detail: Math.abs(errDb) > 3 ? 'The mean is far from the truth here: no amount of averaging over realizations removes bias.' : 'The mean is within 3 dB of the truth at this frequency.'},
-    {title: 'Variance does not shrink', formula: 'Var P̂(f) ≈ P²(f) for 0 < f < 1/2  (≈ 2P²(f) at f = 0, 1/2)',
-      detail: 'Neither a longer record nor a better taper reduces the spread: each value behaves like P(f) times a χ²₂/2 variable. Reducing variance needs averaging (the topic that follows on the slides).'},
+    {title: 'Variance does not shrink', formula: 'Var P̂(f) = (E P̂(f))² + |Q(f)|² ≈ (E P̂(f))² for 0 < f < 1/2  (= 2(E P̂)² at f = 0, 1/2)',
+      detail: 'Exact for a Gaussian process; Q(f) is small once f is a few main-lobe widths from 0 and ½. Neither a longer record nor a better taper reduces the relative spread: each value behaves like E P̂(f) times a χ²₂/2 variable. For a continuous spectrum E P̂(f) → P(f), so Var P̂(f) → P²(f), not 0. Where leakage inflates E P̂, a taper that removes it lowers the variance too, but only along with the mean. Reducing the relative variance needs averaging (the topic that follows on the slides).'},
   ];
 }
 

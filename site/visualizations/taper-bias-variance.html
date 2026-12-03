@@ -14,7 +14,7 @@
 <main class="lab-shell container" id="main">
 <p class="section-label">SPECTRAL ESTIMATION / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>Tapers: leakage bias and the variance that will not shrink</h1>
-<p>The periodogram of a random process has two separate problems. Its <strong>mean</strong> is the true spectrum smeared by the taper's kernel |H(f)|²: the main lobe blurs peaks (local bias) and the side lobes leak power into weak regions (global bias). Its <strong>variance</strong> stays near P²(f) however long the record. Choose a process and a taper and watch which problem each choice fixes.</p>
+<p>The periodogram of a random process has two separate problems. Its <strong>mean</strong> is the true spectrum smeared by the taper's kernel |H(f)|²: the main lobe blurs peaks (local bias) and the side lobes leak power into weak regions (global bias). Its <strong>variance</strong> stays near the square of that mean, (E P̂(f))², however long the record; for a Gaussian process with a continuous spectrum, away from f = 0 and ½, it tends to P²(f), not to zero. Choose a process and a taper and watch which problem each choice fixes.</p>
 <p class="lab-muted">Companion to the deterministic <a href="./spectral-leakage.html">spectral leakage explorer</a>, which uses a single sinusoid rather than a random process.</p>
 
 <section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -56,10 +56,10 @@
 <div class="tbv-plots">
 <figure><figcaption><strong>Spectrum in dB</strong><span>Solid: true P(f). Green: E P̂(f) with this taper. Dashed: E P̂(f) with no taper (shown when a taper is selected). Thin line: one record's P̂(f). Vertical marker: probe frequency.</span></figcaption><svg id="plot-psd" viewBox="0 0 520 280" role="img" aria-labelledby="plot-psd-t plot-psd-d"><title id="plot-psd-t">True, expected and estimated spectra</title><desc id="plot-psd-d">Updated after each change.</desc></svg></figure>
 <figure><figcaption><strong>Taper kernel |H(f)|² in dB</strong><span>Normalized to 0 dB at f = 0. Green: this taper. Dashed: rectangular. The main lobe sets local bias; the side lobes set leakage.</span></figcaption><svg id="plot-kernel" viewBox="0 0 520 280" role="img" aria-labelledby="plot-kernel-t plot-kernel-d"><title id="plot-kernel-t">Taper kernel in decibels</title><desc id="plot-kernel-d">Updated after each change.</desc></svg></figure>
-<figure><figcaption><strong>Variance relative to the squared mean</strong><span>Line: exact Var P̂/(E P̂)² for a Gaussian process. Dots: estimate from the ensemble records. The rule of thumb Var ≈ P² predicts 1 inside the band and 2 at f = 0 and ½.</span></figcaption><svg id="plot-var" viewBox="0 0 520 280" role="img" aria-labelledby="plot-var-t plot-var-d"><title id="plot-var-t">Normalized variance across frequency</title><desc id="plot-var-d">Updated after each change.</desc></svg></figure>
+<figure><figcaption><strong>Variance relative to the squared mean</strong><span>Line: exact Var P̂/(E P̂)² for a Gaussian process. Dots: estimate from the ensemble records. The rule of thumb Var ≈ (E P̂)² predicts 1 inside the band and 2 at f = 0 and ½.</span></figcaption><svg id="plot-var" viewBox="0 0 520 280" role="img" aria-labelledby="plot-var-t plot-var-d"><title id="plot-var-t">Normalized variance across frequency</title><desc id="plot-var-d">Updated after each change.</desc></svg></figure>
 <figure><figcaption><strong>Taper shape h[n]</strong><span>Drawn with peak value 1, as on the slides. The estimate uses the same shape rescaled to Σh² = N.</span></figcaption><svg id="plot-taper" viewBox="0 0 520 280" role="img" aria-labelledby="plot-taper-t plot-taper-d"><title id="plot-taper-t">Taper shape</title><desc id="plot-taper-d">Updated after each change.</desc></svg></figure>
 </div>
-<p class="lab-muted">“True” spectra, expected values and the exact variance are computed from the model; only the thin record line and the dots are simulated. The ensemble ratio is noisy: with R records each dot has a relative standard error of roughly √(5/R).</p>
+<p class="lab-muted">“True” spectra, expected values and the exact variance are computed from the model; only the thin record line and the dots are simulated. The ensemble ratio is noisy: with R records each dot has a standard error of roughly √(8/R) inside the band (an exponential, χ²₂, spread) and more near f = 0 and ½.</p>
 </section>
 
 <section class="lab-panel" id="steps" aria-labelledby="steps-title"><h2 id="steps-title">Step through: what a taper does to the mean and the variance</h2>
@@ -75,8 +75,8 @@
 
 <section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
 <dl class="tbv-mis">
-<dt>“A taper reduces the variance of the periodogram.”</dt><dd>It changes the bias, not the spread: Var P̂(f) ≈ P²(f) with or without a taper. Variance falls only by averaging nearly independent estimates.</dd>
-<dt>“A longer record makes the periodogram consistent.”</dt><dd>Longer records sharpen the kernel, so the bias goes to zero, but the variance does not. Try the white-noise preset at N = 64 and N = 512: the dots stay near 1.</dd>
+<dt>“A taper reduces the variance of the periodogram.”</dt><dd>Not the relative spread: for a Gaussian process Var P̂(f) ≈ (E P̂(f))² with or without a taper, away from f = 0 and ½. Where leakage inflates the mean (AR(4), no taper, f = 0.4), a taper lowers E P̂ toward P and the variance falls with it, but the ratio Var/(E P̂)² stays near 1. The relative variance falls only by averaging nearly independent estimates.</dd>
+<dt>“A longer record makes the periodogram consistent.”</dt><dd>Longer records sharpen the kernel, so for a continuous spectrum the bias goes to zero, but the variance tends to P²(f), not to zero (Gaussian process, 0 &lt; f &lt; ½). Try the white-noise preset at N = 64 and N = 512: the dots stay near 1.</dd>
 <dt>“Averaging many periodograms of the same kind removes leakage.”</dt><dd>Averaging targets the variance. Leakage is bias: the average converges to E P̂, which still contains the leaked power.</dd>
 <dt>“The best taper is the one with the lowest side lobes.”</dt><dd>Lower side lobes come with a wider main lobe, which merges close peaks. With a low-dynamic-range spectrum such as white noise or AR(2), the rectangle loses little.</dd>
 <dt>“Tapering throws away data, so the estimate is biased low.”</dt><dd>Only if the taper is not normalized. With Σh² = N the kernel has unit area and a flat spectrum is estimated without bias.</dd>

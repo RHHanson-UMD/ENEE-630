@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autocorrelation Estimation: 1/N versus 1/(N−k) | ENEE 630 Learning Lab</title>
+<meta name="description" content="Original interactive lesson comparing biased and unbiased sample autocorrelation, Toeplitz positive semidefiniteness and the correlogram.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./acf-estimation.css">
+<script src="../assets/course.js" defer></script><script type="module" src="./acf-estimation.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to experiment</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#spectral">Spectral topics</a><a href="#experiment">Experiment</a><a href="#steps">Step through</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div></div></header>
+<main class="lab-shell container" id="main">
+<p class="section-label">SPECTRAL ESTIMATION / ORIGINAL SYNTHETIC EXAMPLE</p>
+<h1>Estimating the autocorrelation from N samples</h1>
+<p>Spectral estimation starts with r̂[k], an estimate of r<sub>x</sub>[k] = E{x[n+k]x*[n]} from one finite record. Compare the course's 1/N estimator with the “unbiased” 1/(N−k) alternative: watch the bias–variance tradeoff across lags, and see why only the 1/N version always gives a valid (nonnegative) spectrum and a positive semidefinite Toeplitz matrix.</p>
+
+<section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
+<div class="acf-two"><div><h3 class="acf-h3">You will be able to</h3><ul>
+<li>compute r̂[k] and r̃[k] by hand for a short record;</li>
+<li>explain the triangular bias E r̂[k] = (1 − |k|/N) r[k] and why r̃[k] is noisy at large lags;</li>
+<li>prove that the 1/N correlogram equals the periodogram, hence its Toeplitz matrix is positive semidefinite;</li>
+<li>recognize when an estimated ACF is not a valid autocorrelation.</li></ul></div>
+<div><h3 class="acf-h3">Before you start</h3><ul>
+<li>WSS processes, r<sub>x</sub>[k] and the PSD as its DTFT (Wiener–Khinchin).</li>
+<li>The periodogram |Σ x[n]e<sup>−j2πfn</sup>|²/N: see the <a href="./periodogram.html">periodogram averaging explorer</a>.</li>
+<li>Toeplitz covariance matrices from the <a href="./prediction.html">linear prediction explorer</a>.</li>
+<li>Frequency f is in cycles/sample (−½ ≤ f ≤ ½).</li></ul></div></div>
+</section>
+
+<section class="lab-panel" id="experiment" aria-labelledby="exp-title"><h2 id="exp-title">Experiment</h2>
+<div class="lab-controls">
+<label for="model">Process<select id="model"><option value="ar1">AR(1): x[n] = a·x[n−1] + w[n]</option><option value="white">White Gaussian noise</option><option value="harmonic">Random-phase sinusoid + noise</option><option value="custom">Your own data</option></select><small>Zero-mean, wide-sense stationary models</small></label>
+<label for="N" data-for-models="ar1 white harmonic">Record length N<input id="N" type="number" min="4" max="256" step="1" value="32"><small>4 to 256 samples</small></label>
+<label for="a" data-for-models="ar1">AR coefficient a<input id="a" type="number" min="-0.98" max="0.98" step="0.01" value="0.8"><small>|a| &lt; 1 for stationarity</small></label>
+<label for="sigma2">Noise variance σ²<input id="sigma2" type="number" min="0" max="100" step="0.1" value="1"><small>Innovation variance for AR(1)</small></label>
+<label for="amp" data-for-models="harmonic">Sinusoid amplitude A<input id="amp" type="number" min="0" max="10" step="0.1" value="2"><small>Line power A²/4 at ±f₀</small></label>
+<label for="f0" data-for-models="harmonic">Sinusoid frequency f₀<input id="f0" type="number" min="0" max="0.5" step="0.005" value="0.12"><small>cycles/sample</small></label>
+<label for="M">Toeplitz size M<input id="M" type="number" min="1" max="48" step="1" value="16"><small>Uses lags 0..M−1 (M ≤ N, ≤ 48)</small></label>
+<label for="trials" data-for-models="ar1 white harmonic">Ensemble realizations<input id="trials" type="number" min="2" max="400" step="1" value="200"><small>For the mean ± 1 SD bands</small></label>
+<label for="seed" data-for-models="ar1 white harmonic">Seed<input id="seed" type="number" min="0" max="4294967295" step="1" value="630"><small>Same seed, same record</small></label>
+<label for="custom" data-for-models="custom" class="acf-wide">Data x[0], x[1], …<textarea id="custom" rows="2" spellcheck="false">1, 0, 1</textarea><small>2 to 64 numbers separated by commas or spaces</small></label>
+</div>
+<div class="lab-actions"><button type="button" id="reset">Reset</button><button type="button" id="resample">New realization</button>
+<span class="acf-preset-label">Presets:</span><button type="button" data-preset="counter">Counterexample [1, 0, 1]</button><button type="button" data-preset="strong">Strong AR(1), short record</button><button type="button" data-preset="harm">Short noisy sinusoid</button><button type="button" data-preset="white">White noise, long record</button></div>
+<p id="error" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>r̂[0] (both estimators)</small><strong id="out-r0">—</strong></div>
+<div><small>Smallest Toeplitz eigenvalue, 1/N</small><strong id="out-eigb">—</strong></div>
+<div><small>Smallest Toeplitz eigenvalue, 1/(N−k)</small><strong id="out-eigu">—</strong></div>
+<div><small>Minimum of the 1/(N−k) correlogram</small><strong id="out-corru">—</strong></div>
+<div><small>max<sub>k≥1</sub> |r̃[k]| / r̃[0] (must be ≤ 1 for a true ACF)</small><strong id="out-ratio">—</strong></div>
+</div>
+<p id="verdict" class="acf-verdict" role="status" aria-live="polite"></p>
+<div class="acf-plots">
+<figure><figcaption><strong>Observed record x[n]</strong><span>Stems: the samples used by both estimators.</span></figcaption><svg id="plot-x" viewBox="0 0 520 260" role="img" aria-labelledby="plot-x-t"><title id="plot-x-t">Observed record</title></svg></figure>
+<figure><figcaption><strong>Autocorrelation versus lag</strong><span>Solid line: true r[k]. Dashed: E r̂[k] = (1 − k/N) r[k]. Shaded bands: ensemble mean ± 1 SD (green 1/N, orange 1/(N−k)). Circles: this record, 1/N. Squares: this record, 1/(N−k).</span></figcaption><svg id="plot-acf" viewBox="0 0 520 260" role="img" aria-labelledby="plot-acf-t"><title id="plot-acf-t">Autocorrelation estimates by lag</title></svg></figure>
+<figure><figcaption><strong>Spectrum (linear scale)</strong><span>Solid: true PSD (arrows mark spectral lines). Green: 1/N correlogram = periodogram. Orange dashed: 1/(N−k) correlogram. Below the zero line is impossible for a true PSD.</span></figcaption><svg id="plot-psd" viewBox="0 0 520 260" role="img" aria-labelledby="plot-psd-t"><title id="plot-psd-t">Correlogram spectra</title></svg></figure>
+<figure><figcaption><strong>Toeplitz eigenvalues, sorted</strong><span>Circles: 1/N. Squares: 1/(N−k). Any value below zero means the matrix is not a valid covariance.</span></figcaption><svg id="plot-eig" viewBox="0 0 520 260" role="img" aria-labelledby="plot-eig-t"><title id="plot-eig-t">Sorted Toeplitz eigenvalues</title></svg></figure>
+</div>
+<p class="lab-muted">Ensemble bands use independent realizations generated from the seed; they illustrate sampling variability and are not confidence intervals. The record and the bands are simulated; every “true” curve and the expectation are exact. Custom data has no known true model, so only the record-based curves are shown.</p>
+</section>
+
+<section class="lab-panel" id="steps" aria-labelledby="steps-title"><h2 id="steps-title">Step through: why 1/N is always a valid autocorrelation</h2>
+<p>The numbers use the record currently in the experiment.</p>
+<div class="lab-actions"><button type="button" id="step-prev">◀ Previous</button><span id="step-count" class="acf-count">Step 1 of 6</span><button type="button" id="step-next">Next ▶</button></div>
+<article class="acf-step" aria-live="polite" aria-atomic="true"><h3 id="step-title" class="acf-h3">—</h3><p id="step-formula" class="lab-formula">—</p><p id="step-detail">—</p></article>
+</section>
+
+<section class="lab-panel" aria-labelledby="worked-title"><h2 id="worked-title">Worked examples</h2>
+<details open><summary>Example 1: x = [1, 2, 3]</summary><p class="lab-formula">Sums of products: k = 0: 1 + 4 + 9 = 14;  k = 1: 2·1 + 3·2 = 8;  k = 2: 3·1 = 3.</p><p>1/N (N = 3): r̂ = [14/3, 8/3, 1] ≈ [4.667, 2.667, 1.000]. 1/(N−k): r̃ = [14/3, 8/2, 3/1] = [4.667, 4.000, 3.000]. The divisors differ only at k ≥ 1, and r̃[2] is built from a single product.</p></details>
+<details open><summary>Example 2: x = [1, 0, 1], an impossible “autocorrelation”</summary><p class="lab-formula">r̃ = [2/3, 0, 1]   T̃ = [[2/3, 0, 1], [0, 2/3, 0], [1, 0, 2/3]]</p><p>|r̃[2]| = 1 &gt; r̃[0] = 2/3, which no true autocorrelation allows. Eigenvalues of T̃: for u = (1, 0, −1)/√2, T̃u = (2/3 − 1)u, so λ = −1/3: a “variance” uᵀT̃u &lt; 0. The 1/N version r̂ = [2/3, 0, 1/3] gives eigenvalues 1/3, 2/3, 1, all positive, and its correlogram is the periodogram |1 + e<sup>−j4πf</sup>|²/3 = (4/3)cos²(2πf) ≥ 0.</p><button type="button" class="acf-load" data-preset="counter">Load into the experiment</button></details>
+</section>
+
+<section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
+<dl class="acf-mis">
+<dt>“Unbiased is always better.”</dt><dd>Removing the bias multiplies lag k by N/(N−k), which inflates variance where the fewest products are averaged. Mean-square error and validity both matter; most spectral methods use 1/N.</dd>
+<dt>“r̂[k] near k = N − 1 is as reliable as r̂[1].”</dt><dd>Lag N − 1 uses a single product. Watch the orange band widen toward the right of the ACF plot.</dd>
+<dt>“A matrix of estimated correlations is automatically a covariance matrix.”</dt><dd>Only if it is positive semidefinite. The 1/N Toeplitz matrix is; the 1/(N−k) matrix may not be (try the counterexample preset), and algorithms such as Levinson–Durbin or Cholesky can then fail or return unstable models.</dd>
+<dt>“The biased estimator is inconsistent.”</dt><dd>For any fixed lag the bias −(k/N) r[k] vanishes as N → ∞, so it is asymptotically unbiased. The periodogram's well-known inconsistency is a different issue: its variance at each frequency does not shrink with N.</dd>
+<dt>“Subtracting the mean doesn't matter.”</dt><dd>These formulas estimate E{x[n+k]x[n]}. For a process with nonzero mean, estimate the mean first (as the course slides also do) and decide explicitly whether you want correlation or covariance. The models here are zero-mean.</dd>
+</dl></section>
+
+<section class="lab-panel" id="practice" aria-labelledby="pr-title"><h2 id="pr-title">Practice</h2>
+<p>Original generated problem <span id="pr-id">#1</span>. Fractions such as 7/3 are accepted; decimals within 0.01 are accepted.</p>
+<p class="lab-formula" id="pr-data">—</p>
+<form id="pr-form" class="acf-practice" novalidate>
+<label for="pr-r0">r̂[0]<input id="pr-r0" autocomplete="off" inputmode="decimal"></label>
+<label for="pr-b1">r̂[1] (1/N)<input id="pr-b1" autocomplete="off" inputmode="decimal"></label>
+<label for="pr-u1">r̃[1] (1/(N−1))<input id="pr-u1" autocomplete="off" inputmode="decimal"></label>
+<label for="pr-b2">r̂[2] (1/N)<input id="pr-b2" autocomplete="off" inputmode="decimal"></label>
+<div class="lab-actions acf-wide"><button type="submit">Check</button><button type="button" id="pr-hint">Hint</button><button type="button" id="pr-show">Show solution</button><button type="button" id="pr-new">New problem</button></div>
+</form>
+<p id="pr-feedback" role="status" aria-live="polite" class="acf-verdict"></p>
+<ol id="pr-hints"></ol>
+<div id="pr-solution" class="acf-step" hidden></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="apps-title"><h2 id="apps-title">Where this matters (supplemental)</h2>
+<ul>
+<li><strong>Correlogram (Blackman–Tukey) estimates</strong> apply a lag window to r̂[k]; the window must keep the spectrum nonnegative.</li>
+<li><strong>AR modeling and Yule–Walker equations</strong> solve a Toeplitz system built from r̂[k]; a positive definite matrix guarantees a stable, minimum-phase AR model.</li>
+<li><strong>Adaptive and Wiener filters</strong> use estimated correlation matrices; an indefinite estimate can make the “optimal” filter meaningless.</li>
+</ul></section>
+
+<section class="lab-panel" aria-labelledby="src-title"><h2 id="src-title">Source, scope and conventions</h2>
+<p class="lab-muted"><strong>Course grounding:</strong> the ENEE 630 Fall 2026 nonparametric spectral-estimation slides (slides 7–8) define r<sub>x</sub>[k] = E{x[n+k]x*[n]}, state the Wiener–Khinchin relation in cycles/sample, and give the 1/N estimator for k = 0, ±1, …, ±(N−1). Slides inspected visually on December 2, 2026. The 1/(N−k) estimator, the Toeplitz eigenvalue analysis and every example on this page are original supplemental material, not reproductions of slides, recitations or solutions.</p>
+<p class="lab-muted"><strong>Conventions:</strong> real-valued, zero-mean data; zero-based n and k; r[−k] = r[k]; correlogram P(f) = r[0] + 2Σ<sub>k≥1</sub> r[k]cos(2πfk); periodogram |Σ x[n]e<sup>−j2πfn</sup>|²/N; linear power scale; random-phase sinusoid φ ~ Uniform[0, 2π). Validation and tests: <a href="https://github.com/RHHanson-UMD/ENEE-630/blob/main/test/acf-estimation.test.mjs">acf-estimation.test.mjs</a>.</p>
+</section>
+<p><a href="../index.html#spectral">Back to spectral estimation topics</a> · <a href="./periodogram.html">Periodogram averaging</a> · <a href="./spectral-leakage.html">Spectral leakage</a> · <a href="./prediction.html">Linear prediction</a> · <a href="https://rhhanson-umd.github.io/">Main portal</a></p>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body></html>

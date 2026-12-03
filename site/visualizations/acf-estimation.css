@@ -1,0 +1,19 @@
+/* Lesson-specific additions; base lab styles come from sampling-spectra.css. */
+.acf-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.acf-h3{font:700 1.05rem/1.3 'Space Grotesk',sans-serif;margin:0 0 8px}
+.lab-controls textarea{background:var(--surface2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:11px;font:14px ui-monospace,monospace;resize:vertical;min-width:0}
+.lab-controls input:focus-visible,.lab-controls select:focus-visible,.lab-controls textarea:focus-visible,.acf-practice input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.lab-controls input[aria-invalid="true"],.lab-controls textarea[aria-invalid="true"]{border:2px solid var(--warm)}
+.acf-wide{grid-column:1/-1}.acf-preset-label{font-size:12px;font-weight:700;color:var(--faint)}
+.lab-actions button[aria-pressed="true"]{border-color:var(--mint);color:var(--mint)}
+.acf-verdict{min-height:24px;color:var(--ink)!important;font-weight:600}
+.acf-plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.acf-plots figure{margin:0;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.acf-plots figcaption strong,.acf-plots figcaption span{display:block}.acf-plots figcaption strong{font-size:.95rem}.acf-plots figcaption span{font-size:.75rem;color:var(--muted);min-height:3.4em}.acf-plots svg{display:block;width:100%;height:auto;margin-top:6px}
+.acf-step{padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}.acf-count{font-size:13px;font-weight:700;color:var(--muted)}
+.lab-actions button:disabled{opacity:.45;cursor:not-allowed}
+.acf-load{margin-top:4px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--surface2);padding:9px 14px}
+.acf-mis dt{font-weight:700;color:var(--ink);margin-top:14px}.acf-mis dd{margin:6px 0 0;padding-left:14px;border-left:3px solid var(--warm);color:var(--muted)}
+.acf-practice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.acf-practice label{display:grid;gap:6px;font-size:13px;font-weight:700}.acf-practice input{background:var(--surface2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px;min-width:0}
+.acf-practice input[aria-invalid="true"]{border:2px solid var(--warm)}.acf-practice input[aria-invalid="false"]{border:2px solid var(--mint)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media(max-width:820px){.acf-plots,.acf-two{grid-template-columns:1fr}.acf-practice{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.acf-practice{grid-template-columns:1fr}.site-nav a:nth-child(n+3){display:none}}
