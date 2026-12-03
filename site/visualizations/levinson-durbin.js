@@ -108,7 +108,7 @@ function update() {
 function statusText(A) {
   const res = A.result;
   if (res.status === 'valid') return 'Valid: positive definite';
-  if (res.status === 'singular') return `Singular at order ${res.firstBad}`;
+  if (res.status === 'singular') return `Numerical singularity at order ${res.firstBad}`;
   if (res.status === 'zero') return 'Zero sequence';
   return 'Not an autocorrelation';
 }
@@ -120,9 +120,11 @@ function verdict(A) {
     const lastNZ = res.orders.slice(1).reduce((p, o) => (Math.abs(o.Gamma) > 1e-9 ? o.m : p), 0);
     out.push(lastNZ < M ? `Γₘ = 0 (to 10⁻⁹) for every m > ${lastNZ}: more past samples do not reduce the error, as for an AR(${lastNZ}) process.` : 'The error power is still falling at the highest order shown.');
   } else if (res.status === 'singular') {
-    span('bad', `|Γ${sub(res.firstBad)}| = 1 (within ${SINGULAR_TOL}), so P${sub(res.firstBad)} = 0 and R${sub(res.firstBad + 1)} is singular. `);
-    out.push(`The process is perfectly predictable from ${res.firstBad} past sample${res.firstBad > 1 ? 's' : ''}; higher orders are undefined.`);
-    if (res.continuation?.checked) out.push(` The later lags continue the only admissible way, so longer matrices stay positive semidefinite (singular).`);
+    span('bad', `|Γ${sub(res.firstBad)}| ≈ 1 (|1 − Γ²| ≤ ${SINGULAR_TOL}). The recursion stops before dividing by a numerically small pivot. `);
+    out.push(`An exactly singular positive-semidefinite autocorrelation describes a process with zero prediction error at this order.`);
+    if (res.continuation?.checked) out.push(res.continuation.mismatches.length
+      ? ' The later lags differ from the exact singular continuation.'
+      : ' The later lags agree with the singular continuation within tolerance.');
   } else if (res.status === 'zero') {
     span('bad', res.reason);
   } else {
@@ -168,7 +170,7 @@ function renderTable(A, m, s) {
     tr.append(html('th', {scope: 'row'}, String(o.m)));
     cell(o.Delta == null ? '—' : fmt(o.Delta), o.Delta == null ? 'na' : '');
     cell(o.Gamma == null ? '—' : fmt(s * o.Gamma), o.Gamma == null ? 'na' : '');
-    cell(o.Gamma == null ? '—' : o.kind === 'singular' ? '1 (singular)' : fmt(Math.abs(o.Gamma)), o.kind === 'inside' ? 'ok' : o.kind === 'start' ? 'na' : 'bad');
+    cell(o.Gamma == null ? '—' : o.kind === 'singular' ? '≈1 (numerical cutoff)' : fmt(Math.abs(o.Gamma)), o.kind === 'inside' ? 'ok' : o.kind === 'start' ? 'na' : 'bad');
     cell(fmt(o.P), o.P < 0 ? 'bad' : '');
     cell(`[${o.a.map(v => fmt(v)).join(', ')}]`, 'vec');
     cell(c ? (c.coefDiff == null ? 'singular' : sci(c.coefDiff)) : '—', c ? '' : 'na');
@@ -186,7 +188,7 @@ function renderTable(A, m, s) {
 function plotGamma(A, m, s) {
   const svg = $('plot-gamma'), os = A.result.orders.slice(1), M = A.M;
   const big = Math.max(1.2, ...os.map(o => Math.abs(o.Gamma) * 1.1));
-  const {px, py, body} = axes(svg, [0.4, M + 0.6], [-big, big], 'order m', s === 1 ? 'Γₘ (lecture sign)' : '−Γₘ (partial correlation)', Array.from({length: M}, (_, i) => i + 1));
+  const {px, py, body} = axes(svg, [0.4, M + 0.6], [-big, big], 'order m', s === 1 ? 'Γₘ (lecture sign)' : '−Γₘ (opposite sign)', Array.from({length: M}, (_, i) => i + 1));
   body.append(el('rect', {x: px(0.4), y: py(1), width: px(M + 0.6) - px(0.4), height: py(-1) - py(1), fill: css('--mint'), opacity: 0.1}));
   [1, -1].forEach(v => body.append(el('line', {x1: px(0.4), x2: px(M + 0.6), y1: py(v), y2: py(v), stroke: css('--mint'), 'stroke-dasharray': '5 4', 'stroke-width': 1.2})));
   os.forEach(o => {
@@ -252,9 +254,14 @@ function renderConventions(A, m) {
   const c = signConventions(o.Gamma);
   $('conv-lecture').textContent = `Γ${sub(m)} = ${fmt(c.lecture)}`;
   $('conv-pred').textContent = fmt(c.lastPredictor);
+  if (A.result.orders.slice(1, m + 1).some(order => order.kind === 'outside')) {
+    $('conv-parcor').textContent = '— (indefinite block)';
+    $('conv-schur').textContent = '— (indefinite block)';
+    return;
+  }
   $('conv-parcor').textContent = fmt(c.partialCorrelation);
   let pc = NaN; try { pc = partialCorrelation(A.r, m); } catch { /* falls through to the message */ }
-  $('conv-schur').textContent = Number.isFinite(pc) ? `${fmt(pc)}${Math.abs(pc) > 1 + 1e-9 ? ' (|·| > 1: not a correlation)' : ''}` : o.kind === 'singular' ? 'undefined (0/0 at a singular order)' : 'undefined (a conditional variance is negative)';
+  $('conv-schur').textContent = Number.isFinite(pc) ? `${fmt(pc)}${Math.abs(pc) > 1 + 1e-9 ? ' (|·| > 1: not a correlation)' : ''}` : 'unavailable (Schur solve could not resolve a correlation)';
 }
 
 function renderStep() {
@@ -281,7 +288,7 @@ function hints(p) {
   return [
     'Order 1 has a single coefficient: Γ₁ = −r[1]/r[0], and P₁ = (1 − Γ₁²)r[0].',
     `With a₁ = [1, Γ₁], the mismatch is Δ₁ = r[2] + Γ₁·r[1]. Then Γ₂ = −Δ₁/P₁ and P₂ = (1 − Γ₂²)P₁.`,
-    'The sequence is a valid autocorrelation up to lag 2 exactly when |Γ₁| < 1 and |Γ₂| < 1 (P₂ > 0) here; |Γ₂| = 1 would be singular, which this page counts as not positive definite.',
+    'Here |Γ₁| < 1, so validity requires |Γ₂| ≤ 1. Equality gives a valid singular positive-semidefinite matrix.',
   ];
 }
 
@@ -318,7 +325,7 @@ function bind() {
     sol.replaceChildren(
       html('p', {class: 'lab-formula'}, `Γ₁ = −${par(r1)}/${r0} = ${fmt(a.G1)},   P₁ = (1 − ${fmt(a.G1 * a.G1)})·${r0} = ${fmt(a.P1)}`),
       html('p', {class: 'lab-formula'}, `Δ₁ = ${n(r2)} + (${fmt(a.G1)})(${n(r1)}) = ${fmt(D1)},   Γ₂ = −Δ₁/P₁ = ${fmt(a.G2)},   P₂ = (1 − Γ₂²)P₁ = ${fmt(a.P2)}`),
-      html('p', {}, a.valid === 'yes' ? 'Both |Γ| < 1, so the 3×3 Toeplitz matrix is positive definite: a valid autocorrelation.' : 'Some |Γ| ≥ 1, so the 3×3 Toeplitz matrix is not positive definite (P₂ ≤ 0).'),
+      html('p', {}, a.valid === 'yes' ? 'P₂ ≥ 0 and the earlier pivots are positive. The autocorrelation is valid, including the singular case P₂ = 0.' : 'P₂ < 0. The Toeplitz matrix is indefinite, so the autocorrelation is invalid.'),
     );
     sol.hidden = false;
   });

@@ -11,8 +11,8 @@
 import {toeplitz, symmetricEigenvalues, acfEstimate, trueAcf, parseSequence} from './acf-engine.js';
 
 export const MAX_ORDER = 12;
-/** An order is "singular" when |1 − Γ_m²| ≤ SINGULAR_TOL, i.e. P_m ≤ 1e-10·P_{m−1}. Rounding in Γ_m is
- *  around 1e-15 for the well-scaled presets, so this only fires on (numerically) exactly singular data. */
+/** An order is "singular" when |1 − Γ_m²| ≤ SINGULAR_TOL, an indicator of numerical singularity that also catches
+ *  sufficiently near-singular positive-definite or indefinite data. */
 export const SINGULAR_TOL = 1e-10;
 
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
@@ -23,7 +23,7 @@ function checkSequence(r, M) {
 }
 
 /** Run the recursion to order M. Returns every order's Δ, Γ, P and a, plus an overall status:
- *  'valid' (R_{M+1} positive definite), 'singular' (first |Γ_m| = 1: P_m = 0, recursion stops),
+ *  'valid' (R_{M+1} positive definite), 'singular' (numerical pivot cutoff, recursion stops),
  *  'invalid' (some |Γ_m| > 1, or r[0] < 0, or r[0] = 0 with a nonzero lag) or 'zero' (r ≡ 0). */
 export function levinson(r, M) {
   checkSequence(r, M);
@@ -49,14 +49,17 @@ export function levinson(r, M) {
   }
   const out = {...base, status, firstBad};
   if (status === 'singular') {
-    // R_{m+1} is singular. A valid longer sequence must continue as r[k] = Σ c_j r[k−j]; anything else is not PSD.
+    // For an exactly singular PSD block, later lags must satisfy r[k] = Σ c_j r[k−j].
     const c = a.slice(1).map(v => -v), m = c.length, bad = [];
     for (let k = m + 1; k <= M; k++) {
       const pred = c.reduce((s, cj, j) => s + cj * r[k - 1 - j], 0);
       if (Math.abs(pred - r[k]) > 1e-9 * scale) bad.push({k, given: r[k], continuation: pred});
     }
     out.continuation = {checked: M - m, mismatches: bad};
-    if (bad.length) { out.status = 'invalid'; out.reason = `After the singular order ${m}, r[${bad[0].k}] = ${bad[0].given.toPrecision(4)} differs from the only admissible value ${bad[0].continuation.toPrecision(4)}, so the matrix is not positive semidefinite.`; }
+    if (bad.length && toeplitzEigenvalues(r.slice(0, M + 1).map(v => v / scale), M + 1)[0] < -SINGULAR_TOL) {
+      out.status = 'invalid';
+      out.reason = `The later lags differ from the exact singular continuation at r[${bad[0].k}], and the full Toeplitz matrix has a materially negative eigenvalue.`;
+    }
   }
   return out;
 }
@@ -227,6 +230,7 @@ export function derivationSteps(A, m) {
   const orders = A.result.orders, k = Math.min(Math.max(1, m), orders.length - 1);
   if (k < 1) return [{title: 'Nothing to recurse', formula: A.result.reason ?? '—', detail: 'The recursion needs r[0] > 0 to start.'}];
   const o = orders[k], prev = orders[k - 1];
+  const afterIndefinite = orders.slice(1, k).some(order => order.kind === 'outside');
   return [
     {title: 'Normal equations and their augmented form', formula: `R_${k} c = [r[1], …, r[${k}]]ᵀ   ⇔   R_${k + 1} a_${k} = [P_${k}, 0, …, 0]ᵀ,  a_${k} = [1, −c]`,
       detail: `Orthogonality of the forward error to u[n−1], …, u[n−${k}] gives R_${k}c = r_${k}; adding the error-power equation P_${k} = r[0] − r_${k}ᵀc stacks both into one ${k + 1}×${k + 1} Toeplitz system. Solving it directly costs O(m³) operations; the recursion reuses order ${k - 1}.`},
@@ -238,9 +242,9 @@ export function derivationSteps(A, m) {
       detail: `a_${k} = [a_${k - 1}; 0] + Γ_${k}[0; reversed a_${k - 1}] = ${vec(o.a)}. Only the newest coefficient comes from scratch; a_${k}[${k}] = Γ_${k}. Each order costs O(m) operations, O(M²) in total.`},
     {title: 'The error power shrinks by 1 − Γ²', formula: `P_${k} = P_${k - 1} + Γ_${k}Δ_${k - 1} = (1 − Γ_${k}²)P_${k - 1} = ${f4(o.P)}`,
       detail: 'The first equation gives P_k = P_{k−1} + Γ_kΔ_{k−1}, and Δ_{k−1} = −Γ_kP_{k−1}. For a valid autocorrelation P_k ≥ 0, so |Γ_k| ≤ 1; P never increases with order.'},
-    {title: 'Reading Γ: valid, singular or invalid', formula: o.kind === 'inside' ? `|Γ_${k}| = ${f4(Math.abs(o.Gamma))} < 1: R_${k + 1} stays positive definite` : o.kind === 'singular' ? `|Γ_${k}| = 1: P_${k} = 0 and R_${k + 1} is singular` : `|Γ_${k}| = ${f4(Math.abs(o.Gamma))} > 1: P_${k} < 0`,
-      detail: o.kind === 'inside' ? 'r[0] > 0 and |Γ_j| < 1 for j = 1, …, k is equivalent to R_{k+1} positive definite, because det R_{k+1} = P_0 P_1 ⋯ P_k and every leading block is checked the same way.'
-        : o.kind === 'singular' ? 'The order-k predictor has zero error: if r is the autocorrelation of a WSS process, that process is perfectly predictable from k past samples and its spectrum is made of at most k lines. Γ_{k+1} would divide by P_k = 0, so the recursion stops.'
+    {title: 'Reading Γ: valid, singular or invalid', formula: afterIndefinite ? `|Γ_${k}| = ${f4(Math.abs(o.Gamma))}: an earlier leading block is indefinite` : o.kind === 'inside' ? `|Γ_${k}| = ${f4(Math.abs(o.Gamma))} < 1: R_${k + 1} stays positive definite` : o.kind === 'singular' ? `|Γ_${k}| ≈ 1: numerical singularity cutoff at R_${k + 1}` : `|Γ_${k}| = ${f4(Math.abs(o.Gamma))} > 1: P_${k} < 0`,
+      detail: afterIndefinite ? 'The coefficient and pivot are algebraic quantities. Later magnitudes and pivot signs cannot restore positive semidefiniteness or be interpreted as partial correlations and prediction-error powers.' : o.kind === 'inside' ? 'r[0] > 0 and |Γ_j| < 1 for j = 1, …, k is equivalent to R_{k+1} positive definite, because det R_{k+1} = P_0 P_1 ⋯ P_k and every leading block is checked the same way.'
+        : o.kind === 'singular' ? 'The recursion stops because the next step would divide by a numerically small pivot. In the exact singular positive-semidefinite case, a WSS process has zero prediction error and a spectrum of at most k lines.'
           : 'No WSS process has a negative prediction-error power, so this sequence is not an autocorrelation (R is not positive semidefinite). The algebra still matches a direct solve of the same equations; validity is a separate question.'},
   ];
 }
@@ -252,7 +256,7 @@ export function practiceProblem(seed) {
   const pick = arr => arr[Math.floor(u() * arr.length)];
   const r0 = pick([1, 2, 4]), r1 = r0 * pick([0.5, -0.5, 0.25, -0.25]), r2 = r0 * pick([0, 0.25, -0.25, 0.5, -0.5, -0.75]);
   const res = levinson([r0, r1, r2], 2), [, o1, o2] = res.orders;
-  return {r: [r0, r1, r2], answers: {G1: o1.Gamma, P1: o1.P, G2: o2.Gamma, P2: o2.P, valid: res.status === 'valid' ? 'yes' : 'no'}};
+  return {r: [r0, r1, r2], answers: {G1: o1.Gamma, P1: o1.P, G2: o2.Gamma, P2: o2.P, valid: res.status === 'valid' || res.status === 'singular' ? 'yes' : 'no'}};
 }
 
 export function checkNumeric(expected, given) {

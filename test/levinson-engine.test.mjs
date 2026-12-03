@@ -155,17 +155,44 @@ test('derivation steps carry the live numbers; practice answers match hand formu
   assert.equal(steps.length, 6);
   assert.match(steps[3].formula, /Γ_2 = −Δ_1\/P_1 = −\(−0\.7100\)\/\(0\.1900\) = 3\.7368/);
   assert.match(steps[5].formula, /> 1: P_2 < 0/);
-  assert.match(derivationSteps(analyze(makeSequence({kind: 'sinusoid', f0: 0.1}, 4).r, 4), 2)[5].formula, /\|Γ_2\| = 1/);
+  assert.match(derivationSteps(analyze(makeSequence({kind: 'sinusoid', f0: 0.1}, 4).r, 4), 2)[5].formula, /\|Γ_2\| ≈ 1/);
   assert.equal(derivationSteps(analyze([0, 0], 1), 1).length, 1);
   let nValid = 0;
   for (let seed = 0; seed < 200; seed++) {
     const p = practiceProblem(seed), [r0, r1, r2] = p.r, a = p.answers;
     const G1 = -r1 / r0, P1 = (1 - G1 * G1) * r0, G2 = -(r2 + G1 * r1) / P1, P2 = (1 - G2 * G2) * P1;
     close(a.G1, G1, 1e-12); close(a.P1, P1, 1e-12); close(a.G2, G2, 1e-12); close(a.P2, P2, 1e-12);
-    assert.equal(a.valid, P1 > 0 && P2 > 1e-12 * r0 ? 'yes' : 'no');
+    assert.equal(a.valid, P1 > 0 && P2 >= 0 ? 'yes' : 'no');
     if (a.valid === 'yes') nValid++;
   }
   assert.ok(nValid > 20 && nValid < 200, `mix of valid and invalid problems (${nValid})`);
   assert.ok(checkNumeric(0.75, '3/4') && checkNumeric(-0.8, '-0.8') && !checkNumeric(1, '1.1') && !checkNumeric(1, '') && !checkNumeric(1, '1/0'));
   assert.throws(() => practiceProblem(-1), RangeError);
+});
+
+test('the numerical cutoff does not imply that the input is exactly singular', () => {
+  const r = [1, 1 - 1e-12];
+  assert.ok(1 - r[1] > 0, 'smaller 2×2 eigenvalue is positive');
+  const A = analyze(r, 1);
+  assert.equal(A.result.status, 'singular');
+  assert.ok(A.result.orders[1].P > 0);
+  assert.match(derivationSteps(A, 1).at(-1).formula, /numerical singularity cutoff/);
+});
+
+test('a rank-two PSD autocorrelation is a valid practice answer', () => {
+  const p = practiceProblem(0);
+  assert.deepEqual(p.r, [1, -0.5, -0.5]); // cos(2πk/3), block eigenvalues 0, 1.5, 1.5.
+  assert.equal(p.answers.P2, 0);
+  assert.equal(p.answers.valid, 'yes');
+});
+
+test('an inside-band coefficient after indefiniteness cannot restore validity', () => {
+  const A = analyze([1, 2, 4], 2);
+  assert.equal(Math.abs(A.result.orders[2].Gamma), 0);
+  assert.equal(A.result.status, 'invalid');
+  assert.match(derivationSteps(A, 2).at(-1).detail, /algebraic quantities/);
+});
+
+test('theta zero reduces MA(1) to white noise', () => {
+  assert.ok(gammas(levinson(makeSequence({kind: 'ma1', theta: 0}, 4).r, 4)).every(g => g === 0));
 });
