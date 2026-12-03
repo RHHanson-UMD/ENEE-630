@@ -4,11 +4,16 @@ Persistent planning record for this repository. GitHub issues remain the authori
 (standard: AI-DEVELOPMENT.md, portal revision `49cff11`); this file summarizes direction and the
 course-specific rules a lesson must meet. Update it in the same PR that changes the plan.
 
-Last reviewed: 2026-12-02.
+This file holds durable direction and requirements only. Transient status (open PRs, CI,
+deployment and live-verification state, review queues) belongs in GitHub issues, PRs and the
+checkpoint comments on #25, not here.
 
-## 1. Current state
+Last reviewed: 2026-12-03.
 
-Live lessons on https://rhhanson-umd.github.io/ENEE-630/ (merged to `main`, verified live):
+## 1. Lesson inventory
+
+Lessons published from `site/` (https://rhhanson-umd.github.io/ENEE-630/); check `main` and the
+latest #25 checkpoint for their current state:
 
 | Topic | Lesson | Engine |
 | --- | --- | --- |
@@ -19,9 +24,8 @@ Live lessons on https://rhhanson-umd.github.io/ENEE-630/ (merged to `main`, veri
 | Spectral estimation | Spectral leakage and tapering (deterministic) | inline page script |
 | Spectral estimation | Taper bias and periodogram variance | `taper-engine.js` |
 
-Open follow-up: PR #38 qualifies consistency (ergodicity), grid-based nonnegativity checks and
-round-off tolerances in the ACF lesson (awaiting owner review). Instructor discrepancies:
-register #37 (none confirmed by course staff).
+Suspected instructor discrepancies are recorded in register #37, as unconfirmed until course
+staff confirm them.
 
 ## 2. Roadmap (in priority order)
 
@@ -42,8 +46,9 @@ unmerged PRs. Instructor coverage must be confirmed from the exact source before
 5. **P1, consolidation (after review).** Spectral engines duplicate an FFT, seeded generators,
    AR autocorrelation (Yule–Walker) and taper definitions (`periodogram-engine.js`,
    `periodogram-frequency-engine.js`, `taper-engine.js`, `acf-engine.js`), and lessons carry
-   separate stylesheets. Propose a shared module through an issue first; anything that belongs
-   in `learning-core` goes through an issue in that repository, not a direct change.
+   separate stylesheets. Tracked in #40. Consolidate stylesheets only for a demonstrated
+   maintenance benefit. Anything that belongs in `learning-core` goes through an issue for
+   infrastructure review, not a direct change.
 6. **P1, infrastructure:** CI static-site, accessibility and publication checks (#9), source
    and figure audit registry (#8), syllabus guide (#5), concept map (#4).
 7. **Future (coverage unverified):** sparsity-aware signal processing.
@@ -72,7 +77,12 @@ applicable item holds and has a test.
 **Variance and consistency**
 - Never claim that a variance decreases with record length, or that an estimator is consistent, from wide-sense stationarity alone. Name the ergodicity or mixing condition it needs.
 - Use the random-phase sinusoid at f₀ = 0 or ½ as the standard counterexample: it is WSS but not ergodic in correlation.
-- Periodogram variance follows (E P̂)², not P², where bias or leakage is large.
+- State periodogram variance with the full applicable covariance terms, not as P² or (E P̂)² alone. Write X(f) = N^(−1/2) Σ h[n]x[n]e^{−j2πfn}, so P̂ = |X|². For zero-mean Gaussian data:
+  - Var P̂(f) = |E{X(f)X*(f)}|² + |E{X(f)X(f)}|² = (E P̂(f))² + |Q(f)|², exact for finite N.
+  - The first term comes from the covariance E{XX*} = E P̂. The second comes from the complementary covariance (pseudo-covariance) Q(f) = E{X(f)²}, which is generally nonzero for real data. At f = 0 and ½, X is real, so |Q| = E P̂ and the variance doubles; near those frequencies Q is not negligible.
+  - Between frequencies, Cov(P̂(f₁), P̂(f₂)) = |E{X(f₁)X*(f₂)}|² + |E{X(f₁)X(f₂)}|².
+  - For non-Gaussian i.i.d. data with fourth cumulant κ₄, add κ₄ Σ h⁴[n] / N² at every frequency.
+  - "Var P̂ ≈ P²" is an asymptotic statement only. It needs the assumptions above, a frequency away from 0 and ½, and negligible bias and leakage. Where those fail, (E P̂)² + |Q|² can differ from P² by orders of magnitude.
 
 **Validity checks**
 - A finite frequency grid or computed eigenvalues are numerical evidence, never proof, of nonnegativity or positive semidefiniteness.
