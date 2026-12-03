@@ -53,4 +53,6 @@ test('the lesson qualifies consistency and does not certify nonnegativity from a
   assert.doesNotMatch(js, /Both estimates are valid autocorrelations for this record/);
   assert.match(js, /A finite frequency grid cannot prove nonnegativity between grid points/);
   assert.match(html, /one line of power A²\/2 at f₀ = 0 or ½/);
+  // Real Gaussian data: the periodogram variance limit doubles at f = 0 and ½ (complementary covariance term).
+  assert.match(html, /0 &lt; f &lt; ½ tends to P²\(f\)[^<]*at f = 0 or ½ \(real data\) to 2P²\(f\)/);
 });
