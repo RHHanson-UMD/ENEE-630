@@ -103,3 +103,7 @@ Before creating a public commit, PR, Issue, comment, artifact, or Pages deployme
 6. **New repositories:** Copy this policy, the pinned-workflow baseline, secret scanning and publication guard into every new course repo before enabling Pages.
 
 The automated \`scripts/check_publication.py\` gate blocks common accidental disclosure paths, selected restricted file formats, private course-storage URLs, and unsafe workflow references. It cannot determine copyright ownership or detect every secret; maintain human rights/security review as a separate requirement.
+
+## Canonical Learning Lab standards
+
+This repository adopts the Learning Lab standards, version 1.0, at portal revision `49cff11` (`docs/standards/` in `RHHanson-UMD/RHHanson-UMD.github.io`): AI-DEVELOPMENT, INTEGRATION-WORKFLOW, MATHEMATICAL-VALIDATION, SOURCE-PROVENANCE and CROSS-PLATFORM. They add to the rules above and never relax them. [CLAUDE.md](CLAUDE.md) is the short entry point, and [docs/ROADMAP.md](docs/ROADMAP.md) holds the course roadmap, the ENEE 630 mathematical acceptance criteria and the checkpoint and recovery procedure.
