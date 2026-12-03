@@ -141,12 +141,12 @@ function update() {
   $('out-eigu').textContent = fmt(a.eigU[0]);
   $('out-corru').textContent = fmt(a.minCorrU);
   $('out-ratio').textContent = a.biased[0] === 0 ? 'undefined (all zeros)' : fmt(a.worstUnbiasedRatio, 3);
-  const badEig = a.eigU[0] < -1e-9, badSpectrum = a.minCorrU < -1e-9 || a.worstUnbiasedRatio > 1 + 1e-12;
+  const badEig = a.eigU[0] < -a.tolEigU, badSpectrum = a.minCorrU < -a.tolCorrU || a.worstUnbiasedRatio > 1 + 1e-12;
   $('verdict').textContent = badEig
     ? `⚠ Invalid: the ${a.M}×${a.M} Toeplitz matrix built from 1/(N−k) has a negative eigenvalue (${fmt(a.eigU[0])}), so it cannot be the covariance of any random vector. The 1/N matrix stays positive semidefinite (smallest eigenvalue ${fmt(a.eigB[0])}).`
     : badSpectrum
       ? `⚠ The ${a.M}×${a.M} block happens to be positive semidefinite, but the full 1/(N−k) sequence is not a valid autocorrelation: its correlogram dips to ${fmt(a.minCorrU)}${a.worstUnbiasedRatio > 1 ? ` and |r̃[k]| reaches ${fmt(a.worstUnbiasedRatio, 2)}·r̃[0]` : ''}. Increase M toward N to expose a negative eigenvalue. The 1/N sequence is valid at every size.`
-      : `✓ Both estimates are valid autocorrelations for this record. The 1/N guarantee holds for every record; the 1/(N−k) one does not. Try “New realization” or the presets.`;
+      : `✓ No violation found for 1/(N−k) on this record: the ${a.M}×${a.M} block's computed eigenvalues and the correlogram at ${a.freqs.length} frequencies are nonnegative up to round-off. A finite frequency grid cannot prove nonnegativity between grid points. The 1/N sequence is valid by theorem, for every record; the 1/(N−k) one is not guaranteed. Try “New realization” or the presets.`;
   draw(inp, a, ens);
   renderStep();
 }
