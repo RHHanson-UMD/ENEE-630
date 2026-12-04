@@ -11,15 +11,15 @@
  *  No DOM access; deterministic given the arguments.
  */
 import {seededUniform} from './periodogram-engine.js';
-import {fftInPlace as fft} from './spectral-core.js'; // in-place radix-2 FFT, X[k] = Σ x[n]e^{−j2πkn/L}
+import {fftInPlace as fft, arAcf, arPsd, COURSE_AR2, COURSE_AR4} from './spectral-core.js'; // fft: in-place radix-2, X[k] = Σ x[n]e^{−j2πkn/L}
 
 export const LIMITS = Object.freeze({lengths: [64, 128, 256, 512], maxTrials: 400});
 export const TAPERS = Object.freeze(['rectangular', 'bartlett', 'hann', 'hamming', 'parzen']);
 export const TAPER_LABELS = Object.freeze({rectangular: 'rectangular', bartlett: 'Bartlett', hann: 'Hann', hamming: 'Hamming', parzen: 'Parzen'});
 export const PROCESSES = Object.freeze({
   white: Object.freeze({label: 'White noise', a: Object.freeze([]), sigma2: 1}),
-  ar2: Object.freeze({label: 'AR(2)', a: Object.freeze([0.75, -0.5]), sigma2: 1}),
-  ar4: Object.freeze({label: 'AR(4)', a: Object.freeze([2.7607, -3.8106, 2.6535, -0.9238]), sigma2: 1}),
+  ar2: Object.freeze({label: 'AR(2)', a: COURSE_AR2, sigma2: 1}),
+  ar4: Object.freeze({label: 'AR(4)', a: COURSE_AR4, sigma2: 1}),
 });
 
 function checkN(N) {
@@ -56,42 +56,18 @@ export function taper(name, N) {
   return h.map(v => v * s);
 }
 
-/** True power spectral density σ² / |1 - Σ a_k e^{-j2πfk}|². */
+/** True power spectral density σ² / |1 - Σ a_k e^{-j2πfk}|² (shared arPsd in spectral-core.js). */
 export function truePsd(processName, f) {
   const {a, sigma2} = getProcess(processName);
-  let re = 1, im = 0;
-  a.forEach((ak, i) => { const w = 2 * Math.PI * f * (i + 1); re -= ak * Math.cos(w); im += ak * Math.sin(w); });
-  return sigma2 / (re * re + im * im);
+  return arPsd(a, sigma2, f);
 }
 
-function solve(A, b) {
-  const n = b.length, M = A.map((row, i) => [...row, b[i]]);
-  for (let c = 0; c < n; c++) {
-    let p = c;
-    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
-    [M[c], M[p]] = [M[p], M[c]];
-    for (let r = 0; r < n; r++) if (r !== c) { const k = M[r][c] / M[c][c]; for (let j = c; j <= n; j++) M[r][j] -= k * M[c][j]; }
-  }
-  return M.map((row, i) => row[n] / row[i]);
-}
-
-/** Exact autocorrelation r(0..maxLag) from the Yule–Walker equations, then the AR recursion. */
+/** Exact autocorrelation r(0..maxLag) from the Yule–Walker equations, then the AR recursion
+ *  (shared arAcf in spectral-core.js). */
 export function trueAcf(processName, maxLag) {
-  const {a, sigma2} = getProcess(processName), p = a.length;
+  const {a, sigma2} = getProcess(processName);
   if (!Number.isInteger(maxLag) || maxLag < 0) throw new RangeError('maxLag must be a non-negative integer.');
-  const r = new Float64Array(maxLag + 1);
-  if (p === 0) { r[0] = sigma2; return r; }
-  // r(k) - Σ_i a_i r(|k-i|) = σ² δ_k for k = 0..p; unknowns r(0..p).
-  const A = Array.from({length: p + 1}, () => new Array(p + 1).fill(0)), b = new Array(p + 1).fill(0);
-  for (let k = 0; k <= p; k++) {
-    A[k][k] += 1;
-    for (let i = 1; i <= p; i++) A[k][Math.abs(k - i)] -= a[i - 1];
-  }
-  b[0] = sigma2;
-  const head = solve(A, b);
-  for (let k = 0; k <= Math.min(p, maxLag); k++) r[k] = head[k];
-  for (let k = p + 1; k <= maxLag; k++) { let s = 0; for (let i = 1; i <= p; i++) s += a[i - 1] * r[k - i]; r[k] = s; }
-  return r;
+  return arAcf(a, sigma2, maxLag);
 }
 
 /** Taper autocorrelation c_h(τ) = Σ_n h[n] h[n+τ], τ = 0..N-1. */
