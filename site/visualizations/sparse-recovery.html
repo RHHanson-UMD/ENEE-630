@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sparse Recovery: Shrink, Threshold and ℓ1 | ENEE 630 Learning Lab</title>
+<meta name="description" content="Original interactive lesson: least squares, ridge and soft thresholding; noise amplification; the geometry of the minimum-ℓ1 solution; spark, rank and coherence; and exact recovery by basis pursuit.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./sparse-recovery.css">
+<script src="../assets/course.js" defer></script><script type="module" src="./sparse-recovery.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lesson</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#sparsity">Sparsity topics</a><a href="#shrink">Shrink and threshold</a><a href="#geometry">Geometry</a><a href="#recovery">Recovery</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">&#9790;</button></div></div></header>
+<main class="lab-shell container" id="main">
+<p class="section-label">SPARSITY / ORIGINAL SYNTHETIC EXAMPLE</p>
+<h1>Sparse recovery: shrink, threshold, and why ℓ1 finds the sparse solution</h1>
+<p>Many signals have only a few nonzero coefficients in the right basis. This lesson follows that idea from a well-posed problem, where the question is how to estimate θ from noisy y = Xθ + w, to an underdetermined one, where X has fewer rows than columns and only sparsity can single out the right θ. Ridge shrinks every coefficient; the ℓ1 penalty sets small ones exactly to zero; and minimizing ‖θ‖₁ recovers a sparse θ exactly when X has small enough coherence.</p>
+
+<section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
+<div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
+<li>compute least-squares, ridge and ℓ1 estimates for an orthonormal design, and say why only ℓ1 gives exact zeros;</li>
+<li>explain how a small eigenvalue of XᵀX amplifies noise, and what ridge trades for taming it;</li>
+<li>describe the solution set of a fat system and why the minimum-ℓ1 solution tends to be sparse;</li>
+<li>compute the rank, spark and coherence of a small matrix, and apply the coherence condition for unique sparse recovery.</li></ul></div>
+<div><h3 class="ld-h3">Before you start</h3><ul>
+<li>Least squares and the normal equations (refresher: <a href="https://rhhanson-umd.github.io/math/least-squares/">least squares</a>).</li>
+<li>Convex functions and sets (refresher: <a href="https://rhhanson-umd.github.io/math/convexity/">convexity</a>).</li>
+<li>Rank, null space and linear independence of columns.</li></ul></div></div>
+<p class="lab-muted"><strong>Conventions.</strong> y = Xθ + w with X of size N × ℓ, real entries. ‖θ‖₀ counts nonzeros, ‖θ‖₁ = Σ|θⱼ|, ‖θ‖₂ is the Euclidean norm. The ℓ1 estimator minimizes ‖y − Xθ‖² + λ‖θ‖₁ <em>with no factor ½</em>, so its threshold is λ/2; ridge minimizes ‖y − Xθ‖² + λ‖θ‖². Columns xⱼ of X are normalized to unit length where stated.</p>
+</section>
+
+<section class="lab-panel" id="shrink" aria-labelledby="shrink-title"><h2 id="shrink-title">1. Shrink against threshold (orthonormal X)</h2>
+<p>When XᵀX = I, everything decouples. With z = Xᵀy, least squares gives θ̂ = z, ridge gives θ̂ = z/(1 + λ), and the ℓ1 estimator gives the soft threshold θ̂ⱼ = sign(zⱼ)·max(|zⱼ| − λ/2, 0). Ridge scales every coefficient by the same factor and never reaches zero; the soft threshold removes every coefficient inside the band ±λ/2 and moves the rest toward zero by λ/2.</p>
+<div class="lab-controls">
+<label for="sk">Nonzeros in θ₀ (of 16)<input id="sk" type="range" min="1" max="16" step="1" value="4"><output id="sk-value" for="sk">4</output></label>
+<label for="ssig">Noise σ<input id="ssig" type="range" min="0" max="1" step="0.05" value="0.35"><output id="ssig-value" for="ssig">0.35</output></label>
+<label for="slam">Penalty λ<input id="slam" type="range" min="0" max="4" step="0.05" value="1.2"><output id="slam-value" for="slam">1.2</output></label>
+<label for="sseed">Random seed<input id="sseed" type="number" min="0" max="4294967295" step="1" value="8" inputmode="numeric"></label>
+</div>
+<p id="serror" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>‖θ̂ − θ₀‖: LS, ridge, ℓ1</small><strong id="serr">—</strong></div>
+<div><small>Nonzeros: LS, ridge, ℓ1</small><strong id="snnz">—</strong></div>
+<div><small>Threshold λ/2</small><strong id="stau">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure class="sp-wide"><figcaption><strong>θ₀ and the three estimates</strong><span>Filled stems: θ₀. Rings: least squares z. Squares: ridge. Diamonds: ℓ1. The band marks ±λ/2.</span></figcaption><svg id="plot-est" viewBox="0 0 1040 300" role="img" aria-labelledby="plot-est-t"><title id="plot-est-t">True coefficients and the least-squares, ridge and l1 estimates</title></svg></figure>
+<figure class="sp-wide"><figcaption><strong>Scalar maps from z to θ̂</strong><span>Thin: least squares, slope 1. Dashed: ridge, slope 1/(1 + λ). Solid: soft threshold, with its dead zone.</span></figcaption><svg id="plot-maps" viewBox="0 0 1040 300" role="img" aria-labelledby="plot-maps-t"><title id="plot-maps-t">Input-output maps of least squares, ridge and soft thresholding</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" id="noise" aria-labelledby="noise-title"><h2 id="noise-title">2. Noise amplification and what ridge buys</h2>
+<p>For a general X, least squares is θ̂ = (XᵀX)⁻¹Xᵀy, so noise along an eigenvector of XᵀX with a small eigenvalue δ is multiplied by up to 1/δ. Ridge replaces (XᵀX)⁻¹ by (XᵀX + λI)⁻¹, whose largest gain is 1/(δ + λ), at the price of a bias toward zero.</p>
+<div class="lab-controls">
+<label for="nd">Small eigenvalue δ (log scale)<input id="nd" type="range" min="-3" max="0" step="0.05" value="-1.5"><output id="nd-value" for="nd">0.032</output></label>
+<label for="nlam">Ridge λ<input id="nlam" type="range" min="0" max="1" step="0.01" value="0.2"><output id="nlam-value" for="nlam">0.2</output></label>
+</div>
+<div class="lab-output">
+<div><small>Largest gain of (XᵀX)⁻¹ = 1/δ</small><strong id="ngain-ls">—</strong></div>
+<div><small>Largest gain of (XᵀX + λI)⁻¹ = 1/(δ + λ)</small><strong id="ngain-r">—</strong></div>
+<div><small>Ridge bias ‖E θ̂ − θ₀‖</small><strong id="nbias">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure class="sp-wide"><figcaption><strong>200 noisy estimates in the (θ₁, θ₂) plane</strong><span>Rings: least squares. Dots: ridge. Cross: θ₀. The same 200 noise draws feed both.</span></figcaption><svg id="plot-cloud" viewBox="0 0 1040 360" role="img" aria-labelledby="plot-cloud-t"><title id="plot-cloud-t">Least-squares and ridge estimates over noise draws</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" id="geometry" aria-labelledby="geo-title"><h2 id="geo-title">3. Solution sets and the ℓ1 diamond</h2>
+<p>When X has more columns than rows, Xθ = y has a whole affine set of solutions, θ₀ + null(X): least squares has many solutions when ℓ &gt; N, and the data alone cannot choose among them. ℓ1 picks a sparse one. Grow the ℓ1 diamond until it first touches the set: its corners lie on the axes, so it touches at a vertex, which is a sparse point.</p>
+<h3 class="ld-h3">Two unknowns, one equation</h3>
+<div class="lab-controls">
+<label for="ga">Direction of the row x (degrees)<input id="ga" type="range" min="0" max="71" step="1" value="48"><output id="ga-value" for="ga">62</output></label>
+<label for="gy">Right-hand side y<input id="gy" type="range" min="0.2" max="2" step="0.05" value="1.1"><output id="gy-value" for="gy">1.1</output></label>
+<label for="gr">Radius r of the ℓ1 diamond<input id="gr" type="range" min="0.05" max="2.5" step="0.01" value="0.6"><output id="gr-value" for="gr">0.6</output></label>
+</div>
+<div class="lab-actions"><button type="button" id="g-l1">Grow ℓ1 diamond to touch</button></div>
+<div class="lab-output">
+<div><small>Minimum-ℓ1 point θ̂₁</small><strong id="g-p1">—</strong></div>
+<div><small>Touching radius ‖θ̂₁‖₁</small><strong id="g-r">—</strong></div>
+</div>
+<div class="ld-plots"><figure class="sp-wide"><figcaption><strong>The solution line and the ℓ1 diamond of radius r</strong><span>Diamond marker: the minimum-ℓ1 point, on an axis.</span></figcaption><svg id="plot-2d" viewBox="0 0 1040 380" role="img" aria-labelledby="plot-2d-t"><title id="plot-2d-t">Solution line with the l1 diamond</title></svg></figure></div>
+<h3 class="ld-h3">Three unknowns, two equations</h3>
+<p>Now the solutions form a line in space. The view below rotates about the vertical axis. The minimum-ℓ1 point lies on an edge or vertex of the octahedron ‖θ‖₁ = ‖θ̂₁‖₁; with this X and a 1-sparse θ₀ it is θ₀ itself.</p>
+<div class="lab-controls"><label for="gv">View angle (degrees)<input id="gv" type="range" min="0" max="360" step="2" value="35"><output id="gv-value" for="gv">35</output></label></div>
+<div class="lab-output">
+<div><small>θ₀</small><strong id="g3-t0">—</strong></div>
+<div><small>θ̂₁ (minimum ℓ1, by linear programming)</small><strong id="g3-p1">—</strong></div>
+</div>
+<div class="ld-plots"><figure class="sp-wide"><figcaption><strong>Solution line and octahedron</strong><span>Octahedron: ‖θ‖₁ = ‖θ̂₁‖₁. Diamond: θ̂₁.</span></figcaption><svg id="plot-3d" viewBox="0 0 1040 400" role="img" aria-labelledby="plot-3d-t"><title id="plot-3d-t">Three-dimensional view of the solution line with the l1 ball</title></svg></figure></div>
+<p class="lab-muted">The ℓ0 problem, minimize ‖θ‖₀ subject to Xθ = y, needs a search over supports. Minimizing ‖θ‖₁ instead is a linear program: write θ = u − v with u, v ≥ 0 and minimize 1ᵀ(u + v) subject to [X, −X][u; v] = y. Every ℓ1 result on this page comes from that program.</p>
+</section>
+
+<section class="lab-panel" id="spark" aria-labelledby="spark-title"><h2 id="spark-title">4. Spark, rank and coherence</h2>
+<p>The <strong>spark</strong> of X is the smallest number of linearly dependent columns. If a solution θ has ‖θ‖₀ &lt; spark(X)/2, it is the unique sparsest solution, because two different solutions would differ by a null-space vector with fewer than spark(X) nonzeros. Spark needs a search over column sets; the <strong>coherence</strong> μ(X) = max over i ≠ j of |xᵢᵀxⱼ|/(‖xᵢ‖‖xⱼ‖) is easy to compute and gives spark(X) ≥ 1 + 1/μ. Hence ‖θ‖₀ &lt; ½(1 + 1/μ) guarantees uniqueness, and the lecture's main theorem states that basis pursuit then recovers θ exactly.</p>
+<div class="lab-controls">
+<label for="mx" class="sp-matrix">Matrix X: one row per line, up to 6 rows and 12 columns<textarea id="mx" rows="4" spellcheck="false">1 0 0 2 0.5
+0 1 0 -1 0.5
+0 0 1 0 1</textarea></label>
+</div>
+<div class="lab-actions"><span class="ld-preset-label">Presets:</span><button type="button" data-matrix="mixed">Mixed 3 × 5</button><button type="button" data-matrix="generic">Generic 3 × 5</button><button type="button" data-matrix="parallel">Two parallel columns</button></div>
+<p id="mxerror" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>Rank</small><strong id="mx-rank">—</strong></div>
+<div><small>Spark (brute force)</small><strong id="mx-spark">—</strong></div>
+<div><small>Coherence μ and its column pair</small><strong id="mx-mu">—</strong></div>
+<div><small>Bound 1 + 1/μ and threshold ½(1 + 1/μ)</small><strong id="mx-bound">—</strong></div>
+</div>
+<div class="ld-table-wrap"><table class="ld-table sp-matrix-table"><caption>X with the smallest dependent column set highlighted</caption><tbody id="mx-table"></tbody></table></div>
+<p id="mxstatus" class="ld-verdict" role="status" aria-live="polite"></p>
+</section>
+
+<section class="lab-panel" id="recovery" aria-labelledby="rec-title"><h2 id="rec-title">5. The recovery picture</h2>
+<p>Draw a matrix, then for each sparsity s draw seeded s-sparse vectors θ₀, set y = Xθ₀, and solve the basis-pursuit program. A trial succeeds when the solution equals θ₀ to 10⁻⁶. The dashed line marks the coherence guarantee ½(1 + 1/μ); recovery usually succeeds well beyond it, because the guarantee covers the worst case.</p>
+<div class="lab-controls">
+<label for="rtype">Matrix<select id="rtype"><option value="random" selected>Random Gaussian, unit-norm columns</option><option value="hadamard">Spikes and Hadamard [I, H/√N], N = 16</option></select></label>
+<label for="rn">Rows N (random matrix)<input id="rn" type="range" min="6" max="24" step="1" value="16"><output id="rn-value" for="rn">16</output></label>
+<label for="rl">Columns ℓ (random matrix)<input id="rl" type="range" min="8" max="48" step="1" value="32"><output id="rl-value" for="rl">32</output></label>
+<label for="rseed">Random seed<input id="rseed" type="number" min="0" max="4294967295" step="1" value="3" inputmode="numeric"></label>
+</div>
+<div class="lab-actions"><button type="button" id="rrun">Run 8 trials per sparsity</button></div>
+<p id="rerror" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>Coherence μ</small><strong id="r-mu">—</strong></div>
+<div><small>Guarantee: exact for s &lt;</small><strong id="r-lim">—</strong></div>
+<div><small>Largest s with every trial exact</small><strong id="r-best">—</strong></div>
+</div>
+<div class="ld-plots"><figure class="sp-wide"><figcaption><strong>Fraction of exact recoveries against s</strong><span>Dashed: the coherence guarantee.</span></figcaption><svg id="plot-rec" viewBox="0 0 1040 300" role="img" aria-labelledby="plot-rec-t"><title id="plot-rec-t">Recovery rate against sparsity</title></svg></figure></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
+<dl class="ld-mis">
+<dt>“Ridge also produces sparse estimates if λ is large.”</dt><dd>It shrinks every coefficient by 1/(1 + λ) but never to exactly zero. Only the ℓ1 penalty has a dead zone.</dd>
+<dt>“Any solution of Xθ = y is as good as another.”</dt><dd>Each one fits the data exactly, so the data alone cannot choose. Sparsity chooses: minimizing ‖θ‖₁ picks a sparse solution, and Section 5 shows when it is θ₀.</dd>
+<dt>“Spark is the same as rank + 1.”</dt><dd>Spark ≤ rank + 1 always, but it can be much smaller: two parallel columns give spark 2 whatever the rank.</dd>
+<dt>“If recovery fails beyond ½(1 + 1/μ), the theory is wrong.”</dt><dd>The coherence condition is sufficient, not necessary. Section 5 shows success far beyond it on typical matrices.</dd>
+<dt>“ℓ1 minimization needs special software.”</dt><dd>It is a linear program. This page solves it with a short simplex method in the browser.</dd>
+</dl>
+</section>
+
+<section class="lab-panel" id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Practice</h2>
+<p>Problem <span id="practice-id">#1</span>: X is orthonormal and z = Xᵀy = <span id="practice-z" class="sp-mono">—</span>, with λ = <span id="practice-lam">—</span>. Give the ridge estimate θ̂<sub><span id="practice-k">—</span></sub>, the ℓ1 estimate of the same coordinate, and the number of nonzeros in the ℓ1 estimate.</p>
+<form id="practice-form" class="ld-practice" novalidate>
+<label for="ans-ridge">Ridge coordinate<input id="ans-ridge" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-lasso">ℓ1 coordinate<input id="ans-lasso" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-nnz">Nonzeros in the ℓ1 estimate<input id="ans-nnz" inputmode="numeric" autocomplete="off"></label>
+</form>
+<div class="lab-actions"><button type="submit" form="practice-form">Check answers</button><button type="button" id="practice-show">Show solution</button><button type="button" id="practice-new">New problem</button></div>
+<p id="practice-feedback" class="ld-verdict" role="status" aria-live="polite"></p>
+<div id="practice-solution" class="ld-step" hidden></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+<p><strong>Course grounding:</strong></p>
+<ul>
+<li><strong>ENEE 630 Lecture 23 (November 30, 2026), notes pp. 1–2:</strong> the sparse model and its applications; <strong>pp. 2–3:</strong> least squares and ridge; <strong>pp. 3–4:</strong> the geometry of the penalties; <strong>pp. 4–5:</strong> the ℓ1 estimator and soft thresholding.</li>
+<li><strong>ENEE 630 Lecture 24 (December 2, 2026), notes pp. 1–2:</strong> the geometry of the solution set; <strong>pp. 2–3:</strong> ℓ0 and ℓ1 minimization, and ℓ1 as a linear program; <strong>p. 3:</strong> spark and rank; <strong>p. 4:</strong> coherence and the main theorem.</li>
+</ul>
+<p><strong>Open sources:</strong> <a href="https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/" rel="noopener noreferrer">MIT OCW 18.065, <em>Matrix Methods in Data Analysis, Signal Processing, and Machine Learning</em></a> (CC BY-NC-SA); <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">T. Hastie, R. Tibshirani and M. Wainwright, <em>Statistical Learning with Sparsity</em></a> (free to read); <a href="https://web.stanford.edu/~boyd/cvxbook/" rel="noopener noreferrer">S. Boyd and L. Vandenberghe, <em>Convex Optimization</em></a> (free to read). Further reading: <a href="https://doi.org/10.1073/pnas.0437847100" rel="noopener noreferrer">D. L. Donoho and M. Elad, “Optimally sparse representation in general (nonorthogonal) dictionaries via ℓ1 minimization,” PNAS, 2003</a> (open access); R. Tibshirani, “Regression shrinkage and selection via the lasso,” J. Royal Statistical Society B, 1996.</p>
+<p>The models, matrices, presets, experiments, the practice generator and all graphics are original. The spikes-and-Hadamard matrix is a standard construction from the literature above.</p>
+</section>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
