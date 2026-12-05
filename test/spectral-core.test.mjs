@@ -102,3 +102,125 @@ test('the shared FFT matches a direct DFT (independent accuracy check, X[k] = Σ
     }
   }
 });
+
+// ---- AR autocorrelation and PSD (#40 step 2). Originals frozen VERBATIM from main at 9034b66. ----
+import {arAcf, arPsd, COURSE_AR2, COURSE_AR4} from '../site/visualizations/spectral-core.js';
+
+function pfTrueAcf({a, sigma2}, maxLag) { // periodogram-frequency-engine.js trueAcf after proc(name)
+  const p = a.length;
+  if (!Number.isInteger(maxLag) || maxLag < 0) throw new RangeError('maxLag must be a nonnegative integer.');
+  const r = new Float64Array(maxLag + 1);
+  if (p === 0) { r[0] = sigma2; return r; }
+  const M = Array.from({length: p + 1}, () => new Float64Array(p + 2));
+  for (let k = 0; k <= p; k++) {
+    M[k][k] += 1;
+    for (let i = 1; i <= p; i++) M[k][Math.abs(k - i)] -= a[i - 1];
+    M[k][p + 1] = k === 0 ? sigma2 : 0;
+  }
+  for (let c = 0; c <= p; c++) {
+    let piv = c; for (let r2 = c + 1; r2 <= p; r2++) if (Math.abs(M[r2][c]) > Math.abs(M[piv][c])) piv = r2;
+    [M[c], M[piv]] = [M[piv], M[c]];
+    for (let r2 = 0; r2 <= p; r2++) if (r2 !== c) { const m = M[r2][c] / M[c][c]; for (let j = c; j <= p + 1; j++) M[r2][j] -= m * M[c][j]; }
+  }
+  const base = M.map((row, i) => row[p + 1] / row[i]);
+  for (let k = 0; k <= maxLag; k++) {
+    if (k <= p) r[k] = base[k];
+    else { let s = 0; for (let i = 1; i <= p; i++) s += a[i - 1] * r[k - i]; r[k] = s; }
+  }
+  return r;
+}
+function tpSolve(A, b) {
+  const n = b.length, M = A.map((row, i) => [...row, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    [M[c], M[p]] = [M[p], M[c]];
+    for (let r = 0; r < n; r++) if (r !== c) { const k = M[r][c] / M[c][c]; for (let j = c; j <= n; j++) M[r][j] -= k * M[c][j]; }
+  }
+  return M.map((row, i) => row[n] / row[i]);
+}
+function tpTrueAcf({a, sigma2}, maxLag) { // taper-engine.js trueAcf after getProcess(name)
+  const p = a.length;
+  if (!Number.isInteger(maxLag) || maxLag < 0) throw new RangeError('maxLag must be a non-negative integer.');
+  const r = new Float64Array(maxLag + 1);
+  if (p === 0) { r[0] = sigma2; return r; }
+  const A = Array.from({length: p + 1}, () => new Array(p + 1).fill(0)), b = new Array(p + 1).fill(0);
+  for (let k = 0; k <= p; k++) {
+    A[k][k] += 1;
+    for (let i = 1; i <= p; i++) A[k][Math.abs(k - i)] -= a[i - 1];
+  }
+  b[0] = sigma2;
+  const head = tpSolve(A, b);
+  for (let k = 0; k <= Math.min(p, maxLag); k++) r[k] = head[k];
+  for (let k = p + 1; k <= maxLag; k++) { let s = 0; for (let i = 1; i <= p; i++) s += a[i - 1] * r[k - i]; r[k] = s; }
+  return r;
+}
+function pfTruePsd({a, sigma2}, f) {
+  let re = 1, im = 0;
+  a.forEach((ak, i) => { re -= ak * Math.cos(2 * Math.PI * f * (i + 1)); im += ak * Math.sin(2 * Math.PI * f * (i + 1)); });
+  return sigma2 / (re * re + im * im);
+}
+function tpTruePsd({a, sigma2}, f) {
+  let re = 1, im = 0;
+  a.forEach((ak, i) => { const w = 2 * Math.PI * f * (i + 1); re -= ak * Math.cos(w); im += ak * Math.sin(w); });
+  return sigma2 / (re * re + im * im);
+}
+
+// Models: both engines' tables, plus stable random AR(1)–AR(6) built from poles inside the unit circle,
+// near-unit-root and pure-delay cases, and σ² other than 1.
+const arModels = [...Object.values(pf.PROCESSES), ...Object.values(tp.PROCESSES)].map(p => ({a: [...p.a], sigma2: p.sigma2}));
+for (let t = 0; t < 60; t++) {
+  const p = 1 + (t % 6), poles = [];
+  while (poles.length < p) {
+    const rad = 0.05 + 0.94 * u(), ang = Math.PI * u();
+    if (p - poles.length >= 2 && u() < 0.6) poles.push([rad * Math.cos(ang), rad * Math.sin(ang)], [rad * Math.cos(ang), -rad * Math.sin(ang)]);
+    else poles.push([(u() < 0.5 ? -1 : 1) * rad, 0]);
+  }
+  let c = [[1, 0]]; // ∏(1 − z_k z⁻¹), complex arithmetic; imaginary parts cancel for conjugate pairs
+  for (const [zr, zi] of poles) { const n = c.map(v => v.slice()).concat([[0, 0]]); for (let k = 0; k < c.length; k++) { n[k + 1][0] -= zr * c[k][0] - zi * c[k][1]; n[k + 1][1] -= zr * c[k][1] + zi * c[k][0]; } c = n; }
+  arModels.push({a: c.slice(1).map(v => -v[0]), sigma2: [1, 0.25, 3.7][t % 3]});
+}
+arModels.push({a: [0.999], sigma2: 1}, {a: [-0.999], sigma2: 2}, {a: [0, 0, 0.5], sigma2: 1}, {a: [0, -0.81], sigma2: 1});
+
+test('arAcf is bit-for-bit identical to both engine copies (every lag range, including maxLag < p)', () => {
+  for (const m of arModels) for (const L of [0, 1, 2, 3, 5, 17, 256, 600]) {
+    const s = arAcf(m.a, m.sigma2, L);
+    sameArr(s, pfTrueAcf(m, L), `pf a=${m.a} L=${L}`);
+    sameArr(s, tpTrueAcf(m, L), `taper a=${m.a} L=${L}`);
+  }
+});
+
+test('arPsd is bit-for-bit identical to both engine copies', () => {
+  const fs = [...Array.from({length: 2001}, (_, i) => -0.5 + i / 2000), 0, -0, 0.5, 0.123456789, 1e-9, 0.75, 3.2];
+  for (const m of arModels) for (const f of fs) {
+    const v = arPsd(m.a, m.sigma2, f);
+    assert.ok(Object.is(v, pfTruePsd(m, f)) && Object.is(v, tpTruePsd(m, f)), `a=${m.a} f=${f}`);
+  }
+});
+
+test('engine trueAcf / truePsd keep their names, validation, messages and outputs', () => {
+  for (const [E, ref, msg] of [[pf, pfTrueAcf, 'maxLag must be a nonnegative integer.'], [tp, tpTrueAcf, 'maxLag must be a non-negative integer.']]) {
+    for (const [name, p] of Object.entries(E.PROCESSES)) for (const L of [0, 3, 64, 512]) {
+      sameArr(E.trueAcf(name, L), ref(p, L), `${name} L=${L}`);
+      for (const f of [0, 0.1, 0.25, 0.5]) assert.ok(Object.is(E.truePsd(name, f), tpTruePsd(p, f)), `${name} f=${f}`);
+    }
+    for (const bad of [-1, 1.5, NaN, '3']) assert.throws(() => E.trueAcf('white', bad), {name: 'RangeError', message: msg});
+    assert.throws(() => E.trueAcf('ar9', 3), /Unknown process/); assert.throws(() => E.truePsd('ar9', 0.1), /Unknown process/);
+  }
+  assert.deepEqual([...pf.PROCESSES.ar2.a], [...COURSE_AR2]); assert.deepEqual([...tp.PROCESSES.ar4.a], [...COURSE_AR4]);
+  assert.equal(pf.PROCESSES.ar2.a, tp.PROCESSES.ar2.a, 'both engines now share one coefficient array');
+  assert.ok(Object.isFrozen(COURSE_AR2) && Object.isFrozen(COURSE_AR4));
+});
+
+test('arAcf is the autocorrelation of the model (independent checks)', () => {
+  // AR(1) closed form r[k] = σ² a^k / (1 − a²).
+  for (const a1 of [0.9, -0.5, 0.999]) { const r = arAcf([a1], 2, 6); for (let k = 0; k <= 6; k++) assert.ok(Math.abs(r[k] - 2 * a1 ** k / (1 - a1 * a1)) <= 1e-9 * r[0], `a=${a1} k=${k}`); }
+  // Inverse DTFT of arPsd (midpoint rule; the integrand is smooth and periodic, so convergence is spectral).
+  for (const m of arModels.filter(m => m.a.every(v => Math.abs(v) < 3)).slice(0, 30)) {
+    const r = arAcf(m.a, m.sigma2, 4), K = 4096;
+    for (let k = 0; k <= 4; k++) {
+      let s = 0; for (let i = 0; i < K; i++) { const f = -0.5 + (i + 0.5) / K; s += arPsd(m.a, m.sigma2, f) * Math.cos(2 * Math.PI * f * k); }
+      assert.ok(Math.abs(s / K - r[k]) <= 1e-6 * r[0], `a=${m.a.map(v => v.toFixed(3))} k=${k}: ${s / K} vs ${r[k]}`);
+    }
+  }
+});

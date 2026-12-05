@@ -3,7 +3,7 @@
 // Convention (course slides, nonparametric spectral estimation): P̂(f) = (1/N)|Σ h[n]x[n]e^{−j2πfn}|²,
 // frequency f in cycles/sample, real zero-mean stationary data. No DOM access in this module.
 import {seededUniform} from './periodogram-engine.js';
-import {fftReal as fft} from './spectral-core.js';
+import {fftReal as fft, arAcf, arPsd, COURSE_AR2, COURSE_AR4} from './spectral-core.js';
 
 export const LENGTHS = Object.freeze([16, 32, 64, 128, 256]);
 export const TAPERS = Object.freeze(['rectangular', 'hann', 'hamming']);
@@ -16,8 +16,8 @@ export const PROCESSES = Object.freeze({
   uniform: Object.freeze({label: 'Uniform white noise (not Gaussian)', a: Object.freeze([]), sigma2: 1, dist: 'uniform', kurtosis: -1.2}),
   laplace: Object.freeze({label: 'Laplace white noise (heavy tails)', a: Object.freeze([]), sigma2: 1, dist: 'laplace', kurtosis: 3}),
   ar1: Object.freeze({label: 'Gaussian AR(1), a₁ = 0.9 (supplemental)', a: Object.freeze([0.9]), sigma2: 1, dist: 'gauss', kurtosis: 0}),
-  ar2: Object.freeze({label: 'Gaussian AR(2) (course data set 2)', a: Object.freeze([0.75, -0.5]), sigma2: 1, dist: 'gauss', kurtosis: 0}),
-  ar4: Object.freeze({label: 'Gaussian AR(4) (course data set 3)', a: Object.freeze([2.7607, -3.8106, 2.6535, -0.9238]), sigma2: 1, dist: 'gauss', kurtosis: 0}),
+  ar2: Object.freeze({label: 'Gaussian AR(2) (course data set 2)', a: COURSE_AR2, sigma2: 1, dist: 'gauss', kurtosis: 0}),
+  ar4: Object.freeze({label: 'Gaussian AR(4) (course data set 3)', a: COURSE_AR4, sigma2: 1, dist: 'gauss', kurtosis: 0}),
 });
 
 function proc(name) {
@@ -31,38 +31,18 @@ function checkN(N) {
 
 // ------------------------------------------------------------------ spectra and autocorrelation
 
-/** True PSD P(f) = σ²/|1 − Σ a_k e^{−j2πfk}|². */
+/** True PSD P(f) = σ²/|1 − Σ a_k e^{−j2πfk}|² (shared arPsd in spectral-core.js). */
 export function truePsd(name, f) {
   const {a, sigma2} = proc(name);
-  let re = 1, im = 0;
-  a.forEach((ak, i) => { re -= ak * Math.cos(2 * Math.PI * f * (i + 1)); im += ak * Math.sin(2 * Math.PI * f * (i + 1)); });
-  return sigma2 / (re * re + im * im);
+  return arPsd(a, sigma2, f);
 }
 
-/** r[0..maxLag] by solving the Yule–Walker equations for r[0..p] and then the recursion r[k] = Σ a_i r[k − i]. */
+/** r[0..maxLag] by solving the Yule–Walker equations for r[0..p] and then the recursion r[k] = Σ a_i r[k − i]
+ *  (shared arAcf in spectral-core.js). */
 export function trueAcf(name, maxLag) {
-  const {a, sigma2} = proc(name), p = a.length;
+  const {a, sigma2} = proc(name);
   if (!Number.isInteger(maxLag) || maxLag < 0) throw new RangeError('maxLag must be a nonnegative integer.');
-  const r = new Float64Array(maxLag + 1);
-  if (p === 0) { r[0] = sigma2; return r; }
-  // Unknowns r0..rp. Row k: r_k − Σ_i a_i r_|k−i| = (k === 0 ? σ² : 0).
-  const M = Array.from({length: p + 1}, () => new Float64Array(p + 2));
-  for (let k = 0; k <= p; k++) {
-    M[k][k] += 1;
-    for (let i = 1; i <= p; i++) M[k][Math.abs(k - i)] -= a[i - 1];
-    M[k][p + 1] = k === 0 ? sigma2 : 0;
-  }
-  for (let c = 0; c <= p; c++) { // Gaussian elimination with partial pivoting
-    let piv = c; for (let r2 = c + 1; r2 <= p; r2++) if (Math.abs(M[r2][c]) > Math.abs(M[piv][c])) piv = r2;
-    [M[c], M[piv]] = [M[piv], M[c]];
-    for (let r2 = 0; r2 <= p; r2++) if (r2 !== c) { const m = M[r2][c] / M[c][c]; for (let j = c; j <= p + 1; j++) M[r2][j] -= m * M[c][j]; }
-  }
-  const base = M.map((row, i) => row[p + 1] / row[i]);
-  for (let k = 0; k <= maxLag; k++) {
-    if (k <= p) r[k] = base[k];
-    else { let s = 0; for (let i = 1; i <= p; i++) s += a[i - 1] * r[k - i]; r[k] = s; }
-  }
-  return r;
+  return arAcf(a, sigma2, maxLag);
 }
 
 // ------------------------------------------------------------------ tapers and normalization

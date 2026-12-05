@@ -2,9 +2,47 @@
 // Pure and deterministic; no DOM access.
 //
 // Convention: X[k] = Σ_{n=0}^{L−1} x[n] e^{−j2πkn/L} (negative exponent, no 1/L scaling, k and n from 0),
-// the forward DFT used by every periodogram in these lessons. This first step moves only the FFT; the
-// AR autocorrelation and taper definitions are consolidated separately after their conventions are
-// compared (see #40).
+// the forward DFT used by every periodogram in these lessons.
+// AR model: x[n] = Σ_{k=1}^{p} a_k x[n−k] + w[n], w white with variance σ², real-valued; frequency f in
+// cycles/sample. The taper definitions are consolidated separately after their domains are reconciled
+// (see #40).
+
+/** AR coefficient vectors of the course data sets, shared so the lessons cannot drift apart. */
+export const COURSE_AR2 = Object.freeze([0.75, -0.5]);
+export const COURSE_AR4 = Object.freeze([2.7607, -3.8106, 2.6535, -0.9238]);
+
+/** AR power spectral density P(f) = σ² / |1 − Σ_k a_k e^{−j2πfk}|². No validation (engines check names). */
+export function arPsd(a, sigma2, f) {
+  let re = 1, im = 0;
+  a.forEach((ak, i) => { const w = 2 * Math.PI * f * (i + 1); re -= ak * Math.cos(w); im += ak * Math.sin(w); });
+  return sigma2 / (re * re + im * im);
+}
+
+/** Exact AR autocorrelation r[0..maxLag] as a Float64Array: the Yule–Walker equations
+ *  r[k] − Σ_i a_i r[|k−i|] = σ² δ_k, k = 0..p, solved for r[0..p] by Gauss–Jordan elimination with
+ *  partial pivoting, then the recursion r[k] = Σ_i a_i r[k−i] for k > p. maxLag must be a nonnegative
+ *  integer; the engines validate it with their own messages. Operation order matches the two engine
+ *  copies it replaces, so results are bit-for-bit identical (test/spectral-core.test.mjs). */
+export function arAcf(a, sigma2, maxLag) {
+  const p = a.length, r = new Float64Array(maxLag + 1);
+  if (p === 0) { r[0] = sigma2; return r; }
+  const M = Array.from({length: p + 1}, () => new Array(p + 2).fill(0));
+  for (let k = 0; k <= p; k++) {
+    M[k][k] += 1;
+    for (let i = 1; i <= p; i++) M[k][Math.abs(k - i)] -= a[i - 1];
+  }
+  M[0][p + 1] = sigma2;
+  for (let c = 0; c <= p; c++) {
+    let piv = c;
+    for (let r2 = c + 1; r2 <= p; r2++) if (Math.abs(M[r2][c]) > Math.abs(M[piv][c])) piv = r2;
+    [M[c], M[piv]] = [M[piv], M[c]];
+    for (let r2 = 0; r2 <= p; r2++) if (r2 !== c) { const m = M[r2][c] / M[c][c]; for (let j = c; j <= p + 1; j++) M[r2][j] -= m * M[c][j]; }
+  }
+  const head = M.map((row, i) => row[p + 1] / row[i]);
+  for (let k = 0; k <= Math.min(p, maxLag); k++) r[k] = head[k];
+  for (let k = p + 1; k <= maxLag; k++) { let s = 0; for (let i = 1; i <= p; i++) s += a[i - 1] * r[k - i]; r[k] = s; }
+  return r;
+}
 
 /** In-place iterative radix-2 decimation-in-time FFT of the complex sequence re + j·im.
  *  L = re.length must be a power of two (callers guarantee it; no check here, as in the original
