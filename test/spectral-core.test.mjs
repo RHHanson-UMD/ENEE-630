@@ -224,3 +224,99 @@ test('arAcf is the autocorrelation of the model (independent checks)', () => {
     }
   }
 });
+
+// ---- Shared taper shapes and energy scaling (issue #40, step 3). Frozen originals from main at d90dec0. ----
+import {taperValue, scaleToEnergy} from '../site/visualizations/spectral-core.js';
+
+function pfRawTaperFrozen(kind, N) { // periodogram-frequency-engine.js (private rawTaper)
+  return Float64Array.from({length: N}, (_, n) => {
+    if (kind === 'rectangular') return 1;
+    const c = Math.cos(2 * Math.PI * n / (N - 1));
+    if (kind === 'hann') return 0.5 - 0.5 * c;
+    if (kind === 'hamming') return 0.54 - 0.46 * c;
+    throw new RangeError(`Unknown taper "${kind}".`);
+  });
+}
+function pfTaperFrozen(kind, N, normalization = 'energy') { // periodogram-frequency-engine.js, after its N and normalization checks
+  const w = pfRawTaperFrozen(kind, N);
+  const s1 = w.reduce((s, v) => s + v, 0), s2 = w.reduce((s, v) => s + v * v, 0);
+  const k = normalization === 'energy' ? Math.sqrt(N / s2) : N / s1;
+  return w.map(v => v * k);
+}
+function pfConstantsFrozen(kind, N) {
+  const w = pfRawTaperFrozen(kind, N);
+  const s1 = w.reduce((s, v) => s + v, 0), s2 = w.reduce((s, v) => s + v * v, 0), s4 = w.reduce((s, v) => s + v ** 4, 0);
+  return {coherentGain: s1 / N, energy: s2 / N, enbwBins: N * s2 / (s1 * s1), fourthMoment: s4 / (s2 * s2)};
+}
+function tpRawTaperFrozen(name, N) { // taper-engine.js, after its checkN
+  const h = new Float64Array(N), L = N - 1;
+  for (let n = 0; n < N; n++) {
+    const u = Math.abs(2 * n / L - 1);
+    switch (name) {
+      case 'rectangular': h[n] = 1; break;
+      case 'bartlett': h[n] = 1 - u; break;
+      case 'hann': h[n] = 0.5 - 0.5 * Math.cos(2 * Math.PI * n / L); break;
+      case 'hamming': h[n] = 0.54 - 0.46 * Math.cos(2 * Math.PI * n / L); break;
+      case 'parzen': h[n] = u <= 0.5 ? 1 - 6 * u * u + 6 * u ** 3 : 2 * (1 - u) ** 3; break;
+      default: throw new RangeError(`Unknown taper "${name}".`);
+    }
+  }
+  return h;
+}
+function tpTaperFrozen(name, N) {
+  const h = tpRawTaperFrozen(name, N);
+  const s = Math.sqrt(N / h.reduce((a, v) => a + v * v, 0));
+  return h.map(v => v * s);
+}
+const sameArray = (a, b) => a.constructor === b.constructor && a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
+const sameObject = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => Object.is(a[k], b[k]));
+const sameThrow = (f, g, label) => {
+  let e1 = null, e2 = null, v1, v2;
+  try { v1 = f(); } catch (e) { e1 = e; }
+  try { v2 = g(); } catch (e) { e2 = e; }
+  if (e1 || e2) { assert.ok(e1 && e2 && e1.constructor === e2.constructor && e1.message === e2.message, `${label}: ${e1?.message} vs ${e2?.message}`); return null; }
+  return [v1, v2];
+};
+
+test('taper-engine rawTaper and taper are bit-for-bit identical to the originals (every taper, N = 2..1200 and up to 4096)', () => {
+  const Ns = []; for (let N = 2; N <= 1200; N++) Ns.push(N); Ns.push(2047, 2048, 4095, 4096);
+  let values = 0;
+  for (const k of tp.TAPERS) for (const N of Ns) {
+    assert.ok(sameArray(tp.rawTaper(k, N), tpRawTaperFrozen(k, N)), `rawTaper ${k} ${N}`);
+    assert.ok(sameArray(tp.taper(k, N), tpTaperFrozen(k, N)), `taper ${k} ${N}`);
+    values += 2 * N;
+  }
+  assert.ok(values > 7e6, 'sweep size');
+  for (const k of ['bogus', 'Hann', '']) assert.throws(() => tp.taper(k, 16), {name: 'RangeError', message: `Unknown taper "${k}".`});
+  for (const N of [0, 1, 4097, 2.5, -3, NaN]) assert.throws(() => tp.taper('hann', N), {name: 'RangeError', message: 'Record length N must be an integer from 2 to 4096.'});
+});
+
+test('periodogram-frequency taper and taperConstants are bit-for-bit identical to the originals, including errors', () => {
+  for (const k of [...pf.TAPERS, 'bartlett', 'parzen', 'bogus']) {
+    for (const N of pf.LENGTHS) for (const norm of pf.NORMALIZATIONS) {
+      const r = sameThrow(() => pf.taper(k, N, norm), () => pfTaperFrozen(k, N, norm), `taper ${k} ${N} ${norm}`);
+      if (r) assert.ok(sameArray(r[0], r[1]), `taper ${k} ${N} ${norm}`);
+    }
+    // taperConstants does not validate N; N = 0 must still return (NaN constants) without throwing.
+    for (const N of [...pf.LENGTHS, 0, 1, 2, 3, 17, 100, 4096]) {
+      const r = sameThrow(() => pf.taperConstants(k, N), () => pfConstantsFrozen(k, N), `constants ${k} ${N}`);
+      if (r) assert.ok(sameObject(r[0], r[1]), `constants ${k} ${N}`);
+    }
+  }
+  assert.throws(() => pf.taper('bartlett', 64), {name: 'RangeError', message: 'Unknown taper "bartlett".'}, 'this lesson still offers only its three tapers');
+  assert.doesNotThrow(() => pf.taperConstants('bogus', 0));
+});
+
+test('shared taper shapes are the textbook windows (independent small-N values)', () => {
+  const near = (a, b) => Math.abs(a - b) < 1e-15;
+  const shape = (k, N) => Array.from({length: N}, (_, n) => taperValue(k, n, N));
+  assert.deepEqual(shape('rectangular', 4), [1, 1, 1, 1]);
+  assert.deepEqual(shape('bartlett', 5), [0, 0.5, 1, 0.5, 0]);
+  [[0, 0.75, 0.75, 0]].forEach(ex => shape('hann', 4).forEach((v, i) => assert.ok(near(v, ex[i]), `hann ${i}`)));       // sin²(πn/3)
+  [[0.08, 0.77, 0.77, 0.08]].forEach(ex => shape('hamming', 4).forEach((v, i) => assert.ok(near(v, ex[i]), `hamming ${i}`)));
+  const pz = shape('parzen', 5); // u = 1, 0.5, 0, 0.5, 1
+  [0, 0.25, 1, 0.25, 0].forEach((v, i) => assert.ok(near(pz[i], v), `parzen ${i}`));
+  for (const k of tp.TAPERS) { const h = shape(k, 33); assert.ok(h.every((v, i) => near(v, h[32 - i])), `${k} symmetric`); assert.ok(near(h[16], 1), `${k} peak 1`); }
+  const e = scaleToEnergy(Float64Array.from([1, 2, 2]));
+  assert.ok(e instanceof Float64Array && near(e.reduce((s, v) => s + v * v, 0), 3), 'Σh² = N');
+});
