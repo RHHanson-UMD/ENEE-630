@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parametric (AR) Spectral Estimation: Fits and Model Order | ENEE 630 Learning Lab</title>
+<meta name="description" content="Original interactive lesson: fit an autoregressive model to one record by Yule–Walker or forward least squares, compare the AR spectrum with the truth and the periodogram, and choose the order with FPE, AIC and MDL.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./ar-spectral-estimation.css">
+<script src="../assets/course.js" defer></script><script type="module" src="./ar-spectral-estimation.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to experiment</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#spectral">Spectral topics</a><a href="#experiment">Experiment</a><a href="#order">Model order</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div></div></header>
+<main class="lab-shell container" id="main">
+<p class="section-label">PARAMETRIC SPECTRAL ESTIMATION / ORIGINAL SYNTHETIC EXAMPLE</p>
+<h1>AR spectral estimation: fit a model, read off its spectrum</h1>
+<p>A nonparametric estimate such as the periodogram works with every frequency separately. A parametric estimate instead fits a few numbers, the coefficients â<sub>1</sub>, …, â<sub>p</sub> and the innovation variance σ̂² of an autoregressive model, and reports that model's spectrum σ̂²/|1 − Σ â<sub>k</sub>e<sup>−j2πfk</sup>|². This lesson fits one record in two ways, compares the result with the true spectrum and the periodogram, and chooses the order p with three criteria.</p>
+<p class="lab-muted">Builds on the <a href="./levinson-durbin.html">Levinson–Durbin recursion</a>, the <a href="./acf-estimation.html">autocorrelation estimation</a> lesson (the biased 1/N estimate) and the <a href="./periodogram.html">periodogram</a> lessons.</p>
+
+<section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
+<div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
+<li>write the AR(p) spectrum from the coefficients and the innovation variance, in either sign convention;</li>
+<li>fit an AR model by the Yule–Walker equations with the biased ACF, and by forward least squares;</li>
+<li>explain why the Yule–Walker fit is always stable and when it is nevertheless inaccurate;</li>
+<li>use FPE, AIC and MDL to choose an order, and say what each penalizes.</li></ul></div>
+<div><h3 class="ld-h3">Before you start</h3><ul>
+<li>Autoregressive processes and the Yule–Walker equations R<sub>p</sub>a = r<sub>p</sub>.</li>
+<li>The biased autocorrelation estimate and why it is positive semidefinite.</li>
+<li>The Levinson–Durbin recursion and reflection coefficients.</li>
+<li>Least squares and the normal equations.</li></ul></div></div>
+</section>
+
+<section class="lab-panel" id="experiment" aria-labelledby="exp-title"><h2 id="exp-title">Experiment</h2>
+<div class="lab-controls">
+<label for="process">Process<select id="process"><option value="white">White noise (course data set 1)</option><option value="ar2">AR(2), course data set 2</option><option value="ar4">AR(4), course data set 3</option><option value="ma1">MA(1), not an AR process</option></select><small>Gaussian innovations, σ² = 1</small></label>
+<label for="length">Record length N<select id="length"><option value="64">64</option><option value="128">128</option><option value="256">256</option><option value="512">512</option><option value="1024">1024</option></select><small>One seeded realization</small></label>
+<label for="order-p">AR order p<input id="order-p" type="range" min="1" max="12" step="1" value="2"><output id="order-p-value" for="order-p">2</output></label>
+<label for="method">Show<select id="method"><option value="both">Both fits</option><option value="yw">Yule–Walker only</option><option value="ls">Forward least squares only</option></select></label>
+<label for="seed">Seed<input id="seed" type="number" min="0" max="4294967295" step="1" value="7" inputmode="numeric"><small>Same seed, same record</small></label>
+</div>
+<div class="lab-actions"><button type="button" id="reset">Reset</button><button type="button" id="resample">New record</button>
+<span class="ld-preset-label">Presets:</span><button type="button" data-preset="ar2">AR(2), right order</button><button type="button" data-preset="ar4">AR(4): Yule–Walker vs least squares</button><button type="button" data-preset="under">AR(4) fitted with p = 2</button><button type="button" data-preset="short">Short record, high order</button><button type="button" data-preset="ma1">MA(1): no finite AR order</button><button type="button" data-preset="white">White noise</button></div>
+<p id="error" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>σ̂², Yule–Walker / least squares</small><strong id="out-sigma">—</strong></div>
+<div><small>Mean |error| in dB, Yule–Walker / least squares</small><strong id="out-err">—</strong></div>
+<div><small>Largest |pole|, Yule–Walker / least squares</small><strong id="out-pole">—</strong></div>
+<div><small>Condition number of R̂<sub>p</sub></small><strong id="out-kappa">—</strong></div>
+</div>
+<p id="verdict" class="ld-verdict" role="status" aria-live="polite"></p>
+<div class="ld-plots">
+<figure class="ae-wide"><figcaption><strong>Spectra in dB</strong><span>Solid: true P(f). Dashed: Yule–Walker AR estimate. Dotted: forward least-squares AR estimate. Thin grey: periodogram of the same record.</span></figcaption><svg id="plot-psd" viewBox="0 0 1040 300" role="img" aria-labelledby="plot-psd-t plot-psd-d"><title id="plot-psd-t">True, AR and periodogram spectra</title><desc id="plot-psd-d">Updated after each change.</desc></svg></figure>
+<figure><figcaption><strong>Poles of the fitted models</strong><span>Unit circle in the z-plane. ×: true poles (AR processes only). ○: Yule–Walker. +: least squares. A pole outside the circle is an unstable model.</span></figcaption><svg id="plot-poles" viewBox="0 0 520 280" role="img" aria-labelledby="plot-poles-t plot-poles-d"><title id="plot-poles-t">Pole locations</title><desc id="plot-poles-d">Updated after each change.</desc></svg></figure>
+<figure><figcaption><strong>Coefficients</strong><span>True a<sub>k</sub> (this page's sign), Yule–Walker â<sub>k</sub> and least-squares â<sub>k</sub>. Beyond the true order the true coefficient is 0.</span></figcaption><div class="ld-table-wrap"><table class="ld-table"><thead><tr><th scope="col">k</th><th scope="col">true a<sub>k</sub></th><th scope="col">Yule–Walker</th><th scope="col">least squares</th></tr></thead><tbody id="coef-body"></tbody></table></div></figure>
+</div>
+<p class="lab-muted">The true spectra and autocorrelations are closed forms. Every other number is a floating-point evaluation from one simulated record: the fits, the periodogram (zero-padded FFT), the error, which is a mean of |10 log₁₀(P̂/P)| over 513 frequencies in [0, ½], and the poles, which are Durand–Kerner roots. Records start after a 4000-sample burn-in. That scales the start-up transient by less than 10⁻¹⁷.</p>
+</section>
+
+<section class="lab-panel" id="order" aria-labelledby="order-title"><h2 id="order-title">Choosing the order</h2>
+<p>Each criterion adds a penalty to the least-squares innovation variance σ̂²(p) = ‖residual‖²/(N − p). The penalty grows with p because extra coefficients always lower σ̂² on the data they were fitted to.</p>
+<p class="lab-formula">FPE(p) = N/(N − 2p) · σ̂²(p)     AIC(p) ≈ N ln σ̂²(p) + 2p     MDL(p) ≈ N ln σ̂²(p) + p ln N</p>
+<div class="lab-output">
+<div><small>FPE picks</small><strong id="pick-fpe">—</strong></div>
+<div><small>AIC picks</small><strong id="pick-aic">—</strong></div>
+<div><small>MDL picks</small><strong id="pick-mdl">—</strong></div>
+<div><small>True order</small><strong id="pick-true">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>Criteria for this record</strong><span>Each curve is shifted so that its minimum is 0. FPE is shown as N ln(FPE/min FPE) to put it on the AIC and MDL scale. Dots mark each minimum.</span></figcaption><svg id="plot-crit" viewBox="0 0 520 280" role="img" aria-labelledby="plot-crit-t plot-crit-d"><title id="plot-crit-t">Order-selection criteria</title><desc id="plot-crit-d">Updated after each change.</desc></svg></figure>
+<figure><figcaption><strong>Simulation: chosen order over many records</strong><span>Seeded independent records with the same process and N; bars count how often each criterion chose each p. A simulation result, not a probability.</span></figcaption><svg id="plot-sel" viewBox="0 0 520 280" role="img" aria-labelledby="plot-sel-t plot-sel-d"><title id="plot-sel-t">Histogram of selected orders</title><desc id="plot-sel-d">Run the simulation to fill this plot.</desc></svg></figure>
+</div>
+<div class="lab-actions"><label class="ae-inline" for="trials">Records<select id="trials"><option value="50">50</option><option value="100" selected>100</option><option value="200">200</option></select></label><button type="button" id="run-sim">Run simulation</button></div>
+<p id="sim-status" class="lab-muted" role="status" aria-live="polite"></p>
+</section>
+
+<section class="lab-panel" aria-labelledby="conv-title"><h2 id="conv-title">Sign convention</h2>
+<p>This page writes x[n] = a<sub>1</sub>x[n−1] + … + a<sub>p</sub>x[n−p] + w[n], so P(f) = σ²/|1 − Σ a<sub>k</sub>e<sup>−j2πfk</sup>|², as in the course data sets and the Levinson–Durbin lesson. The slides' frames 2–3 and 8 write x[n] = −a<sub>p,1</sub>x[n−1] − … + w[n], so a<sub>p,k</sub> = −a<sub>k</sub> and the denominator becomes |1 + Σ a<sub>p,k</sub>e<sup>−j2πfk</sup>|². The spectrum, σ², the poles and every criterion are the same in both conventions.</p>
+</section>
+
+<section class="lab-panel" aria-labelledby="worked-title"><h2 id="worked-title">Worked examples</h2>
+<details open><summary>Example 1: the AR(1) spectrum in closed form</summary><p class="lab-formula">x[n] = 0.5x[n−1] + w[n], σ² = 1:  P(f) = 1/|1 − 0.5e<sup>−j2πf</sup>|² = 1/(1.25 − cos 2πf) = 4/(5 − 4 cos 2πf),  P(0) = 4,  P(½) = 4/9</p><p>A positive coefficient makes neighbouring samples alike, so the power sits at low frequency. The ratio P(0)/P(½) = 9 is the model's whole dynamic range.</p></details>
+<details open><summary>Example 2: Yule–Walker by hand at order 2</summary><p class="lab-formula">r̂ = [10, 2, −7]:  a₁ = r₁(r₀ − r₂)/(r₀² − r₁²) = 2·17/96 ≈ 0.3542,  a₂ = (r₀r₂ − r₁²)/(r₀² − r₁²) = −74/96 ≈ −0.7708,  σ̂² = r₀ − a₁r₁ − a₂r₂ ≈ 3.8958</p><p>The same numbers come out of the Levinson–Durbin recursion: Γ₁ = −0.2, P₁ = 9.6, then Γ₂ = 0.7708 and P₂ = (1 − Γ₂²)P₁. The Practice section generates more problems like this one.</p></details>
+<details open><summary>Example 3: a peaky AR(4) where Yule–Walker struggles</summary><p class="lab-formula">Course data set 3, N = 1024, p = 4, seed 7:  mean |error| ≈ 11.32 dB (Yule–Walker) vs ≈ 0.28 dB (least squares);  κ(R̂₄) ≈ 1363</p><p>Both fits use the right order, and both are stable, but the Yule–Walker spectrum misses the two sharp peaks. Its poles have radius 0.98, so the spectrum spans about 65 dB and R₄ is badly conditioned: its eigenvalues lie between min P and max P. The 1/N estimate shrinks r[k] by the factor 1 − k/N, under 0.4% here, and it has random error. Ill-conditioning turns those small changes into a large change in â. Forward least squares solves a different set of equations and lands much closer for this record. Yule–Walker keeps one guarantee that least squares lacks: its model is always stable.</p><button type="button" class="ld-load" data-load="ar4">Load into the experiment</button></details>
+</section>
+
+<section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
+<dl class="ld-mis">
+<dt>“A higher order always gives a better spectrum.”</dt><dd>It always lowers σ̂² on the fitted record, but each extra coefficient adds estimation noise. Spurious peaks appear in the spectrum. Try the short-record preset: at N = 64 and p = 12, the fit shows ripples that the process does not have. The criteria penalize exactly this.</dd>
+<dt>“Yule–Walker and least squares are the same estimate.”</dt><dd>They solve different equations from the same data and agree only approximately. For a true AR(p) process both are consistent, with the same large-N error covariance σ²R<sub>p</sub>⁻¹/N, but at finite N they can differ a lot: see Example 3.</dd>
+<dt>“A fitted AR model is always stable.”</dt><dd>The Yule–Walker fit from the biased ACF is: R̂ is positive definite, so every |Γ<sub>m</sub>| &lt; 1. Least squares carries no such guarantee, although a stationary record usually gives a stable fit.</dd>
+<dt>“The criteria recover the true order.”</dt><dd>Often, not always (supplemental). The simulation shows how often each picks each p. AIC and FPE overestimate the order with a probability that does not vanish as N grows. MDL's p ln N penalty does not have that defect. For a process that is not AR, such as MA(1), there is no true order to recover.</dd>
+<dt>“If the spectrum is not AR, an AR fit is wrong.”</dt><dd>Any continuous spectrum can be approximated by an AR spectrum of high enough order (frame 4). The MA(1) preset shows the cost: the order the criteria choose grows with N.</dd>
+</dl>
+</section>
+
+<section class="lab-panel" id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Practice</h2>
+<p>Problem <span id="practice-id">#1</span>: the biased ACF of a record is r̂ = <span id="practice-r">—</span>. Fit an AR(2) model by the Yule–Walker equations, in this page's sign convention. Answers within 0.5% are accepted, and fractions such as 17/48 are fine.</p>
+<form id="practice-form" class="ld-practice" novalidate>
+<label for="ans-a1">â₁<input id="ans-a1" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-a2">â₂<input id="ans-a2" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-s2">σ̂²<input id="ans-s2" inputmode="decimal" autocomplete="off"></label>
+</form>
+<div class="lab-actions"><button type="submit" form="practice-form">Check answers</button><button type="button" id="practice-show">Show solution</button><button type="button" id="practice-new">New problem</button></div>
+<p id="practice-feedback" class="ld-verdict" role="status" aria-live="polite"></p>
+<div id="practice-solution" class="ld-step" hidden></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+<p><strong>Course grounding:</strong> ENEE 630 parametric spectral-estimation slides, reviewed on December 4, 2026. The frames used are:</p>
+<ul>
+<li>frames 2–4: the AR(p) model, its spectrum, the AR(1) example and the approximation property;</li>
+<li>frame 7: the biased ACF, the Yule–Walker fit and the Levinson–Durbin alternative;</li>
+<li>frame 8: forward least squares and its σ̂²;</li>
+<li>frame 10: the three course data sets;</li>
+<li>frame 12: AR estimates as the order grows;</li>
+<li>frames 13–14: FPE, AIC and MDL.</li>
+</ul>
+<p>Frame 9 (the exact maximum-likelihood fit) is outside this page. The recorded-data examples on frames 15–21 are not used. The records, the MA(1) mismatch case, the condition-number analysis, the simulations, the worked examples, the practice generator and all graphics are original. No classroom figure, recitation or homework material is reproduced.</p>
+<p><strong>Conventions:</strong> real data. f is in cycles/sample on [0, ½]. r̂[k] = (1/N)Σ x[n+k]x[n]. The periodogram is |Σ x[n]e<sup>−j2πfn</sup>|²/N. For the sign of a<sub>k</sub>, see the Sign convention section.</p>
+</section>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
