@@ -229,8 +229,8 @@ export function ensemble(processName, taperName, N, trials, seed, extra = []) {
   return {freqs, mean, variance, first, h, extra: extra.map((f, j) => ({f, ...stats(xs[j], xs2[j])}))};
 }
 
-/** Average of Var/E² over interior frequencies (≈ 1 for any taper for a Gaussian process; the case
- *  wording on slide 22 appears reversed relative to this, see the discrepancy register). */
+/** Average of Var/E² over interior frequencies (≈ 1 for any taper for a Gaussian process;
+ *  at f = 0 and ½ the ratio is 2 for real data). */
 export function normalizedVariance(processName, ens, margin = 0.05) {
   const E = expectedTapered(processName, ens.h, ens.freqs);
   let s = 0, n = 0;

@@ -39,7 +39,8 @@ test('the page separates exact from asymptotic results and states the assumption
   assert.match(html, /Energy: Σh² = N/);
   assert.match(html, /Coherent gain: Σh = N/);
   for (const effect of ['Leakage', 'Main-lobe broadening', 'Bias near peaks', 'Variance', 'Resolution']) assert.match(html, new RegExp(`<h3>${effect}</h3>`));
-  assert.match(html, /has <strong>not<\/strong> been confirmed with the course staff/);
+  assert.match(html, /2P²\(f\) at f = 0, ½/);
+  assert.doesNotMatch(html, /course staff|flagged|not corrected/i);
 });
 
 test('scope and publication boundaries', () => {

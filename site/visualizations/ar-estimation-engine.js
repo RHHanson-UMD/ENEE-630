@@ -4,8 +4,8 @@
 // Convention (this page and the course AR data sets in spectral-core.js):
 //   x[n] = Σ_{k=1}^{p} a_k x[n−k] + w[n],  w white Gaussian with variance σ²,  real data,
 //   P(f) = σ² / |1 − Σ_k a_k e^{−j2πfk}|²,  f in cycles/sample.
-// The parametric slides write x[n] = −Σ a_{p,k} x[n−k] + w[n] on frames 2–3 and 8, so a_{p,k} = −a_k
-// (sign observation recorded in #37). Biased ACF r̂[k] = (1/N) Σ_{n=0}^{N−k−1} x[n+k]x[n] (frame 7).
+// The parametric slides write x[n] = −Σ a_{p,k} x[n−k] + w[n] on frames 2–3 and 8, so a_{p,k} = −a_k.
+// Biased ACF r̂[k] = (1/N) Σ_{n=0}^{N−k−1} x[n+k]x[n] (frame 7).
 // Fits:
 //   Yule–Walker: solve R̂_p a = r̂_p with the Levinson–Durbin recursion (levinson-engine.js); σ̂² = P_p.
 //   Forward least squares (frame 8): rows n = p..N−1 of x[n] ≈ Σ a_k x[n−k]; σ̂² = ‖residual‖²/(N − p).
