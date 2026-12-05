@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIR Wiener Filter: Error Surface and Orthogonality | ENEE 630 Learning Lab</title>
+<meta name="description" content="Original interactive lesson: drag a two-tap FIR filter across its mean-squared-error bowl, solve the Wiener–Hopf equations R a = p, and watch the orthogonality conditions vanish only at the optimum.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./wiener-error-surface.css">
+<script src="../assets/course.js" defer></script><script type="module" src="./wiener-error-surface.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to experiment</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#prediction">Prediction and filtering</a><a href="#experiment">Experiment</a><a href="#bowl">Why one minimum</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div></div></header>
+<main class="lab-shell container" id="main">
+<p class="section-label">LINEAR FILTERING / ORIGINAL SYNTHETIC EXAMPLE</p>
+<h1>FIR Wiener filter: error surface and orthogonality</h1>
+<p>A desired signal d[n] reaches us only through a channel and additive noise, as x[n]. A two-tap FIR filter forms the estimate d̂[n] = a₀x[n] + a₁x[n−1]. Its mean-squared error J(a₀, a₁) = E{(d[n] − d̂[n])²} is a quadratic bowl over the (a₀, a₁) plane. The bottom of the bowl is the Wiener filter: it solves R a = p, and at that point, and only there, the error is orthogonal to both inputs.</p>
+<p class="lab-muted">Related: the abstract projection view in ENEE 620 <a href="https://rhhanson-umd.github.io/ENEE-620/visualizations/mmse-orthogonality.html">MMSE estimation and the orthogonality principle</a>, and in this course <a href="./prediction.html">forward and backward prediction</a> and the <a href="./levinson-durbin.html">Levinson–Durbin recursion</a>.</p>
+
+<section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
+<div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
+<li>write J(a) = σ<sub>d</sub>² − 2pᵀa + aᵀRa and say why it is a bowl with one bottom;</li>
+<li>solve the Wiener–Hopf equations R a<sub>o</sub> = p and evaluate J<sub>min</sub> = σ<sub>d</sub>² − pᵀa<sub>o</sub>;</li>
+<li>check the orthogonality conditions E{e[n]x[n−k]} = 0, k = 0, 1, and read them as the gradient of the bowl;</li>
+<li>split the desired power as σ<sub>d</sub>² = J<sub>min</sub> + Var(d̂<sub>opt</sub>).</li></ul></div>
+<div><h3 class="ld-h3">Before you start</h3><ul>
+<li>Autocorrelation of a wide-sense stationary process and Toeplitz matrices.</li>
+<li>AR(1) and AR(2) processes and the Yule–Walker equations.</li>
+<li>Positive definite matrices, quadratic forms and their level sets (ellipses).</li></ul></div></div>
+</section>
+
+<section class="lab-panel" id="experiment" aria-labelledby="exp-title"><h2 id="exp-title">Experiment</h2>
+<p class="lab-formula">d[n] = α d[n−1] + v[n]     u[n] = β u[n−1] + d[n]     x[n] = u[n] + w[n]     v, w white, Var v = 1, Var w = σ²</p>
+<div class="lab-controls">
+<label for="alpha">Signal pole α<input id="alpha" type="range" min="-0.9" max="0.9" step="0.05" value="0.6"><output id="alpha-value" for="alpha">0.60</output><small>d[n] is AR(1)</small></label>
+<label for="beta">Channel pole β<input id="beta" type="range" min="-0.9" max="0.9" step="0.05" value="-0.4"><output id="beta-value" for="beta">−0.40</output><small>First-order channel</small></label>
+<label for="noise">Noise variance σ²<input id="noise" type="range" min="0" max="2" step="0.04" value="0.2"><output id="noise-value" for="noise">0.20</output></label>
+<label for="tap0">Tap a₀<input id="tap0" type="range" min="-3" max="3" step="0.01" value="0"><output id="tap0-value" for="tap0">0.00</output><small>Or drag the point in the bowl</small></label>
+<label for="tap1">Tap a₁<input id="tap1" type="range" min="-3" max="3" step="0.01" value="0"><output id="tap1-value" for="tap1">0.00</output></label>
+<label for="seed">Monte Carlo seed<input id="seed" type="number" min="0" max="4294967295" step="1" value="5" inputmode="numeric"><small>20 000 samples per check</small></label>
+</div>
+<div class="lab-actions"><button type="button" id="reset">Reset</button><button type="button" id="snap">Move to the optimum</button>
+<span class="ld-preset-label">Presets:</span><button type="button" data-preset="base">Default model</button><button type="button" data-preset="clean">No noise: exact inverse</button><button type="button" data-preset="noisy">Heavy noise</button><button type="button" data-preset="valley">Narrow valley</button><button type="button" data-preset="white">White desired signal</button></div>
+<p id="error" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>J(a) at the point</small><strong id="out-j">—</strong></div>
+<div><small>Optimum a<sub>o</sub> = R⁻¹p</small><strong id="out-opt">—</strong></div>
+<div><small>J<sub>min</sub> = σ<sub>d</sub>² − pᵀa<sub>o</sub></small><strong id="out-jmin">—</strong></div>
+<div><small>σ<sub>d</sub>² = 1/(1 − α²)</small><strong id="out-sd2">—</strong></div>
+</div>
+<p id="verdict" class="ld-verdict" role="status" aria-live="polite"></p>
+<div class="ld-plots">
+<figure><figcaption><strong>The error bowl J(a₀, a₁)</strong><span>Contours of equal J; the dot is your filter, the cross the optimum a<sub>o</sub>. Click or drag inside the plot to move the dot; the sliders do the same from the keyboard. The arrow is −∇J/2 = p − Ra, the direction of steepest descent.</span></figcaption><svg id="plot-bowl" viewBox="0 0 520 480" role="img" aria-labelledby="plot-bowl-t plot-bowl-d"><title id="plot-bowl-t">Contour plot of the mean-squared error</title><desc id="plot-bowl-d">Updated after each change.</desc></svg></figure>
+<div class="wf-side">
+<figure><figcaption><strong>Orthogonality check</strong><span>E{e[n]x[n−k]} for k = 0, 1: exact (bars) and Monte Carlo from one seeded record (dots with rough ±2 standard-error whiskers). Both are zero only at the optimum.</span></figcaption><svg id="plot-orth" viewBox="0 0 520 210" role="img" aria-labelledby="plot-orth-t plot-orth-d"><title id="plot-orth-t">Orthogonality residuals</title><desc id="plot-orth-d">Updated after each change.</desc></svg></figure>
+<figure><figcaption><strong>Where the power goes</strong><span>Top: at the optimum, σ<sub>d</sub>² = J<sub>min</sub> + Var(d̂<sub>opt</sub>). Bottom: at your point, J(a) = J<sub>min</sub> + (a − a<sub>o</sub>)ᵀR(a − a<sub>o</sub>).</span></figcaption><svg id="plot-power" viewBox="0 0 520 170" role="img" aria-labelledby="plot-power-t plot-power-d"><title id="plot-power-t">Power decomposition bars</title><desc id="plot-power-d">Updated after each change.</desc></svg></figure>
+</div>
+</div>
+<div class="ld-table-wrap"><table class="ld-table"><caption>Exact statistics of this model</caption><thead><tr><th scope="col">quantity</th><th scope="col">value</th></tr></thead><tbody id="stats-body"></tbody></table></div>
+<p class="lab-muted">R, p and σ<sub>d</sub>² are exact closed forms of the model (u is AR(2) with poles α and β, solved by the Yule–Walker equations), so every exact value carries only floating-point rounding. The Monte Carlo dots come from one simulated record of 20 000 samples after a 2000-sample burn-in; their whiskers treat the products e[n]x[n−k] as uncorrelated and are therefore only rough.</p>
+</section>
+
+<section class="lab-panel" id="bowl" aria-labelledby="bowl-title"><h2 id="bowl-title">Why there is exactly one minimum</h2>
+<p>Complete the square in J(a) = σ<sub>d</sub>² − 2pᵀa + aᵀRa:</p>
+<p class="lab-formula">J(a) = σ<sub>d</sub>² − pᵀR⁻¹p + (Ra − p)ᵀR⁻¹(Ra − p) = J<sub>min</sub> + (a − a<sub>o</sub>)ᵀR(a − a<sub>o</sub>)</p>
+<p>R is positive definite whenever the input is not perfectly predictable, so the last term is positive except at a = a<sub>o</sub>, where it is zero. That is the whole argument: one bottom, at R a<sub>o</sub> = p, with value J<sub>min</sub> = σ<sub>d</sub>² − pᵀR⁻¹p. The contours are ellipses whose axes point along the eigenvectors of R, here (1, 1)/√2 and (1, −1)/√2, with half-lengths proportional to 1/√λ. A large eigenvalue spread gives a long, narrow valley: try the "Narrow valley" preset.</p>
+<p>The gradient is ∇J = −2(p − Ra), and p − Ra is exactly the vector of correlations E{e[n]x[n−k]}. Setting the gradient to zero and requiring the error to be orthogonal to the inputs are the same equations.</p>
+</section>
+
+<section class="lab-panel" aria-labelledby="worked-title"><h2 id="worked-title">Worked examples</h2>
+<details open><summary>Example 1: solving R a = p by hand</summary><p class="lab-formula">R = [[2, 1], [1, 2]],  p = [1, 1],  σ<sub>d</sub>² = 1:  R⁻¹ = (1/3)[[2, −1], [−1, 2]],  a<sub>o</sub> = (1/3, 1/3),  J<sub>min</sub> = 1 − (1/3 + 1/3) = 1/3</p><p>Check orthogonality: Ra<sub>o</sub> = (1, 1) = p, so p − Ra<sub>o</sub> = 0. The Practice section generates more problems like this one.</p></details>
+<details open><summary>Example 2: the default model</summary><p class="lab-formula">α = 0.6, β = −0.4, σ² = 0.2:  σ<sub>d</sub>² = 1/0.64 = 1.5625,  R ≈ [[1.3401, 0.3000], [0.3000, 1.3401]],  p ≈ [1.2601, 0.7560],  a<sub>o</sub> ≈ (0.8569, 0.3723),  J<sub>min</sub> ≈ 0.2012,  Var(d̂<sub>opt</sub>) ≈ 1.3613</p><p>The filter recovers all but about 13% of the desired power. The eigenvalues of R are 1.6401 and 1.0401, so the contour ellipses are only mildly stretched.</p><button type="button" class="ld-load" data-load="base">Load into the experiment</button></details>
+<details open><summary>Example 3: no noise, an exact inverse</summary><p class="lab-formula">σ² = 0:  x[n] = u[n] and d[n] = u[n] − βu[n−1],  so a<sub>o</sub> = (1, −β) and J<sub>min</sub> = 0</p><p>A first-order all-pole channel has a two-tap FIR inverse, so with no noise the Wiener filter undoes it perfectly. Any noise makes J<sub>min</sub> &gt; 0 and pulls the taps toward zero: compare the "Heavy noise" preset.</p><button type="button" class="ld-load" data-load="clean">Load into the experiment</button></details>
+</section>
+
+<section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
+<dl class="ld-mis">
+<dt>“The optimum makes the error zero.”</dt><dd>It makes the error <em>orthogonal to the inputs</em>, not zero. The leftover J<sub>min</sub> is the part of d that no combination of x[n] and x[n−1] can reach.</dd>
+<dt>“Orthogonality means the error is independent of the inputs.”</dt><dd>Only uncorrelated with them. For Gaussian data that is the same thing; in general it is weaker.</dd>
+<dt>“More noise only adds to J<sub>min</sub>; the taps stay the same.”</dt><dd>The noise raises the diagonal of R, so a<sub>o</sub> = R⁻¹p shrinks toward zero. The filter trusts noisy data less.</dd>
+<dt>“A gradient step always heads straight for the optimum.”</dt><dd>The steepest-descent arrow is perpendicular to the contour through the dot. It points at a<sub>o</sub> only when the contours are circles or the dot sits on an axis of the ellipse. In a narrow valley it points mostly across the valley.</dd>
+<dt>“J(a) + Var(d̂) = σ<sub>d</sub>² for any taps.”</dt><dd>The split needs the error to be orthogonal to d̂, which the optimum guarantees. Elsewhere it holds only on the curve aᵀRa = pᵀa, an ellipse through 0 and a<sub>o</sub>. Move the dot off that curve and the two sides no longer agree.</dd>
+</dl>
+</section>
+
+<section class="lab-panel" id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Practice</h2>
+<p>Problem <span id="practice-id">#1</span>: R = <span id="practice-r">—</span>, p = <span id="practice-p">—</span> and σ<sub>d</sub>² = <span id="practice-s">—</span>. Find the Wiener taps and J<sub>min</sub>. Answers within 0.5% are accepted, and fractions such as 7/24 are fine.</p>
+<form id="practice-form" class="ld-practice" novalidate>
+<label for="ans-a0">a₀<input id="ans-a0" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-a1">a₁<input id="ans-a1" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-j">J<sub>min</sub><input id="ans-j" inputmode="decimal" autocomplete="off"></label>
+</form>
+<div class="lab-actions"><button type="submit" form="practice-form">Check answers</button><button type="button" id="practice-show">Show solution</button><button type="button" id="practice-new">New problem</button></div>
+<p id="practice-feedback" class="ld-verdict" role="status" aria-live="polite"></p>
+<div id="practice-solution" class="ld-step" hidden></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+<p><strong>Course grounding:</strong></p>
+<ul>
+<li><strong>ENEE 630 Lecture 13 (October 19, 2026), class notes:</strong> the linear estimation set-up and the problem types it covers.</li>
+<li><strong>ENEE 630 Lecture 14 (October 26, 2026), class notes pp. 1–7, and board photo, October 26, 2026:</strong> the perfect-square form of J, the orthogonality conditions and the gradient view.</li>
+<li><strong>ENEE 630 Lecture 15 (October 28, 2026), class notes pp. 1–4:</strong> recap of the Wiener–Hopf equations.</li>
+<li><strong>[HAY] Ch. 5.</strong> The bowl is an original animation of the error-performance surface idea in [HAY], drawn on the board in Lecture 14.</li>
+</ul>
+<p><strong>Further reading (free, checked on December 5, 2026):</strong> <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/resources/mit6_011s10_chap11/">Chapter 11, “Wiener filtering”</a>, in the <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/pages/readings/">readings</a> of MIT OpenCourseWare 6.011, Introduction to Communication, Control, and Signal Processing (Spring 2010).</p>
+<p>The signal and channel model, its parameters, the presets, the worked examples, the practice generator and all graphics are original. No classroom figure is reproduced.</p>
+<p><strong>Conventions:</strong> real data. x = [x[n], x[n−1]]ᵀ, R = E{x xᵀ} is Toeplitz with entries r<sub>x</sub>(j − i), and p = E{x d[n]}, so p<sub>k</sub> = E{x[n−k]d[n]}. For complex data the lectures' normal equations read R a* = p, which is the same as Rᵀa = p*; with real data both reduce to R a = p. AR models are written with a plus sign, d[n] = α d[n−1] + v[n], as in the <a href="./ar-spectral-estimation.html">AR spectral estimation</a> lesson. All processes are zero-mean.</p>
+</section>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>

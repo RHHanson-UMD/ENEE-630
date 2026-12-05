@@ -1,0 +1,7 @@
+/* Lesson-specific additions for the FIR Wiener lesson. Base lab styles come from sampling-spectra.css
+   and the ld- helpers from levinson-durbin.css (stylesheet consolidation is deferred; see #40). */
+.wf-side{display:grid;gap:18px;min-width:0}
+#plot-bowl{cursor:crosshair;touch-action:none}
+.ld-table caption{caption-side:top;text-align:left;font-weight:700;padding:0 0 8px;color:var(--ink)}
+.lab-controls input[type="number"]{background:var(--surface2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px;min-width:0;font:inherit}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
