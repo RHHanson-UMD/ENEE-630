@@ -21,6 +21,7 @@ latest #25 checkpoint for their current state:
 | Multirate | Decimation: stretched copies and aliasing | `decimation-engine.js` |
 | Linear prediction | Forward/backward predictor | `prediction-engine.js` |
 | Linear filtering | FIR Wiener filter: error surface and orthogonality | `wiener-engine.js` |
+| State-space estimation | Kalman one-step predictor | `kalman-engine.js` |
 | Spectral estimation | Autocorrelation estimation, 1/N versus 1/(N−k) | `acf-engine.js` |
 | Spectral estimation | Periodogram averaging; all frequencies, tapers and normalization | `periodogram-engine.js`, `periodogram-frequency-engine.js` |
 | Spectral estimation | Spectral leakage and tapering (deterministic) | inline page script |
