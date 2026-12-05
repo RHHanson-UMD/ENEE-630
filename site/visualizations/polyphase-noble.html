@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polyphase and the Noble Identities | ENEE 630 Learning Lab</title>
+<meta name="description" content="Original interactive lesson: the noble identities checked sample by sample, Type I and Type II polyphase components, efficient decimators and interpolators with live operation counts, and a fully polyphase L/M converter.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./polyphase-noble.css">
+<script src="../assets/course.js" defer></script><script type="module" src="./polyphase-noble.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lesson</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#multirate">Multirate topics</a><a href="#noble">Noble identities</a><a href="#efficient">Efficient structures</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">&#9790;</button></div></div></header>
+<main class="lab-shell container" id="main">
+<p class="section-label">MULTIRATE / ORIGINAL SYNTHETIC EXAMPLE</p>
+<h1>Polyphase and the noble identities: run every filter at the low rate</h1>
+<p>A decimator that filters first and then throws away M − 1 of every M outputs wastes almost all of its multiplications. An interpolator that inserts zeros and then filters spends most of its work multiplying by zero. Two tools fix both: the <strong>noble identities</strong>, which move a filter across a rate changer, and the <strong>polyphase decomposition</strong>, which splits a filter into M pieces that each fit one side of a rate changer. Together they make every filter run at the low rate.</p>
+<p class="lab-muted">Builds on <a href="./decimation-aliasing.html">decimation and aliasing</a> (the spectrum of ↓M) and <a href="./sampling-aliasing.html">sampling and aliasing</a>. Those lessons are about spectra; this one is about structure and cost.</p>
+
+<section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
+<div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
+<li>state both noble identities and check them on a signal, and say why G(z) must become G(z<sup>M</sup>);</li>
+<li>write the Type I and Type II polyphase components of a filter and rebuild the filter from them;</li>
+<li>turn a direct decimator or interpolator into its polyphase form, and count what it saves;</li>
+<li>find the Bezout pair for a coprime L/M and describe a converter whose filters all run at the lowest rate.</li></ul></div>
+<div><h3 class="ld-h3">Before you start</h3><ul>
+<li>The decimator y[n] = x[Mn] and the expander, which inserts L − 1 zeros between samples.</li>
+<li>FIR filtering as convolution, and the z-transform (refresher: <a href="https://rhhanson-umd.github.io/math/z-transform/">z-transform</a>).</li>
+<li>The decimator spectrum: <a href="./decimation-aliasing.html">decimation and aliasing</a>.</li></ul></div></div>
+<p class="lab-muted"><strong>Conventions.</strong> H(z) = Σ h[n] z<sup>−n</sup>, with real, causal taps h[0], h[1], …. ↓M keeps x[Mn]; ↑L gives x[n/L] when L divides n and 0 otherwise. W<sub>M</sub> = e<sup>−j2π/M</sup>, and X(ω) means X(e<sup>jω</sup>). Type I: H(z) = Σ<sub>l</sub> z<sup>−l</sup> E<sub>l</sub>(z<sup>M</sup>) with e<sub>l</sub>[n] = h[Mn + l]. Type II: H(z) = Σ<sub>k</sub> z<sup>−(M−1−k)</sup> R<sub>k</sub>(z<sup>M</sup>) with R<sub>k</sub> = E<sub>M−1−k</sub>.</p>
+</section>
+
+<section class="lab-panel" id="noble" aria-labelledby="noble-title"><h2 id="noble-title">1. The noble identities, sample by sample</h2>
+<p><strong>Noble I:</strong> G(z<sup>M</sup>) followed by ↓M equals ↓M followed by G(z). <strong>Noble II:</strong> G(z) followed by ↑L equals ↑L followed by G(z<sup>L</sup>). G(z<sup>M</sup>) is G with M − 1 zeros inserted between its taps, so on the high-rate side it only ever combines samples M apart: exactly the samples the rate changer keeps.</p>
+<div class="lab-controls">
+<label for="nkind">Identity<select id="nkind"><option value="dec">Noble I: decimator</option><option value="int">Noble II: expander</option></select></label>
+<label for="nf">Factor M or L<select id="nf"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+<label for="gtaps">Taps of G(z)<input id="gtaps" type="text" value="0.6, 1, -0.4" autocomplete="off" spellcheck="false"><small>Up to 64 numbers, separated by commas or spaces</small></label>
+<label for="nseed">Random seed for x[n]<input id="nseed" type="number" min="0" max="4294967295" step="1" value="11" inputmode="numeric"></label>
+<label for="broken" class="pn-check"><input id="broken" type="checkbox"> Break it: use G(z) where G(z<sup>M</sup>) belongs</label>
+</div>
+<div class="lab-actions"><span class="ld-preset-label">Presets:</span><button type="button" data-noble="d3">Noble I, M = 3</button><button type="button" data-noble="i4">Noble II, L = 4</button><button type="button" data-noble="break">Broken, M = 3</button></div>
+<p id="nerror" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>max |left − right|</small><strong id="ndiff">—</strong></div>
+<div><small>Output samples compared</small><strong id="nlen">—</strong></div>
+<div><small>Taps of G(z<sup>M</sup>)</small><strong id="ntaps">—</strong></div>
+</div>
+<p id="nstatus" class="ld-verdict" role="status" aria-live="polite"></p>
+<div class="ld-plots">
+<figure><figcaption><strong>G(z) and G(z<sup>M</sup>)</strong><span>Filled: the taps of G. Hollow: the same taps spread M apart, with zeros between them.</span></figcaption><svg id="plot-g" viewBox="0 0 520 300" role="img" aria-labelledby="plot-g-t"><title id="plot-g-t">Taps of G(z) and of G(z^M)</title></svg></figure>
+<figure><figcaption><strong>The two paths</strong><span>Filled stems: left path. Rings: right path. They coincide when the identity holds.</span></figcaption><svg id="plot-paths" viewBox="0 0 520 300" role="img" aria-labelledby="plot-paths-t"><title id="plot-paths-t">Outputs of the two sides of the identity</title></svg></figure>
+</div>
+<p class="lab-muted">Both paths are finite convolutions on a seeded random input of 30 samples. The difference shown is the largest one over every output sample. When the identity holds, the two sides add the same products, and the difference is 0 or at the level of floating-point rounding.</p>
+</section>
+
+<section class="lab-panel" id="split" aria-labelledby="split-title"><h2 id="split-title">2. Polyphase components</h2>
+<p>Group the taps of h by their index modulo M. Tap h[n] belongs to phase l = n mod M, and component l keeps every M-th tap starting at l: e<sub>l</sub>[n] = h[Mn + l]. Putting each component back at its own phase rebuilds the filter: H(z) = Σ<sub>l</sub> z<sup>−l</sup> E<sub>l</sub>(z<sup>M</sup>).</p>
+<div class="lab-controls">
+<label for="ssrc">Filter<select id="ssrc"><option value="fir">FIR taps below</option><option value="iir">IIR example (1 + 0.5z<sup>−1</sup>)/(1 − 0.7z<sup>−1</sup>)</option></select></label>
+<label for="htaps">FIR taps h[n]<input id="htaps" type="text" value="0.9, -0.3, 0.55, 0.2, -0.45, 0.7, 0.1, -0.25, 0.35, 0.05, -0.15" autocomplete="off" spellcheck="false"><small>Also used in sections 3 and 4</small></label>
+<label for="sm">Number of phases M<select id="sm"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<label for="stype">Component type<select id="stype"><option value="I">Type I: E_l</option><option value="II">Type II: R_k = E_(M−1−k)</option></select></label>
+</div>
+<p id="serror" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>max |rebuilt − h|</small><strong id="serr">—</strong></div>
+<div><small>Component lengths</small><strong id="slens">—</strong></div>
+<div><small>Taps shown</small><strong id="sshown">—</strong></div>
+</div>
+<p id="sformula" class="lab-formula">—</p>
+<div class="ld-plots">
+<figure class="pn-wide"><figcaption><strong>h[n], coloured by phase</strong><span>Colour l marks the taps with n mod M = l. The key names the colours.</span></figcaption><svg id="plot-h" viewBox="0 0 1040 240" role="img" aria-labelledby="plot-h-t"><title id="plot-h-t">Filter taps coloured by polyphase phase</title></svg><p id="hkey" class="pn-key"></p></figure>
+<figure class="pn-wide"><figcaption><strong>The components</strong><span>One row per component, plotted against its own index n. Type II lists the same rows in reverse order.</span></figcaption><svg id="plot-comp" viewBox="0 0 1040 300" role="img" aria-labelledby="plot-comp-t"><title id="plot-comp-t">Polyphase components, one row each</title></svg></figure>
+</div>
+<p id="siir" class="lab-muted"></p>
+</section>
+
+<section class="lab-panel" id="efficient" aria-labelledby="eff-title"><h2 id="eff-title">3. Efficient decimators and interpolators</h2>
+<p>For a decimator, split H with Type I components, then use Noble I on each branch: ↓M moves in front of E<sub>l</sub>(z<sup>M</sup>), which becomes E<sub>l</sub>(z) running at the low rate. For an interpolator, use Type II components and Noble II: ↑L moves behind R<sub>k</sub>(z<sup>L</sup>), which becomes R<sub>k</sub>(z) running at the input rate. Step through the three stages, then watch the commutator that feeds or collects the branches.</p>
+<div class="lab-controls">
+<label for="emode">Structure<select id="emode"><option value="dec">Decimator, ↓M</option><option value="int">Interpolator, ↑L</option></select></label>
+<label for="ef">Factor<select id="ef"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+</div>
+<div class="lab-actions" role="group" aria-label="Structure stage"><span class="ld-preset-label">Stage:</span><button type="button" data-stage="0">1. Direct form</button><button type="button" data-stage="1">2. Polyphase split</button><button type="button" data-stage="2">3. Rate changer moved</button></div>
+<p id="eerror" class="lab-error" role="status" aria-live="polite"></p>
+<figure class="pn-figure"><figcaption><strong id="struct-title">Structure</strong><span id="struct-note">Rates are labelled on the wires; F is the input rate.</span></figcaption><svg id="plot-struct" viewBox="0 0 1040 300" role="img" aria-labelledby="struct-title"></svg></figure>
+<div class="ld-table-wrap"><table class="ld-table"><caption>Operations per input sample, steady state, for the N-tap filter of section 2</caption>
+<thead><tr><th scope="col">Structure</th><th scope="col">Multiplications (formula)</th><th scope="col">Additions (formula)</th><th scope="col">Multiplications counted</th><th scope="col">Additions counted</th></tr></thead>
+<tbody><tr><th scope="row">Direct</th><td id="op-d-m">—</td><td id="op-d-a">—</td><td id="ms-d-m">—</td><td id="ms-d-a">—</td></tr>
+<tr><th scope="row">Polyphase</th><td id="op-p-m">—</td><td id="op-p-a">—</td><td id="ms-p-m">—</td><td id="ms-p-a">—</td></tr></tbody></table></div>
+<p id="estatus" class="ld-verdict" role="status" aria-live="polite"></p>
+<div class="ld-plots">
+<figure><figcaption><strong>The commutator</strong><span id="comm-note">Decimator: input samples are dealt to the branches, counter-clockwise.</span></figcaption><svg id="plot-comm" viewBox="0 0 520 320" role="img" aria-labelledby="comm-t"><title id="comm-t">Commutator position at the current time step</title></svg>
+<div class="lab-controls pn-comm-controls"><label for="cstep">Time step n<input id="cstep" type="range" min="0" max="23" step="1" value="0"><output id="cstep-value" for="cstep">0</output></label></div>
+<div class="lab-actions"><button type="button" id="cplay" aria-pressed="false">Play</button></div></figure>
+<div class="ld-step"><p id="comm-readout" class="ld-verdict" role="status" aria-live="polite"></p><p class="lab-muted">The counts come from instrumented runs of both structures on 6000 seeded input samples, divided by 6000. They include start-up edges, so they approach the formulas as the input grows. The formulas assume N ≥ the factor, so every branch has at least one tap.</p></div>
+</div>
+</section>
+
+<section class="lab-panel" id="fractional" aria-labelledby="frac-title"><h2 id="frac-title">4. Fractional rate L/M</h2>
+<p>To change the rate by L/M, expand by L, filter, then decimate by M. With L and M coprime, ↑L and ↓M commute, and Bezout's identity gives integers n₀ and n₁ with n₀L − n₁M = 1. This page uses that sign convention, with 1 ≤ n₀ ≤ M. Then z<sup>−1</sup> = z<sup>−n₀L</sup> z<sup>n₁M</sup>, so each unit delay can be split into a part that slides through ↑L and a part that slides through ↓M. After both noble moves every filter runs at the lowest rate.</p>
+<div class="lab-controls">
+<label for="fl">Expansion L<select id="fl"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+<label for="fm">Decimation M<select id="fm"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+</div>
+<div class="lab-actions"><span class="ld-preset-label">Presets:</span><button type="button" data-frac="3/4">3/4</button><button type="button" data-frac="4/5">4/5</button><button type="button" data-frac="5/3">5/3</button></div>
+<p id="ferror" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>Bezout pair</small><strong id="fbez">—</strong></div>
+<div><small>Unit delay split</small><strong id="fsplit">—</strong></div>
+<div><small>max |branches − direct|</small><strong id="fdiff">—</strong></div>
+</div>
+<div class="ld-table-wrap"><table class="ld-table"><caption>Multiplications per input sample for the N-tap filter of section 2</caption>
+<thead><tr><th scope="col">Structure</th><th scope="col">Formula</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><th scope="row">Direct: filter at rate LF</th><td>N·L</td><td id="fr-direct">—</td></tr>
+<tr><th scope="row">Type I only: ↑L, then polyphase decimator</th><td>N·L/M</td><td id="fr-t1">—</td></tr>
+<tr><th scope="row">Type II only: polyphase interpolator, then ↓M</th><td>N</td><td id="fr-t2">—</td></tr>
+<tr><th scope="row">Fully polyphase: L·M branches at rate F/M</th><td>N/M</td><td id="fr-full">—</td></tr></tbody></table></div>
+<p id="fstatus" class="ld-verdict" role="status" aria-live="polite"></p>
+<div class="ld-table-wrap"><table class="ld-table"><caption>One fully polyphase arrangement: sub-filter (j, s), with every wire's rate</caption>
+<thead><tr><th scope="col">Branch (j, s)</th><th scope="col">Input wire (rate F/M)</th><th scope="col">Taps (rate F/M)</th><th scope="col">Output wire</th></tr></thead>
+<tbody id="fbranches"></tbody></table></div>
+<p class="lab-muted">Output phase j collects y[Lq + j]; it needs the taps h[k] with k ≡ jM (mod L), and sub-filter (j, s) takes those with k = L(Mp + s) + r<sub>j</sub>, r<sub>j</sub> = jM mod L. The output check runs this L·M-branch structure on a seeded input and compares it with ↑L, H(z), ↓M computed directly. The multiplication count of the branches, measured on that run, is shown in the status line.</p>
+</section>
+
+<section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
+<dl class="ld-mis">
+<dt>“A filter can move across ↓M unchanged.”</dt><dd>Only as G(z<sup>M</sup>) on the high-rate side. Turn on “Break it” in section 1: with G(z) before ↓M, the left path mixes neighbouring samples that the right path never sees.</dd>
+<dt>“The polyphase decimator approximates the direct one.”</dt><dd>It computes exactly the same outputs: it only skips the products whose results ↓M would discard. Section 3 compares them sample by sample.</dd>
+<dt>“Polyphase saves additions but not multiplications.”</dt><dd>It saves both, by the same factor: each output still needs N products, but only one output in M is computed (decimator), or the products with inserted zeros are skipped (interpolator).</dd>
+<dt>“Type I and Type II are different filters.”</dt><dd>They are the same M components in reverse order, R<sub>k</sub> = E<sub>M−1−k</sub>. The choice only decides how the delays line up with the commutator.</dd>
+<dt>“For L/M, order does not matter, so ↓M can go first.”</dt><dd>↑L and ↓M commute only when L and M are coprime. The filter cannot simply be moved in front of ↓M either: that is what the polyphase split is for.</dd>
+</dl>
+</section>
+
+<section class="lab-panel" id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Practice</h2>
+<p>Problem <span id="practice-id">#1</span>: h[n] = <span id="practice-h" class="pn-mono">—</span> and M = <span id="practice-m">—</span>. Give the Type I component tap e<sub><span id="practice-l">—</span></sub>[<span id="practice-k">—</span>], the length of that component, and the multiplications per input sample of the polyphase decimator.</p>
+<form id="practice-form" class="ld-practice" novalidate>
+<label for="ans-tap">Component tap<input id="ans-tap" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-len">Component length<input id="ans-len" inputmode="numeric" autocomplete="off"></label>
+<label for="ans-mults">Multiplications per input sample<input id="ans-mults" inputmode="decimal" autocomplete="off"></label>
+</form>
+<div class="lab-actions"><button type="submit" form="practice-form">Check answers</button><button type="button" id="practice-show">Show solution</button><button type="button" id="practice-new">New problem</button></div>
+<p id="practice-feedback" class="ld-verdict" role="status" aria-live="polite"></p>
+<div id="practice-solution" class="ld-step" hidden></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+<p><strong>Course grounding:</strong></p>
+<ul>
+<li><strong>ENEE 630 Lecture 5 (September 16, 2026), notes pp. 1–2:</strong> properties of ↓M and ↑L, the noble identities and the proof of Noble I; <strong>pp. 2–4:</strong> polyphase decomposition; <strong>pp. 5–6:</strong> the efficient decimation filter.</li>
+<li><strong>ENEE 630 Lecture 6 (September 21, 2026), notes p. 1:</strong> Type I and Type II components, efficient decimation and interpolation, and the commutator view; <strong>pp. 2–4:</strong> fractional rate conversion and Bezout's identity.</li>
+<li><strong>[PPV] Ch. 4:</strong> multirate building blocks and polyphase representation, for further reading.</li>
+</ul>
+<p><strong>Open sources:</strong> <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a> (CC BY-NC-SA), multirate section; <a href="https://ccrma.stanford.edu/~jos/" rel="noopener noreferrer">J. O. Smith III, online books</a> (free to read).</p>
+<p>The filters, presets, structures, practice generator and all graphics are original. The lecture's worked fractional-rate example is not used as a preset here. The L·M-branch table shows one valid arrangement; other orderings of the same sub-filters are equivalent.</p>
+</section>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
