@@ -18,8 +18,8 @@ test('presets exist, controls are labelled, and nothing points at private storag
   for (const [, id] of html.matchAll(/<(?:input|select)[^>]*id="([^"]+)"/g)) assert.match(html, new RegExp(`<label[^>]*for="${id}"`), id);
   assert.doesNotMatch(html + js, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_/i);
   assert.match(html, /ORIGINAL SYNTHETIC EXAMPLE/);
-  // Slide 22's typeset case condition disagrees with the exact result; the page must say so rather than repeat it.
-  assert.match(html, /Note on the variance cases \(slide 22\)/);
+  // The page states the correct variance cases and does not comment on the source.
+  assert.doesNotMatch(html, /slide 22|discrepanc|not corrected|flagged/i);
   assert.match(html, /one degree of freedom, so Var = 2\(E P̂\)²/);
   assert.match(read('index.html'), /href="\.\/visualizations\/taper-bias-variance\.html"/);
   assert.match(read('learning-guide.html'), /href="\.\/visualizations\/taper-bias-variance\.html"/);

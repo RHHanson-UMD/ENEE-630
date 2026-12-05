@@ -24,8 +24,7 @@ latest #25 checkpoint for their current state:
 | Spectral estimation | Spectral leakage and tapering (deterministic) | inline page script |
 | Spectral estimation | Taper bias and periodogram variance | `taper-engine.js` |
 
-Suspected instructor discrepancies are recorded in register #37, as unconfirmed until course
-staff confirm them.
+Suspected source discrepancies are kept in the owner’s private notes and never published; lessons state the correct result without commenting on the source.
 
 ## 2. Roadmap (in priority order)
 
@@ -103,7 +102,7 @@ applicable item holds and has a test.
 
 **Course sources**
 - Cite slides by neutral deck and slide number.
-- Record suspected errors (for example, the slide 22 variance cases) in register #37 as unconfirmed; never as corrections.
+- Suspected source discrepancies are kept in the owner’s private notes and never published; lessons state the correct result without commenting on the source.
 - Never publish homework-specific solutions or restricted examples.
 
 ## 4. Checkpoint and recovery
