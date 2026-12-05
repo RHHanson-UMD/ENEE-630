@@ -42,6 +42,9 @@ test('sources, conventions and publication boundaries', () => {
   assert.match(html, /ENEE 630 Lecture 3 \(September 9, 2026\), class notes/);
   assert.match(html, /ENEE 630 Lecture 4 \(September 14, 2026\), class notes pp\. 1–3/);
   assert.match(html, /\[PPV\] Ch\. 4/);
+  assert.match(html, /href="https:\/\/ocw\.mit\.edu\/courses\/6-341-discrete-time-signal-processing-fall-2005\/resources\/lec05\/"/);
+  assert.match(html, /href="https:\/\/ccrma\.stanford\.edu\/~jos\/resample\/"/);
+  assert.match(html, /departs from the cycles\/sample default/);
   assert.match(html, /W<sub>M<\/sub> = e<sup>−j2π\/M<\/sup>/);
   assert.match(html, /X\(ω\) means X\(e<sup>jω<\/sup>\)/);
   assert.match(html, /Beyond the lecture/);
