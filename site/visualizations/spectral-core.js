@@ -4,8 +4,9 @@
 // Convention: X[k] = Σ_{n=0}^{L−1} x[n] e^{−j2πkn/L} (negative exponent, no 1/L scaling, k and n from 0),
 // the forward DFT used by every periodogram in these lessons.
 // AR model: x[n] = Σ_{k=1}^{p} a_k x[n−k] + w[n], w white with variance σ², real-valued; frequency f in
-// cycles/sample. The taper definitions are consolidated separately after their domains are reconciled
-// (see #40).
+// cycles/sample.
+// Tapers: symmetric over n = 0..N−1 with peak value 1 before scaling (L = N − 1). Each engine keeps its
+// own validation and its own list of allowed tapers; this module only evaluates the shapes.
 
 /** AR coefficient vectors of the course data sets, shared so the lessons cannot drift apart. */
 export const COURSE_AR2 = Object.freeze([0.75, -0.5]);
@@ -77,4 +78,26 @@ export function fftReal(x) {
   const re = Float64Array.from(x), im = new Float64Array(n);
   fftInPlace(re, im);
   return {re, im};
+}
+
+/** Value of a peak-1 taper at sample n of N (symmetric, L = N − 1). No validation of n or N: callers
+ *  check their own domains. Unknown kinds throw RangeError('Unknown taper "kind".').
+ *  Arithmetic is in exactly the operation order of the engine copies it replaces (see the frozen
+ *  copies in test/spectral-core.test.mjs). */
+export function taperValue(kind, n, N) {
+  const L = N - 1;
+  switch (kind) {
+    case 'rectangular': return 1;
+    case 'bartlett': return 1 - Math.abs(2 * n / L - 1);
+    case 'hann': return 0.5 - 0.5 * Math.cos(2 * Math.PI * n / L);
+    case 'hamming': return 0.54 - 0.46 * Math.cos(2 * Math.PI * n / L);
+    case 'parzen': { const u = Math.abs(2 * n / L - 1); return u <= 0.5 ? 1 - 6 * u * u + 6 * u ** 3 : 2 * (1 - u) ** 3; }
+    default: throw new RangeError(`Unknown taper "${kind}".`);
+  }
+}
+
+/** Scale a taper so that Σ h[n]² = N (N = h.length); returns a new array of the same type. */
+export function scaleToEnergy(h) {
+  const s = Math.sqrt(h.length / h.reduce((a, v) => a + v * v, 0));
+  return h.map(v => v * s);
 }

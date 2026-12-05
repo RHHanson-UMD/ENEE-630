@@ -11,7 +11,7 @@
  *  No DOM access; deterministic given the arguments.
  */
 import {seededUniform} from './periodogram-engine.js';
-import {fftInPlace as fft, arAcf, arPsd, COURSE_AR2, COURSE_AR4} from './spectral-core.js'; // fft: in-place radix-2, X[k] = Σ x[n]e^{−j2πkn/L}
+import {fftInPlace as fft, arAcf, arPsd, COURSE_AR2, COURSE_AR4, taperValue, scaleToEnergy} from './spectral-core.js'; // fft: in-place radix-2, X[k] = Σ x[n]e^{−j2πkn/L}
 
 export const LIMITS = Object.freeze({lengths: [64, 128, 256, 512], maxTrials: 400});
 export const TAPERS = Object.freeze(['rectangular', 'bartlett', 'hann', 'hamming', 'parzen']);
@@ -34,26 +34,14 @@ function getProcess(name) {
 /** Taper with peak value 1 (the shape drawn on the slides), symmetric over n = 0..N-1. */
 export function rawTaper(name, N) {
   checkN(N);
-  const h = new Float64Array(N), L = N - 1;
-  for (let n = 0; n < N; n++) {
-    const u = Math.abs(2 * n / L - 1); // 0 at the centre, 1 at the ends
-    switch (name) {
-      case 'rectangular': h[n] = 1; break;
-      case 'bartlett': h[n] = 1 - u; break;
-      case 'hann': h[n] = 0.5 - 0.5 * Math.cos(2 * Math.PI * n / L); break;
-      case 'hamming': h[n] = 0.54 - 0.46 * Math.cos(2 * Math.PI * n / L); break;
-      case 'parzen': h[n] = u <= 0.5 ? 1 - 6 * u * u + 6 * u ** 3 : 2 * (1 - u) ** 3; break;
-      default: throw new RangeError(`Unknown taper "${name}".`);
-    }
-  }
+  const h = new Float64Array(N);
+  for (let n = 0; n < N; n++) h[n] = taperValue(name, n, N); // shared shapes (spectral-core.js)
   return h;
 }
 
 /** Taper scaled so that Σ h² = N. */
 export function taper(name, N) {
-  const h = rawTaper(name, N);
-  const s = Math.sqrt(N / h.reduce((a, v) => a + v * v, 0));
-  return h.map(v => v * s);
+  return scaleToEnergy(rawTaper(name, N));
 }
 
 /** True power spectral density σ² / |1 - Σ a_k e^{-j2πfk}|² (shared arPsd in spectral-core.js). */

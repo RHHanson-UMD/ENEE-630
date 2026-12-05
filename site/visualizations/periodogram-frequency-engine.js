@@ -3,7 +3,7 @@
 // Convention (course slides, nonparametric spectral estimation): P̂(f) = (1/N)|Σ h[n]x[n]e^{−j2πfn}|²,
 // frequency f in cycles/sample, real zero-mean stationary data. No DOM access in this module.
 import {seededUniform} from './periodogram-engine.js';
-import {fftReal as fft, arAcf, arPsd, COURSE_AR2, COURSE_AR4} from './spectral-core.js';
+import {fftReal as fft, arAcf, arPsd, COURSE_AR2, COURSE_AR4, taperValue, scaleToEnergy} from './spectral-core.js';
 
 export const LENGTHS = Object.freeze([16, 32, 64, 128, 256]);
 export const TAPERS = Object.freeze(['rectangular', 'hann', 'hamming']);
@@ -47,13 +47,13 @@ export function trueAcf(name, maxLag) {
 
 // ------------------------------------------------------------------ tapers and normalization
 
+// Shapes come from spectral-core.js; this lesson offers only TAPERS (Bartlett and Parzen are rejected
+// with the same message as before). Like the original, N is not validated here, and nothing is thrown
+// for N = 0.
 function rawTaper(kind, N) {
   return Float64Array.from({length: N}, (_, n) => {
-    if (kind === 'rectangular') return 1;
-    const c = Math.cos(2 * Math.PI * n / (N - 1));
-    if (kind === 'hann') return 0.5 - 0.5 * c;
-    if (kind === 'hamming') return 0.54 - 0.46 * c;
-    throw new RangeError(`Unknown taper "${kind}".`);
+    if (!TAPERS.includes(kind)) throw new RangeError(`Unknown taper "${kind}".`);
+    return taperValue(kind, n, N);
   });
 }
 
@@ -63,8 +63,8 @@ export function taper(kind, N, normalization = 'energy') {
   checkN(N);
   if (!NORMALIZATIONS.includes(normalization)) throw new RangeError('Normalization must be "energy" or "coherent".');
   const w = rawTaper(kind, N);
-  const s1 = w.reduce((s, v) => s + v, 0), s2 = w.reduce((s, v) => s + v * v, 0);
-  const k = normalization === 'energy' ? Math.sqrt(N / s2) : N / s1;
+  if (normalization === 'energy') return scaleToEnergy(w);
+  const k = N / w.reduce((s, v) => s + v, 0);
   return w.map(v => v * k);
 }
 
