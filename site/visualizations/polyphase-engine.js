@@ -212,11 +212,12 @@ export function rationalPolyphase(h, x, L, M) {
   }
   return { y, mults };
 }
-/** Steady-state multiplications per input sample for an N-tap filter in the four structures. */
+/** Steady-state multiplications per input sample for an N-tap filter in the four structures.
+ *  typeIOnly: ↑L, then a Type I polyphase decimator; typeIIOnly: a Type II polyphase interpolator, then ↓M. */
 export function rationalCounts(N, L, M) {
   if (!Number.isInteger(N) || N < 1) throw new RangeError('N must be a positive integer.');
   checkFactor(L, 'L'); checkFactor(M);
-  return { direct: N * L, typeIOnly: N, typeIIOnly: N * L / M, full: N / M };
+  return { direct: N * L, typeIOnly: N * L / M, typeIIOnly: N, full: N / M };
 }
 
 // ---------------------------------------------------------------- seeded input and practice

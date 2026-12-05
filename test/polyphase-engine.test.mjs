@@ -114,7 +114,7 @@ test('rational L/M: the fully polyphase evaluation equals the direct chain and c
     // over whole periods every residue class of taps is used once per L outputs: average N/L per output
     const C = rationalCounts(N, L, M), outputs = p.y.length;
     assert.ok(Math.abs(p.mults / x.length - C.full) <= 2 * N / x.length, `${L}/${M} count`);
-    assert.equal(C.direct, N * L); assert.equal(C.typeIOnly, N); assert.equal(C.typeIIOnly, N * L / M);
+    assert.equal(C.direct, N * L); assert.equal(C.typeIOnly, N * L / M); assert.equal(C.typeIIOnly, N);
     assert.ok(outputs > 0);
   }
 });
