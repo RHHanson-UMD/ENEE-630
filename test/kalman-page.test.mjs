@@ -35,8 +35,8 @@ test('presets exist on both sides and do what their labels say', () => {
 test('sources, conventions and publication boundaries', () => {
   assert.doesNotMatch(html + js, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_|[A-Z]:\\\\/i);
   assert.match(html, /ORIGINAL SYNTHETIC EXAMPLE/);
-  assert.match(html, /ENEE 630 Lecture 17 \(November 4, 2026\), class notes p\. 2, board photos and lecture transcript/);
-  assert.match(html, /ENEE 630 Lecture 18 \(November 9, 2026\), class notes pp\. 1–4, board photos pp\. 5–6 and lecture transcript/);
+  assert.match(html, /ENEE 630 Lecture 17 \(November 4, 2026\), notes p\. 2:/);
+  assert.match(html, /ENEE 630 Lecture 18 \(November 9, 2026\), notes pp\. 1–4:/);
   assert.match(html, /\[HAY\] Ch\. 7/);
   assert.match(html, /Journal of Basic Engineering<\/em> 82\(1\), 1960/);
   assert.match(html, /TR 95-041; it uses the predict\/correct form/);
