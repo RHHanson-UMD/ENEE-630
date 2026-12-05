@@ -18,6 +18,7 @@ latest #25 checkpoint for their current state:
 | Topic | Lesson | Engine |
 | --- | --- | --- |
 | Multirate | Sampling and aliasing | `sampling-spectra-engine.js` |
+| Multirate | Decimation: stretched copies and aliasing | `decimation-engine.js` |
 | Linear prediction | Forward/backward predictor | `prediction-engine.js` |
 | Spectral estimation | Autocorrelation estimation, 1/N versus 1/(N−k) | `acf-engine.js` |
 | Spectral estimation | Periodogram averaging; all frequencies, tapers and normalization | `periodogram-engine.js`, `periodogram-frequency-engine.js` |
