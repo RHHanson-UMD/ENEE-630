@@ -22,7 +22,7 @@ publishes `site/` on pushes to `main`.
 ## Content rules
 
 - Publish original explanations and independently drawn visualizations.
-- Attribute textbooks and source examples; do not copy textbook figures.
+- Attribute textbooks and source examples. Never copy, trace, scan or embed textbook figures or reuse their captions or tables. When the instructor references a textbook figure, an original animation of the same idea is encouraged: build it from the underlying math with our own generated data, styling and wording, and attribute it neutrally, e.g. ‘Original animation of the idea in [KAY] Fig. 4.2, referenced in Lecture 20.’ Use the syllabus citation key.
 - Do not publish unreleased or restricted homework.
 - Even once officially released, confirm permission to republish solutions.
 - Keep algorithm math tested independently of the presentation layer.
