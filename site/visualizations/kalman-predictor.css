@@ -1,0 +1,10 @@
+/* Lesson-specific additions for the Kalman predictor lesson. Base lab styles come from sampling-spectra.css
+   and the ld- helpers from levinson-durbin.css (stylesheet consolidation is deferred; see #40). */
+.kp-wide{grid-column:1/-1}
+.kp-steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.kp-steps li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface2)}
+.kp-eq{color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
+.kp-val{color:var(--mint);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;overflow-wrap:anywhere}
+.kp-beyond{border:1px dashed var(--line);border-radius:12px;padding:14px 18px;margin-top:18px;background:var(--surface2)}
+@media(max-width:820px){.kp-wide{grid-column:auto}.kp-steps li{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
