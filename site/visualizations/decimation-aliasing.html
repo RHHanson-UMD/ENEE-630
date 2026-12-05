@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decimation: Stretched Copies and Aliasing | ENEE 630 Learning Lab</title>
+<meta name="description" content="Original interactive lesson: see the M stretched, shifted copies that make up the spectrum of x[Mn], find exactly when they overlap, and remove the overlap with an anti-alias filter.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./decimation-aliasing.css">
+<script src="../assets/course.js" defer></script><script type="module" src="./decimation-aliasing.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to experiment</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#multirate">Multirate topics</a><a href="#experiment">Experiment</a><a href="#comb">Comb</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div></div></header>
+<main class="lab-shell container" id="main">
+<p class="section-label">MULTIRATE / ORIGINAL SYNTHETIC EXAMPLE</p>
+<h1>Decimation: stretched copies and aliasing</h1>
+<p>The M-fold decimator keeps every M-th sample, y<sub>D</sub>[n] = x[Mn]. Its spectrum is not simply X stretched by M. It is the average of M stretched copies, each shifted by a multiple of 2π:</p>
+<p class="lab-formula">Y<sub>D</sub>(ω) = (1/M) Σ<sub>k=0</sub><sup>M−1</sup> X((ω − 2πk)/M)</p>
+<p>When the copies do not overlap, Y<sub>D</sub> is a faithful, stretched picture of X. When they do, frequencies fold onto each other: that is aliasing. This lesson draws every copy in its own colour, adds them up, and finds the exact condition for overlap.</p>
+<p class="lab-muted">Builds on <a href="./sampling-aliasing.html">sampling and aliasing</a> (sampling a continuous-time signal). Here both the input and the output are discrete-time.</p>
+
+<section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
+<div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
+<li>write Y<sub>D</sub>(ω) as the average of M stretched, shifted copies of X, and Y<sub>D</sub>(z) with W<sub>M</sub> = e<sup>−j2π/M</sup>;</li>
+<li>state when ↓M aliases a band [−ω₀, ω₀]: exactly when ω₀ &gt; π/M;</li>
+<li>explain what an ideal anti-alias low-pass filter with cutoff π/M keeps and what it removes;</li>
+<li>evaluate Y<sub>D</sub> at a given frequency by listing the copies that reach it.</li></ul></div>
+<div><h3 class="ld-h3">Before you start</h3><ul>
+<li>The DTFT X(ω) and its 2π-periodicity.</li>
+<li>Sampling and the Nyquist condition (<a href="./sampling-aliasing.html">prerequisite lesson</a>).</li>
+<li>The z-transform, and the sum of the M-th roots of unity.</li></ul></div></div>
+</section>
+
+<section class="lab-panel" id="experiment" aria-labelledby="exp-title"><h2 id="exp-title">Experiment</h2>
+<div class="lab-controls">
+<label for="factor">Decimation factor M<input id="factor" type="range" min="2" max="6" step="1" value="4"><output id="factor-value" for="factor">4</output></label>
+<label for="edge">Band edge ω₀<input id="edge" type="range" min="3" max="60" step="1" value="12"><output id="edge-value" for="edge">π/5</output><small>Steps of π/60, so π/M is reachable for every M</small></label>
+<label for="shape">Input spectrum X(ω)<select id="shape"><option value="triangle">Symmetric triangle</option><option value="skew">Asymmetric ramp</option><option value="twoband">Two bands with a gap</option></select><small>Height 1, zero outside [−ω₀, ω₀]</small></label>
+<label for="filter" class="dc-check"><input id="filter" type="checkbox"> Ideal anti-alias filter before ↓M<small>Low-pass, gain 1, cutoff π/M</small></label>
+</div>
+<div class="lab-actions"><button type="button" id="reset">Reset</button>
+<span class="ld-preset-label">Presets:</span><button type="button" data-preset="safe">No aliasing</button><button type="button" data-preset="alias">Aliasing</button><button type="button" data-preset="touch">Copies just touch</button><button type="button" data-preset="skew">Asymmetric spectrum</button><button type="button" data-preset="twoband">Two bands</button><button type="button" data-preset="filtered">Anti-alias filter</button></div>
+<p id="error" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>Alias-free limit π/M</small><strong id="out-limit">—</strong></div>
+<div><small>Stretched band edge Mω₀</small><strong id="out-stretch">—</strong></div>
+<div><small>Copies overlap?</small><strong id="out-alias">—</strong></div>
+<div><small>max |Y<sub>D</sub>(ω) − (1/M)X(ω/M)|</small><strong id="out-dev">—</strong></div>
+</div>
+<p id="verdict" class="ld-verdict" role="status" aria-live="polite"></p>
+<div class="ld-plots">
+<figure class="dc-wide"><figcaption><strong>Input X(ω)</strong><span>Dashed lines: ±π/M. With the filter on, the shaded band is its passband and the faint curve is what it removes.</span></figcaption><svg id="plot-x" viewBox="0 0 1040 230" role="img" aria-labelledby="plot-x-t plot-x-d"><title id="plot-x-t">Input spectrum</title><desc id="plot-x-d">Updated after each change.</desc></svg></figure>
+<figure class="dc-wide"><figcaption><strong>The M terms (1/M)X((ω − 2πk)/M)</strong><span>One colour per k; the key below the plot names them. Each term is X stretched by M and shifted by 2πk.</span></figcaption><svg id="plot-terms" viewBox="0 0 1040 230" role="img" aria-labelledby="plot-terms-t plot-terms-d"><title id="plot-terms-t">Stretched and shifted terms</title><desc id="plot-terms-d">Updated after each change.</desc></svg><p id="terms-key" class="dc-key"></p></figure>
+<figure class="dc-wide"><figcaption><strong>Their sum Y<sub>D</sub>(ω)</strong><span>Solid: Y<sub>D</sub>. Dashed: the k = 0 term (1/M)X(ω/M) alone. Hatched bands: two or more terms overlap, so the sum differs from the stretch.</span></figcaption><svg id="plot-sum" viewBox="0 0 1040 230" role="img" aria-labelledby="plot-sum-t plot-sum-d"><title id="plot-sum-t">Decimated spectrum</title><desc id="plot-sum-d">Updated after each change.</desc></svg></figure>
+<figure class="dc-wide"><figcaption><strong>Time domain: x[n] and y<sub>D</sub>[n] = x[Mn]</strong><span>Top: x[n] for |n| ≤ 24; filled stems are the kept samples n = Mm. Bottom: y<sub>D</sub>[m]. For the asymmetric spectrum x[n] is complex: the real part is drawn solid and the imaginary part hollow.</span></figcaption><svg id="plot-time" viewBox="0 0 1040 300" role="img" aria-labelledby="plot-time-t plot-time-d"><title id="plot-time-t">Input and decimated sequences</title><desc id="plot-time-d">Updated after each change.</desc></svg></figure>
+</div>
+<p class="lab-muted">The spectra are exact piecewise-linear functions, and x[n] is their inverse DTFT in closed form, so plotted values carry only floating-point rounding. Whether the copies overlap is decided exactly from the intervals where each term is positive, not from the plot. The largest deviation is taken over 2000 grid midpoints in [−π, π].</p>
+</section>
+
+<section class="lab-panel" aria-labelledby="cond-title"><h2 id="cond-title">When do the copies overlap?</h2>
+<p>For a band [−ω₀, ω₀], the k = 0 term occupies |ω| &lt; Mω₀ and the k = 1 term starts at 2π − Mω₀. They miss each other exactly when Mω₀ ≤ 2π − Mω₀, that is when</p>
+<p class="lab-formula">ω₀ ≤ π/M  (no aliasing)      ω₀ &gt; π/M  (aliasing)</p>
+<p>The inequality is strict. At ω₀ = π/M the copies meet at the single frequency ω = π, where both are zero, so nothing overlaps; try the "Copies just touch" preset. The two-band shape has a gap around ω = 0, but the gap is too narrow for another copy to fit into, so the same condition is exact for it too. The page’s tests check all three shapes at every M and every ω₀ on the slider.</p>
+</section>
+
+<section class="lab-panel" id="comb" aria-labelledby="comb-title"><h2 id="comb-title">Why the formula has M terms: the comb</h2>
+<p>Keeping every M-th sample is the same as multiplying by the comb c<sub>M</sub>[n], which is 1 when M divides n and 0 otherwise. The comb is a sum of M rotating phasors:</p>
+<p class="lab-formula">c<sub>M</sub>[n] = (1/M) Σ<sub>k=0</sub><sup>M−1</sup> e<sup>j2πkn/M</sup></p>
+<div class="lab-controls"><label for="comb-n">Sample index n<input id="comb-n" type="range" min="-12" max="12" step="1" value="1"><output id="comb-n-value" for="comb-n">1</output><small>M comes from the experiment above</small></label></div>
+<div class="ld-plots">
+<figure><figcaption><strong>The M phasors e<sup>j2πkn/M</sup></strong><span>Thin arrows: the phasors, one colour per k. Thick arrow: their sum.</span></figcaption><svg id="plot-comb" viewBox="0 0 520 300" role="img" aria-labelledby="plot-comb-t plot-comb-d"><title id="plot-comb-t">Phasors of the comb</title><desc id="plot-comb-d">Updated after each change.</desc></svg></figure>
+<div class="dc-derive">
+<p id="comb-readout" class="ld-verdict" role="status" aria-live="polite"></p>
+<p>The phasors cancel unless all of them point along the real axis, which happens exactly when M divides n; then they add to M. Substituting the comb into the z-transform of y<sub>D</sub>:</p>
+<p class="lab-formula">Y<sub>D</sub>(z) = Σ<sub>m</sub> c<sub>M</sub>[m] x[m] z<sup>−m/M</sup> = (1/M) Σ<sub>k</sub> Σ<sub>m</sub> x[m] (W<sub>M</sub><sup>k</sup> z<sup>1/M</sup>)<sup>−m</sup> = (1/M) Σ<sub>k=0</sub><sup>M−1</sup> X(W<sub>M</sub><sup>k</sup> z<sup>1/M</sup>)</p>
+<p>with W<sub>M</sub> = e<sup>−j2π/M</sup>. On the unit circle, z = e<sup>jω</sup> and W<sub>M</sub><sup>k</sup>e<sup>jω/M</sup> = e<sup>j(ω − 2πk)/M</sup>, which gives the formula at the top of the page: each phasor of the comb becomes one shifted copy.</p>
+</div></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="worked-title"><h2 id="worked-title">Worked examples</h2>
+<details open><summary>Example 1: no aliasing, M = 4, ω₀ = π/5</summary><p class="lab-formula">π/5 &lt; π/4, so only the k = 0 term reaches [−π, π]:  Y<sub>D</sub>(ω) = (1/4)X(ω/4),  Y<sub>D</sub>(0) = 1/4,  band edge 4ω₀ = 4π/5</p><p>The output is the input stretched by 4 and scaled by 1/4. It still fits inside [−π, π], with room to spare.</p><button type="button" class="ld-load" data-load="safe">Load into the experiment</button></details>
+<details open><summary>Example 2: aliasing, M = 4, ω₀ = π/3</summary><p class="lab-formula">π/3 &gt; π/4.  The k = 0 term reaches |ω| &lt; 4π/3, the k = 1 term starts at 2π − 4π/3 = 2π/3:  overlap for 2π/3 &lt; |ω| ≤ π.  Y<sub>D</sub>(π) = (1/4)[X(π/4) + X(−π/4)] = (1/4)(1/4 + 1/4) = 1/8</p><p>Without aliasing the value at π would be (1/4)X(π/4) = 1/16. The other half comes from the k = 1 copy folding in.</p><button type="button" class="ld-load" data-load="alias">Load into the experiment</button></details>
+<details open><summary>Example 3: the same signal with the anti-alias filter</summary><p class="lab-formula">Filter first: X is cut to |ω| &lt; π/4.  Then Y<sub>D</sub>(ω) = (1/4)X(ω/4) for |ω| &lt; π,  e.g. Y<sub>D</sub>(π/2) = (1/4)(1 − 3/8) = 5/32</p><p>The overlap is gone, but so is the part of X between π/4 and π/3. The filter trades aliasing for a loss of bandwidth: the output describes the filtered signal, not x.</p><button type="button" class="ld-load" data-load="filtered">Load into the experiment</button></details>
+</section>
+
+<section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
+<dl class="ld-mis">
+<dt>“Y<sub>D</sub>(ω) is just X(ω/M).”</dt><dd>That is only the k = 0 term, and it is missing the factor 1/M. The other M − 1 terms are always present; they just happen to be zero on [−π, π] when there is no aliasing.</dd>
+<dt>“At ω₀ = π/M the decimator aliases.”</dt><dd>No. The copies meet at ω = π, where each is zero. Overlap needs ω₀ &gt; π/M, strictly.</dd>
+<dt>“The anti-alias filter makes decimation lossless.”</dt><dd>It prevents overlap by removing everything above π/M first. If x had content there, that content is gone; the output is alias-free but describes the filtered signal.</dd>
+<dt>“Aliasing only adds energy at high frequencies.”</dt><dd>A copy can fold anywhere in [−π, π]. Set M = 6 and ω₀ = π: every copy covers the whole interval and all of them add up everywhere.</dd>
+<dt>“Decimation keeps the spectrum's height.”</dt><dd>The 1/M factor scales every copy, so without aliasing the peak of Y<sub>D</sub> is 1/M times the peak of X. The area over one period is unchanged, because the band is M times wider: (1/2π)∫Y<sub>D</sub> dω = y<sub>D</sub>[0] = x[0] = (1/2π)∫X dω.</dd>
+</dl>
+<aside class="dc-beyond" aria-labelledby="beyond-title"><h3 id="beyond-title" class="ld-h3">Beyond the lecture: a spectrum that is not symmetric</h3><p>A real sequence has X(−ω) = X(ω)*, so its magnitude spectrum is symmetric. The asymmetric ramp therefore belongs to a complex sequence x[n]. It is included so that you can see that each copy keeps its orientation: stretching and shifting never mirror a copy.</p></aside>
+</section>
+
+<section class="lab-panel" id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Practice</h2>
+<p>Problem <span id="practice-id">#1</span>: X(ω) is the symmetric triangle of height 1 with band edge ω₀ = <span id="practice-w">—</span>, and the signal is decimated by M = <span id="practice-m">—</span> with no filter. Does ↓M alias, and what are Y<sub>D</sub>(0) and Y<sub>D</sub>(π)? Answers within 0.5% are accepted, and fractions such as 3/16 are fine.</p>
+<form id="practice-form" class="ld-practice" novalidate>
+<label for="ans-alias">Aliasing?<select id="ans-alias"><option value="">choose</option><option value="yes">yes</option><option value="no">no</option></select></label>
+<label for="ans-y0">Y<sub>D</sub>(0)<input id="ans-y0" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-ypi">Y<sub>D</sub>(π)<input id="ans-ypi" inputmode="decimal" autocomplete="off"></label>
+</form>
+<div class="lab-actions"><button type="submit" form="practice-form">Check answers</button><button type="button" id="practice-show">Show solution</button><button type="button" id="practice-new">New problem</button></div>
+<p id="practice-feedback" class="ld-verdict" role="status" aria-live="polite"></p>
+<div id="practice-solution" class="ld-step" hidden></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+<p><strong>Course grounding:</strong></p>
+<ul>
+<li><strong>ENEE 630 Lecture 3 (September 9, 2026), class notes:</strong> the expander, recalled as the companion of the decimator.</li>
+<li><strong>ENEE 630 Lecture 4 (September 14, 2026), class notes pp. 1–3:</strong> the comb derivation, Y<sub>D</sub>(z) = (1/M) Σ<sub>k</sub> X(W<sub>M</sub><sup>k</sup>z<sup>1/M</sup>), the frequency-domain picture of the copies, the aliasing condition and the decimation filter.</li>
+<li><strong>[PPV] Ch. 4:</strong> multirate building blocks, for further reading.</li>
+</ul>
+<p><strong>Further reading (free, checked on December 5, 2026):</strong></p>
+<ul>
+<li>A. V. Oppenheim, <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/resources/lec05/">“Sampling Rate Conversion”</a>, lecture 5 of <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/pages/lecture-notes/">6.341 Discrete-Time Signal Processing</a> (Fall 2005), MIT OpenCourseWare.</li>
+<li>J. O. Smith, <a href="https://ccrma.stanford.edu/~jos/resample/">Digital Audio Resampling Home Page</a>, CCRMA, Stanford University.</li>
+</ul>
+<p>The spectra, presets, worked examples, practice generator and all graphics are original. No classroom figure is reproduced. The page uses a single decimator only.</p>
+<p><strong>Conventions:</strong> ω is in radians/sample, as in the lecture notes, and X(ω) means X(e<sup>jω</sup>). This departs from the cycles/sample default of the other ENEE 630 lessons because the lecture works in ω; in those units f = ω/2π, so the limit π/M is f = 1/(2M). W<sub>M</sub> = e<sup>−j2π/M</sup>. The decimator keeps samples n = 0, ±M, ±2M, …, so y<sub>D</sub>[0] = x[0].</p>
+</section>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
