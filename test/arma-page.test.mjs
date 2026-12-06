@@ -40,6 +40,16 @@ test('Yule–Walker readouts recover each preset', () => {
   for (const k of Object.keys(AR_PRESETS)) assert.ok(ywState(k).err < 1e-10, k);
 });
 
+test('one convention note states the AR sign, the autocorrelation and the frequency unit', () => {
+  const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
+  assert.equal(notes.length, 1); assert.match(notes[0], /this page uses/i);
+  for (const s of ['A(z) = 1 +', 'r[k] = E', 'rad/sample', 'r_yx[k] = E[y[n+k]x*[n]]']) assert.ok(notes[0].includes(s), s);
+  assert.match(html, /r_y = r_x \* h\[k\] \* h\*\[−k\]/); assert.match(html, /P_y\(z\) = P_x\(z\)H\(z\)H\*\(1\/z\*\)/);
+  assert.match(html, /−R_pᵀa = r/); assert.match(html, /σ² = r\[0\] \+ Σ_k a\[k\]r\*\[k\] = r\[0\] \+ aᵀr\*/);
+  assert.match(html, /stated here, not proved/);
+  assert.doesNotMatch(html.replace(/<[^>]+>/g, ' '), /the course|the instructor|in class|lecture|slides|syllabus|course convention/i);
+});
+
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /P_x\(ω\) = σ²\|B\(e\^\{jω\}\)\|²\/\|A\(e\^\{jω\}\)\|²/);
   assert.match(html, /<strong>Topics:<\/strong>/);

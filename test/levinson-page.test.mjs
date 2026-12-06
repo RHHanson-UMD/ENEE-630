@@ -26,6 +26,16 @@ test('presets and load buttons exist, controls are labelled, and nothing points 
   assert.match(read('learning-guide.html'), /href="\.\/visualizations\/levinson-durbin\.html"/);
 });
 
+test('one convention note, the B* recursion and its proof order', () => {
+  const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
+  assert.equal(notes.length, 1); assert.match(notes[0], /this page uses/i);
+  for (const s of ['r[k] = E', 'A(z) = 1 +', 'cycles/sample']) assert.ok(notes[0].includes(s), s);
+  assert.match(html, /Γ<sub>m<\/sub>\[0; a<sup>B\*<\/sup><sub>m−1<\/sub>\]/); assert.match(html, /\(1 − \|Γ<sub>m<\/sub>\|²\)P<sub>m−1<\/sub>/);
+  const order = ['Order m − 1, forward:', 'Order m − 1, backward:', 'Pad and apply', '<strong>Combine.</strong>', '<strong>Power.</strong>'].map(s => html.indexOf(s));
+  assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])), String(order));
+  assert.doesNotMatch(html.replace(/<[^>]+>/g, ' ') + js, /the course|the instructor|in class|lecture|slides|syllabus|course convention|the notes/i);
+});
+
 test('worked-example and misconception numbers printed on the page match the engine', () => {
   // Example 1: AR(1), ρ = 0.8.
   const ar = levinson(makeSequence({kind: 'ar1', rho: 0.8}, 3).r, 3);

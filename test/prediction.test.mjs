@@ -3,6 +3,16 @@ import assert from "node:assert/strict";
 import {predictionState,covarianceAtLag} from "../site/visualizations/prediction-engine.js";
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-12, `${a} != ${b}`);
 
+import {readFileSync} from "node:fs";
+test("page: one convention note with the autocorrelation and AR sign, and the forward prediction error spelled out",()=>{
+ const html=readFileSync(new URL("../site/visualizations/prediction.html",import.meta.url),"utf8");
+ const notes=html.match(/<p class="convention-note">[\s\S]*?<\/p>/g)??[];
+ assert.equal(notes.length,1); assert.match(notes[0],/this page uses/i);
+ for(const s of ["r[k] = E","A(z) = 1 +"]) assert.ok(notes[0].includes(s),s);
+ assert.match(html,/R c = r, &nbsp; P<sub>M<\/sub> = r\(0\) − rᴴc/); assert.match(html,/forward prediction error<\/strong>/);
+ assert.match(html,/g = c<sup>B\*<\/sup>/); assert.doesNotMatch(html,/\bFPE\b/);
+ assert.doesNotMatch(html.replace(/<[^>]+>/g," "),/the course|the instructor|in class|lecture|slides|syllabus|course convention/i);
+});
 test("independent order-one solution agrees with direct covariance normal equation",()=>{
  const s=predictionState({rho:0.4,variance:5,order:1,neighbor:3});
  const directCoefficient=covarianceAtLag(5,0.4,1)/covarianceAtLag(5,0.4,0);
