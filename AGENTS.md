@@ -19,16 +19,12 @@ Work **only within ENEE 630** in this repository. Do not modify or assume contro
 3. Check the latest issue comments and relevant branches/PRs so work is not repeated. For a resumed audit, read its exact last completed source/page/overlay checkpoint from #2 before proceeding.
 4. Confirm connector read/write permissions rather than assuming a prior session's permissions persist.
 
-## Source evidence and course fidelity
+## Course conventions and references
 
-Course lectures, notes, recitations, slides, transcripts and the actual syllabus are maintained privately (for example, in connected Google Drive); they are **evidence**, not assets to copy into this public repository.
-
-- For every course-specific claim, **open the exact relevant source** before describing the instructor's notation, examples, figures, or coverage. A filename, syllabus schedule, search snippet, older summary, or deck's existence alone is insufficient.
-- The Fall 2026 syllabus schedule is **tentative**. Distinguish **confirmed classroom coverage**, **scheduled but unverified**, **source available but coverage unverified**, and **independently developed supplemental examples**. Where dated actual notes disagree with the tentative schedule, state the discrepancy and do not present the schedule as historical fact.
-- Preserve source-specific mathematical assumptions, Fourier/DFT sign, normalized-frequency units (cycles/sample versus radians/sample), indexing, autocorrelation orientation, PSD normalization, conjugation and AR coefficient sign. If unsure, mark as **unverified**, do not silently choose a convention.
-- For a visual figure audit, **render and inspect every PDF page or slide overlay**, including diagrams in handwritten notes and photographs. Text extraction alone is not a visual audit. Record a neutral page/slide/overlay identifier, diagram type, whether numbering actually appears, confirmed/unconfirmed details and interactive suitability. Audit *non-interactive* figures too. Distinguish figure counts, mathematics-only displays, page-level first passes and enlarged-photograph uniqueness checks.
-- Never claim an exhaustive audit or mark an issue checkbox complete until its stated verification has actually happened. Update #2 and cross-reference #3/#4 with the exact next chronological source/page.
-- Curate public references only after **opening** each URL and checking topical relevance. Publicly viewable does **not** imply permission to redistribute; third-party resources do not establish instructor coverage. Bibliographic references from the syllabus are references, not automatically required purchases.
+- Keep the course's conventions consistent across lessons and state them on each page: mathematical assumptions, Fourier/DFT sign, normalized-frequency units (cycles/sample versus radians/sample), indexing, autocorrelation orientation, PSD normalization, conjugation and AR coefficient sign. If unsure, mark it as **unverified**; do not silently choose a convention.
+- Explanations, examples and figures are original. Where a textbook figure is cited, build an original animation of the same idea with different data, unless it is a standard demonstration from a listed open source.
+- Never state a suspected error in a source as a confirmed correction; give the convention the page uses.
+- Curate public references only after **opening** each URL and checking topical relevance. Publicly viewable does **not** imply permission to redistribute.
 
 ## Publication and privacy: non-negotiable
 
@@ -39,9 +35,14 @@ This is a **public GitHub repository**. Never put the following in any public br
 - Student information, grades, or identifying details from classroom materials.
 - **Unreleased or confidential homework/exam/project solutions, answer keys or worked instructor answers.** Even if official solutions are released, publication additionally requires confirmed public sharing/redistribution rights.
 
-Use neutral source references such as `Lecture 16 (Nov 2), PDF p. 2` in public provenance records, without exposing private access locations or copying source solutions. Prefer independently created examples, synthetic signals and original explanatory diagrams. A figure *inspired by a topic* must be identified as original, not passed off as an instructor figure.
+Public pages, provenance records, tests, commits and PRs carry **no dates and no lecture, lesson or class numbers**. Cite the textbook section where a page already names one, plus an open source. Never expose private access locations or copy source solutions. Examples, synthetic signals and explanatory diagrams are original.
 
 Before committing, review both tracked changes and generated artifacts for these restrictions. If source access or sharing rights are uncertain, stop the source-derived publication step, record the blocker without sensitive details, and continue with safe original material.
+
+## Ordering (owner rule)
+
+- Lessons follow how the material builds. `site/visualizations/course-sequence.js` is the single source of the topic areas, subtopics and lesson order; run `node scripts/build-sequence.mjs` after changing it.
+- `test/no-dates.test.mjs` and `test/progression.test.mjs` enforce the ordering and the no-dates rule for `site/`.
 
 ## Architecture and implementation
 
@@ -75,11 +76,11 @@ For every new numerical engine:
 - Run `npm test` for changes affecting numerical logic or tests. Also perform available HTML/link/JS syntax checks, keyboard and light/dark theme checks, desktop and narrow-viewport review for affected pages. Record what was **actually** run; never report unexecuted tests as passing.
 - PR review should check independent math results, boundary conditions, accessibility, source fidelity, licensing and data exposure. If tooling cannot execute a needed verification, state the limitation and leave it as an explicit review item.
 - Merge only after appropriate checks and content review are successful. **Passing tests does not prove Pages deployment.** After merging, confirm the Pages workflow succeeded and independently verify the public URL when access permits. Do not claim live changes based only on a successful commit.
-- Update the relevant existing issues with source/date/page provenance, decisions, PR/commit, actual test results, deployment state, unresolved risks and the exact next step. Close issues only when their acceptance criteria are satisfied; keep blocked items visibly open or explicitly documented.
+- Update the relevant existing issues with decisions, PR/commit, actual test results, deployment state, unresolved risks and the exact next step. Close issues only when their acceptance criteria are satisfied; keep blocked items visibly open or explicitly documented.
 
 ## Reporting for every work batch
 
-Finish with a short factual report covering: **(1)** exact sources opened (without private URLs), **(2)** files changed, **(3)** mathematical and UI tests actually performed, **(4)** PR/commit URL or absence of changes, **(5)** Pages status and whether the public page was independently verified, **(6)** licensing/privacy/coverage uncertainties, and **(7)** the next concrete work item and checkpoint.
+Finish with a short factual report covering: **(1)** files changed, **(2)** mathematical and UI tests actually performed, **(3)** PR/commit URL or absence of changes, **(4)** Pages status and whether the public page was independently verified, **(5)** licensing/privacy uncertainties, and **(6)** the next concrete work item and checkpoint.
 
 These instructions apply to this repository only. Follow any more specific verified file-level conventions when consistent with these publication protections.
 
