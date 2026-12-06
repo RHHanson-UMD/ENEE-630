@@ -16,8 +16,11 @@ test('invalid inputs are rejected with RangeError', () => {
   assert.throws(() => E.forwardLS([1, 1, 1, 1, 1, 1, 1, 1], 2), RangeError, 'singular normal equations');
 });
 
-test('the AR(1) example x[n] = 0.5x[n−1] + w[n] has P(f) = 4/(5 − 4cos 2πf)', () => {
-  for (let j = 0; j <= 50; j++) { const f = j / 100; close(E.arSpectrum({a: [0.5], sigma2: 1}, f), 4 / (5 - 4 * Math.cos(2 * Math.PI * f)), 1e-13); }
+test('arSpectrum of an AR(1) model equals σ²/|1 − a e^{−j2πf}|² evaluated directly', () => {
+  for (let j = 0; j <= 50; j++) {
+    const f = j / 100, re = 1 - 0.5 * Math.cos(2 * Math.PI * f), im = 0.5 * Math.sin(2 * Math.PI * f);
+    close(E.arSpectrum({a: [0.5], sigma2: 1}, f), 1 / (re * re + im * im), 1e-13);
+  }
 });
 
 test('Yule–Walker on the exact ACF recovers the course models; extra orders give zero coefficients', () => {

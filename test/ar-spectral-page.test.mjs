@@ -37,17 +37,17 @@ test('sources, scope and publication boundaries', () => {
 });
 
 test('numbers printed in the worked examples match the engine', () => {
+  assert.match(html, /<summary>Example 1: Yule–Walker by hand at order 2<\/summary>/);
+  assert.match(html, /<summary>Example 2: a peaky AR\(4\) where Yule–Walker struggles<\/summary>/);
+  assert.match(html, /differ a lot: see Example 2\./);
   // Example 1.
-  assert.match(html, /4\/\(5 − 4 cos 2πf\),  P\(0\) = 4,  P\(½\) = 4\/9/);
-  assert.ok(Math.abs(E.arSpectrum({a: [0.5], sigma2: 1}, 0) - 4) < 1e-12 && Math.abs(E.arSpectrum({a: [0.5], sigma2: 1}, 0.5) - 4 / 9) < 1e-12);
-  // Example 2.
   const fit = E.yuleWalkerFromAcf([10, 2, -7], 2);
   // The engine's coefficients carry the plus sign; the page prints their negatives (A(z) = 1 + Σ a_k z^{−k}).
   assert.equal((-fit.a[0]).toFixed(4), '-0.3542'); assert.equal((-fit.a[1]).toFixed(4), '0.7708'); assert.equal(fit.sigma2.toFixed(4), '3.8958');
   assert.equal(fit.reflection[0], -0.2); assert.equal(fit.reflection[1].toFixed(4), '0.7708');
   assert.match(html, /a₁ = −r₁\(r₀ − r₂\)\/\(r₀² − r₁²\) = −2·17\/96 ≈ −0\.3542,  a₂ = \(r₁² − r₀r₂\)\/\(r₀² − r₁²\) = 74\/96 ≈ 0\.7708,  σ̂² = r₀ \+ a₁r₁ \+ a₂r₂ ≈ 3\.8958/);
   assert.equal(fit.reflection[1].toFixed(4), (-fit.a[1]).toFixed(4));
-  // Example 3.
+  // Example 2.
   const A = E.analyze({name: 'ar4', N: 1024, p: 4, seed: 7});
   assert.equal(A.fits.yw.errorDb.toFixed(2), '11.32'); assert.equal(A.fits.ls.errorDb.toFixed(2), '0.28'); assert.equal(A.kappa.toFixed(0), '1363');
   assert.match(html, /≈ 11\.32 dB \(Yule–Walker\) vs ≈ 0\.28 dB \(least squares\);  κ\(R̂₄\) ≈ 1363/);

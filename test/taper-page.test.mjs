@@ -24,7 +24,7 @@ test('presets exist, controls are labelled, and nothing points at private storag
   for (const s of ['Σ h[n]² = 1', 'h[n] = 1/√N', 'P̂<sub>TAPERED</sub>', 'Chebyshev', 'Zeroth-order DPSS', 'Four estimators at a glance']) assert.ok(html.includes(s), s);
   // The page states the correct variance cases and does not comment on the source.
   assert.doesNotMatch(html, /slide 22|discrepanc|not corrected|flagged/i);
-  assert.match(html, /one degree of freedom, so Var = 2\(E P̂\)²/);
+  assert.match(html, /Variance at the ends of the band:<\/strong> the variance ratio Var P̂\/\(E P̂\)² rises at f = 0 and ½/);
   assert.match(read('index.html'), /href="\.\/visualizations\/taper-bias-variance\.html"/);
   assert.match(read('learning-guide.html'), /href="\.\/visualizations\/taper-bias-variance\.html"/);
 });

@@ -249,13 +249,11 @@ export function derivationSteps(name, taperKind, N, f) {
   const edge = Math.abs(f) < 1e-12 || Math.abs(f - 0.5) < 1e-12;
   return [
     {title: 'Write the estimate as a squared transform', formula: 'P̂(f) = (1/N)|X(f)|²,   X(f) = Σ h[n]x[n]e^{−j2πfn}',
-      detail: 'For real Gaussian data, X(f) is a complex Gaussian variable. Its two second moments, E|X|² and E[X²], decide everything below.'},
+      detail: 'For real Gaussian data, X(f) is a complex Gaussian variable.'},
     {title: 'Mean: a smoothed spectrum', formula: `E P̂(${f4(f)}) = (1/N)∫|H(f − f′)|²P(f′)df′ = ${f4(m.mean)}   (true P = ${f4(P)})`,
       detail: 'Exact for every N. The kernel’s main lobe blurs peaks (local bias); its side lobes carry power from strong to weak regions (leakage).'},
-    {title: 'Variance: an exact identity', formula: `Var P̂ = (E P̂)² + |Q|² = ${f4(m.mean ** 2)} + ${f4(m.pseudo ** 2)}${m.kurtTerm ? ` + κσ⁴Σh⁴/N² (${f4(m.kurtTerm)})` : ''} = ${f4(m.variance)}`,
-      detail: 'Q(f) = (1/N)E[X(f)²] is the pseudo-covariance. It is real-data specific: for complex circular data it would vanish. Non-Gaussian i.i.d. data adds a fourth-cumulant term that is O(1/N).'},
-    {title: 'Why 0 and ½ are special', formula: edge ? `At f = ${f4(f)}, X(f) is real, so Q = E P̂ and Var = 2(E P̂)²${m.kurtTerm ? ` + κσ⁴Σh⁴/N² = ${f4(2 * m.mean ** 2)} + ${f4(m.kurtTerm)} = ${f4(m.variance)}` : ` = ${f4(2 * m.mean ** 2)}`}` : `At f = ${f4(f)}, |Q| = ${f4(m.pseudo)} is small next to E P̂ = ${f4(m.mean)}`,
-      detail: 'At f = 0 and f = ½ the factors e^{−j2πfn} are real (±1), so for Gaussian data X is a real Gaussian and P̂ is a scaled χ²₁ variable: variance 2 in units of the mean squared (non-Gaussian i.i.d. data add the O(1/N) kurtosis term). Elsewhere the real and imaginary parts are nearly independent with equal variance: χ²₂/2, variance 1 (in units of the mean squared).'},
+    {title: 'Why 0 and ½ are special', formula: edge ? `At f = ${f4(f)}, X(f) is real, so Var P̂ = 2(E P̂)²${m.kurtTerm ? ` plus a non-Gaussian term = ${f4(2 * m.mean ** 2)} + ${f4(m.kurtTerm)} = ${f4(m.variance)}` : ` = ${f4(2 * m.mean ** 2)}`}` : `At f = ${f4(f)}, Var P̂ = ${f4(m.variance)}, close to (E P̂)² = ${f4(m.mean ** 2)}`,
+      detail: 'At f = 0 and f = ½ the factors e^{−j2πfn} are real (±1), so for Gaussian data X is a real Gaussian and P̂ is a scaled χ²₁ variable: variance 2 in units of the mean squared (non-Gaussian i.i.d. data add a term that vanishes as N grows). Elsewhere the real and imaginary parts are nearly independent with equal variance: χ²₂/2, variance 1 (in units of the mean squared).'},
     {title: 'The asymptotic statement', formula: `N → ∞:  E P̂ → P(f) = ${f4(P)},  Var P̂ → ${edge ? '2' : ''}P²(f) = ${f4(a.variance)}`,
       detail: 'Needs a continuous PSD and Gaussian (or linear-process) data. The variance does not shrink as N grows: the periodogram is not consistent.'},
     {title: 'What each knob controls', formula: 'N: resolution and bias.  Taper: leakage versus main-lobe width.  Neither: variance.',
@@ -269,15 +267,11 @@ export function practiceProblem(seed) {
   const u = seededUniform(seed), pick = arr => arr[Math.floor(u() * arr.length)];
   const w = pick([[1, 2, 2, 1], [1, 3, 3, 1], [1, 2, 3, 2, 1], [1, 1, 2, 1, 1], [1, 2, 2, 2, 2, 1], [1, 2, 3, 3, 2, 1]]);
   const sigma2 = pick([1, 2, 4]), N = w.length;
-  const s1 = w.reduce((s, v) => s + v, 0), s2 = w.reduce((s, v) => s + v * v, 0), s4 = w.reduce((s, v) => s + v ** 4, 0);
-  const alt = w.reduce((s, v, n) => s + v * v * (n % 2 ? -1 : 1), 0); // Σ w² e^{−j4π(1/4)n} = Σ w²(−1)^n
-  const gauss = 1 + (alt * alt) / (s2 * s2);
+  const s1 = w.reduce((s, v) => s + v, 0), s2 = w.reduce((s, v) => s + v * v, 0);
   return {w, sigma2, N, answers: {
     enbw: N * s2 / (s1 * s1),
     coherentFloor: sigma2 * N * s2 / (s1 * s1),
-    gaussQuarter: gauss,
-    laplaceQuarter: gauss + 3 * s4 / (s2 * s2),
-  }, sums: {s1, s2, s4, alt}};
+  }, sums: {s1, s2}};
 }
 
 export function checkNumeric(expected, given, tol = 0.005) {
@@ -297,29 +291,25 @@ export function checkNumeric(expected, given, tol = 0.005) {
 export const PRACTICE_FIELDS = [
   {id: 'pfp-enbw', label: 'ENBW in bins, NΣw²/(Σw)²'},
   {id: 'pfp-floor', label: 'Noise floor with coherent-gain scaling'},
-  {id: 'pfp-gauss', label: 'Var P̂(¼)/σ⁴, Gaussian, energy scaling'},
-  {id: 'pfp-laplace', label: 'Same, Laplace noise (κ = 3)'},
 ];
 
 const fmtP = (v, d = 4) => (!Number.isFinite(v) ? '—' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d));
 
 /** The problem statement shown on the page. */
 export function problemText(P) {
-  return `Taper weights w = [${P.w.join(', ')}] (N = ${P.N}), white noise with σ² = ${P.sigma2}. Find the ENBW, the white-noise floor E P̂ under coherent-gain scaling, and the exact Var P̂(¼)/σ⁴ under energy scaling for Gaussian and for Laplace noise.`;
+  return `Taper weights w = [${P.w.join(', ')}] (N = ${P.N}), white noise with σ² = ${P.sigma2}. Find the ENBW and the white-noise floor E P̂ under coherent-gain scaling.`;
 }
 
 /** Worked solution, one string per displayed step. */
 export function solutionText(P) {
-  const {w, sigma2, N, sums: {s1, s2, s4, alt}, answers: a} = P;
+  const {w, sigma2, N, sums: {s1, s2}, answers: a} = P;
   return [
-    `Σw = ${s1}, Σw² = ${s2}, Σw⁴ = ${s4}, Σw²(−1)ⁿ = ${alt}.`,
+    `Σw = ${s1}, Σw² = ${s2}.`,
     `ENBW = ${N}·${s2}/${s1}² = ${fmtP(a.enbw)} bins; coherent-gain floor = σ²·ENBW = ${sigma2}·${fmtP(a.enbw)} = ${fmtP(a.coherentFloor)}.`,
-    `Gaussian: Var/σ⁴ = 1 + (${alt}/${s2})² = ${fmtP(a.gaussQuarter)}.`,
-    `Laplace: add 3·${s4}/${s2}² = ${fmtP(3 * s4 / s2 ** 2)}, giving ${fmtP(a.laplaceQuarter)}.`,
     `With weights [${w.join(', ')}] the mean under energy scaling is σ² = ${sigma2} at every f.`,
   ];
 }
 
-export function grade(a, raw) { return [a.enbw, a.coherentFloor, a.gaussQuarter, a.laplaceQuarter].map((v, i) => checkNumeric(v, raw[i])); }
+export function grade(a, raw) { return [a.enbw, a.coherentFloor].map((v, i) => checkNumeric(v, raw[i])); }
 
-export function answerKey(P) { const a = P.answers; return [a.enbw, a.coherentFloor, a.gaussQuarter, a.laplaceQuarter].map(String); }
+export function answerKey(P) { const a = P.answers; return [a.enbw, a.coherentFloor].map(String); }

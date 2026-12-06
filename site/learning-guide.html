@@ -132,9 +132,9 @@
 <section id="reasoning"><h2>One original reasoning exercise</h2>
 <p><strong>Scenario:</strong> You record independent, zero-mean, real Gaussian white-noise samples with variance σ² and estimate spectral power at zero frequency.</p>
 <details><summary>Why doesn't one longer periodogram automatically become reliable?</summary>
-<p>For the specific model, the normalized zero-frequency sum is standard Gaussian, so its squared magnitude has a chi-square distribution with one degree of freedom. Its variance remains 2σ⁴ regardless of sample length; increasing the record length does not make this single zero-frequency estimate consistent.</p></details>
+<p>For the specific model, the zero-frequency periodogram's variance does not fall as the record grows; increasing the record length does not make this single zero-frequency estimate consistent.</p></details>
 <details><summary>What changes when independent blocks are averaged?</summary>
-<p>With K independent blocks, the average retains mean σ² and its variance becomes 2σ⁴/K. That exact reduction relies on the independence and Gaussian assumptions; overlapping or correlated segments require separate analysis. Increasing K while total data is fixed also shortens each block, affecting frequency resolution for colored spectra.</p></details>
+<p>With K independent blocks, the average retains mean σ² and its variance falls by about a factor of 1/K. That reduction relies on the independence assumption; overlapping or correlated segments require separate analysis. Increasing K while total data is fixed also shortens each block, affecting frequency resolution for colored spectra.</p></details>
 <p><a href="./visualizations/periodogram.html">Experiment with the original periodogram explorer</a> to change K, block length, noise level and seed, then compare empirical with analytic results.</p>
 </section>
 

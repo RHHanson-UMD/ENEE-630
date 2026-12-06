@@ -34,9 +34,6 @@ test('the lesson ties the variance to (E P̂)² and qualifies the limit', () => 
   assert.doesNotMatch(html, /√\(5\/R\)/);
   assert.match(html, /√\(8\/R\)/);
   assert.match(html, /tends to P²\(f\), not to zero/);
-  const last = derivationSteps('ar4', 'hann', 128, 0.2).at(-1);
-  assert.match(last.formula, /\(E P̂\(f\)\)²/);
-  assert.match(last.detail, /Var P̂\(f\) → P²\(f\), not 0/);
-  assert.match(html, /one degree of freedom, so Var = 2\(E P̂\)²/);
+  assert.match(html, /rises at f = 0 and ½, to about 2 against about 1 inside the band/);
   assert.doesNotMatch(html, /course staff/i);
 });

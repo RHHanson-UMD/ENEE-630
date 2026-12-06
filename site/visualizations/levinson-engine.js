@@ -169,7 +169,7 @@ function solveSym(A, b) {
 }
 
 // ---- Sequences ----
-export const SOURCES = ['ar1', 'ar2', 'ma1', 'sinusoid', 'record', 'custom'];
+export const SOURCES = ['ar1', 'ar2', 'sinusoid', 'record', 'custom'];
 const inRange = (v, lo, hi, name) => { if (!isNum(v) || v < lo || v > hi) throw new RangeError(`${name} must be in [${lo}, ${hi}].`); return v; };
 
 /** AR(2) u[n] = c1 u[n−1] + c2 u[n−2] + v[n], var v = 1, poles ρe^{±j2πf}: closed-form r[0], r[1], then the recursion. */
@@ -192,10 +192,6 @@ export function makeSequence(spec = {}, L = MAX_ORDER) {
     const rho = inRange(spec.rho ?? 0.9, 0, 0.98, 'pole radius'), f = inRange(spec.f ?? 0.15, 0, 0.5, 'pole frequency');
     const {r, c1, c2} = ar2Acf(rho, f, L);
     return {r, label: `AR(2), u[n] = ${c1.toFixed(4)}·u[n−1] + ${c2.toFixed(4)}·u[n−2] + v[n], var v = 1`, c: [c1, c2]};
-  }
-  if (kind === 'ma1') {
-    const th = inRange(spec.theta ?? 0.8, -1.5, 1.5, 'θ');
-    return {r: Array.from({length: L + 1}, (_, k) => (k === 0 ? 1 + th * th : k === 1 ? th : 0)), label: `MA(1), u[n] = v[n] + ${th}·v[n−1], var v = 1`};
   }
   if (kind === 'sinusoid') {
     const f0 = inRange(spec.f0 ?? 0.1, 0, 0.5, 'f₀'), s2 = inRange(spec.noise ?? 0, 0, 1, 'noise variance');
@@ -244,7 +240,7 @@ export function derivationSteps(A, m) {
       detail: 'The first equation gives P_k = P_{k−1} + Γ_kΔ*_{k−1}, and Δ_{k−1} = −Γ_kP_{k−1}. For a valid autocorrelation P_k ≥ 0, so |Γ_k| ≤ 1; P never increases with order.'},
     {title: 'Reading Γ: valid, singular or invalid', formula: afterIndefinite ? `|Γ_${k}| = ${f4(Math.abs(o.Gamma))}: an earlier leading block is indefinite` : o.kind === 'inside' ? `|Γ_${k}| = ${f4(Math.abs(o.Gamma))} < 1: R_${k + 1} stays positive definite` : o.kind === 'singular' ? `|Γ_${k}| ≈ 1: numerical singularity cutoff at R_${k + 1}` : `|Γ_${k}| = ${f4(Math.abs(o.Gamma))} > 1: P_${k} < 0`,
       detail: afterIndefinite ? 'The coefficient and pivot are algebraic quantities. Later magnitudes and pivot signs cannot restore positive semidefiniteness or be interpreted as partial correlations and prediction-error powers.' : o.kind === 'inside' ? 'r[0] > 0 and |Γ_j| < 1 for j = 1, …, k is equivalent to R_{k+1} positive definite, because det R_{k+1} = P_0 P_1 ⋯ P_k and every leading block is checked the same way.'
-        : o.kind === 'singular' ? 'The recursion stops because the next step would divide by a numerically small pivot. In the exact singular positive-semidefinite case, a WSS process has zero prediction error and a spectrum of at most k lines.'
+        : o.kind === 'singular' ? 'The recursion stops because the next step would divide by a numerically small pivot. In the exact singular positive-semidefinite case, a WSS process has zero prediction error and a line spectrum.'
           : 'No WSS process has a negative prediction-error power, so this sequence is not an autocorrelation (R is not positive semidefinite). The algebra still matches a direct solve of the same equations; validity is a separate question.'},
   ];
 }

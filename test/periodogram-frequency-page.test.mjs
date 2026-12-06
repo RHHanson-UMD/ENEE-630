@@ -40,11 +40,9 @@ test('controls are labelled and plots described; redraws keep accessible names',
 });
 
 test('the page separates exact from asymptotic results and states the assumptions', () => {
-  assert.match(html, /Exact, any N/);
   assert.match(html, /Asymptotic, N → ∞/);
   assert.match(html, /continuous PSD/);
   assert.match(html, /stationarity/);
-  assert.match(html, /<strong>Gaussian<\/strong>/);
   assert.match(html, /Energy: Σh² = N/);
   assert.match(html, /Coherent gain: Σh = N/);
   for (const effect of ['Leakage', 'Main-lobe broadening', 'Bias near peaks', 'Variance', 'Resolution']) assert.match(html, new RegExp(`<h3>${effect}</h3>`));

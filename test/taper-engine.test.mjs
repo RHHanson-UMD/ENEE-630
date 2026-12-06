@@ -113,7 +113,7 @@ test('invalid inputs are rejected', () => {
 
 test('derivation steps carry live numbers', () => {
   const s = derivationSteps('ar4', 'rectangular', 128, 0.4);
-  assert.equal(s.length, 6);
+  assert.equal(s.length, 5);
   assert.match(s[3].formula, /−13\.3 dB/);
   assert.match(s[4].formula, /f = 0\.400/);
   assert.match(s[4].detail, /far from the truth/);

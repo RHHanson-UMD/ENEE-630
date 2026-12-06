@@ -163,14 +163,11 @@ test('invalid inputs are rejected', () => {
 
 test('teaching helpers: steps, practice and answer checking', () => {
   const s = derivationSteps('white', 'rectangular', 64, 0);
-  assert.equal(s.length, 6);
-  assert.match(s[3].formula, /X\(f\) is real, so Q = E P̂ and Var = 2\(E P̂\)² = 2\.0000/);
-  assert.match(derivationSteps('laplace', 'rectangular', 16, 0.25)[2].formula, /κσ⁴Σh⁴\/N²/);
+  assert.equal(s.length, 5);
+  assert.match(s[2].formula, /X\(f\) is real, so Var P̂ = 2\(E P̂\)² = 2\.0000/);
   for (let seed = 0; seed < 60; seed++) {
     const p = practiceProblem(seed), N = p.w.length;
     const s2 = p.w.reduce((a, v) => a + v * v, 0), h = p.w.map(v => v * Math.sqrt(N / s2));
-    close(p.answers.gaussQuarter, exactMoments('white', h, 0.25).variance, 1e-10, 'Gaussian answer');
-    close(p.answers.laplaceQuarter, exactMoments('laplace', h, 0.25).variance, 1e-10, 'Laplace answer');
     const s1 = p.w.reduce((a, v) => a + v, 0);
     close(p.answers.coherentFloor, p.sigma2 * p.answers.enbw, 1e-12);
     close(p.answers.enbw, N * s2 / s1 ** 2, 1e-12);

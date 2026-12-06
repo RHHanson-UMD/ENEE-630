@@ -71,8 +71,8 @@ function render(st, ms) {
   $('pf-asym-note').textContent = `${edge ? '2P²(f): f is 0 or ½' : 'P²(f): 0 < f < ½'}; exact ÷ approx = ${sig(V / A)}`;
   const notes = [];
   if (s.norm === 'coherent' && s.taperKind !== 'rectangular') notes.push(`Coherent-gain scaling multiplies every PSD level by the ENBW (${fmt(taperConstants(s.taperKind, s.N).enbwBins, 3)}); the mean no longer approaches P(f).`);
-  if (['uniform', 'laplace'].includes(s.process)) notes.push(`Non-Gaussian i.i.d. data: the exact variance includes κσ⁴Σh⁴/N² = ${fmt(exactMoments(s.process, taper(s.taperKind, s.N, s.norm), f).kurtTerm, 4)}, which vanishes as N grows.`);
-  if (edge) notes.push(`At f = ${f === 0 ? '0' : '½'} the transform X(f) is real, so the variance ratio is 2 (${s.process === 'white' || s.process.startsWith('ar') ? 'exactly, for Gaussian data' : 'plus the kurtosis term'}).`);
+  if (['uniform', 'laplace'].includes(s.process)) notes.push(`Non-Gaussian i.i.d. data: the exact variance differs from the Gaussian value by ${fmt(exactMoments(s.process, taper(s.taperKind, s.N, s.norm), f).kurtTerm, 4)}, which vanishes as N grows.`);
+  if (edge) notes.push(`At f = ${f === 0 ? '0' : '½'} the transform X(f) is real, so the variance ratio is 2 (${s.process === 'white' || s.process.startsWith('ar') ? 'exactly, for Gaussian data' : 'plus a small non-Gaussian term'}).`);
   notes.push(`Computed in ${Math.round(ms)} ms.`);
   $('pf-status').textContent = notes.join(' ');
   drawMean(st, j); drawVar(st, j);
@@ -184,9 +184,7 @@ function renderSteps(f) {
 // ------------------------------------------------------------------ practice
 let pSeed = 1, problem = null, hints = 0;
 const HINTS = [
-  'Use the sums Σw, Σw² and Σw⁴. ENBW = NΣw²/(Σw)², and the coherent-gain floor is σ² times the ENBW.',
-  'At f = ¼, e^{−j4πfn} = e^{−jπn} = (−1)ⁿ, so |Q|/σ² = |Σw²(−1)ⁿ|/Σw² after energy scaling.',
-  'Gaussian: Var/σ⁴ = 1 + (Σw²(−1)ⁿ)²/(Σw²)². Laplace adds κΣw⁴/(Σw²)² with κ = 3.',
+  'Use the sums Σw and Σw². ENBW = NΣw²/(Σw)², and the coherent-gain floor is σ² times the ENBW.',
 ];
 function newProblem() {
   problem = practiceProblem(pSeed); hints = 0;
@@ -199,7 +197,7 @@ function checkPractice() {
   const res = grade(problem.answers, PRACTICE_FIELDS.map(f => $(f.id).value));
   PRACTICE_FIELDS.forEach((f, i) => $(f.id).setAttribute('aria-invalid', res[i] ? 'false' : 'true'));
   const right = res.filter(Boolean).length;
-  $('pfp-feedback').textContent = right === 4 ? 'All four correct.' : `${right} of 4 correct. Fields marked invalid need another look.`;
+  $('pfp-feedback').textContent = right === 2 ? 'Both correct.' : `${right} of 2 correct. Fields marked invalid need another look.`;
 }
 function showSolution() {
   $('pfp-solution').replaceChildren(...solutionText(problem).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));

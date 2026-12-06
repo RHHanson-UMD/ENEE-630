@@ -4,18 +4,17 @@ import {MAX_ORDER, SINGULAR_TOL, makeSequence, analyze, signConventions, partial
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
-const DEFAULTS = {source: 'ar1', order: 6, rho1: 0.8, ar2rho: 0.9, ar2f: 0.15, theta: 0.8, f0: 0.1, noise: 0, record: '1, 2, 3, 2, 1, -1', estimator: 'biased', custom: '1, 0.9, 0.1', inspect: 1, convention: 'pef'};
+const DEFAULTS = {source: 'ar1', order: 6, rho1: 0.8, ar2rho: 0.9, ar2f: 0.15, f0: 0.1, noise: 0, record: '1, 2, 3, 2, 1, -1', estimator: 'biased', custom: '1, 0.9, 0.1', inspect: 1, convention: 'pef'};
 const PRESETS = {
   ar1: {source: 'ar1', rho1: 0.8, order: 6, inspect: 2},
   ar2: {source: 'ar2', ar2rho: 0.9, ar2f: 0.15, order: 6, inspect: 2},
-  ma1: {source: 'ma1', theta: 0.8, order: 10, inspect: 3},
   sine: {source: 'sinusoid', f0: 0.1, noise: 0, order: 6, inspect: 2},
   sinenoise: {source: 'sinusoid', f0: 0.1, noise: 0.1, order: 8, inspect: 2},
   unbiased: {source: 'record', record: '1, 2, 3, 2, 1, -1', estimator: 'unbiased', order: 5, inspect: 2},
   biased: {source: 'record', record: '1, 2, 3, 2, 1, -1', estimator: 'biased', order: 5, inspect: 2},
   bad: {source: 'custom', custom: '1, 0.9, 0.1', order: 2, inspect: 2},
 };
-const SLIDERS = {order: v => String(v), rho1: v => v.toFixed(2), ar2rho: v => v.toFixed(2), ar2f: v => v.toFixed(3), theta: v => v.toFixed(2), f0: v => v.toFixed(3), noise: v => v.toFixed(2), inspect: v => String(v)};
+const SLIDERS = {order: v => String(v), rho1: v => v.toFixed(2), ar2rho: v => v.toFixed(2), ar2f: v => v.toFixed(3), f0: v => v.toFixed(3), noise: v => v.toFixed(2), inspect: v => String(v)};
 let current = null, step = 0;
 
 const minus = s => s.replace(/^-/, '−');
@@ -69,7 +68,7 @@ function showSourceControls() {
 }
 function readSpec() {
   const src = $('source').value;
-  const spec = {kind: src, rho: Number($('rho1').value), theta: Number($('theta').value), f0: Number($('f0').value), noise: Number($('noise').value), estimator: $('estimator').value};
+  const spec = {kind: src, rho: Number($('rho1').value), f0: Number($('f0').value), noise: Number($('noise').value), estimator: $('estimator').value};
   if (src === 'ar2') { spec.rho = Number($('ar2rho').value); spec.f = Number($('ar2f').value); }
   if (src === 'record') spec.text = $('record').value;
   if (src === 'custom') spec.text = $('custom').value;

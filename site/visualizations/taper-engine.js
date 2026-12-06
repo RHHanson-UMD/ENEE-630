@@ -243,8 +243,6 @@ export function derivationSteps(processName, taperName, N, probe) {
       detail: 'Far-away strong peaks leak in through the side lobes. When the spectrum has a large dynamic range this dominates weak regions. Lower side lobes fix it.'},
     {title: 'At the probe frequency', formula: `f = ${probe.toFixed(3)}:  E P̂ = ${f4(E)},  P = ${f4(P)}  (${db(errDb)})`,
       detail: Math.abs(errDb) > 3 ? 'The mean is far from the truth here: no amount of averaging over realizations removes bias.' : 'The mean is within 3 dB of the truth at this frequency.'},
-    {title: 'Variance does not shrink', formula: 'Var P̂(f) = (E P̂(f))² + |Q(f)|² ≈ (E P̂(f))² for 0 < f < 1/2  (= 2(E P̂)² at f = 0, 1/2)',
-      detail: 'Exact for a Gaussian process; Q(f) is small once f is a few main-lobe widths from 0 and ½. Neither a longer record nor a better taper reduces the relative spread: each value behaves like E P̂(f) times a χ²₂/2 variable. For a continuous spectrum E P̂(f) → P(f), so Var P̂(f) → P²(f), not 0. Where leakage inflates E P̂, a taper that removes it lowers the variance too, but only along with the mean. Reducing the relative variance needs averaging.'},
   ];
 }
 

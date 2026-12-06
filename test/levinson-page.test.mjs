@@ -11,7 +11,7 @@ test('every element id used by the controller exists exactly once in the page', 
   const ids = new Set([...js.matchAll(/\$\('([a-z0-9-]+)'\)/g)].map(m => m[1]));
   assert.ok(ids.size > 30, `found ${ids.size} ids`);
   for (const id of ids) assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) ?? []).length, 1, id);
-  for (const id of ['order', 'rho1', 'ar2rho', 'ar2f', 'theta', 'f0', 'noise', 'inspect']) assert.match(html, new RegExp(`id="${id}-value"`), id);
+  for (const id of ['order', 'rho1', 'ar2rho', 'ar2f', 'f0', 'noise', 'inspect']) assert.match(html, new RegExp(`id="${id}-value"`), id);
 });
 
 test('presets and load buttons exist, controls are labelled, and nothing points at private storage', () => {
@@ -40,7 +40,10 @@ test('worked-example and misconception numbers printed on the page match the eng
   // Example 1: AR(1), ρ = 0.8.
   const ar = levinson(makeSequence({kind: 'ar1', rho: 0.8}, 3).r, 3);
   assert.ok(Math.abs(ar.orders[0].P - 2.7778) < 5e-5 && Math.abs(ar.orders[1].P - 1) < 1e-12 && Math.abs(ar.orders[2].Gamma) < 1e-12);
-  assert.match(html, /r\[0\] ≈ 2\.7778, r\[1\] ≈ 2\.2222/);
+  assert.match(html, /r\[0\] ≈ 2\.7778, r\[1\] ≈ 2\.2222, r\[2\] ≈ 1\.7778/);
+  const r1 = makeSequence({kind: 'ar1', rho: 0.8}, 2).r;
+  assert.deepEqual(r1.map(v => v.toFixed(4)), ['2.7778', '2.2222', '1.7778']);
+  assert.match(html, /Δ₁ = r\[2\] \+ a₁\[1\]r\[1\] = 1\.7778 − 0\.8·2\.2222 = 0/);
   // Example 2: [1, 0.9, 0.1].
   const bad = levinson([1, 0.9, 0.1], 2);
   assert.equal(bad.orders[2].Gamma.toFixed(4), '3.7368'); assert.equal(bad.orders[2].P.toFixed(4), '-2.4632');
@@ -48,6 +51,8 @@ test('worked-example and misconception numbers printed on the page match the eng
   assert.equal(toeplitzEigenvalues([1, 0.9, 0.1], 3)[0].toFixed(3), '-0.224'); assert.match(html, /≈ −0\.224/);
   // Example 3: sinusoid at f0 = 0.1.
   const sine = levinson(makeSequence({kind: 'sinusoid', f0: 0.1}, 3).r, 3);
+  assert.deepEqual(makeSequence({kind: 'sinusoid', f0: 0.1}, 2).r.map(v => v.toFixed(4)), ['1.0000', '0.8090', '0.3090']);
+  assert.match(html, /r\[0\] = 1, r\[1\] ≈ 0\.8090, r\[2\] ≈ 0\.3090/);
   assert.equal(sine.orders[1].Gamma.toFixed(4), '-0.8090'); assert.equal(sine.orders[1].P.toFixed(4), '0.3455');
   assert.match(html, /Γ₁ = −cos\(0\.2π\) ≈ −0\.8090,  P₁ = sin²\(0\.2π\) ≈ 0\.3455/);
   // Misconceptions: the 1/(N−k) record and r = [1, 0, 0.5].
