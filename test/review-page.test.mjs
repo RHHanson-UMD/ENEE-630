@@ -39,7 +39,10 @@ test('each note and frame is the lesson\'s own wording, and every field is a con
       // The instruction line comes from the practice paragraph; a definition sentence before it may come from elsewhere on the page.
       const whole = plain(page), [head, ...rest] = L.note.split(/(?<=\.) (?=[A-Z])/), tail = rest.join(' ');
       if (text.includes(L.note)) assert.ok(true);
-      else { assert.ok(whole.includes(head), `${L.slug} note definition: ${head}`); assert.ok(tail && text.includes(tail), `${L.slug} note: ${tail}`); }
+      else {
+        // The definition sentence is verbatim after its subject, which names the lesson instead of saying "This page".
+        const m = head.match(/^The [^.]+? lesson (writes .*)$/); assert.ok(m, `${L.slug} note subject: ${head}`);
+        assert.ok(whole.includes(`This page ${m[1]}`), `${L.slug} note definition: ${head}`); assert.ok(tail && text.includes(tail), `${L.slug} note: ${tail}`); }
     }
     else assert.ok(L.engine.problemText(L.engine.practiceProblem(1)).trim().length > 40, `${L.slug} has no note, so its prompt must be a full sentence`);
     if (L.frame) {

@@ -2,7 +2,8 @@
  *  practiceProblem(seed), problemText, solutionText, grade, PRACTICE_FIELDS and answerKey. Entries are
  *  append-only: `index` is part of every problem code, so it must never change or be reused. `note` is the lesson's
  *  own instruction or tolerance line from its practice paragraph, copied verbatim ('' when the prompt already
- *  carries it); a note may begin with a definition sentence copied verbatim from elsewhere on the lesson page. `frame`, where present, wraps the engine's prompt in the lesson's surrounding sentence. */
+ *  carries it); a note may begin with a definition sentence from elsewhere on the lesson page,
+ *  verbatim except that its subject names the lesson in place of "This page". `frame`, where present, wraps the engine's prompt in the lesson's surrounding sentence. */
 import * as ztransform from './ztransform-engine.js';
 import * as decimation from './decimation-engine.js';
 import * as polyphase from './polyphase-engine.js';
@@ -51,7 +52,7 @@ export const LESSONS = [
   { index: 12, slug: 'periodogram-frequency', page: 'periodogram', topic: 'spectral', title: 'Periodogram Explorer', engine: pfreq, note: 'Answers within 0.5% are accepted; fractions are fine.' },
   { index: 13, slug: 'taper-bias-variance', page: 'taper-bias-variance', topic: 'spectral', title: 'Tapers: Leakage Bias and Periodogram Variance', engine: taper, note: 'Answers within 0.5% are accepted; fractions such as 5/2 are fine.' },
   { index: 14, slug: 'pisarenko-music', page: 'pisarenko-music', topic: 'spectral', title: 'Frequencies from Eigenvectors: Pisarenko and MUSIC', engine: music, note: 'Give the largest and smallest eigenvalues of R_x, and the angle in degrees, in (−180, 180], of the zero of V_min(z) when M = 2.' },
-  { index: 15, slug: 'ar-spectral-estimation', page: 'ar-spectral-estimation', topic: 'spectral', title: 'Parametric (AR) Spectral Estimation: Fits and Model Order', engine: arest, note: 'This page writes x[n] = a_1x[n−1] + … + a_px[n−p] + w[n], so P(f) = σ²/|1 − Σ a_ke^{−j2πfk}|², as in the course data sets and the Levinson–Durbin lesson. Answers within 0.5% are accepted, and fractions such as 17/48 are fine.', frame: t => `The biased ACF of a record is r̂ = ${t}. Fit an AR(2) model by the Yule–Walker equations.` },
+  { index: 15, slug: 'ar-spectral-estimation', page: 'ar-spectral-estimation', topic: 'spectral', title: 'Parametric (AR) Spectral Estimation: Fits and Model Order', engine: arest, note: 'The AR spectral-estimation lesson writes x[n] = a_1x[n−1] + … + a_px[n−p] + w[n], so P(f) = σ²/|1 − Σ a_ke^{−j2πfk}|², as in the course data sets and the Levinson–Durbin lesson. Answers within 0.5% are accepted, and fractions such as 17/48 are fine.', frame: t => `The biased ACF of a record is r̂ = ${t}. Fit an AR(2) model by the Yule–Walker equations.` },
   { index: 16, slug: 'welch-multitaper', page: 'welch-multitaper', topic: 'spectral', title: 'Taming Periodogram Variance: Welch Averaging and Multitaper', engine: welch, note: '' },
   { index: 17, slug: 'spectrogram', page: 'spectrogram', topic: 'spectral', title: 'The Spectrogram: Trading Time for Frequency Resolution', engine: spectrogram, note: '' },
   { index: 18, slug: 'sparse-recovery', page: 'sparse-recovery', topic: 'sparsity', title: 'Sparse Recovery: Shrink, Threshold and ℓ1', engine: sparse, note: '' },
