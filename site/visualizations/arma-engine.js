@@ -128,3 +128,24 @@ export function practiceProblem(seed) {
   const th = (thetaDeg * Math.PI) / 180, ph = (phiDeg * Math.PI) / 180;
   return { rho, thetaDeg, phiDeg, answers: { a1: -2 * rho * Math.cos(th), a2: rho * rho, b1: -2 * Math.cos(ph) } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 3) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+export const problemText = P => `A model has poles at ${P.rho}e^{±j${P.thetaDeg}°} and zeros on the unit circle at e^{±j${P.phiDeg}°}.`;
+export function solutionText(P) {
+  return [`A(z) = (1 − ρe^{jθ}z⁻¹)(1 − ρe^{−jθ}z⁻¹) = 1 − 2ρ cos θ z⁻¹ + ρ² z⁻², so a[1] = −2(${P.rho})cos ${P.thetaDeg}° = ${fmt(P.answers.a1, 4)} and a[2] = ${P.rho}² = ${fmt(P.answers.a2, 4)}.`,
+    `B(z) = 1 − 2 cos φ z⁻¹ + z⁻², so b[1] = −2 cos ${P.phiDeg}° = ${fmt(P.answers.b1, 4)}.`,
+    `Check: P_x is 0 at ω = ${P.phiDeg}° = ${fmt(P.phiDeg / 180, 3)}π, and it peaks near ω = ${P.thetaDeg}° when ρ is close to 1.`];
+}
+export function grade(answers, raw) {
+  return ['a1', 'a2', 'b1'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; });
+}
+export const PRACTICE_FIELDS = [
+  { id: 'ans-a1', label: 'a[1]' },
+  { id: 'ans-a2', label: 'a[2]' },
+  { id: 'ans-b1', label: 'b[1]' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.a1), String(P.answers.a2), String(P.answers.b1)]; }

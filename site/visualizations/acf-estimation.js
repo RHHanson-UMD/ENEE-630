@@ -1,6 +1,7 @@
 import {
   validateModel, trueAcf, truePsd, generate, ensembleStats, expectedEstimate, analyze,
-  parseSequence, derivationSteps, practiceProblem, checkNumeric, LIMITS,
+  parseSequence, derivationSteps, practiceProblem, LIMITS,
+  PRACTICE_FIELDS, practiceSums, problemText, solutionText, grade,
 } from './acf-engine.js';
 
 const $ = id => document.getElementById(id);
@@ -175,11 +176,10 @@ let prSeed = 1, problem = null, hints = 0;
 function newProblem() {
   problem = practiceProblem(prSeed);
   $('pr-id').textContent = `#${prSeed}`;
-  $('pr-data').textContent = `x = [${problem.x.join(', ')}]   (N = ${problem.x.length})`;
-  for (const id of ['pr-r0', 'pr-b1', 'pr-u1', 'pr-b2']) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
+  $('pr-data').textContent = problemText(problem);
+  for (const {id} of PRACTICE_FIELDS) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
   $('pr-feedback').textContent = ''; $('pr-hints').replaceChildren(); $('pr-solution').hidden = true; hints = 0;
 }
-function sums(x) { const N = x.length; return [0, 1, 2].map(k => { let s = 0; const terms = []; for (let n = 0; n < N - k; n++) { s += x[n + k] * x[n]; const p = v => (v < 0 ? `(−${-v})` : `${v}`); terms.push(`${p(x[n + k])}·${p(x[n])}`); } return {s, terms}; }); }
 
 function init() {
   for (const f of FIELDS) $(f).addEventListener(f === 'model' ? 'change' : 'input', () => { document.querySelectorAll('[data-preset]').forEach(b => b.setAttribute('aria-pressed', 'false')); update(); });
@@ -193,24 +193,20 @@ function init() {
   $('pr-new').addEventListener('click', () => { prSeed = (prSeed + 1) % 4294967296; newProblem(); });
   $('pr-form').addEventListener('submit', e => {
     e.preventDefault();
-    const A = problem.answers, items = [['pr-r0', A.r0, 'r̂[0]'], ['pr-b1', A.b1, 'r̂[1]'], ['pr-u1', A.u1, 'r̃[1]'], ['pr-b2', A.b2, 'r̂[2]']];
-    const wrong = items.filter(([id, v]) => { const ok = checkNumeric(v, $(id).value).ok; $(id).setAttribute('aria-invalid', ok ? 'false' : 'true'); return !ok; }).map(i => i[2]);
+    const ok = grade(problem.answers, PRACTICE_FIELDS.map(f => $(f.id).value));
+    PRACTICE_FIELDS.forEach((f, i) => $(f.id).setAttribute('aria-invalid', ok[i] ? 'false' : 'true'));
+    const wrong = ['r̂[0]', 'r̂[1]', 'r̃[1]', 'r̂[2]'].filter((_, i) => !ok[i]);
     $('pr-feedback').textContent = wrong.length ? `${4 - wrong.length} of 4 correct. Recheck: ${wrong.join(', ')}.` : 'All four correct.';
   });
   $('pr-hint').addEventListener('click', () => {
     const N = problem.x.length, list = [
       `Lag k uses the N − k = ${N}, ${N - 1}, ${N - 2} products x[n+k]·x[n] for k = 0, 1, 2.`,
-      `Lag 1 products: ${sums(problem.x)[1].terms.join(' + ')}.`,
+      `Lag 1 products: ${practiceSums(problem.x)[1].terms.join(' + ')}.`,
       `Divide each sum by N = ${N} for r̂, or by N − k for r̃.`];
     if (hints < list.length) { const li = document.createElement('li'); li.textContent = list[hints++]; $('pr-hints').append(li); }
   });
   $('pr-show').addEventListener('click', () => {
-    const N = problem.x.length, S = sums(problem.x), A = problem.answers;
-    const lines = [
-      `k = 0: ${S[0].terms.join(' + ')} = ${S[0].s};  r̂[0] = ${S[0].s}/${N} = ${fmt(A.r0, 3)}.`,
-      `k = 1: ${S[1].terms.join(' + ')} = ${S[1].s};  r̂[1] = ${S[1].s}/${N} = ${fmt(A.b1, 3)},  r̃[1] = ${S[1].s}/${N - 1} = ${fmt(A.u1, 3)}.`,
-      `k = 2: ${S[2].terms.join(' + ')} = ${S[2].s};  r̂[2] = ${S[2].s}/${N} = ${fmt(A.b2, 3)}  (r̃[2] = ${fmt(A.u2, 3)}).`];
-    $('pr-solution').replaceChildren(...lines.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+    $('pr-solution').replaceChildren(...solutionText(problem).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
     $('pr-solution').hidden = false;
   });
   update();

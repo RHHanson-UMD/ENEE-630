@@ -288,3 +288,38 @@ export function checkNumeric(expected, given, tol = 0.005) {
   if (frac) g = Number(frac[2]) === 0 ? NaN : Number(frac[1]) / Number(frac[2]);
   return Number.isFinite(g) && Math.abs(g - expected) <= (expected === 0 ? 1e-9 : tol * Math.abs(expected));
 }
+
+// ---- Practice interface ----
+// The lesson page and the review page render, solve and grade the practice problem through these functions.
+// grade(answers, raw) takes raw input/select values in PRACTICE_FIELDS order; answerKey(P) gives values that grade as correct.
+
+/** Answer controls of the practice form, in grading order. */
+export const PRACTICE_FIELDS = [
+  {id: 'pfp-enbw', label: 'ENBW in bins, NΣw²/(Σw)²'},
+  {id: 'pfp-floor', label: 'Noise floor with coherent-gain scaling'},
+  {id: 'pfp-gauss', label: 'Var P̂(¼)/σ⁴, Gaussian, energy scaling'},
+  {id: 'pfp-laplace', label: 'Same, Laplace noise (κ = 3)'},
+];
+
+const fmtP = (v, d = 4) => (!Number.isFinite(v) ? '—' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d));
+
+/** The problem statement shown on the page. */
+export function problemText(P) {
+  return `Taper weights w = [${P.w.join(', ')}] (N = ${P.N}), white noise with σ² = ${P.sigma2}. Find the ENBW, the white-noise floor E P̂ under coherent-gain scaling, and the exact Var P̂(¼)/σ⁴ under energy scaling for Gaussian and for Laplace noise.`;
+}
+
+/** Worked solution, one string per displayed step. */
+export function solutionText(P) {
+  const {w, sigma2, N, sums: {s1, s2, s4, alt}, answers: a} = P;
+  return [
+    `Σw = ${s1}, Σw² = ${s2}, Σw⁴ = ${s4}, Σw²(−1)ⁿ = ${alt}.`,
+    `ENBW = ${N}·${s2}/${s1}² = ${fmtP(a.enbw)} bins; coherent-gain floor = σ²·ENBW = ${sigma2}·${fmtP(a.enbw)} = ${fmtP(a.coherentFloor)}.`,
+    `Gaussian: Var/σ⁴ = 1 + (${alt}/${s2})² = ${fmtP(a.gaussQuarter)}.`,
+    `Laplace: add 3·${s4}/${s2}² = ${fmtP(3 * s4 / s2 ** 2)}, giving ${fmtP(a.laplaceQuarter)}.`,
+    `With weights [${w.join(', ')}] the mean under energy scaling is σ² = ${sigma2} at every f.`,
+  ];
+}
+
+export function grade(a, raw) { return [a.enbw, a.coherentFloor, a.gaussQuarter, a.laplaceQuarter].map((v, i) => checkNumeric(v, raw[i])); }
+
+export function answerKey(P) { const a = P.answers; return [a.enbw, a.coherentFloor, a.gaussQuarter, a.laplaceQuarter].map(String); }

@@ -1,6 +1,6 @@
 // Controller for sections 05–10 of periodogram.html. All mathematics lives in periodogram-frequency-engine.js.
 import {theoryCurves, ensemble, kernelMetrics, biasSummary, taperConstants, sinusoidReadout, exactMoments, taper,
-  derivationSteps, practiceProblem, checkNumeric} from './periodogram-frequency-engine.js';
+  derivationSteps, practiceProblem, PRACTICE_FIELDS, problemText, solutionText, grade} from './periodogram-frequency-engine.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -191,26 +191,18 @@ const HINTS = [
 function newProblem() {
   problem = practiceProblem(pSeed); hints = 0;
   $('pfp-id').textContent = `#${pSeed}`;
-  $('pfp-text').textContent = `Taper weights w = [${problem.w.join(', ')}] (N = ${problem.N}), white noise with σ² = ${problem.sigma2}. Find the ENBW, the white-noise floor E P̂ under coherent-gain scaling, and the exact Var P̂(¼)/σ⁴ under energy scaling for Gaussian and for Laplace noise.`;
-  for (const id of ['pfp-enbw', 'pfp-floor', 'pfp-gauss', 'pfp-laplace']) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
+  $('pfp-text').textContent = problemText(problem);
+  for (const {id} of PRACTICE_FIELDS) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
   $('pfp-feedback').textContent = ''; $('pfp-hints').replaceChildren(); $('pfp-solution').hidden = true; $('pfp-solution').replaceChildren();
 }
 function checkPractice() {
-  const a = problem.answers, res = [['pfp-enbw', a.enbw], ['pfp-floor', a.coherentFloor], ['pfp-gauss', a.gaussQuarter], ['pfp-laplace', a.laplaceQuarter]]
-    .map(([id, v]) => { const ok = checkNumeric(v, $(id).value); $(id).setAttribute('aria-invalid', ok ? 'false' : 'true'); return ok; });
+  const res = grade(problem.answers, PRACTICE_FIELDS.map(f => $(f.id).value));
+  PRACTICE_FIELDS.forEach((f, i) => $(f.id).setAttribute('aria-invalid', res[i] ? 'false' : 'true'));
   const right = res.filter(Boolean).length;
   $('pfp-feedback').textContent = right === 4 ? 'All four correct.' : `${right} of 4 correct. Fields marked invalid need another look.`;
 }
 function showSolution() {
-  const {w, sigma2, N, sums: {s1, s2, s4, alt}, answers: a} = problem;
-  const lines = [
-    `Σw = ${s1}, Σw² = ${s2}, Σw⁴ = ${s4}, Σw²(−1)ⁿ = ${alt}.`,
-    `ENBW = ${N}·${s2}/${s1}² = ${fmt(a.enbw)} bins; coherent-gain floor = σ²·ENBW = ${sigma2}·${fmt(a.enbw)} = ${fmt(a.coherentFloor)}.`,
-    `Gaussian: Var/σ⁴ = 1 + (${alt}/${s2})² = ${fmt(a.gaussQuarter)}.`,
-    `Laplace: add 3·${s4}/${s2}² = ${fmt(3 * s4 / s2 ** 2)}, giving ${fmt(a.laplaceQuarter)}.`,
-    `With weights [${w.join(', ')}] the mean under energy scaling is σ² = ${sigma2} at every f.`,
-  ];
-  $('pfp-solution').replaceChildren(...lines.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+  $('pfp-solution').replaceChildren(...solutionText(problem).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
   $('pfp-solution').hidden = false;
 }
 

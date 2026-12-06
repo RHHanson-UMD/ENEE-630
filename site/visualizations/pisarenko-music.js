@@ -1,5 +1,6 @@
 // Controller for the Pisarenko and MUSIC lesson. All mathematics lives in music-engine.js.
-import { preset, exactR, trace, eig, project, record, sampleR, zeros, zeroFreq, pseudo, pisarenko, music, peaks, resolves, periodogram, finiteModel, practiceProblem } from './music-engine.js';
+import { preset, exactR, trace, eig, project, record, sampleR, zeros, zeroFreq, pseudo, pisarenko, music, peaks, resolves, periodogram, finiteModel, practiceProblem, problemText, solutionText, grade } from './music-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -129,15 +130,6 @@ function updateFinite() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-export const problemText = P => `One harmonic with amplitude ${P.A} at f = ${minus(P.f)}, in white noise of variance ${P.s2}, with M = ${P.M}.`;
-export function solutionText(P) {
-  return [`R_x = A²e(f)e(f)ᴴ + σ²I. e(f) is an eigenvector with eigenvalue A²·‖e(f)‖² + σ² = ${P.A}²·${P.M} + ${P.s2} = ${fmt(P.answers.lmax, 4)}.`,
-    `Every vector orthogonal to e(f) has eigenvalue σ² = ${P.s2}, so λ_min = ${fmt(P.answers.lmin, 4)}; there are M − 1 = ${P.M - 1} of them.`,
-    `With M = 2, V_min(z) has one zero, at e^{−j2πf}: angle −360°·(${minus(P.f)}) = ${fmt(P.answers.angle, 1)}°.`];
-}
-export function grade(answers, raw) {
-  return [['lmax', 1e-3], ['lmin', 1e-3], ['angle', 0.05]].map(([k, tol], i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= tol; });
-}
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

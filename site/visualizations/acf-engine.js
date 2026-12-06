@@ -258,3 +258,36 @@ export function derivationSteps(x, toeplitzSize = Math.min(16, x.length)) {
       detail: 'The 1/N estimate is biased toward zero at large lags (a triangular, Bartlett window) but its variance stays small; for white Gaussian noise, Var r̂[k] = (N−|k|)σ⁴/N² and Var r̃[k] = σ⁴/(N−|k|) for k ≠ 0. For a fixed k both bias terms vanish as N → ∞, but consistency also needs the variance to vanish, which wide-sense stationarity alone does not give: it needs an ergodicity condition, such as a Gaussian process with Σ r[k]² < ∞ (true for the white and AR(1) models). The random-phase sinusoid is ergodic for 0 < f₀ < ½ but not at f₀ = 0 or ½, where r̂[k] tends to A²cos²φ·(±1)^k (plus σ² at k = 0) instead of r[k].'},
   ];
 }
+
+// ---- Practice interface ----
+// The lesson page and the review page render, solve and grade the practice problem through these functions.
+// grade(answers, raw) takes raw input/select values in PRACTICE_FIELDS order; answerKey(P) gives values that grade as correct.
+
+/** Answer controls of the practice form, in grading order. */
+export const PRACTICE_FIELDS = [
+  {id: 'pr-r0', label: 'r̂[0]'},
+  {id: 'pr-b1', label: 'r̂[1] (1/N)'},
+  {id: 'pr-u1', label: 'r̃[1] (1/(N−1))'},
+  {id: 'pr-b2', label: 'r̂[2] (1/N)'},
+];
+
+const fixedP = (v, d) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d);
+
+/** Lag sums Σ x[n+k]x[n] for k = 0, 1, 2, with the products written out. */
+export function practiceSums(x) { const N = x.length; return [0, 1, 2].map(k => { let s = 0; const terms = []; for (let n = 0; n < N - k; n++) { s += x[n + k] * x[n]; const p = v => (v < 0 ? `(−${-v})` : `${v}`); terms.push(`${p(x[n + k])}·${p(x[n])}`); } return {s, terms}; }); }
+
+/** The data line shown with the problem. */
+export function problemText(P) { return `x = [${P.x.join(', ')}]   (N = ${P.x.length})`; }
+
+/** Worked solution, one string per displayed step. */
+export function solutionText(P) {
+  const N = P.x.length, S = practiceSums(P.x), A = P.answers;
+  return [
+    `k = 0: ${S[0].terms.join(' + ')} = ${S[0].s};  r̂[0] = ${S[0].s}/${N} = ${fixedP(A.r0, 3)}.`,
+    `k = 1: ${S[1].terms.join(' + ')} = ${S[1].s};  r̂[1] = ${S[1].s}/${N} = ${fixedP(A.b1, 3)},  r̃[1] = ${S[1].s}/${N - 1} = ${fixedP(A.u1, 3)}.`,
+    `k = 2: ${S[2].terms.join(' + ')} = ${S[2].s};  r̂[2] = ${S[2].s}/${N} = ${fixedP(A.b2, 3)}  (r̃[2] = ${fixedP(A.u2, 3)}).`];
+}
+
+export function grade(answers, raw) { return [answers.r0, answers.b1, answers.u1, answers.b2].map((v, i) => checkNumeric(v, raw[i]).ok); }
+
+export function answerKey(P) { const A = P.answers; return [A.r0, A.b1, A.u1, A.b2].map(String); }

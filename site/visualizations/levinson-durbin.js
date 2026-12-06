@@ -1,5 +1,6 @@
 // Controller for the Levinson–Durbin lesson. All mathematics lives in levinson-engine.js.
-import {MAX_ORDER, SINGULAR_TOL, makeSequence, analyze, signConventions, partialCorrelation, derivationSteps, practiceProblem, checkNumeric} from './levinson-engine.js';
+import {MAX_ORDER, SINGULAR_TOL, makeSequence, analyze, signConventions, partialCorrelation, derivationSteps, practiceProblem,
+  PRACTICE_FIELDS, problemText, solutionText, grade} from './levinson-engine.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -277,10 +278,10 @@ function renderStep() {
 // ---- Practice ----
 let problemSeed = 1, problem = null, hintsShown = 0;
 function showProblem() {
-  const p = practiceProblem(problemSeed), n = v => minus(String(v));
+  const p = practiceProblem(problemSeed);
   $('practice-id').textContent = `#${problemSeed}`;
-  $('practice-text').textContent = `A real sequence begins r[0] = ${n(p.r[0])}, r[1] = ${n(p.r[1])}, r[2] = ${n(p.r[2])}. Run the recursion to order 2.`;
-  ['ans-g1', 'ans-p1', 'ans-g2', 'ans-p2', 'ans-valid'].forEach(id => { $(id).value = ''; $(id).removeAttribute('aria-invalid'); });
+  $('practice-text').textContent = problemText(p);
+  PRACTICE_FIELDS.forEach(({id}) => { $(id).value = ''; $(id).removeAttribute('aria-invalid'); });
   $('practice-feedback').textContent = ''; $('practice-hints').replaceChildren(); $('practice-solution').hidden = true; hintsShown = 0;
   return p;
 }
@@ -309,9 +310,9 @@ function bind() {
   $('practice-new').addEventListener('click', () => { problemSeed = (problemSeed + 1) % 4294967296; problem = showProblem(); });
   $('practice-form').addEventListener('submit', e => {
     e.preventDefault();
-    const a = problem.answers, checks = [['ans-g1', 'Γ₁', checkNumeric(a.G1, $('ans-g1').value)], ['ans-p1', 'P₁', checkNumeric(a.P1, $('ans-p1').value)], ['ans-g2', 'Γ₂', checkNumeric(a.G2, $('ans-g2').value)], ['ans-p2', 'P₂', checkNumeric(a.P2, $('ans-p2').value)], ['ans-valid', 'validity', $('ans-valid').value === a.valid]];
-    checks.forEach(([id, , ok]) => $(id).setAttribute('aria-invalid', ok ? 'false' : 'true'));
-    const wrong = checks.filter(c => !c[2]).map(c => c[1]);
+    const ok = grade(problem.answers, PRACTICE_FIELDS.map(f => $(f.id).value));
+    PRACTICE_FIELDS.forEach((f, i) => $(f.id).setAttribute('aria-invalid', ok[i] ? 'false' : 'true'));
+    const wrong = ['Γ₁', 'P₁', 'Γ₂', 'P₂', 'validity'].filter((_, i) => !ok[i]);
     $('practice-feedback').textContent = !wrong.length ? 'All five correct.' : `${5 - wrong.length} of 5 correct. Check: ${wrong.join(', ')}${hintsShown < 3 ? '. Try a hint' : ''}.`;
   });
   $('practice-hint').addEventListener('click', () => {
@@ -320,13 +321,9 @@ function bind() {
     if (hintsShown >= list.length) $('practice-feedback').textContent = 'All hints shown.';
   });
   $('practice-show').addEventListener('click', () => {
-    const a = problem.answers, [r0, r1, r2] = problem.r, sol = $('practice-solution');
-    const D1 = r2 + a.G1 * r1, n = v => minus(String(v)), par = v => (v < 0 ? `(${n(v)})` : n(v));
-    sol.replaceChildren(
-      html('p', {class: 'lab-formula'}, `Γ₁ = −${par(r1)}/${r0} = ${fmt(a.G1)},   P₁ = (1 − ${fmt(a.G1 * a.G1)})·${r0} = ${fmt(a.P1)}`),
-      html('p', {class: 'lab-formula'}, `Δ₁ = ${n(r2)} + (${fmt(a.G1)})(${n(r1)}) = ${fmt(D1)},   Γ₂ = −Δ₁/P₁ = ${fmt(a.G2)},   P₂ = (1 − Γ₂²)P₁ = ${fmt(a.P2)}`),
-      html('p', {}, a.valid === 'yes' ? 'P₂ ≥ 0 and the earlier pivots are positive. The autocorrelation is valid, including the singular case P₂ = 0.' : 'P₂ < 0. The Toeplitz matrix is indefinite, so the autocorrelation is invalid.'),
-    );
+    const lines = solutionText(problem), sol = $('practice-solution');
+    // The two computation steps are formulas; the validity verdict is plain text.
+    sol.replaceChildren(...lines.map((t, i) => html('p', i < 2 ? {class: 'lab-formula'} : {}, t)));
     sol.hidden = false;
   });
 }

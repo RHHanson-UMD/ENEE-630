@@ -1,5 +1,6 @@
 // Controller for the spectrogram lesson. All mathematics lives in spectrogram-engine.js.
-import { N, SIGNAL, instFreq, sweepRate, burstCenter, signal, windowOf, overlapSum, spectrogram, resolution, ridge, burstTrack, practiceProblem } from './spectrogram-engine.js';
+import { N, SIGNAL, instFreq, sweepRate, burstCenter, signal, windowOf, overlapSum, spectrogram, resolution, ridge, burstTrack, practiceProblem, problemText, solutionText, grade } from './spectrogram-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -132,16 +133,6 @@ function update(force = false) {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-export const problemText = P => `A recording sampled at ${P.fs} Hz has n = ${P.n} samples. Frames of L = ${P.L} samples start every H = ${P.H} samples, and only frames that fit entirely in the record are used. (a) How many frames are there? (b) How many milliseconds apart are consecutive frames? (c) A linear chirp sweeps from ${P.a} to ${P.b} cycles/sample over the n samples; by how much does its frequency change inside one frame, in cycles/sample?`;
-export function solutionText(P) {
-  return [`(a) Frame starts are 0, ${P.H}, 2·${P.H}, …, up to n − L = ${P.n - P.L}: ⌊${P.n - P.L}/${P.H}⌋ + 1 = ${P.answers.frames}.`,
-    `(b) H/fs = ${P.H}/${P.fs} s = ${fmt(P.answers.ms, 4)} ms.`,
-    `(c) The rate is (${P.b} − ${P.a})/${P.n} per sample, so over L = ${P.L} samples the change is ${fmt(P.answers.sweep, 5)}.`];
-}
-export function grade(answers, raw) {
-  const v = raw.map(s => { const t = String(s).trim(); return t === '' ? NaN : Number(t); });
-  return [v[0] === answers.frames, Math.abs(v[1] - answers.ms) <= 1e-3 * Math.max(1, answers.ms), Math.abs(v[2] - answers.sweep) <= 1e-3 * answers.sweep + 1e-6];
-}
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

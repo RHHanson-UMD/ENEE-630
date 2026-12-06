@@ -116,3 +116,24 @@ export function practiceProblem(seed) {
   let deg = -360 * f; if (deg <= -180) deg += 360; if (deg > 180) deg -= 360;
   return { A, s2, M, f, answers: { lmax: M * A * A + s2, lmin: s2, angle: deg } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 3) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+export const problemText = P => `One harmonic with amplitude ${P.A} at f = ${minus(P.f)}, in white noise of variance ${P.s2}, with M = ${P.M}.`;
+export function solutionText(P) {
+  return [`R_x = A²e(f)e(f)ᴴ + σ²I. e(f) is an eigenvector with eigenvalue A²·‖e(f)‖² + σ² = ${P.A}²·${P.M} + ${P.s2} = ${fmt(P.answers.lmax, 4)}.`,
+    `Every vector orthogonal to e(f) has eigenvalue σ² = ${P.s2}, so λ_min = ${fmt(P.answers.lmin, 4)}; there are M − 1 = ${P.M - 1} of them.`,
+    `With M = 2, V_min(z) has one zero, at e^{−j2πf}: angle −360°·(${minus(P.f)}) = ${fmt(P.answers.angle, 1)}°.`];
+}
+export function grade(answers, raw) {
+  return [['lmax', 1e-3], ['lmin', 1e-3], ['angle', 0.05]].map(([k, tol], i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= tol; });
+}
+export const PRACTICE_FIELDS = [
+  { id: 'ans-lmax', label: 'λ_max' },
+  { id: 'ans-lmin', label: 'λ_min' },
+  { id: 'ans-angle', label: 'Zero angle (degrees)' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.lmax), String(P.answers.lmin), String(P.answers.angle)]; }

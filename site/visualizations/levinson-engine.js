@@ -266,3 +266,43 @@ export function checkNumeric(expected, given) {
   if (/^-?\d+(\.\d+)?\s*\/\s*-?\d+(\.\d+)?$/.test(t)) { const [p, q] = t.split('/').map(Number); g = q === 0 ? NaN : p / q; }
   return isNum(g) && Math.abs(g - expected) <= 0.005 * Math.max(1, Math.abs(expected));
 }
+
+// ---- Practice interface ----
+// The lesson page and the review page render, solve and grade the practice problem through these functions.
+// grade(answers, raw) takes raw input/select values in PRACTICE_FIELDS order; answerKey(P) gives values that grade as correct.
+
+/** Answer controls of the practice form, in grading order. */
+export const PRACTICE_FIELDS = [
+  {id: 'ans-g1', label: 'Γ₁'},
+  {id: 'ans-p1', label: 'P₁'},
+  {id: 'ans-g2', label: 'Γ₂'},
+  {id: 'ans-p2', label: 'P₂'},
+  {id: 'ans-valid', label: 'Valid autocorrelation?', options: [['', 'Choose…'], ['yes', 'Yes'], ['no', 'No']]},
+];
+
+const minusP = s => s.replace(/^-/, '−');
+const fmtP = (v, d = 4) => (v == null || !Number.isFinite(v) ? '—' : minusP((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+
+/** The problem statement shown on the page. */
+export function problemText(P) {
+  const n = v => minusP(String(v));
+  return `A real sequence begins r[0] = ${n(P.r[0])}, r[1] = ${n(P.r[1])}, r[2] = ${n(P.r[2])}. Run the recursion to order 2.`;
+}
+
+/** Worked solution, one string per displayed step. */
+export function solutionText(P) {
+  const a = P.answers, [r0, r1, r2] = P.r;
+  const D1 = r2 + a.G1 * r1, n = v => minusP(String(v)), par = v => (v < 0 ? `(${n(v)})` : n(v));
+  return [
+    `Γ₁ = −${par(r1)}/${r0} = ${fmtP(a.G1)},   P₁ = (1 − ${fmtP(a.G1 * a.G1)})·${r0} = ${fmtP(a.P1)}`,
+    `Δ₁ = ${n(r2)} + (${fmtP(a.G1)})(${n(r1)}) = ${fmtP(D1)},   Γ₂ = −Δ₁/P₁ = ${fmtP(a.G2)},   P₂ = (1 − Γ₂²)P₁ = ${fmtP(a.P2)}`,
+    a.valid === 'yes' ? 'P₂ ≥ 0 and the earlier pivots are positive. The autocorrelation is valid, including the singular case P₂ = 0.' : 'P₂ < 0. The Toeplitz matrix is indefinite, so the autocorrelation is invalid.',
+  ];
+}
+
+/** Numeric answers use checkNumeric; the validity select must match exactly. */
+export function grade(a, raw) {
+  return [checkNumeric(a.G1, raw[0]), checkNumeric(a.P1, raw[1]), checkNumeric(a.G2, raw[2]), checkNumeric(a.P2, raw[3]), raw[4] === a.valid];
+}
+
+export function answerKey(P) { const a = P.answers; return [...[a.G1, a.P1, a.G2, a.P2].map(String), a.valid]; }

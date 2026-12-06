@@ -192,5 +192,56 @@ export function practiceProblem(seed) {
   const choices = [6, 10, 12, 15, 20, 24, 30, 36, 40, 45].filter(j => j * M !== GRID);
   const j = choices[Math.floor(r() * choices.length)];
   const spec = makeSpectrum('triangle', omegaFromGrid(j));
-  return {M, j, aliased: lowpassAliases(M, j), y0: decimatedSpectrum(spec, M, 0), yPi: decimatedSpectrum(spec, M, Math.PI)};
+  const aliased = lowpassAliases(M, j), y0 = decimatedSpectrum(spec, M, 0), yPi = decimatedSpectrum(spec, M, Math.PI);
+  return {M, j, aliased, y0, yPi, answers: {aliased, y0, yPi}};
 }
+
+// ---- Practice: prompt, solution and grading (plain text, no DOM) ----
+const minus = s => s.replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || !Number.isFinite(v) ? '—' : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+/** jπ/60 as a reduced fraction of π, e.g. 12 → "π/5", 40 → "2π/3". */
+export function fracPi(j, den = GRID) {
+  const g = gcd(j, den), p = j / g, q = den / g;
+  return `${p === 1 ? '' : p}π${q === 1 ? '' : '/' + q}`;
+}
+/** A number or a fraction such as 3/16, with either minus sign; null if it does not parse. */
+function parseAnswer(s) {
+  const t = s.trim().replace(/−/g, '-'), m = t.match(/^(-?\d+(?:\.\d*)?|-?\.\d+)\s*\/\s*(-?\d+(?:\.\d*)?)$/);
+  const v = m ? Number(m[1]) / Number(m[2]) : t === '' ? NaN : Number(t);
+  return Number.isFinite(v) ? v : null;
+}
+/** The practice prompt as the page shows it, as plain text (without the "Problem #n:" label). */
+export function problemText(P) {
+  return `X(ω) is the symmetric triangle of height 1 with band edge ω₀ = ${fracPi(P.j)}, and the signal is decimated by M = ${P.M} with no filter. Does ↓M alias, and what are Y_D(0) and Y_D(π)? Answers within 0.5% are accepted, and fractions such as 3/16 are fine.`;
+}
+/** The solution steps the page shows. */
+export function solutionText(P) {
+  const PI = Math.PI, {M, j} = P, w0 = fracPi(j), lines = [];
+  lines.push(`π/M = ${fracPi(GRID / M)}; ω₀ = ${w0} is ${P.aliased ? 'greater, so the copies overlap' : 'smaller, so they do not'}.`);
+  for (const [w, lab, val] of [[0, '0', P.y0], [PI, 'π', P.yPi]]) {
+    const parts = [];
+    for (let k = 0; k < M; k++) {
+      const u = (w - 2 * PI * k) / M, v = u - 2 * PI * Math.round(u / (2 * PI)), x = Math.max(0, 1 - Math.abs(v) / (j * PI / GRID));
+      if (x > 1e-12) parts.push(`k = ${k}: X(${fmt(v / PI, 4)}π) = ${fmt(x, 4)}`);
+    }
+    lines.push(`Y_D(${lab}) = (1/${M})[${parts.length ? parts.join(' + ') : '0'}] = ${fmt(val, 4)}`);
+  }
+  return lines;
+}
+/** The practice answer controls, in grading order. */
+export const PRACTICE_FIELDS = [
+  {id: 'ans-alias', label: 'Aliasing?', options: [['', 'choose'], ['yes', 'yes'], ['no', 'no']]},
+  {id: 'ans-y0', label: 'Y_D(0)'},
+  {id: 'ans-ypi', label: 'Y_D(π)'},
+];
+/** One boolean per field: the yes/no choice must match; Y_D(0) and Y_D(π) within 0.5% (relative, floor 1e-3). */
+export function grade(answers, raw) {
+  const okAlias = raw[0] === (answers.aliased ? 'yes' : 'no');
+  return [okAlias, ...[answers.y0, answers.yPi].map((v, i) => {
+    const g = parseAnswer(String(raw[i + 1] ?? ''));
+    return g != null && Math.abs(g - v) <= 0.005 * Math.max(Math.abs(v), 1e-3);
+  })];
+}
+/** Raw answers that grade as fully correct. */
+export function answerKey(P) { return [P.answers.aliased ? 'yes' : 'no', String(P.answers.y0), String(P.answers.yPi)]; }

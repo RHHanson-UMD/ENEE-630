@@ -122,3 +122,25 @@ export function practiceProblem(seed) {
   const a = pick(r, [0.1, 0.2]), b = pick(r, [0.3, 0.45]);
   return { n, L, H, fs, a, b, answers: { frames: Math.floor((n - L) / H) + 1, ms: (1000 * H) / fs, sweep: ((b - a) * L) / n } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 3) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+export const problemText = P => `A recording sampled at ${P.fs} Hz has n = ${P.n} samples. Frames of L = ${P.L} samples start every H = ${P.H} samples, and only frames that fit entirely in the record are used. (a) How many frames are there? (b) How many milliseconds apart are consecutive frames? (c) A linear chirp sweeps from ${P.a} to ${P.b} cycles/sample over the n samples; by how much does its frequency change inside one frame, in cycles/sample?`;
+export function solutionText(P) {
+  return [`(a) Frame starts are 0, ${P.H}, 2·${P.H}, …, up to n − L = ${P.n - P.L}: ⌊${P.n - P.L}/${P.H}⌋ + 1 = ${P.answers.frames}.`,
+    `(b) H/fs = ${P.H}/${P.fs} s = ${fmt(P.answers.ms, 4)} ms.`,
+    `(c) The rate is (${P.b} − ${P.a})/${P.n} per sample, so over L = ${P.L} samples the change is ${fmt(P.answers.sweep, 5)}.`];
+}
+export function grade(answers, raw) {
+  const v = raw.map(s => { const t = String(s).trim(); return t === '' ? NaN : Number(t); });
+  return [v[0] === answers.frames, Math.abs(v[1] - answers.ms) <= 1e-3 * Math.max(1, answers.ms), Math.abs(v[2] - answers.sweep) <= 1e-3 * answers.sweep + 1e-6];
+}
+export const PRACTICE_FIELDS = [
+  { id: 'ans-frames', label: 'Frames' },
+  { id: 'ans-ms', label: 'Frame spacing, ms' },
+  { id: 'ans-sweep', label: 'Sweep inside one frame' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.frames), String(P.answers.ms), String(P.answers.sweep)]; }

@@ -1,8 +1,9 @@
 // Controller for the arma-shaping lesson. All mathematics lives in arma-engine.js.
 import {
   polyFromRoots, rootsFromPairs, mirror, psd, impulse, acfFromImpulse, acfFromPsd, simulate, sampleAcf,
-  notch, boost, arPreset, yuleWalker, arma11, maInfClosed, arTruncationError, arInf, mag2, practiceProblem,
+  notch, boost, arPreset, yuleWalker, arma11, maInfClosed, arTruncationError, arInf, mag2, practiceProblem, problemText, solutionText, grade,
 } from './arma-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -166,15 +167,6 @@ function updateInf() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-export const problemText = P => `A model has poles at ${P.rho}e^{±j${P.thetaDeg}°} and zeros on the unit circle at e^{±j${P.phiDeg}°}.`;
-export function solutionText(P) {
-  return [`A(z) = (1 − ρe^{jθ}z⁻¹)(1 − ρe^{−jθ}z⁻¹) = 1 − 2ρ cos θ z⁻¹ + ρ² z⁻², so a[1] = −2(${P.rho})cos ${P.thetaDeg}° = ${fmt(P.answers.a1, 4)} and a[2] = ${P.rho}² = ${fmt(P.answers.a2, 4)}.`,
-    `B(z) = 1 − 2 cos φ z⁻¹ + z⁻², so b[1] = −2 cos ${P.phiDeg}° = ${fmt(P.answers.b1, 4)}.`,
-    `Check: P_x is 0 at ω = ${P.phiDeg}° = ${fmt(P.phiDeg / 180, 3)}π, and it peaks near ω = ${P.thetaDeg}° when ρ is close to 1.`];
-}
-export function grade(answers, raw) {
-  return ['a1', 'a2', 'b1'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; });
-}
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

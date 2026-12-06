@@ -140,3 +140,25 @@ export function practiceProblem(seed) {
   const r = lcg(seed * 2654435761), M = pick(r, [4, 6, 8]), N = pick(r, [24, 32, 48]), k = 1 + Math.floor(r() * (M - 1)), C = dftCounts(M, N);
   return { M, N, k, answers: { kept: C.kept, polyphase: C.polyphase, centre: (2 * k) / M } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 3) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+export const problemText = P => `A uniform DFT bank has M = ${P.M} channels and a ${P.N}-tap real prototype. Counting real multiplies per block of M input samples (a complex tap on a real sample costs 2), give the cost of direct filtering that computes only the kept outputs, the cost of polyphase filtering plus a direct M-point DFT, and the centre frequency of channel k = ${P.k} in units of π.`;
+export function solutionText(P) {
+  return [`Direct: each of the M complex filters needs N taps × 2 real multiplies for each kept output, one per block: 2MN = 2·${P.M}·${P.N} = ${P.answers.kept}.`,
+    `Polyphase: the M components of the real prototype have N taps in total, on real samples: N = ${P.N}. The DFT of M real values to M complex outputs costs 2M² = ${2 * P.M * P.M}. Total ${P.answers.polyphase}.`,
+    `H_k(z) = P(zW^k) is centred at 2πk/M = ${fmt(P.answers.centre, 4)}π.`];
+}
+export function grade(answers, raw) {
+  const s = raw.map(v => String(v).trim().replace(/−/g, '-'));
+  return [/^\d+$/.test(s[0]) && +s[0] === answers.kept, /^\d+$/.test(s[1]) && +s[1] === answers.polyphase, s[2] !== '' && Number.isFinite(+s[2]) && Math.abs(+s[2] - answers.centre) <= 1e-3];
+}
+export const PRACTICE_FIELDS = [
+  { id: 'ans-kept', label: 'Direct, kept outputs only' },
+  { id: 'ans-poly', label: 'Polyphase + direct DFT' },
+  { id: 'ans-centre', label: 'Centre of channel k, in units of π' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.kept), String(P.answers.polyphase), String(P.answers.centre)]; }

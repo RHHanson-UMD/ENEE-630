@@ -2,8 +2,10 @@
 import {
   parseTaps, maxAbs, maxAbsDiff, mag, response, distortionAlias, qmfPartner, wAndT, makeBank, requirements, bankDirect, bankPolyphase,
   polyphasePR, det, detRoots, randomE, tAtHalfPi, rippleDb, PRESETS, CUSTOM_H1, FACTOR_PRESETS, FACTOR_LIMIT, SUBBAND, allpass,
-  practiceProblem, randomInput,
+  practiceProblem, randomInput, polyText, solutionText, grade, PRACTICE_FIELDS,
 } from './qmf-engine.js';
+
+export { polyText, solutionText };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -16,15 +18,6 @@ const sci = v => (!Number.isFinite(v) ? '—' : v === 0 ? '0' : minus(v.toExpone
 const num = v => (Number.isInteger(v) ? minus(String(v)) : minus(String(+v.toFixed(4))));
 const db = v => (v === Infinity ? '∞ (|T| reaches 0)' : `${fmt(v, 3)} dB`);
 /** A polynomial in z⁻¹ as text, e.g. "0.35 − 0.6z⁻¹". */
-export function polyText(p, d = 3) {
-  const sup = n => String(n).replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
-  const terms = p.map((v, k) => [+v.toFixed(d), k]).filter(([v]) => v !== 0);
-  if (!terms.length) return '0';
-  return terms.map(([v, k], i) => {
-    const a = Math.abs(v), coef = k && a === 1 ? '' : String(a), z = k === 0 ? '' : k === 1 ? 'z⁻¹' : `z⁻${sup(k)}`;
-    return `${i === 0 ? (v < 0 ? '−' : '') : v < 0 ? ' − ' : ' + '}${coef}${z}`;
-  }).join('');
-}
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
@@ -205,12 +198,6 @@ function showPractice() {
   for (const id of ['ans-h1', 'ans-t', 'ans-half']) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
   $('practice-feedback').textContent = ''; $('practice-solution').hidden = true;
 }
-export function solutionText(p) {
-  const sq = []; for (let n = 0; n < 2 * p.H0.length - 1; n++) { let s = 0; for (let i = 0; i <= n; i++) s += (p.H0[i] ?? 0) * (p.H0[n - i] ?? 0); sq.push(s); }
-  return [`H₁(z) = H₀(−z) flips the sign of every odd-indexed tap, so h₁[${p.k}] = ${p.k % 2 ? '−' : ''}h₀[${p.k}] = ${num(p.answers.h1)}.`,
-    `With F₀ = H₀ and F₁ = −H₁, T(z) = ½[H₀²(z) − H₀²(−z)] keeps the odd powers of H₀²(z) = ${polyText(sq)}. The coefficient of z^−${p.ti} is ${num(p.answers.t)}.`,
-    `|T(e^{jπ/2})| = |Σ t[k] (−j)^k| over the odd k, which here is ${fmt(p.answers.half, 4)}.`];
-}
 
 // ---------------------------------------------------------------- wiring
 
@@ -231,9 +218,9 @@ function init() {
   $('practice-new').addEventListener('click', () => { practiceN++; showPractice(); });
   $('practice-form').addEventListener('submit', e => {
     e.preventDefault();
-    const A = practice.answers, checks = [['ans-h1', A.h1, 1e-9], ['ans-t', A.t, 1e-9], ['ans-half', A.half, 0.005]];
-    let right = 0;
-    for (const [id, want, tol] of checks) { const raw = $(id).value.trim(), v = Number(raw.replace('−', '-')); const ok = raw !== '' && Math.abs(v - want) <= tol; $(id).setAttribute('aria-invalid', String(!ok)); if (ok) right++; }
+    const ok = grade(practice.answers, PRACTICE_FIELDS.map(f => $(f.id).value));
+    PRACTICE_FIELDS.forEach((f, i) => $(f.id).setAttribute('aria-invalid', String(!ok[i])));
+    const right = ok.filter(Boolean).length;
     $('practice-feedback').textContent = right === 3 ? 'All three correct.' : `${right} of 3 correct.`;
   });
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });

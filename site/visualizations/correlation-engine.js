@@ -146,3 +146,26 @@ export function practiceProblem(seed) {
   const r0 = s2 * (1 + b * b), r1 = s2 * b;
   return { b, s2, answers: { r0, r1, lmax: r0 + Math.abs(r1), lmin: r0 - Math.abs(r1) } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 3) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+export const problemText = P => `u[n] = v[n] ${P.b < 0 ? '−' : '+'} ${Math.abs(P.b)}·v[n−1], with v white, zero mean and variance ${P.s2}. Take M = 2.`;
+export function solutionText(P) {
+  const A = P.answers;
+  return [`r[0] = σ²(1 + b²) = ${P.s2}·(1 + ${fmt(P.b * P.b, 2)}) = ${fmt(A.r0, 4)}, and r[1] = σ²b = ${fmt(A.r1, 4)}.`,
+    `R = [[r[0], r[1]], [r[1], r[0]]] has eigenvectors (1, 1)/√2 and (1, −1)/√2, with eigenvalues r[0] + r[1] and r[0] − r[1].`,
+    `So the eigenvalues are ${fmt(A.lmin, 4)} and ${fmt(A.lmax, 4)}; both are ≥ 0, as they must be.`];
+}
+export function grade(answers, raw) {
+  return ['r0', 'r1', 'lmin', 'lmax'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 0.005 * Math.max(1, Math.abs(answers[k])); });
+}
+export const PRACTICE_FIELDS = [
+  { id: 'ans-r0', label: 'r[0]' },
+  { id: 'ans-r1', label: 'r[1]' },
+  { id: 'ans-lmin', label: 'Smaller eigenvalue' },
+  { id: 'ans-lmax', label: 'Larger eigenvalue' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.r0), String(P.answers.r1), String(P.answers.lmin), String(P.answers.lmax)]; }

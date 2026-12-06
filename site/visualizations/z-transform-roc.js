@@ -1,5 +1,6 @@
 // Controller for the poles, zeros and ROC lesson. All mathematics lives in ztransform-engine.js.
-import { PRESETS, system, rings, describe, inverse, contour, SPAN, partialSums, dtft, parseval, convolutionCheck, INPUT, practiceProblem } from './ztransform-engine.js';
+import { PRESETS, system, rings, describe, inverse, contour, SPAN, partialSums, dtft, parseval, convolutionCheck, INPUT, practiceProblem, problemText, solutionText, grade } from './ztransform-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -137,15 +138,6 @@ function editSelected() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-const signed = v => (v < 0 ? `+ ${fmt(-v, 2)}` : `− ${fmt(v, 2)}`);
-export const problemText = P => `H(z) = 1/((1 ${signed(P.a)}z⁻¹)(1 ${signed(P.b)}z⁻¹)) with ROC ${fmt(Math.abs(P.a), 2)} < |z| < ${fmt(Math.abs(P.b), 2)}. Find h[0], h[2] and h[−1].`;
-export function solutionText(P) {
-  const A = P.a / (P.a - P.b), B = P.b / (P.b - P.a);
-  return [`Partial fractions: H(z) = A/(1 ${signed(P.a)}z⁻¹) + B/(1 ${signed(P.b)}z⁻¹) with A = a/(a − b) = ${fmt(A, 4)} and B = b/(b − a) = ${fmt(B, 4)}, where a = ${fmt(P.a, 2)}, b = ${fmt(P.b, 2)}.`,
-    `The ROC lies outside |a|, so the a-term is right-sided: A·aⁿ for n ≥ 0. It lies inside |b|, so the b-term is left-sided: −B·bⁿ for n ≤ −1.`,
-    `h[0] = A = ${fmt(P.answers.h0, 4)}; h[2] = A·a² = ${fmt(P.answers.h2, 4)}; h[−1] = −B·b⁻¹ = ${fmt(P.answers.hm1, 4)}. The ROC contains |z| = 1, so this system is stable.`];
-}
-export function grade(answers, raw) { return ['h0', 'h2', 'hm1'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

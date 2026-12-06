@@ -1,5 +1,5 @@
 // Controller for the FIR Wiener lesson. All mathematics lives in wiener-engine.js.
-import {model, cost, orthogonality, outputPower, contour, monteCarlo, practiceProblem} from './wiener-engine.js';
+import {model, cost, orthogonality, outputPower, contour, monteCarlo, practiceProblem, solutionText, grade, PRACTICE_FIELDS} from './wiener-engine.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -154,11 +154,6 @@ function pointerTo(ev) {
 }
 
 // ---- Practice ----
-function parseAnswer(s) {
-  const t = s.trim().replace(/−/g, '-'), m = t.match(/^(-?\d+(?:\.\d*)?|-?\.\d+)\s*\/\s*(-?\d+(?:\.\d*)?)$/);
-  const v = m ? Number(m[1]) / Number(m[2]) : t === '' ? NaN : Number(t);
-  return Number.isFinite(v) ? v : null;
-}
 function newPractice() {
   practice = practiceProblem((Date.now() + practiceN * 7919) >>> 0);
   $('practice-id').textContent = `#${practiceN++}`;
@@ -171,18 +166,13 @@ function newPractice() {
 }
 function checkPractice(ev) {
   ev.preventDefault();
-  let right = 0;
-  for (const [id, v] of [['ans-a0', practice.aOpt[0]], ['ans-a1', practice.aOpt[1]], ['ans-j', practice.Jmin]]) {
-    const g = parseAnswer($(id).value), ok = g != null && Math.abs(g - v) <= 0.005 * Math.max(Math.abs(v), 1e-3);
-    $(id).setAttribute('aria-invalid', String(!ok)); if (ok) right++;
-  }
+  const ok = grade(practice.answers, PRACTICE_FIELDS.map(f => $(f.id).value));
+  PRACTICE_FIELDS.forEach((f, i) => $(f.id).setAttribute('aria-invalid', String(!ok[i])));
+  const right = ok.filter(Boolean).length;
   $('practice-feedback').textContent = right === 3 ? 'All three correct.' : `${right} of 3 correct. Hint: for R = [[r₀, r₁], [r₁, r₀]], R⁻¹ = [[r₀, −r₁], [−r₁, r₀]]/(r₀² − r₁²).`;
 }
 function showSolution() {
-  const q = v => (v < 0 ? `(${v})` : String(v)), [[r0, r1]] = practice.R, [p0, p1] = practice.p.map(q), d = practice.det;
-  $('practice-solution').replaceChildren(
-    html('p', {class: 'lab-formula'}, minus(`det R = ${r0}² − ${q(r1)}² = ${d};  a₀ = (${r0}·${p0} − ${q(r1)}·${p1})/${d} ≈ ${fmt(practice.aOpt[0])},  a₁ = (${r0}·${p1} − ${q(r1)}·${p0})/${d} ≈ ${fmt(practice.aOpt[1])}`)),
-    html('p', {class: 'lab-formula'}, minus(`J_min = σ_d² − p₀a₀ − p₁a₁ = ${practice.sd2} − ${fmt(practice.sd2 - practice.Jmin)} ≈ ${fmt(practice.Jmin)}`)));
+  $('practice-solution').replaceChildren(...solutionText(practice).map(t => html('p', {class: 'lab-formula'}, t)));
   $('practice-solution').hidden = false;
 }
 

@@ -1,6 +1,7 @@
 // Controller for the innovations lesson. All mathematics lives in innovations-engine.js; the Levinson–Durbin
 // comparison in section 2 calls the existing levinson-engine.js.
-import { PRESETS, acf, toeplitz, gramSchmidt, ldlt, unitLowerInverse, innovations, predictorFromRow, realizations, sampleCorr, maxOffDiag, estimation, checkSeed, practiceProblem } from './innovations-engine.js';
+import { PRESETS, acf, toeplitz, gramSchmidt, ldlt, unitLowerInverse, innovations, predictorFromRow, realizations, sampleCorr, maxOffDiag, estimation, checkSeed, practiceProblem, problemText, solutionText, grade } from './innovations-engine.js';
+export { problemText, solutionText, grade };
 import { levinson } from './levinson-engine.js';
 
 const $ = id => document.getElementById(id);
@@ -116,14 +117,6 @@ function updateEstimate() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-const sgn = v => fmt(v, Number.isInteger(v) ? 0 : 2);
-export const problemText = P => `A zero-mean WSS process has r[0] = ${sgn(P.r0)} and r[1] = ${sgn(P.r1)}. One realization gives u(0) = ${sgn(P.u0)} and u(1) = ${sgn(P.u1)}. Find L[1][0], the variance E[α(1)²] of the second innovation, and the value of α(1).`;
-export function solutionText(P) {
-  return [`α(0) = u(0), with E[α(0)²] = r[0] = ${sgn(P.r0)}. L[1][0] = E[u(1)α(0)] / E[α(0)²] = r[1] / r[0] = ${sgn(P.r1)} / ${sgn(P.r0)} = ${fmt(P.answers.l10, 4)}.`,
-    `E[α(1)²] = r[0] − r[1]² / r[0] = ${sgn(P.r0)} − ${fmt(P.r1 * P.r1, 4)} / ${sgn(P.r0)} = ${fmt(P.answers.D1, 4)}, the prediction-error power of order 1.`,
-    `α(1) = u(1) − L[1][0]·u(0) = ${sgn(P.u1)} − (${fmt(P.answers.l10, 4)})·(${sgn(P.u0)}) = ${fmt(P.answers.alpha1, 4)}.`];
-}
-export function grade(answers, raw) { return ['l10', 'D1', 'alpha1'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);
