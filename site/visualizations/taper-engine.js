@@ -248,7 +248,7 @@ export function derivationSteps(processName, taperName, N, probe) {
 export function practiceProblem(seed) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295) throw new RangeError('Seed must be a uint32.');
   const u = seededUniform(seed), pick = arr => arr[Math.floor(u() * arr.length)];
-  const h = pick([[1, 2, 2, 1], [1, 3, 3, 1], [1, 2, 3, 2, 1], [1, 1, 2, 1, 1], [2, 3, 3, 2]]);
+  const h = pick([[1, 2, 2, 1], [1, 3, 3, 1], [1, 3, 4, 3, 1], [1, 1, 2, 1, 1], [2, 3, 3, 2]]);
   const sigma2 = pick([1, 2, 4]);
   const N = h.length, sum = h.reduce((a, v) => a + v, 0), sum2 = h.reduce((a, v) => a + v * v, 0);
   return {h, sigma2, N, answers: {sum2, mean: sigma2 * sum2 / N, scale: Math.sqrt(N / sum2), enbw: N * sum2 / (sum * sum)}};

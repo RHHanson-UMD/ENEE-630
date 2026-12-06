@@ -251,7 +251,7 @@ export function derivationSteps(name, taperKind, N, f) {
     {title: 'Mean: a smoothed spectrum', formula: `E P̂(${f4(f)}) = (1/N)∫|H(f − f′)|²P(f′)df′ = ${f4(m.mean)}   (true P = ${f4(P)})`,
       detail: 'Exact for every N. The kernel’s main lobe blurs peaks (local bias); its side lobes carry power from strong to weak regions (leakage).'},
     {title: 'Why 0 and ½ are special', formula: edge ? `At f = ${f4(f)}, X(f) is real, so Var P̂ = 2(E P̂)²${m.kurtTerm ? ` plus a non-Gaussian term = ${f4(2 * m.mean ** 2)} + ${f4(m.kurtTerm)} = ${f4(m.variance)}` : ` = ${f4(2 * m.mean ** 2)}`}` : `At f = ${f4(f)}, Var P̂ = ${f4(m.variance)}, close to (E P̂)² = ${f4(m.mean ** 2)}`,
-      detail: 'At f = 0 and f = ½ the factors e^{−j2πfn} are real (±1), so for Gaussian data X is a real Gaussian and P̂ is a scaled χ²₁ variable: variance 2 in units of the mean squared (non-Gaussian i.i.d. data add a term that vanishes as N grows). Elsewhere the real and imaginary parts are nearly independent with equal variance: χ²₂/2, variance 1 (in units of the mean squared).'},
+      detail: 'At f = 0 and f = ½ the variance is about twice the squared mean; inside the band it is about equal to the squared mean. The Monte Carlo readout shows both ratios.'},
     {title: 'The asymptotic statement', formula: `N → ∞:  E P̂ → P(f) = ${f4(P)},  Var P̂ → ${edge ? '2' : ''}P²(f) = ${f4(a.variance)}`,
       detail: 'Needs a continuous PSD and Gaussian (or linear-process) data. The variance does not shrink as N grows: the periodogram is not consistent.'},
     {title: 'What each knob controls', formula: 'N: resolution and bias.  Taper: leakage versus main-lobe width.  Neither: variance.',
@@ -263,7 +263,7 @@ export function derivationSteps(name, taperKind, N, f) {
 export function practiceProblem(seed) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295) throw new RangeError('Seed must be an unsigned 32-bit integer.');
   const u = seededUniform(seed), pick = arr => arr[Math.floor(u() * arr.length)];
-  const w = pick([[1, 2, 2, 1], [1, 3, 3, 1], [1, 2, 3, 2, 1], [1, 1, 2, 1, 1], [1, 2, 2, 2, 2, 1], [1, 2, 3, 3, 2, 1]]);
+  const w = pick([[1, 2, 2, 1], [1, 3, 3, 1], [1, 3, 4, 3, 1], [1, 1, 2, 1, 1], [1, 2, 2, 2, 2, 1], [1, 2, 3, 3, 2, 1]]);
   const sigma2 = pick([1, 2, 4]), N = w.length;
   const s1 = w.reduce((s, v) => s + v, 0), s2 = w.reduce((s, v) => s + v * v, 0);
   return {w, sigma2, N, answers: {

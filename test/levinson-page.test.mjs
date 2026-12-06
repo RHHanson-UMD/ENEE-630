@@ -56,10 +56,10 @@ test('worked-example and misconception numbers printed on the page match the eng
   assert.equal(sine.orders[1].Gamma.toFixed(4), '-0.8090'); assert.equal(sine.orders[1].P.toFixed(4), '0.3455');
   assert.match(html, /Γ₁ = −cos\(0\.2π\) ≈ −0\.8090,  P₁ = sin²\(0\.2π\) ≈ 0\.3455/);
   // Misconceptions: the 1/(N−k) record and r = [1, 0, 0.5].
-  const unb = levinson(makeSequence({kind: 'record', text: '1, 2, 3, 2, 1, -1', estimator: 'unbiased'}).r, 5);
-  assert.equal(Math.abs(unb.orders[2].Gamma).toFixed(3), '1.105'); assert.match(html, /\|Γ₂\| ≈ 1\.105/);
+  const unb = levinson(makeSequence({kind: 'record', text: '1, 3, 4, 2, 1, -1', estimator: 'unbiased'}).r, 5);
+  assert.equal(Math.abs(unb.orders[2].Gamma).toFixed(3), '1.303'); assert.match(html, /\|Γ₂\| ≈ 1\.303/);
   assert.equal(levinson([1, 0, 0.5], 2).orders[2].Gamma, -0.5); assert.match(html, /r = \[1, 0, 0\.5\], Γ₁ = 0 and then Γ₂ = −0\.5/);
   // The HTML defaults match the controller defaults.
-  assert.match(html, /<textarea id="record"[^>]*>1, 2, 3, 2, 1, -1</); assert.match(js, /record: '1, 2, 3, 2, 1, -1'/);
+  assert.match(html, /<textarea id="record"[^>]*>1, 3, 4, 2, 1, -1</); assert.match(js, /record: '1, 3, 4, 2, 1, -1'/);
   assert.match(html, /<textarea id="custom"[^>]*>1, 0\.9, 0\.1</);
 });

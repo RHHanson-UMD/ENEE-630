@@ -97,13 +97,13 @@ test('after a singular order, a later lag that breaks the only admissible contin
 });
 
 test('1/(N−k) estimate of a short record can be invalid; the 1/N estimate cannot', () => {
-  const x = [1, 2, 3, 2, 1, -1];
+  const x = [1, 3, 4, 2, 1, -1];
   // Independent hand computation of the lag sums Σ x[n]x[n+k].
-  const sums = [20, 15, 8, 1, -1, -1], N = 6;
+  const sums = [32, 24, 12, 1, -2, -1], N = 6;
   const ru = sums.map((v, k) => v / (N - k)), rb = sums.map(v => v / N);
   makeSequence({kind: 'record', x, estimator: 'unbiased'}).r.forEach((v, k) => close(v, ru[k], 1e-14));
   const bad = levinson(ru, 5);
-  assert.equal(bad.status, 'invalid'); assert.equal(bad.firstBad, 2); close(bad.orders[2].Gamma, 1.1053, 1e-4);
+  assert.equal(bad.status, 'invalid'); assert.equal(bad.firstBad, 2); close(bad.orders[2].Gamma, 1.3026, 1e-4);
   assert.ok(toeplitzEigenvalues(ru, 3)[0] < 0);
   const good = levinson(rb, 5);
   assert.equal(good.status, 'valid'); assert.ok(toeplitzEigenvalues(rb, 6)[0] > 0);

@@ -198,7 +198,7 @@ export function makeSequence(spec = {}, L = MAX_ORDER) {
     return {r: Array.from({length: L + 1}, (_, k) => trueAcf({kind: 'harmonic', amp: Math.SQRT2, f0, sigma2: s2}, k)), label: `√2·cos(2π·${f0}·n + φ), φ uniform, plus white noise of variance ${s2}`};
   }
   if (kind === 'record') {
-    const x = Array.isArray(spec.x) ? spec.x : parseSequence(spec.text ?? '1, 2, 3, 2, 1, -1');
+    const x = Array.isArray(spec.x) ? spec.x : parseSequence(spec.text ?? '1, 3, 4, 2, 1, -1');
     const est = spec.estimator === 'unbiased' ? 'unbiased' : 'biased';
     const r = acfEstimate(x, est);
     return {r: r.slice(0, Math.min(L, x.length - 1) + 1), label: `${est === 'biased' ? '1/N' : '1/(N−k)'} estimate from the ${x.length}-sample record [${x.join(', ')}]`, x};

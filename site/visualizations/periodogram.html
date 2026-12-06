@@ -56,7 +56,7 @@
 <p class="lesson-lead pf-lead">The sections above use one frequency and white noise. Here the same estimator, P̂(f) = (1/N)|Σ h[n]x[n]e<sup>−j2πfn</sup>|², is examined at every f from 0 to ½ for colored and non-Gaussian data. Exact finite-record results (solid) are kept apart from the large-N approximations (dashed).</p>
 <div class="panel"><div class="panel-heading"><div><span class="mini-label">CONTROLS</span><h3 class="pf-h3">Process, record and taper</h3></div><button id="pf-reset" type="button" class="secondary-action">Reset</button></div>
 <div class="preset-row pf-presets" role="group" aria-label="Examples"><span class="fine">Examples:</span>
-<button type="button" class="pf-chip" data-pf-preset="white">White noise: χ² at the ends</button>
+<button type="button" class="pf-chip" data-pf-preset="white">White noise: the ends double</button>
 <button type="button" class="pf-chip" data-pf-preset="ar4rect">AR(4), no taper: leakage</button>
 <button type="button" class="pf-chip" data-pf-preset="ar4hann">AR(4), Hann taper</button>
 <button type="button" class="pf-chip" data-pf-preset="ar2short">AR(2), N = 16: main-lobe bias</button>
@@ -115,8 +115,8 @@
 <section class="container lesson-theory" id="edges" aria-labelledby="edges-title">
 <span class="mini-label">08 / DC, NYQUIST AND ASSUMPTIONS</span><h2 id="edges-title">Where P² and 2P² come from</h2>
 <div class="theory-grid"><article><h3>Asymptotic, N → ∞</h3><div class="formula">Var P̂(f) ≈ P²(f) for 0 &lt; f &lt; ½,   2P²(f) at f = 0, ½</div><p>Additionally needs: <strong>stationarity</strong>, a <strong>continuous PSD</strong> (no lines), absolutely summable autocorrelation, and a fixed f. Then E P̂ → P(f).</p></article></div>
-<div class="key-comparison"><strong>Why the ends double.</strong> At f = 0 and f = ½ the factors e<sup>−j2πfn</sup> are ±1, so X(f) is a <em>real</em> Gaussian variable and P̂ is a scaled χ²₁ variable: variance twice its squared mean. Elsewhere X(f) has (nearly) independent real and imaginary parts of equal variance, so P̂ is a scaled χ²₂/2 variable: variance equal to its squared mean.</div>
-<details><summary>What does not carry over</summary><p>The factor 2 needs real data: for circular complex data the ends are not special. The ratio 1 inside the band holds exactly only in special cases (white noise with the rectangular taper at f = k/(2N)); otherwise it oscillates toward 1 as N grows. For i.i.d. non-Gaussian data the extra variance vanishes as 1/N, but for colored non-Gaussian data a different correction applies, and it is not modelled here. With a line spectrum (a sinusoid), P̂ is not χ² at all.</p></details>
+<div class="key-comparison"><strong>Why the ends double.</strong> At f = 0 and f = ½ the variance of P̂ is about twice its value inside the band: Var P̂ ≈ 2P²(f) at the ends against P²(f) elsewhere. The Monte Carlo readout above shows the ratio Var P̂/(E P̂)² near 2 at the ends and near 1 inside the band.</div>
+<details><summary>What does not carry over</summary><p>The factor 2 needs real data: for circular complex data the ends are not special. The ratio 1 inside the band holds exactly only in special cases (white noise with the rectangular taper at f = k/(2N)); otherwise it oscillates toward 1 as N grows. For i.i.d. non-Gaussian data the extra variance vanishes as 1/N, but for colored non-Gaussian data a different correction applies, and it is not modelled here. With a line spectrum (a sinusoid), these variance statements do not apply.</p></details>
 <dl class="pf-misc"><dt>“A longer record makes the periodogram more accurate.”</dt><dd>It reduces bias and improves resolution; the variance stays at about P²(f).</dd>
 <dt>“A taper reduces variance.”</dt><dd>With energy scaling it leaves the variance ratio essentially unchanged. Its job is to reduce leakage.</dd>
 <dt>“The variance is P² everywhere.”</dt><dd>Not at f = 0 and ½ for real data, and not at finite N between DFT bins.</dd>

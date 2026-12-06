@@ -57,9 +57,9 @@ function renderSteps(model, parameters) {
   const k = parameters.k, l = parameters.l, sigma = parameters.sigma;
   const statements = [
     '1 / Model. We observe N = ' + (k*l) + ' independent samples from N(0, ' + fmt(sigma*sigma) + '). The true spectral power at f = 0 is σ².',
-    '2 / Single estimate. Summing the entire record and squaring, then dividing by N, gives ' + fmt(model.full) + '. Its theoretical variance is 2σ⁴, regardless of N.',
+    '2 / Single estimate. Summing the entire record and squaring, then dividing by N, gives ' + fmt(model.full) + '. Its variance does not fall as N grows; at f = 0 it stays near 2P²(0), twice the interior value P²(f).',
     '3 / Block estimates. Compute Sₘ for each group of L = ' + l + ' samples, then Iₘ(0) = Sₘ²/L. Each block estimate is nonnegative and has expected value σ².',
-    '4 / Average and check. The mean of K = ' + k + ' block estimates is ' + fmt(model.averaged) + '. Its theoretical variance is 2σ⁴/K. Change K to see why it becomes more concentrated.'
+    '4 / Average and check. The mean of K = ' + k + ' block estimates is ' + fmt(model.averaged) + '. Averaging K blocks divides the variance by about K. Change K to see why it becomes more concentrated.'
   ];
   $('step-explanation').textContent = statements[reasoningStep];
   $('next-step').textContent = reasoningStep === 3 ? 'Start reasoning again ↻' : 'Next reasoning step →';
