@@ -12,9 +12,18 @@
 .ref-entry{padding:8px 0;border-bottom:1px dashed var(--line)}
 .ref-statement{margin:0 0 3px;line-height:1.55;overflow-wrap:anywhere}
 .ref-meta{margin:0;font-size:.85rem;color:var(--muted)}
+.ref-can{display:flex;gap:.5rem;align-items:flex-start;margin:2px 0 4px;font-size:.92rem;font-style:italic}
+.ref-can input{margin-top:.25rem;flex:none;width:1rem;height:1rem}
+.ref-mastery{border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:18px 0}
+.ref-mastery h2{font-size:1.1rem;margin:0 0 6px}
+.ref-mastery-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .ref-meta a,.ref-conventions a{color:var(--mint)}
 @media print{
-  .site-header,.skip-link,footer,.ref-controls,.ref-toc,.theme-button,.ref-lead,.section-label{display:none!important}
+  .site-header,.skip-link,footer,.ref-controls,.ref-toc,.theme-button,.ref-lead,.section-label,.ref-mastery{display:none!important}
+  .ref-statement{display:inline}
+  .ref-can{display:inline;font-size:7.5pt;margin:0 0 0 4pt}
+  .ref-can input{appearance:none;-webkit-appearance:none;width:7pt;height:7pt;border:1px solid #000;border-radius:0;background:#fff;margin:0 2pt 0 0;vertical-align:-1pt}
+  .ref-meta{margin-top:1pt}
   :root,[data-theme]{--line:#999;--muted:#333;--mint:#000;--surface:#fff}
   body{background:#fff;color:#000;font-size:9pt}
   .lab-shell{padding:0}.lab-shell h1{font-size:15pt;margin:0 0 4pt}
