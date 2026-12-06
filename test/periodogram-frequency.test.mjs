@@ -39,7 +39,7 @@ test('tapers: energy scaling gives Σh² = N, coherent scaling gives Σh = N; co
   close(ham.highestSidelobeDb, -42.5, 0.6);
 });
 
-test('Gaussian white noise: mean σ² everywhere; variance exactly 2σ⁴ at 0 and ½ and 1 + |Σh²e^{−j4πfn}|²/N² elsewhere', () => {
+test('Gaussian white noise: engine mean and variance match the closed-form reference at 0, ½ and interior frequencies', () => {
   for (const kind of TAPERS) {
     const N = 32, h = taper(kind, N);
     for (const f of [0, 0.01, 0.1, 0.2345, 0.25, 0.4, 0.5]) {
@@ -51,10 +51,10 @@ test('Gaussian white noise: mean σ² everywhere; variance exactly 2σ⁴ at 0 a
     close(exactMoments('white', h, 0).variance, 2, 1e-12);
     close(exactMoments('white', h, 0.5).variance, 2, 1e-12);
   }
-  // rectangular window at the grid k/(2N) inside the band: exactly σ⁴
+  // rectangular window on the grid k/(2N) inside the band
   const h = taper('rectangular', 64);
   for (const k of [1, 7, 31, 63]) close(exactMoments('white', h, k / 128).variance, 1, 1e-10);
-  // agrees with the existing zero-frequency module: Var I_N(0) = 2σ⁴ for any N
+  // agrees with the existing zero-frequency module
   assert.equal(moments(1, 1).fullVariance, 2);
 });
 
@@ -74,7 +74,7 @@ test('exact mean agrees with (1/N)∫|H(f − ν)|²P(ν)dν by quadrature', () 
   }
 });
 
-test('non-Gaussian white noise adds exactly κσ⁴Σh⁴/N², confirmed by Monte Carlo', () => {
+test('non-Gaussian white noise: engine variance matches the closed-form reference and Monte Carlo', () => {
   const N = 16, h = taper('rectangular', N);
   close(exactMoments('laplace', h, 0).variance, 2 + 3 / 16, 1e-12);
   close(exactMoments('uniform', h, 0.25).variance, 1 - 1.2 / 16, 1e-12);

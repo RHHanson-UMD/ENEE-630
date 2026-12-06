@@ -20,7 +20,7 @@ test('the exact moments on f = k/(2N) differ between white noise and coloured no
   const N = 32, h = taper('rectangular', N, 'energy');
   for (const k of [3, 7, 20]) assert.ok(Math.abs(exactMoments('white', h, k / (2 * N)).pseudo) < 1e-12);
   const worst = Math.max(...[3, 7, 20].map(k => { const m = exactMoments('ar1', h, k / (2 * N)); return Math.abs(m.pseudo) / m.mean; }));
-  assert.ok(worst > 1e-3, `AR(1) |Q|/E ${worst}`);
+  assert.ok(worst > 1e-3, `AR(1) coloured-noise term ${worst}`);
   assert.match(html, /white noise with the rectangular taper at f = k\/\(2N\)/);
 });
 
