@@ -14,7 +14,7 @@
 <main class="lab-shell container" id="main">
 <p class="section-label">LINEAR PREDICTION / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>The correlation matrix: Toeplitz, Hermitian, nonnegative, and what its eigenvalues say</h1>
-<p>Every linear predictor and Wiener filter in this course solves an equation with the same matrix: the correlation matrix R of M consecutive samples of a wide-sense stationary process. Its structure comes straight from stationarity, its eigenvalues are pinned between the smallest and largest values of the power spectral density, and a sinusoid leaves a rank-one fingerprint in it. This lesson builds R for five original models and checks each property numerically.</p>
+<p>Every linear predictor and Wiener filter in these lessons solves an equation with the same matrix: the correlation matrix R of M consecutive samples of a wide-sense stationary process. Its structure comes straight from stationarity, its eigenvalues are pinned between the smallest and largest values of the power spectral density, and a sinusoid leaves a rank-one fingerprint in it. This lesson builds R for five original models and checks each property numerically.</p>
 
 <section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
 <div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
@@ -27,11 +27,22 @@
 <li>Autocorrelation and the PSD (refreshers: <a href="https://rhhanson-umd.github.io/math/autocorrelation/">autocorrelation</a>, <a href="https://rhhanson-umd.github.io/math/power-spectral-density/">power spectral density</a>).</li>
 <li>Eigenvalues and nonnegative definite matrices (refreshers: <a href="https://rhhanson-umd.github.io/math/eigenvalues-eigenvectors/">eigenvalues and eigenvectors</a>, <a href="https://rhhanson-umd.github.io/math/positive-semidefinite-matrices/">positive semidefinite matrices</a>).</li>
 <li>Related lessons: <a href="./acf-estimation.html">estimating the autocorrelation</a> and <a href="./levinson-durbin.html">the Levinson–Durbin recursion</a>, which both work with R.</li></ul></div></div>
-<p class="lab-muted"><strong>Conventions.</strong> r[k] = E[u[n]u*[n−k]], so r[−k] = r[k]*. The tap vector is u[n] = [u[n], u[n−1], …, u[n−M+1]]ᵀ and R = E[u[n]u[n]ᴴ], so the entry in row i, column j is r[j − i]. Frequency is ω in radians/sample or f = ω/2π in cycles/sample, and P(ω) = Σ_k r[k]e^{−jωk}. A(z) = 1 + a[1]z⁻¹ + … with x[n] = −Σ a[k]x[n−k] + v[n]. The steering vector is e(f) = [1, e^{−j2πf}, …, e^{−j2πf(M−1)}]ᵀ.</p>
+<p class="lab-muted"><strong>Notation.</strong> Here u[n] is a random process (not the unit step), complex in general; * is the complex conjugate and ᴴ the conjugate transpose; bold or bracketed column quantities are vectors. The mean is m[n] = E[u[n]], a constant m for a WSS process, and the autocovariance is c[k] = E[(u[n] − m)(u[n−k] − m)*] = r[k] − |m|².</p>
+<p class="convention-note"><strong>Conventions.</strong> This page uses r[k] = E[u[n]u*[n−k]], so r[−k] = r[k]*. Some references write E[u*[n]u[n−k]], conjugating the leading sample; that is r[k]*, and the matrix built from it is Rᵀ; this page uses the first form. The snapshot, newest sample first, is u[n] = [u[n], u[n−1], …, u[n−M+1]]ᵀ and R = E[u[n]u[n]ᴴ], so the entry in row i, column j is r[j − i]. Frequency is ω in rad/sample or f = ω/2π in cycles/sample, and P(ω) = Σ_k r[k]e^{−jωk}. AR models use A(z) = 1 + a[1]z⁻¹ + … with x[n] = −Σ a[k]x[n−k] + v[n]; some references write x[n] = +Σ a[k]x[n−k] + v[n] with A(z) = 1 − Σ a[k]z^{−k}; this page uses the minus-sign recursion. The steering vector is e(f) = [1, e^{−j2πf}, …, e^{−j2πf(M−1)}]ᵀ.</p>
 </section>
 
 <section class="lab-panel" id="builder" aria-labelledby="builder-title"><h2 id="builder-title">1. Build R and check its structure</h2>
-<p>Stationarity makes E[u[n−i]u*[n−j]] depend only on j − i, so every diagonal of R is constant: R is <strong>Toeplitz</strong>. Since r[−k] = r[k]*, R equals its own conjugate transpose: R is <strong>Hermitian</strong>, so its eigenvalues are real. And for any vector w, wᴴRw = E|wᴴu[n]|² ≥ 0, so R is <strong>nonnegative definite</strong> and every eigenvalue is ≥ 0.</p>
+<p>Written out, the M × M correlation matrix R_M = E[u[n]u[n]ᴴ] is</p>
+<div class="ld-step"><p>R_M = [ r[0] r[1] ⋯ r[M−1] ; r[−1] r[0] ⋯ r[M−2] ; ⋮ ⋱ ⋮ ; r[−(M−1)] r[−(M−2)] ⋯ r[0] ],</p><p>with first row r[0], r[1], …, r[M−1] and r[−k] = r[k]*.</p></div>
+<p>Its properties, in order:</p>
+<ol>
+<li><strong>Hermitian.</strong> Since r[−k] = r[k]*, R equals its own conjugate transpose, Rᴴ = R.</li>
+<li><strong>Toeplitz.</strong> Stationarity makes E[u[n−i]u*[n−j]] depend only on j − i, so every diagonal of R is constant.</li>
+<li><strong>Nonnegative definite.</strong> For any fixed vector x, the scalar xᴴu[n] has second moment xᴴRx = E|xᴴu[n]|² ≥ 0.</li>
+<li><strong>Eigenvalues.</strong> Hermitian makes them real, and nonnegative definite makes them ≥ 0.</li>
+<li><strong>Backward ordering.</strong> The reversed snapshot u^B[n] = [u[n−M+1], …, u[n]]ᵀ has correlation matrix Rᵀ (section 4).</li>
+<li><strong>Recursive partitioning.</strong> R_{M+1} contains R_M as a block in two ways (section 4).</li>
+</ol>
 <div class="lab-controls">
 <label for="model">Model<select id="model"><option value="whiteMean">White noise with a nonzero mean</option><option value="ar1" selected>First-order AR</option><option value="ma1">MA(1)</option><option value="harmonic">One complex harmonic, random amplitude</option><option value="harmonicNoise">One harmonic plus white noise</option></select></label>
 <label for="mmu" data-model="whiteMean">Mean μ<input id="mmu" type="range" min="-2" max="2" step="0.1" value="0.8"><output id="mmu-value" for="mmu">0.8</output></label>
@@ -57,6 +68,7 @@
 </section>
 
 <section class="lab-panel" id="psd" aria-labelledby="psd-title"><h2 id="psd-title">2. Eigenvalues against the PSD</h2>
+<p>The power spectral density is the DTFT of the autocorrelation, P(ω) = Σ_k r[k]e^{−jωk}. It is real, because r[−k] = r[k]*, and it is nonnegative at every ω; that last property is stated here, not proved.</p>
 <aside class="cm-beyond" aria-labelledby="beyond-title"><h3 id="beyond-title" class="ld-h3">Beyond the core material: eigenvalues fill the range of the PSD</h3>
 <p>Every eigenvalue of R lies in [min P, max P], whatever M is. As M grows, the smallest and largest eigenvalues move toward those two ends, and the eigenvalues spread across the whole interval. This is a Szegő-type result; the page checks it numerically and does not prove it.</p></aside>
 <p id="psdstatus" class="ld-verdict" role="status" aria-live="polite"></p>
@@ -91,7 +103,9 @@
 </section>
 
 <section class="lab-panel" id="partition" aria-labelledby="part-title"><h2 id="part-title">4. Partitioning R_{M+1}</h2>
-<p>Grow the tap vector by one sample. Appending the older sample u[n−M] at the end keeps R_M in the top-left block; putting the newer sample first keeps R_M in the bottom-right block. Each new border is a vector of r[k] values and the corner is r[0]. Reversing the order of the taps, to [u[n−M+1], …, u[n]]ᵀ, gives correlation matrix Rᵀ = R*. These are the partitions that forward and backward prediction use. The tables use the model chosen in section 1.</p>
+<p>Grow the tap vector by one sample. Appending the oldest sample u[n−M] at the bottom keeps R_M in the top-left block; adding the newest sample at the top keeps R_M in the bottom-right block. Each new border is a vector of r[k] values and the corner is r[0]. With r = [r[−1], r[−2], …, r[−M]]ᵀ and r^{B*} = [r[M], r[M−1], …, r[1]]ᵀ its reversed conjugate,</p>
+<div class="ld-step"><p>R_{M+1} = [ R_M r^{B*} ; r^{Bᵀ} r[0] ] (oldest sample added at the bottom),</p><p>R_{M+1} = [ r[0] rᴴ ; r R_M ] (newest sample added at the top).</p></div>
+<p>Reversing the order of the taps, to u^B[n] = [u[n−M+1], …, u[n]]ᵀ, gives correlation matrix Rᵀ = R*. These are the partitions that forward and backward prediction use, and the recursive structure that the Levinson–Durbin recursion exploits later. The tables use the model chosen in section 1.</p>
 <div class="lab-controls"><label for="pM">Size M of the inner block<input id="pM" type="range" min="1" max="4" step="1" value="3"><output id="pM-value" for="pM">3</output></label></div>
 <div class="cm-tables">
 <div class="ld-table-wrap"><table class="ld-table cm-table"><caption>R_{M+1}, older sample appended: R_M top-left</caption><tbody id="pt-old"></tbody></table></div>
@@ -102,7 +116,10 @@
 </section>
 
 <section class="lab-panel" id="ergodic" aria-labelledby="erg-title"><h2 id="erg-title">5. Mean ergodicity</h2>
-<p>The sample mean m̂_N = (1/N)Σ u[n] is unbiased for a WSS process, and its mean-squared error is (1/N) Σ_{|k|&lt;N} (1 − |k|/N) c[k], with c[k] the autocovariance. It goes to 0, and the process is mean ergodic, when c[k] decays. Two original real processes, both with mean 1, show the difference:</p>
+<p><strong>Pitfall: ensemble average against time average.</strong> The mean m = E[u[n]] is an average across the ensemble of realizations at a fixed time. In practice there is often only one realization, and the natural estimate is the time average m̂_N = (1/N)Σ_{n=0}^{N−1} u[n]. Calling it a “good estimate” means two precise things: it is unbiased, E[m̂_N] = m, and its mean-squared error E|m̂_N − m|² goes to 0 as N → ∞. A process whose time average converges to m in this mean-square sense is <strong>mean ergodic</strong>.</p>
+<p>The error follows directly. E|m̂_N − m|² = (1/N²) Σ_n Σ_{n′} c[n − n′]. In the N × N double sum, the lag k = n − n′ occurs N − |k| times, so the terms carry a triangle weighting:</p>
+<div class="ld-step"><p>E|m̂_N − m|² = (1/N²) Σ_{|k|&lt;N} (N − |k|) c[k] = (1/N) Σ_{|k|&lt;N} (1 − |k|/N) c[k].</p></div>
+<p>It goes to 0, and the process is mean ergodic, when c[k] decays. Ergodicity of the autocorrelation, where a time average of u[n]u*[n−k] estimates r[k], is stated here only qualitatively: the same argument applied to the product needs fourth moments of the process. Two original real processes, both with mean 1, show the difference:</p>
 <ul>
 <li><strong>Decaying:</strong> u[n] = 1 + z[n], with z a stationary AR(1) with pole 0.8 and unit variance, so c[k] = 0.8^|k|.</li>
 <li><strong>Random level:</strong> u[n] = 1 + L + z[n], with L ~ N(0, 0.25) drawn once per realization, so c[k] = 0.25 + 0.8^|k| never decays. Each realization's sample mean converges to its own 1 + L, not to 1.</li>

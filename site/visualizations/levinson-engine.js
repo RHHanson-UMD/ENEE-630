@@ -2,10 +2,10 @@
 //
 // Conventions (real-valued data here, so conjugates are the identity):
 //   r[k] = E{u[n] u*[n−k]} = r[−k]*;  the predictor û[n] = Σ_{k=1}^{m} c_k* u[n−k] solves R_m c = r_m,
-//   r_m = [r[1], …, r[m]]ᵀ (the notes write r(−1), …, r(−m); equal for real data), P_m = r[0] − r_mᵀc.
+//   r_m = [r[1], …, r[m]]ᵀ (the general complex form is r(−1), …, r(−m); equal for real data), P_m = r[0] − r_mᵀc.
 //   The prediction-error filter is a_m = [1, −c_1, …, −c_m], and R_{m+1} a_m = [P_m, 0, …, 0]ᵀ.
 //   Recursion: Δ_{m−1} = Σ_{k=0}^{m−1} a_{m−1}[k] r[m−k],  Γ_m = −Δ_{m−1}/P_{m−1},
-//              a_m = [a_{m−1}; 0] + Γ_m [0; reversed a_{m−1}],  P_m = (1 − Γ_m²) P_{m−1}.
+//              a_m = [a_{m−1}; 0] + Γ_m [0; a_{m−1}^{B*}],  P_m = (1 − |Γ_m|²) P_{m−1}.
 // For complex data the reversed vector is also conjugated and 1 − |Γ_m|² replaces 1 − Γ_m².
 // No DOM access; every function is deterministic given its arguments.
 import {toeplitz, symmetricEigenvalues, acfEstimate, trueAcf, parseSequence} from './acf-engine.js';
@@ -234,14 +234,14 @@ export function derivationSteps(A, m) {
   return [
     {title: 'Normal equations and their augmented form', formula: `R_${k} c = [r[1], …, r[${k}]]ᵀ   ⇔   R_${k + 1} a_${k} = [P_${k}, 0, …, 0]ᵀ,  a_${k} = [1, −c]`,
       detail: `Orthogonality of the forward error to u[n−1], …, u[n−${k}] gives R_${k}c = r_${k}; adding the error-power equation P_${k} = r[0] − r_${k}ᵀc stacks both into one ${k + 1}×${k + 1} Toeplitz system. Solving it directly costs O(m³) operations; the recursion reuses order ${k - 1}.`},
-    {title: 'Toeplitz symmetry gives the backward filter for free', formula: `R_${k} reversed top-to-bottom and left-to-right is R_${k}   ⇒   R_${k} (reversed a_${k - 1}) = [0, …, 0, P_${k - 1}]ᵀ`,
-      detail: `R has constant diagonals, so it is unchanged when both its row order and its column order are reversed (persymmetry). Reversing the order-${k - 1} equations therefore gives the backward prediction-error filter: the same coefficients in reverse order (conjugated for complex data), with the same error power P_${k - 1} = ${f4(prev.P)}.`},
-    {title: 'Try a combination of the two', formula: `R_${k + 1}[a_${k - 1}; 0] = [P_${k - 1}, 0, …, 0, Δ_${k - 1}]ᵀ,   R_${k + 1}[0; reversed a_${k - 1}] = [Δ_${k - 1}, 0, …, 0, P_${k - 1}]ᵀ`,
-      detail: `Padding a_${k - 1} = ${vec(prev.a)} with a zero satisfies every equation except the last, which leaves Δ_${k - 1} = Σ a_${k - 1}[j] r[${k} − j] = ${f4(o.Delta)}. The padded backward filter fails only in the first equation, by the same Δ (real data).`},
+    {title: 'Toeplitz symmetry gives the backward filter for free', formula: `R_${k} reversed top-to-bottom and left-to-right, and conjugated, is R_${k}   ⇒   R_${k} a_${k - 1}^{B*} = [0, …, 0, P_${k - 1}]ᵀ`,
+      detail: `R has constant diagonals, so it is unchanged when both its row order and its column order are reversed (persymmetry). Reversing the order-${k - 1} equations therefore gives the backward prediction-error filter: the same coefficients in reverse order (conjugated for complex data), with the same error power P_${k - 1} = ${f4(prev.P)}. This order-${k - 1} backward equation is what identifies the correction vector in the next steps.`},
+    {title: 'Try a combination of the two', formula: `R_${k + 1}[a_${k - 1}; 0] = [P_${k - 1}, 0, …, 0, Δ_${k - 1}]ᵀ,   R_${k + 1}[0; a_${k - 1}^{B*}] = [Δ_${k - 1}*, 0, …, 0, P_${k - 1}]ᵀ`,
+      detail: `Padding a_${k - 1} = ${vec(prev.a)} with a zero satisfies every equation except the last, which leaves Δ_${k - 1} = Σ a_${k - 1}[j] r[${k} − j] = ${f4(o.Delta)}. The padded backward filter fails only in the first equation, by Δ* (the same Δ for real data).`},
     {title: 'Choose Γ to cancel the mismatch', formula: `Γ_${k} = −Δ_${k - 1}/P_${k - 1} = −(${f4(o.Delta)})/(${f4(prev.P)}) = ${f4(o.Gamma)}`,
-      detail: `a_${k} = [a_${k - 1}; 0] + Γ_${k}[0; reversed a_${k - 1}] = ${vec(o.a)}. Only the newest coefficient comes from scratch; a_${k}[${k}] = Γ_${k}. Each order costs O(m) operations, O(M²) in total.`},
-    {title: 'The error power shrinks by 1 − Γ²', formula: `P_${k} = P_${k - 1} + Γ_${k}Δ_${k - 1} = (1 − Γ_${k}²)P_${k - 1} = ${f4(o.P)}`,
-      detail: 'The first equation gives P_k = P_{k−1} + Γ_kΔ_{k−1}, and Δ_{k−1} = −Γ_kP_{k−1}. For a valid autocorrelation P_k ≥ 0, so |Γ_k| ≤ 1; P never increases with order.'},
+      detail: `a_${k} = [a_${k - 1}; 0] + Γ_${k}[0; a_${k - 1}^{B*}] = ${vec(o.a)}. Only the newest coefficient comes from scratch; a_${k}[${k}] = Γ_${k}. Each order costs O(m) operations, O(M²) in total.`},
+    {title: 'The error power shrinks by 1 − |Γ|²', formula: `P_${k} = P_${k - 1} + Γ_${k}Δ_${k - 1}* = (1 − |Γ_${k}|²)P_${k - 1} = ${f4(o.P)}`,
+      detail: 'The first equation gives P_k = P_{k−1} + Γ_kΔ*_{k−1}, and Δ_{k−1} = −Γ_kP_{k−1}. For a valid autocorrelation P_k ≥ 0, so |Γ_k| ≤ 1; P never increases with order.'},
     {title: 'Reading Γ: valid, singular or invalid', formula: afterIndefinite ? `|Γ_${k}| = ${f4(Math.abs(o.Gamma))}: an earlier leading block is indefinite` : o.kind === 'inside' ? `|Γ_${k}| = ${f4(Math.abs(o.Gamma))} < 1: R_${k + 1} stays positive definite` : o.kind === 'singular' ? `|Γ_${k}| ≈ 1: numerical singularity cutoff at R_${k + 1}` : `|Γ_${k}| = ${f4(Math.abs(o.Gamma))} > 1: P_${k} < 0`,
       detail: afterIndefinite ? 'The coefficient and pivot are algebraic quantities. Later magnitudes and pivot signs cannot restore positive semidefiniteness or be interpreted as partial correlations and prediction-error powers.' : o.kind === 'inside' ? 'r[0] > 0 and |Γ_j| < 1 for j = 1, …, k is equivalent to R_{k+1} positive definite, because det R_{k+1} = P_0 P_1 ⋯ P_k and every leading block is checked the same way.'
         : o.kind === 'singular' ? 'The recursion stops because the next step would divide by a numerically small pivot. In the exact singular positive-semidefinite case, a WSS process has zero prediction error and a spectrum of at most k lines.'

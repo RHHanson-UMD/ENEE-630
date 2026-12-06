@@ -45,7 +45,13 @@ test('sources, conventions and publication boundaries', () => {
   assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /original animation of the error-performance surface idea in \[HAY\]\./);
   assert.match(html, /R a\* = p, which is the same as Rᵀa = p\*/);
-  assert.match(html, /d\[n\] = α d\[n−1\] \+ v\[n\], as in the <a href="\.\/ar-spectral-estimation\.html">/);
+  assert.match(html, /d\[n\] = α d\[n−1\] \+ v\[n\], that is A\(z\) = 1 − αz⁻¹; see also the <a href="\.\/ar-spectral-estimation\.html">/);
+  const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
+  assert.equal(notes.length, 1); assert.match(notes[0], /this page uses/i);
+  for (const s of ['A(z) = 1 +', 'r[k] = E', 'R a* = p', 'Rᵀa = p*']) assert.ok(notes[0].includes(s), s);
+  const routes = ['Route 1: complete the square', 'Route 2: differentiate with respect to the conjugate taps', 'Route 3: a table of complex gradients'].map(s => html.indexOf(s));
+  assert.ok(routes[0] > 0 && routes[0] < routes[1] && routes[1] < routes[2]);
+  assert.doesNotMatch(text, /the course|this course|the instructor|in class|lecture|slides|syllabus|course convention/i);
   assert.match(html, /href="https:\/\/rhhanson-umd\.github\.io\/ENEE-620\/visualizations\/mmse-orthogonality\.html"/);
   assert.match(html, /href="\.\/prediction\.html"/); assert.match(html, /href="\.\/levinson-durbin\.html"/);
   assert.match(html, /not an official UMD course website/);
