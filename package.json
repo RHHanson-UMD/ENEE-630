@@ -1,1 +1,1 @@
-{"private":true,"type":"module","scripts":{"test":"node --test test/*.test.mjs"}}
+{"private":true,"type":"module","scripts":{"test":"node --test test/*.test.mjs && python3 -m unittest discover -s test -p \"test_*.py\""}}

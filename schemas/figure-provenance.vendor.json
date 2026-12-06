@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/RHHanson-UMD/RHHanson-UMD.github.io",
+  "commit": "99e3aeb6fc53471c66856b3042cb5aaed05d508a",
+  "standard": "docs/standards/FIGURE-PROVENANCE.md",
+  "files": {
+    "scripts/validate_figures.py": "3929cca52fa0307fd3d0ca1a9530a5d0b52d64d299be1c5971204afdcca47803",
+    "schemas/figure-record.schema.json": "de588aed0bf50945727189e7f92c9a8c1b86899d15046a580efbb6a8ff1f875e"
+  }
+}
