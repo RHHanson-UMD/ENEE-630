@@ -67,18 +67,18 @@ export const AREAS = [
     blurb: 'Compare the resolution, bias, variance and assumptions of finite-record power spectrum estimators.',
     guideBlurb: 'Learn which assumptions support finite-record frequency-domain estimates.',
     subtopics: [
-      { id: 'nonparametric-spectra', title: 'Non-parametric spectral estimation', line: 'Autocorrelation estimates, the periodogram, leakage and tapering, Bartlett/Welch averaging and multitaper estimates, and the spectrogram.', source: SRC.sasp, lessons: [
+      { id: 'nonparametric-spectra', title: 'Non-parametric spectral estimation', line: 'Autocorrelation estimates, the periodogram, leakage and tapering, and Bartlett/Welch averaging and multitaper estimates.', source: SRC.sasp, lessons: [
         L('acf-estimation', 'Try the autocorrelation estimation explorer', 'Compare 1/N and 1/(N−k) estimates, Toeplitz eigenvalues and the correlogram.', 'Interactive: autocorrelation estimation', 'Original 1/N versus 1/(N−k) estimator, Toeplitz validity and correlogram experiment'),
         L('periodogram', 'Try the original periodogram explorer', 'Investigate variance reduction for independent Gaussian white-noise estimates at zero frequency.', 'Interactive: periodogram averaging', 'Original Gaussian white-noise zero-frequency experiment'),
         L('spectral-leakage', 'Try spectral leakage and tapering', 'Compare rectangular and Hann windows, on-bin/off-bin sinusoids, and Parseval energy.', 'Interactive: finite-record spectral leakage', 'Original rectangular versus Hann windowed DFT experiment'),
         L('taper-bias-variance', 'Explore taper bias and periodogram variance', 'AR(2) and AR(4) spectra: side-lobe leakage, main-lobe smoothing, and a variance that does not shrink.', 'Interactive: taper bias and periodogram variance', 'Original random-process experiment with the course AR(4) data model'),
         L('welch-multitaper', 'Tame periodogram variance', 'Welch averaging and Slepian multitaper estimates: variance from 200 seeded records against bias and resolution.', 'Interactive: Welch averaging and multitaper', 'Original AR models: segment averaging and Slepian tapers, measured on 200 seeded records'),
-        L('spectrogram', 'Read a spectrogram', 'Short-time Fourier transform of a chirp, a tone burst and a noise step: window length, hop, window type and the time–frequency trade-off.', 'Interactive: the spectrogram', 'Original chirp, burst and noise-step signal: window length, hop and the time–frequency trade-off'),
       ] },
       { id: 'parametric-spectra', title: 'Parametric spectral estimation', line: 'AR, MA and ARMA spectral models, Yule–Walker and least-squares fits, and model order.', source: SRC.ocw6341, lessons: [
         L('ar-spectral-estimation', 'Fit an AR spectral estimate', 'Yule–Walker and least-squares fits, pole locations, and FPE, AIC and MDL order selection on three test processes.', 'Interactive: AR spectral estimation', 'Original Yule–Walker versus least-squares fits and model-order selection'),
       ] },
-      { id: 'subspace-frequency', title: 'Frequency estimation by subspace methods', line: 'Signal and noise subspaces of the correlation matrix: Pisarenko and MUSIC.', source: SRC.ocw6341, lessons: [
+      { id: 'time-frequency-estimation', title: 'Time-varying spectra and frequency estimation', line: 'The short-time Fourier transform and the spectrogram; frequencies of sinusoids in noise from the signal and noise subspaces (Pisarenko and MUSIC).', source: SRC.ocw6341, further: SRC.sasp, lessons: [
+        L('spectrogram', 'Read a spectrogram', 'Short-time Fourier transform of a chirp, a tone burst and a noise step: window length, hop, window type and the time–frequency trade-off.', 'Interactive: the spectrogram', 'Original chirp, burst and noise-step signal: window length, hop and the time–frequency trade-off'),
         L('pisarenko-music', 'Find frequencies from eigenvectors', 'Split the correlation matrix into signal and noise subspaces, read frequencies from the zeros of noise eigenvectors with Pisarenko and MUSIC, and beat the periodogram&#39;s 1/N limit.', 'Interactive: Pisarenko and MUSIC', 'The eigen-split, zeros of noise eigenvectors, and resolution beyond 1/N'),
       ] },
     ],
@@ -103,3 +103,5 @@ export const SUBTOPICS = AREAS.flatMap(a => a.subtopics.map(s => ({ ...s, area: 
 export const SEQUENCE = SUBTOPICS.flatMap(s => s.lessons.map(l => ({ ...l, subtopic: s.id, area: s.area })));
 /** Earlier ?chapter= / ?topic= values and their current targets (area ids are unchanged). */
 export const ALIASES = { multirate: 'multirate', prediction: 'prediction', spectral: 'spectral', sparsity: 'sparsity' };
+/** Earlier subtopic ids and the subtopic that now holds their lessons; kept as anchors and ?chapter= values. */
+export const SUBTOPIC_ALIASES = { 'subspace-frequency': 'time-frequency-estimation' };

@@ -3,7 +3,9 @@
 // Run with --check to verify only (exit 1 if anything is stale).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { AREAS, SUBTOPICS, SEQUENCE } from '../site/visualizations/course-sequence.js';
+import { AREAS, SUBTOPICS, SEQUENCE, SUBTOPIC_ALIASES } from '../site/visualizations/course-sequence.js';
+/** Hidden anchors for earlier subtopic ids that now point at subtopic `id`, with an id prefix. */
+const aliasSpans = (id, prefix) => Object.entries(SUBTOPIC_ALIASES).filter(([, to]) => to === id).map(([old]) => `<span class="anchor-alias" id="${prefix}${old}" aria-hidden="true"></span>`).join('');
 import { LESSONS } from '../site/visualizations/review-registry.js';
 
 const site = new URL('../site/', import.meta.url);
@@ -18,7 +20,7 @@ function subtopic(s, guide) {
   const id = (guide ? 'guide-' : '') + s.id, coming = !s.lessons.length;
   const cards = s.lessons.map(l => `<a class="topic-lesson" href="./visualizations/${l.page}.html"><strong>${guide ? l.guideTitle : l.title}</strong><span>${guide ? l.guideLine : l.line}</span></a>`);
   return [
-    `<section class="subtopic${coming ? ' subtopic-coming' : ''}" id="${id}" aria-labelledby="${id}-title"><h3 class="subtopic-title" id="${id}-title">${s.title}${coming ? ' <span class="subtopic-badge">Coming</span>' : ''}</h3><p class="subtopic-line">${s.line}</p>`,
+    `<section class="subtopic${coming ? ' subtopic-coming' : ''}" id="${id}" aria-labelledby="${id}-title">${aliasSpans(s.id, guide ? 'guide-' : '')}<h3 class="subtopic-title" id="${id}-title">${s.title}${coming ? ' <span class="subtopic-badge">Coming</span>' : ''}</h3><p class="subtopic-line">${s.line}</p>`,
     ...cards,
     ...(s.note ? [`<p class="topic-status">${s.note}</p>`] : []),
     source('Open source', s.source),
@@ -63,14 +65,14 @@ export function applyReference(html) {
     const re = new RegExp(`(<section class="ref-topic" id="ref-${a.id}"[^>]*>\\n<h2[^>]*>[^<]*</h2>\\n)([\\s\\S]*?)(</section>)`);
     const m = html.match(re); if (!m) throw new Error('reference section ' + a.id);
     const entries = [...m[2].matchAll(/<article class="ref-entry" id="[^"]+" data-lesson="([a-z-]+)">[\s\S]*?<\/article>/g)].map(x => ({ slug: x[1], body: x[0] }));
-    const rest = m[2].replace(/<article class="ref-entry"[\s\S]*?<\/article>/g, '').replace(/<h3 class="ref-subtopic"[^>]*>[^<]*<\/h3>/g, '');
+    const rest = m[2].replace(/<article class="ref-entry"[\s\S]*?<\/article>/g, '').replace(/(?:<span class="anchor-alias"[^>]*><\/span>)*<h3 class="ref-subtopic"[^>]*>[^<]*<\/h3>/g, '');
     if (rest.trim()) throw new Error('unexpected reference content in ' + a.id + ': ' + rest.trim().slice(0, 120));
     const out = [];
     for (const s of a.subtopics) {
       const pages = s.lessons.map(l => l.page), mine = entries.filter(e => pages.includes(e.slug));
       if (!mine.length) continue;
       mine.sort((x, y) => pages.indexOf(x.slug) - pages.indexOf(y.slug));
-      out.push(`<h3 class="ref-subtopic" id="ref-${s.id}">${s.title}</h3>`);
+      out.push(`${aliasSpans(s.id, 'ref-')}<h3 class="ref-subtopic" id="ref-${s.id}">${s.title}</h3>`);
       for (const e of mine) out.push(e.body.replace(/<p class="ref-meta">[\s\S]*?<\/p>/, meta => {
         const lesson = meta.match(/<a class="ref-lesson"[^>]*>[^<]*<\/a>/); if (!lesson) throw new Error('no lesson link in ' + e.slug);
         return `<p class="ref-meta">${lesson[0]} · <span class="ref-source">Open source: <a href="${s.source.href}" rel="noopener noreferrer">${s.source.label}</a></span></p>`;

@@ -23,7 +23,7 @@ import * as arest from './ar-estimation-engine.js';
 import * as welch from './welch-engine.js';
 import * as spectrogram from './spectrogram-engine.js';
 import * as sparse from './sparse-engine.js';
-import { AREAS, SUBTOPICS, SEQUENCE, ALIASES } from './course-sequence.js';
+import { AREAS, SUBTOPICS, SEQUENCE, ALIASES, SUBTOPIC_ALIASES } from './course-sequence.js';
 
 /** Topics (the four areas) in index order, with the ids used on the course index; see course-sequence.js. */
 export const TOPICS = AREAS.map(a => ({ id: a.id, label: a.title }));
@@ -33,6 +33,7 @@ export const subtopicOf = L => SEQUENCE.find(x => x.page === L.page)?.subtopic ?
 export function resolveChapter(value) {
   if (value == null) return null;
   if (Object.hasOwn(ALIASES, value)) return { topic: ALIASES[value], subtopic: null };
+  if (Object.hasOwn(SUBTOPIC_ALIASES, value)) return resolveChapter(SUBTOPIC_ALIASES[value]);
   const s = SUBTOPICS.find(x => x.id === value);
   return s && LESSONS.some(L => subtopicOf(L) === s.id) ? { topic: s.area, subtopic: s.id, label: s.title } : null;
 }
