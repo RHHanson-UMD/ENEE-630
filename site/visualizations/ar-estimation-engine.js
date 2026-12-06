@@ -4,7 +4,8 @@
 // Convention (this page and the shared AR test processes in spectral-core.js):
 //   x[n] = Σ_{k=1}^{p} a_k x[n−k] + w[n],  w white Gaussian with variance σ²,  real data,
 //   P(f) = σ² / |1 − Σ_k a_k e^{−j2πfk}|²,  f in cycles/sample.
-// Another common convention writes x[n] = −Σ a_{p,k} x[n−k] + w[n], so a_{p,k} = −a_k.
+// The page itself shows the minus-sign convention x[n] = −Σ a_{p,k} x[n−k] + w[n], A(z) = 1 + Σ a_{p,k} z^{−k},
+// so a_{p,k} = −a_k: the controller negates displayed coefficients, and the practice answers below are in that sign.
 // Biased ACF r̂[k] = (1/N) Σ_{n=0}^{N−k−1} x[n+k]x[n].
 // Fits:
 //   Yule–Walker: solve R̂_p a = r̂_p with the Levinson–Durbin recursion (levinson-engine.js); σ̂² = P_p.
@@ -163,7 +164,8 @@ export function practiceProblem(seed) {
     if (r1 === 0 || d <= 0 || !((r0 - r2) * (r0 * r0 + r0 * r2 - 2 * r1 * r1) > 0)) continue;
     const a1 = r1 * (r0 - r2) / d, a2 = (r0 * r2 - r1 * r1) / d;
     const sigma2 = r0 - a1 * r1 - a2 * r2;
-    return {r: [r0, r1, r2], a1, a2, sigma2, answers: {a1, a2, sigma2}};
+    // a1, a2: internal plus-sign coefficients; answers: the page's sign, A(z) = 1 + a₁z⁻¹ + a₂z⁻².
+    return {r: [r0, r1, r2], a1, a2, sigma2, answers: {a1: -a1, a2: -a2, sigma2}};
   }
 }
 
@@ -245,8 +247,8 @@ export function problemText(P) { return `[${P.r.map(v => minusP(String(v))).join
 export function solutionText(P) {
   const [r0, r1, r2] = P.r, d = r0 * r0 - r1 * r1, A = P.answers;
   return [
-    `r₀² − r₁² = ${d};  a₁ = ${minusP(String(r1))}·${r0 - r2}/${d} ≈ ${fmtP(A.a1)};  a₂ = (${minusP(String(r0 * r2))} − ${r1 * r1})/${d} ≈ ${fmtP(A.a2)}`,
-    `σ̂² = r₀ − a₁r₁ − a₂r₂ ≈ ${fmtP(A.sigma2)}`];
+    `r₀² − r₁² = ${d};  a₁ = −r₁(r₀ − r₂)/(r₀² − r₁²) = ${minusP(String(-r1))}·${r0 - r2}/${d} ≈ ${fmtP(A.a1)};  a₂ = (r₁² − r₀r₂)/(r₀² − r₁²) = (${r1 * r1} − ${r0 * r2 < 0 ? `(−${-r0 * r2})` : r0 * r2})/${d} ≈ ${fmtP(A.a2)}`,
+    `σ̂² = r₀ + a₁r₁ + a₂r₂ ≈ ${fmtP(A.sigma2)}`];
 }
 
 /** Each answer is accepted within 0.5% relative error. */

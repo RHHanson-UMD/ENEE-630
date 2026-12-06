@@ -52,8 +52,8 @@ function updateBank() {
   const S = bankState(key, deg), { bank, A, R } = S, M = bank.M;
   $('b-size').textContent = `M = ${M}, ${bank.H[0].length} taps`; $('b-alias').textContent = sci(A.energy); $('b-T').textContent = `${fmt(A.tMin, 4)} to ${fmt(A.tMax, 4)}`;
   $('b-run').textContent = `c = ${fmt(R.c, 4)}, d = ${R.d}, max error ${sci(R.err)}`;
-  $('b-verdict').textContent = A.energy < 1e-10 && A.tMax - A.tMin < 1e-9 ? `Perfect reconstruction: no aliasing, and T(z) is a scaled delay, so y[n] = ${fmt(R.c, 2)}·x[n − ${R.d}].`
-    : A.energy < 1e-10 ? 'Alias-free, but T(z) is not a pure delay.' : 'Not alias-free: the copies X(zW^l), l ≥ 1, reach the output.';
+  $('b-verdict').textContent = A.energy < 1e-10 && A.tMax - A.tMin < 1e-9 ? `Perfect reconstruction: no aliasing, and T(z) is a scaled delay, so x̂[n] = ${fmt(R.c, 2)}·x[n − ${R.d}].`
+    : A.energy < 1e-10 ? 'Alias-free, but T(z) is not a pure delay.' : 'Not alias-free: the copies X(W^ℓ z), ℓ ≥ 1, reach the output.';
   const ws = A.A[0].map((_, i) => (2 * Math.PI * i) / A.A[0].length), mags = bank.H.map(h => ws.map(w => Math.hypot(...dtftC(h, w)))), top = Math.max(1.05, ...mags.flat()) * 1.05;
   const F = frame($('plot-H'), 520, 320, { x0: 0, x1: 2 * Math.PI, y0: 0, y1: top, xlabel: 'ω', xticks: piTicks(7), xfmt: piFmt, yticks: [0, +top.toFixed(1)] });
   mags.forEach((m, k) => F.g.append(el('path', { d: pathOf(m.map((v, i) => [F.px(ws[i]), F.py(v)])), fill: 'none', stroke: hue(k, M), 'stroke-width': 1.8 })));

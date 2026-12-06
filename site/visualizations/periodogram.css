@@ -34,3 +34,10 @@
 [aria-invalid="true"]{border-color:var(--warm)!important}
 @media(max-width:1000px){.pf-effects{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.pf-effects{grid-template-columns:1fr}.pf-step-actions{flex-direction:column}}
+
+/* Narrow screens: long headings wrap and wide formulas scroll. */
+.theory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.theory-grid > * { min-width: 0; }
+.theory-grid h3 { overflow-wrap: anywhere; }
+@media (max-width: 850px) { .theory-grid { grid-template-columns: minmax(0, 1fr); } }
+.formula { overflow-x: auto; max-width: 100%; }

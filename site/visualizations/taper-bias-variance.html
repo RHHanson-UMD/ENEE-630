@@ -24,10 +24,26 @@
 <li>explain why tapering, or a longer record, does not reduce Var P̂(f) ≈ P²(f);</li>
 <li>compute a taper's energy normalization and equivalent noise bandwidth by hand.</li></ul></div>
 <div><h3 class="tbv-h3">Before you start</h3><ul>
-<li>PSD as the DTFT of r[k]; AR(p) spectra σ²/|1 − Σa<sub>k</sub>e<sup>−j2πfk</sup>|² (refresher: <a href="https://rhhanson-umd.github.io/math/power-spectral-density/">power spectral density</a>; that page uses ω = 2πf in rad/sample).</li>
+<li>PSD as the DTFT of r[k]; AR(p) spectra σ²/|A(e<sup>j2πf</sup>)|² (refresher: <a href="https://rhhanson-umd.github.io/math/power-spectral-density/">power spectral density</a>; that page uses ω = 2πf in rad/sample).</li>
 <li>The periodogram and its averaging: see the <a href="./periodogram.html">periodogram averaging explorer</a> (refresher: <a href="https://rhhanson-umd.github.io/math/periodogram-welch/">periodogram, Bartlett and Welch estimation</a>).</li>
 <li>DTFT of a finite sequence and the Dirichlet kernel.</li>
 <li>Frequency f is in cycles/sample (0 ≤ f ≤ ½ shown; spectra are even).</li></ul></div></div>
+</section>
+
+<section class="lab-panel" id="definition" aria-labelledby="def-title"><h2 id="def-title">The tapered estimate</h2>
+<p class="lab-formula">P̂<sub>TAPERED</sub>(f) = |Σ<sub>n=0</sub><sup>N−1</sup> h[n] x[n] e<sup>−j2πfn</sup>|²,   Σ h[n]² = 1</p>
+<p>The taper is energy-normalized, Σh² = 1, so no 1/N appears: the rectangular taper h[n] = 1/√N reproduces the plain periodogram (1/N)|Σ x[n]e<sup>−j2πfn</sup>|². The mean is the true spectrum smoothed by the taper's kernel, E P̂<sub>TAPERED</sub>(f) = ∫<sub>−½</sub><sup>½</sup> |H(f − ν)|² P<sub>x</sub>(ν) dν = (|H|² ∗ P<sub>x</sub>)(f), where H is the DTFT of h and |H|² has unit area. A taper with lower side lobes than the rectangle lowers the bias from leakage and widens the main lobe. It does not reduce the variance.</p>
+<p class="lab-muted">The experiment, the worked examples and the practice keep the 1/N in front and scale the taper to Σh² = N instead. That taper is √N times the energy-normalized one, and the two give the same estimate.</p>
+<h3 class="tbv-h3">Common tapers</h3>
+<ul>
+<li><strong>Rectangular:</strong> the narrowest main lobe and the highest side lobes, about 13 dB down.</li>
+<li><strong>Bartlett (triangle):</strong> lower, faster-decaying side lobes and a wider main lobe.</li>
+<li><strong>Hann</strong> and <strong>Hamming:</strong> raised-cosine tapers. Hann's side lobes start near −31 dB and fall quickly; Hamming's first side lobe is lower, but its far side lobes fall slowly.</li>
+<li><strong>Parzen:</strong> a smooth piecewise-cubic taper with very low side lobes and a wide main lobe.</li>
+<li><strong>Chebyshev:</strong> equal-height side lobes at a chosen level, with the narrowest main lobe possible for that level.</li>
+<li><strong>Zeroth-order DPSS (Slepian):</strong> among all energy-normalized tapers of length N, the one whose kernel |H|² keeps the largest fraction of its energy inside a chosen band |f| ≤ W: optimal concentration in that band.</li>
+</ul>
+<p>The first five are in the experiment; the Chebyshev and DPSS tapers are described here but not simulated.</p>
 </section>
 
 <section class="lab-panel" id="experiment" aria-labelledby="exp-title"><h2 id="exp-title">Experiment</h2>
@@ -59,18 +75,27 @@
 <figure><figcaption><strong>Variance relative to the squared mean</strong><span>Line: exact Var P̂/(E P̂)² for a Gaussian process. Dots: estimate from the ensemble records. The rule of thumb Var ≈ (E P̂)² predicts 1 inside the band and 2 at f = 0 and ½.</span></figcaption><svg id="plot-var" viewBox="0 0 520 280" role="img" aria-labelledby="plot-var-t plot-var-d"><title id="plot-var-t">Normalized variance across frequency</title><desc id="plot-var-d">Updated after each change.</desc></svg></figure>
 <figure><figcaption><strong>Taper shape h[n]</strong><span>Drawn with peak value 1. The estimate uses the same shape rescaled to Σh² = N.</span></figcaption><svg id="plot-taper" viewBox="0 0 520 280" role="img" aria-labelledby="plot-taper-t plot-taper-d"><title id="plot-taper-t">Taper shape</title><desc id="plot-taper-d">Updated after each change.</desc></svg></figure>
 </div>
-<p class="lab-muted">“True” spectra, expected values and the exact variance are computed from the model; only the thin record line and the dots are simulated. The ensemble ratio is noisy: with R records each dot has a standard error of roughly √(8/R) inside the band (an exponential, χ²₂, spread) and more near f = 0 and ½.</p>
+<p class="lab-muted">“True” spectra, expected values and the exact variance are computed from the model; only the thin record line and the dots are simulated. The ensemble ratio is noisy: with R records each dot has a standard error of roughly √(8/R) inside the band and more near f = 0 and ½.</p>
 </section>
 
 <section class="lab-panel" id="steps" aria-labelledby="steps-title"><h2 id="steps-title">Step through: what a taper does to the mean and the variance</h2>
 <p>The numbers use the process, taper, N and probe frequency currently in the experiment.</p>
-<div class="lab-actions"><button type="button" id="step-prev">◀ Previous</button><span id="step-count" class="tbv-count">Step 1 of 6</span><button type="button" id="step-next">Next ▶</button></div>
+<div class="lab-actions"><button type="button" id="step-prev">◀ Previous</button><span id="step-count" class="tbv-count">Step 1 of 5</span><button type="button" id="step-next">Next ▶</button></div>
 <article class="tbv-step" aria-live="polite" aria-atomic="true"><h3 id="step-title" class="tbv-h3">—</h3><p id="step-formula" class="lab-formula">—</p><p id="step-detail">—</p></article>
 </section>
 
 <section class="lab-panel" aria-labelledby="worked-title"><h2 id="worked-title">Worked examples</h2>
 <details open><summary>Example 1: why the normalization Σh² = N</summary><p class="lab-formula">h = [1, 2, 2, 1], N = 4, white noise σ² = 1:   Σh² = 1 + 4 + 4 + 1 = 10,   E P̂(f) = (1/N)Σh²·σ² = 10/4 = 2.5</p><p>For white noise r[k] = σ²δ[k], so only the τ = 0 term survives and E P̂(f) = σ²Σh²/N at every f. The unscaled taper overstates the level by 2.5 (about +4 dB). Multiplying h by c = √(N/Σh²) = √0.4 ≈ 0.632 restores Σh² = N and E P̂ = σ². The equivalent noise bandwidth N·Σh²/(Σh)² = 4·10/36 ≈ 1.111 bins does not depend on c.</p></details>
 <details open><summary>Example 2: AR(4), N = 128, probe f = 0.4</summary><p class="lab-formula">P(0.4) ≈ 0.0130.   No taper: E P̂ ≈ 3.986 (+24.9 dB).   Hann: E P̂ ≈ 0.0130 (0.0 dB).</p><p>The AR(4) spectrum peaks near f ≈ 0.11 at about 44 dB, about 63 dB above its level at f = 0.4. The rectangle's side lobes fall only to −13 dB and decay slowly, so leaked peak power swamps the weak region. Hann's side lobes start at −31 dB and fall quickly. Near the peak the trade reverses: the Hann estimate is about 2.6 dB low at the peak against 1.9 dB for the rectangle, because its main lobe is wider.</p><button type="button" class="tbv-load" data-preset="leak">Load into the experiment</button></details>
+</section>
+
+<section class="lab-panel" id="four" aria-labelledby="four-title"><h2 id="four-title">Four estimators at a glance</h2>
+<ul>
+<li><strong>Plain periodogram</strong> P̂<sup>PER</sup>: poor on both counts. Rectangular side lobes leak (bias), and the variance does not fall with N.</li>
+<li><strong>Averaged periodogram</strong> P̂<sup>AVPER</sup>: fixes the variance. Averaging nearly independent segment periodograms reduces it, at the cost of the wider main lobe of the shorter segments.</li>
+<li><strong>Tapered periodogram</strong> P̂<sub>TAPERED</sub>: fixes the bias. Low side lobes stop leakage; the variance is unchanged.</li>
+<li><strong>Multitaper estimate</strong>: fixes both. Several orthogonal DPSS tapers give nearly independent low-leakage estimates of the same spectrum, and averaging them reduces the variance.</li>
+</ul>
 </section>
 
 <section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
@@ -98,7 +123,7 @@
 </section>
 
 <section class="lab-panel" aria-labelledby="apps-title"><h2 id="apps-title">Applications (supplemental)</h2>
-<p>General engineering context, not claims about course coverage.</p>
+<p>General engineering context.</p>
 <ul>
 <li><strong>Weak signals near strong ones:</strong> radar, sonar and spectrum monitoring routinely look for signals 60 dB or more below a neighbour; without a low-side-lobe taper the weak signal is buried in leakage.</li>
 <li><strong>Vibration and audio analysis:</strong> instrument software applies Hann or flat-top tapers by default and reports the noise bandwidth so that noise levels can be read correctly.</li>
@@ -108,8 +133,8 @@
 
 <section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
 <p><strong>Topics:</strong> the white-noise, AR(2) and AR(4) data sets; the periodogram mean as a kernel-smoothed spectrum; leakage (“side lobes”) for high-dynamic-range spectra; the tapered estimate; the bias formula; example tapers; and the result that the periodogram variance does not decrease with N. The engine, the exact Gaussian variance formula, the examples, the practice problems and all graphics are original.</p>
-<p><strong>Conventions:</strong> a common definition writes the tapered estimate with a 1/N factor and writes the mean as ∫|H(f − f′)|²P(f′)df′. The two agree when the 1/N is kept in front of the integral and the taper is scaled so that Σh² = N, which is the convention used here. The AR(4) recursion is x[n] = 2.7607x[n−1] − 3.8106x[n−2] + 2.6535x[n−3] − 0.9238x[n−4] + w[n]. Taper formulas are the common symmetric forms over n = 0, …, N − 1; Chebyshev and Slepian tapers are not included. Overlapped segment averaging is deliberately not covered here.</p>
-<p><strong>Variance at the ends of the band:</strong> for real Gaussian data, P̂(0) = (1/N)(Σh[n]x[n])² is a scaled χ² variable with one degree of freedom, so Var = 2(E P̂)², and the same holds at f = ½. For 0 &lt; f &lt; ½ the real and imaginary parts are nearly independent and equal in variance, so Var ≈ (E P̂)². The simulation agrees: compare the dots and the exact curve near f = 0 and ½.</p>
+<p class="convention-note"><strong>Conventions:</strong> frequency f is in cycles/sample on [−½, ½] (0 ≤ f ≤ ½ shown; the spectra are even); some references use ω = 2πf in rad/sample, as the linked refreshers do. This page uses P̂<sub>TAPERED</sub>(f) = |Σh[n]x[n]e<sup>−j2πfn</sup>|² with Σh² = 1 in its definitions, and the equivalent Σh² = N scaling, with the 1/N in front, in the interactive parts. The autocorrelation is r[k] = E{x[n]x*[n−k]}. AR models use A(z) = 1 + Σa<sub>k</sub>z<sup>−k</sup>, so x[n] = −Σa<sub>k</sub>x[n−k] + w[n]; some references write the recursion with plus signs. The AR(4) process has A(z) = 1 − 2.7607z⁻¹ + 3.8106z⁻² − 2.6535z⁻³ + 0.9238z⁻⁴, that is, x[n] = 2.7607x[n−1] − 3.8106x[n−2] + 2.6535x[n−3] − 0.9238x[n−4] + w[n]. Taper formulas are the common symmetric forms over n = 0, …, N − 1; the Chebyshev and DPSS tapers are described but not simulated. Overlapped segment averaging is deliberately not covered here.</p>
+<p><strong>Variance at the ends of the band:</strong> the variance ratio Var P̂/(E P̂)² rises at f = 0 and ½, to about 2 against about 1 inside the band (see the variance plot). The simulation agrees: compare the dots and the exact curve near f = 0 and ½.</p>
 </section>
 <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./spectral-leakage.html" rel="prev">Try spectral leakage and tapering</a></span><span>Next: <a href="./welch-multitaper.html" rel="next">Tame periodogram variance</a></span></nav><!-- /lesson-sequence -->
 </main>

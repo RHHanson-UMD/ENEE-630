@@ -2,10 +2,10 @@
 //
 // Conventions (real-valued data here, so conjugates are the identity):
 //   r[k] = E{u[n] u*[n−k]} = r[−k]*;  the predictor û[n] = Σ_{k=1}^{m} c_k* u[n−k] solves R_m c = r_m,
-//   r_m = [r[1], …, r[m]]ᵀ (the notes write r(−1), …, r(−m); equal for real data), P_m = r[0] − r_mᵀc.
+//   r_m = [r[1], …, r[m]]ᵀ (the general complex form is r(−1), …, r(−m); equal for real data), P_m = r[0] − r_mᵀc.
 //   The prediction-error filter is a_m = [1, −c_1, …, −c_m], and R_{m+1} a_m = [P_m, 0, …, 0]ᵀ.
 //   Recursion: Δ_{m−1} = Σ_{k=0}^{m−1} a_{m−1}[k] r[m−k],  Γ_m = −Δ_{m−1}/P_{m−1},
-//              a_m = [a_{m−1}; 0] + Γ_m [0; reversed a_{m−1}],  P_m = (1 − Γ_m²) P_{m−1}.
+//              a_m = [a_{m−1}; 0] + Γ_m [0; a_{m−1}^{B*}],  P_m = (1 − |Γ_m|²) P_{m−1}.
 // For complex data the reversed vector is also conjugated and 1 − |Γ_m|² replaces 1 − Γ_m².
 // No DOM access; every function is deterministic given its arguments.
 import {toeplitz, symmetricEigenvalues, acfEstimate, trueAcf, parseSequence} from './acf-engine.js';
@@ -169,7 +169,7 @@ function solveSym(A, b) {
 }
 
 // ---- Sequences ----
-export const SOURCES = ['ar1', 'ar2', 'ma1', 'sinusoid', 'record', 'custom'];
+export const SOURCES = ['ar1', 'ar2', 'sinusoid', 'record', 'custom'];
 const inRange = (v, lo, hi, name) => { if (!isNum(v) || v < lo || v > hi) throw new RangeError(`${name} must be in [${lo}, ${hi}].`); return v; };
 
 /** AR(2) u[n] = c1 u[n−1] + c2 u[n−2] + v[n], var v = 1, poles ρe^{±j2πf}: closed-form r[0], r[1], then the recursion. */
@@ -193,16 +193,12 @@ export function makeSequence(spec = {}, L = MAX_ORDER) {
     const {r, c1, c2} = ar2Acf(rho, f, L);
     return {r, label: `AR(2), u[n] = ${c1.toFixed(4)}·u[n−1] + ${c2.toFixed(4)}·u[n−2] + v[n], var v = 1`, c: [c1, c2]};
   }
-  if (kind === 'ma1') {
-    const th = inRange(spec.theta ?? 0.8, -1.5, 1.5, 'θ');
-    return {r: Array.from({length: L + 1}, (_, k) => (k === 0 ? 1 + th * th : k === 1 ? th : 0)), label: `MA(1), u[n] = v[n] + ${th}·v[n−1], var v = 1`};
-  }
   if (kind === 'sinusoid') {
     const f0 = inRange(spec.f0 ?? 0.1, 0, 0.5, 'f₀'), s2 = inRange(spec.noise ?? 0, 0, 1, 'noise variance');
     return {r: Array.from({length: L + 1}, (_, k) => trueAcf({kind: 'harmonic', amp: Math.SQRT2, f0, sigma2: s2}, k)), label: `√2·cos(2π·${f0}·n + φ), φ uniform, plus white noise of variance ${s2}`};
   }
   if (kind === 'record') {
-    const x = Array.isArray(spec.x) ? spec.x : parseSequence(spec.text ?? '1, 2, 3, 2, 1, -1');
+    const x = Array.isArray(spec.x) ? spec.x : parseSequence(spec.text ?? '1, 3, 4, 2, 1, -1');
     const est = spec.estimator === 'unbiased' ? 'unbiased' : 'biased';
     const r = acfEstimate(x, est);
     return {r: r.slice(0, Math.min(L, x.length - 1) + 1), label: `${est === 'biased' ? '1/N' : '1/(N−k)'} estimate from the ${x.length}-sample record [${x.join(', ')}]`, x};
@@ -234,17 +230,17 @@ export function derivationSteps(A, m) {
   return [
     {title: 'Normal equations and their augmented form', formula: `R_${k} c = [r[1], …, r[${k}]]ᵀ   ⇔   R_${k + 1} a_${k} = [P_${k}, 0, …, 0]ᵀ,  a_${k} = [1, −c]`,
       detail: `Orthogonality of the forward error to u[n−1], …, u[n−${k}] gives R_${k}c = r_${k}; adding the error-power equation P_${k} = r[0] − r_${k}ᵀc stacks both into one ${k + 1}×${k + 1} Toeplitz system. Solving it directly costs O(m³) operations; the recursion reuses order ${k - 1}.`},
-    {title: 'Toeplitz symmetry gives the backward filter for free', formula: `R_${k} reversed top-to-bottom and left-to-right is R_${k}   ⇒   R_${k} (reversed a_${k - 1}) = [0, …, 0, P_${k - 1}]ᵀ`,
-      detail: `R has constant diagonals, so it is unchanged when both its row order and its column order are reversed (persymmetry). Reversing the order-${k - 1} equations therefore gives the backward prediction-error filter: the same coefficients in reverse order (conjugated for complex data), with the same error power P_${k - 1} = ${f4(prev.P)}.`},
-    {title: 'Try a combination of the two', formula: `R_${k + 1}[a_${k - 1}; 0] = [P_${k - 1}, 0, …, 0, Δ_${k - 1}]ᵀ,   R_${k + 1}[0; reversed a_${k - 1}] = [Δ_${k - 1}, 0, …, 0, P_${k - 1}]ᵀ`,
-      detail: `Padding a_${k - 1} = ${vec(prev.a)} with a zero satisfies every equation except the last, which leaves Δ_${k - 1} = Σ a_${k - 1}[j] r[${k} − j] = ${f4(o.Delta)}. The padded backward filter fails only in the first equation, by the same Δ (real data).`},
+    {title: 'Toeplitz symmetry gives the backward filter for free', formula: `R_${k} reversed top-to-bottom and left-to-right, and conjugated, is R_${k}   ⇒   R_${k} a_${k - 1}^{B*} = [0, …, 0, P_${k - 1}]ᵀ`,
+      detail: `R has constant diagonals, so it is unchanged when both its row order and its column order are reversed (persymmetry). Reversing the order-${k - 1} equations therefore gives the backward prediction-error filter: the same coefficients in reverse order (conjugated for complex data), with the same error power P_${k - 1} = ${f4(prev.P)}. This order-${k - 1} backward equation is what identifies the correction vector in the next steps.`},
+    {title: 'Try a combination of the two', formula: `R_${k + 1}[a_${k - 1}; 0] = [P_${k - 1}, 0, …, 0, Δ_${k - 1}]ᵀ,   R_${k + 1}[0; a_${k - 1}^{B*}] = [Δ_${k - 1}*, 0, …, 0, P_${k - 1}]ᵀ`,
+      detail: `Padding a_${k - 1} = ${vec(prev.a)} with a zero satisfies every equation except the last, which leaves Δ_${k - 1} = Σ a_${k - 1}[j] r[${k} − j] = ${f4(o.Delta)}. The padded backward filter fails only in the first equation, by Δ* (the same Δ for real data).`},
     {title: 'Choose Γ to cancel the mismatch', formula: `Γ_${k} = −Δ_${k - 1}/P_${k - 1} = −(${f4(o.Delta)})/(${f4(prev.P)}) = ${f4(o.Gamma)}`,
-      detail: `a_${k} = [a_${k - 1}; 0] + Γ_${k}[0; reversed a_${k - 1}] = ${vec(o.a)}. Only the newest coefficient comes from scratch; a_${k}[${k}] = Γ_${k}. Each order costs O(m) operations, O(M²) in total.`},
-    {title: 'The error power shrinks by 1 − Γ²', formula: `P_${k} = P_${k - 1} + Γ_${k}Δ_${k - 1} = (1 − Γ_${k}²)P_${k - 1} = ${f4(o.P)}`,
-      detail: 'The first equation gives P_k = P_{k−1} + Γ_kΔ_{k−1}, and Δ_{k−1} = −Γ_kP_{k−1}. For a valid autocorrelation P_k ≥ 0, so |Γ_k| ≤ 1; P never increases with order.'},
+      detail: `a_${k} = [a_${k - 1}; 0] + Γ_${k}[0; a_${k - 1}^{B*}] = ${vec(o.a)}. Only the newest coefficient comes from scratch; a_${k}[${k}] = Γ_${k}. Each order costs O(m) operations, O(M²) in total.`},
+    {title: 'The error power shrinks by 1 − |Γ|²', formula: `P_${k} = P_${k - 1} + Γ_${k}Δ_${k - 1}* = (1 − |Γ_${k}|²)P_${k - 1} = ${f4(o.P)}`,
+      detail: 'The first equation gives P_k = P_{k−1} + Γ_kΔ*_{k−1}, and Δ_{k−1} = −Γ_kP_{k−1}. For a valid autocorrelation P_k ≥ 0, so |Γ_k| ≤ 1; P never increases with order.'},
     {title: 'Reading Γ: valid, singular or invalid', formula: afterIndefinite ? `|Γ_${k}| = ${f4(Math.abs(o.Gamma))}: an earlier leading block is indefinite` : o.kind === 'inside' ? `|Γ_${k}| = ${f4(Math.abs(o.Gamma))} < 1: R_${k + 1} stays positive definite` : o.kind === 'singular' ? `|Γ_${k}| ≈ 1: numerical singularity cutoff at R_${k + 1}` : `|Γ_${k}| = ${f4(Math.abs(o.Gamma))} > 1: P_${k} < 0`,
       detail: afterIndefinite ? 'The coefficient and pivot are algebraic quantities. Later magnitudes and pivot signs cannot restore positive semidefiniteness or be interpreted as partial correlations and prediction-error powers.' : o.kind === 'inside' ? 'r[0] > 0 and |Γ_j| < 1 for j = 1, …, k is equivalent to R_{k+1} positive definite, because det R_{k+1} = P_0 P_1 ⋯ P_k and every leading block is checked the same way.'
-        : o.kind === 'singular' ? 'The recursion stops because the next step would divide by a numerically small pivot. In the exact singular positive-semidefinite case, a WSS process has zero prediction error and a spectrum of at most k lines.'
+        : o.kind === 'singular' ? 'The recursion stops because the next step would divide by a numerically small pivot. In the exact singular positive-semidefinite case, a WSS process has zero prediction error and a line spectrum.'
           : 'No WSS process has a negative prediction-error power, so this sequence is not an autocorrelation (R is not positive semidefinite). The algebra still matches a direct solve of the same equations; validity is a separate question.'},
   ];
 }

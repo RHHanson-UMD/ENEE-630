@@ -14,7 +14,7 @@
 <main class="lab-shell container" id="main">
 <p class="section-label">MULTIRATE / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>M-channel maximally decimated filter banks</h1>
-<p>An M-channel bank splits x[n] with analysis filters H₀, …, H_{M−1}, keeps every M-th sample of each channel, and rebuilds the signal by expanding each channel by M, filtering with F₀, …, F_{M−1}, and adding. Decimation creates M − 1 shifted copies of the spectrum, and the synthesis filters must cancel all of them. This page shows those alias components, the compact polyphase test for perfect reconstruction, a DFT bank whose M filters cost little more than one, and the all-pass section used to build IIR banks.</p>
+<p>This lesson extends the two-channel bank: it asks what the general structure looks like when there are M channels. An M-channel bank splits x[n] with analysis filters H₀, …, H_{M−1}, keeps every M-th sample of each channel, and rebuilds the signal by expanding each channel by M, filtering with F₀, …, F_{M−1}, and adding. The bank is <strong>maximally decimated</strong> when the decimation factor equals the number of channels M, so the M subbands together carry exactly as many samples per second as x[n]. Decimation creates M − 1 shifted copies of the spectrum, and the synthesis filters must cancel all of them. This page shows those alias components, the compact polyphase test for perfect reconstruction, a DFT bank whose M filters cost little more than one, and the all-pass section used to build IIR banks.</p>
 
 <section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
 <div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
@@ -26,30 +26,34 @@
 <li>Decimation, expansion, the noble identities, and the two-channel bank.</li>
 <li>Refreshers: <a href="https://rhhanson-umd.github.io/math/roots-of-unity/">roots of unity</a> and <a href="https://rhhanson-umd.github.io/math/z-transform/">the z-transform</a>.</li>
 <li>Related lessons: <a href="./qmf-perfect-reconstruction.html">the two-channel bank</a> and <a href="./polyphase-noble.html">polyphase filters and the noble identities</a>.</li></ul></div></div>
-<p class="lab-muted"><strong>Conventions.</strong> W = e^{−j2π/M}. Type-1 analysis polyphase: E_{k,l}(z) = Σₙ h_k[nM + l]z⁻ⁿ, so H_k(z) = Σ_l z^{−l}E_{k,l}(z^M). Type-2 synthesis polyphase: F_k(z) = Σ_l z^{−(M−1−l)}R_{l,k}(z^M). ω is in rad/sample at the input rate. The all-pass section is written A(z) = (a + z⁻¹)/(1 + a z⁻¹) with real |a| &lt; 1, so its pole is at z = −a (texts that write (z⁻¹ − a*)/(1 − a z⁻¹) put the pole at z = a). Multiply counts are per block of M input samples, which gives one output sample per channel. They count real multiplies: a complex number times a real one costs 2, and a full complex-by-complex product would cost 4, but none occurs here because the polyphase outputs that enter the DFT are real.</p>
+<p class="convention-note"><strong>Conventions.</strong> This page uses W = e^{−j2π/M}, the z-transform X(z) = Σₙ x[n]z⁻ⁿ, and ω in rad/sample at the input rate; bold letters are vectors or matrices. Type-1 analysis polyphase: E_{k,l}(z) = Σₙ h_k[nM + l]z⁻ⁿ, so H_k(z) = Σ_l z^{−l}E_{k,l}(z^M). Type-2 synthesis polyphase: F_k(z) = Σ_l z^{−(M−1−l)}R_{l,k}(z^M). The all-pass section is written A(z) = (a + z⁻¹)/(1 + a z⁻¹) with real |a| &lt; 1, so its pole is at z = −a; some references write (z⁻¹ − a*)/(1 − a z⁻¹), with the pole at z = a; this page uses the first form. Multiply counts are per block of M input samples, which gives one output sample per channel. They count real multiplies: a complex number times a real one costs 2, and a full complex-by-complex product would cost 4, but none occurs here because the polyphase outputs that enter the DFT are real.</p>
 </section>
 
 <section class="lab-panel" id="bank" aria-labelledby="bank-title"><h2 id="bank-title">1. The M alias components</h2>
-<p>With decimation and expansion by M, the output is Y(z) = Σ_{l=0}^{M−1} A_l(z) X(zW^l), where A_l(z) = (1/M) Σ_k H_k(zW^l)F_k(z). A₀ is the distortion function T(z), and A₁, …, A_{M−1} carry the aliased copies. The bank is alias-free when A_l ≡ 0 for every l ≥ 1. In matrix form, the alias-component matrix with rows H_k(zW^l), multiplied by the vector of F_k, must equal (T(z), 0, …, 0). It is a perfect-reconstruction (PR) bank when, in addition, T(z) = c z^{−d}.</p>
+<p>With decimation and expansion by M, the output is X̂(z) = Σ_{ℓ=0}^{M−1} A_ℓ(z) X(W^ℓ z), where A_ℓ(z) = (1/M) Σ_k H_k(W^ℓ z)F_k(z). A₀ is the distortion function T(z), and A₁, …, A_{M−1} carry the aliased copies. The bank is alias-free when A_ℓ ≡ 0 for every ℓ ≥ 1. It is a perfect-reconstruction (PR) bank when, in addition, T(z) = c z^{−d}.</p>
+<p>In matrix form, collect the analysis filters, evaluated at the shifted points, in the alias-component (AC) matrix <strong>H</strong>(z), whose row ℓ is H_k(W^ℓ z) for k = 0, …, M − 1:</p>
+<div class="ld-step"><p><strong>H</strong>(z) = [ H₀(z) H₁(z) ⋯ H_{M−1}(z) ; H₀(Wz) H₁(Wz) ⋯ H_{M−1}(Wz) ; ⋮ ; H₀(W^{M−1}z) H₁(W^{M−1}z) ⋯ H_{M−1}(W^{M−1}z) ],</p>
+<p><strong>f</strong>(z) = [F₀(z), F₁(z), …, F_{M−1}(z)]ᵀ, and the conditions read <strong>H</strong>(z)<strong>f</strong>(z) = <strong>t</strong>(z) with <strong>t</strong>(z) = [M T(z), 0, …, 0]ᵀ.</p></div>
+<p><strong>Pitfall.</strong> Solving <strong>f</strong>(z) = <strong>H</strong>(z)⁻¹<strong>t</strong>(z) by inverting the AC matrix directly is the wrong route: det <strong>H</strong>(z) lands in the denominator, so even FIR analysis filters give long IIR synthesis filters, which may not be stable. The polyphase route below avoids the inversion.</p>
 <div class="lab-controls">
 <label for="bpreset">Bank<select id="bpreset"><option value="pu3">Paraunitary, M = 3, one delay stage</option><option value="pu4" selected>Paraunitary, M = 4, two delay stages</option><option value="pu6q">Paraunitary, M = 6, synthesis rounded to two decimals</option><option value="dft5">DFT bank, M = 5, Kaiser prototype with 20 taps (not PR)</option></select></label>
 <label for="btheta">Rotation angle θ (degrees)<input id="btheta" type="range" min="0" max="180" step="1" value="25"><output id="btheta-value" for="btheta">25</output></label>
 </div>
 <div class="lab-output">
 <div><small>M and filter length</small><strong id="b-size">—</strong></div>
-<div><small>Alias energy Σ_{l≥1} mean |A_l|²</small><strong id="b-alias">—</strong></div>
+<div><small>Alias energy Σ_{ℓ≥1} mean |A_ℓ|²</small><strong id="b-alias">—</strong></div>
 <div><small>|T(e^{jω})| from min to max</small><strong id="b-T">—</strong></div>
-<div><small>Random input: y[n] against c·x[n − d]</small><strong id="b-run">—</strong></div>
+<div><small>Random input: x̂[n] against c·x[n − d]</small><strong id="b-run">—</strong></div>
 </div>
 <p id="b-verdict" class="ld-verdict" role="status" aria-live="polite"></p>
 <div class="ld-plots">
 <figure><figcaption><strong>|H_k(e^{jω})|, 0 ≤ ω ≤ 2π</strong><span>One curve per analysis filter. The paraunitary filters are not good band splitters, but they reconstruct exactly; the DFT filters are good band splitters, and they do not.</span></figcaption><svg id="plot-H" viewBox="0 0 520 320" role="img" aria-labelledby="plot-H-t"><title id="plot-H-t">Magnitude responses of the analysis filters</title></svg></figure>
-<figure><figcaption><strong>|A_l(e^{jω})|, l = 0, …, M − 1</strong><span>Mint: |T| = |A₀|. Warm: the alias components l ≥ 1, which should be 0. Log scale from 10⁻¹².</span></figcaption><svg id="plot-A" viewBox="0 0 520 320" role="img" aria-labelledby="plot-A-t"><title id="plot-A-t">Magnitudes of the alias components</title></svg></figure>
+<figure><figcaption><strong>|A_ℓ(e^{jω})|, ℓ = 0, …, M − 1</strong><span>Mint: |T| = |A₀|. Warm: the alias components ℓ ≥ 1, which should be 0. Log scale from 10⁻¹².</span></figcaption><svg id="plot-A" viewBox="0 0 520 320" role="img" aria-labelledby="plot-A-t"><title id="plot-A-t">Magnitudes of the alias components</title></svg></figure>
 </div>
 </section>
 
 <section class="lab-panel" id="polyphase" aria-labelledby="pr-title"><h2 id="pr-title">2. The polyphase route to perfect reconstruction</h2>
-<p>By the noble identities the bank becomes the M phases x[nM − l] of the input, the matrix E(z) running at the low rate, then R(z), then expanders that interleave the M outputs. The matrices are harmless when R(z)E(z) = c z^{−m₀} I: the whole bank is then c times a delay of Mm₀ + M − 1 samples. The paraunitary banks here are built as E(z) = V_K Λ(z) ⋯ Λ(z) V₀, with orthogonal V_i (a DCT, then rotations by multiples of θ) and Λ(z) = diag(1, …, 1, z⁻¹). Then Ẽ(z)E(z) = I, so time-reversed synthesis filters f_k[n] = h_k[L − 1 − n] give R(z) = z^{−K}Ẽ(z), and the bank is PR for every θ.</p>
+<p>Write the analysis bank in Type I polyphase form, <strong>h</strong>(z) = <strong>E</strong>(z^M)<strong>e</strong>(z), with <strong>h</strong>(z) = [H₀(z), …, H_{M−1}(z)]ᵀ and the delay vector <strong>e</strong>(z) = [1, z⁻¹, …, z^{−(M−1)}]ᵀ. Write the synthesis bank in Type II form, <strong>f</strong>ᵀ(z) = <strong>e</strong>_Bᵀ(z)<strong>R</strong>(z^M), with the backward delay vector <strong>e</strong>_B(z) = [z^{−(M−1)}, …, z⁻¹, 1]ᵀ. By the noble identities the bank becomes the M phases x[nM − l] of the input, the matrix E(z) running at the low rate, then R(z), then expanders that interleave the M outputs. Everything is governed by the product <strong>P</strong>(z) = <strong>R</strong>(z)<strong>E</strong>(z), in that order. The bank is PR when <strong>P</strong>(z) = c z^{−m₀} <strong>I</strong>, that is, when R(z)E(z) = c z^{−m₀} I: the whole bank is then c times a delay of Mm₀ + M − 1 samples. Given an FIR E(z), the choice R(z) = c z^{−m₀}E(z)⁻¹ = c z^{−m₀} adj E(z)/det E(z) is FIR exactly when det E(z) is a scaled pure delay α z^{−K}; that is when FIR synthesis is possible. The paraunitary banks here are built as E(z) = V_K Λ(z) ⋯ Λ(z) V₀, with orthogonal V_i (a DCT, then rotations by multiples of θ) and Λ(z) = diag(1, …, 1, z⁻¹). Each factor has a determinant that is ±1 or ±z⁻¹, so det E(z) = ±z^{−K}. Then Ẽ(z)E(z) = I, so time-reversed synthesis filters f_k[n] = h_k[L − 1 − n] give R(z) = z^{−K}Ẽ(z), and the bank is PR for every θ.</p>
 <div class="lab-output">
 <div><small>m₀ and c in R(z)E(z) ≈ c z^{−m₀} I</small><strong id="p-m0">—</strong></div>
 <div><small>max |R(z)E(z) − c z^{−m₀} I|, over all coefficients</small><strong id="p-err">—</strong></div>
@@ -91,7 +95,8 @@
 <section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
 <dl class="ld-mis">
 <dt>“Good band-splitting filters give perfect reconstruction.”</dt><dd>The DFT bank’s filters split the band well, yet its alias components are not zero. The paraunitary banks split poorly and reconstruct exactly. PR is a condition on the whole bank, R(z)E(z) = c z^{−m₀} I.</dd>
-<dt>“Alias-free means perfect reconstruction.”</dt><dd>Alias-free only removes A₁, …, A_{M−1}. T(z) must also be a scaled delay, with no amplitude or phase distortion.</dd>
+<dt>“Invert the AC matrix to find the synthesis filters.”</dt><dd>That puts det <strong>H</strong>(z) in the denominator, so FIR analysis filters give long IIR synthesis filters. Work with <strong>P</strong>(z) = <strong>R</strong>(z)<strong>E</strong>(z) instead, and ask for det E(z) to be a scaled delay.</dd>
+<dt>“Alias-free means perfect reconstruction.”</dt><dd>Alias-free only removes A₁, …, A_{M−1} (every A_ℓ with ℓ ≥ 1). T(z) must also be a scaled delay, with no amplitude or phase distortion.</dd>
 <dt>“An M-channel bank costs M times one filter.”</dt><dd>Run at the low rate through polyphase components and a DFT, a uniform bank costs about one prototype plus one transform.</dd>
 <dt>“PR survives any small change to the coefficients.”</dt><dd>Rounding the synthesis filters to two decimals leaves small but nonzero alias components and a non-identity R(z)E(z).</dd>
 </dl>

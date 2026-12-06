@@ -22,11 +22,17 @@
 <li>write the state-space model x(n+1) = F x(n) + v₁(n), y(n) = C x(n) + v₂(n) for a constant-velocity target;</li>
 <li>carry out the five steps of the one-step predictor by hand for one sample;</li>
 <li>explain what the gain G(n) trades off and why it settles to a constant;</li>
-<li>test a running filter by checking that its innovations are white with variance C K(n,n−1)Cᵀ + Q₂.</li></ul></div>
+<li>test a running filter by checking that its innovations are white with variance C K(n,n−1)Cᴴ + Q₂.</li></ul></div>
 <div><h3 class="ld-h3">Before you start</h3><ul>
 <li>Linear MMSE estimation and the orthogonality principle (<a href="./wiener-error-surface.html">Wiener lesson</a>).</li>
 <li>Innovations: the part of a new observation that the past cannot predict.</li>
 <li>Covariance matrices and how they transform under x ↦ Fx (refresher: <a href="https://rhhanson-umd.github.io/math/covariance/">covariance matrices</a>).</li></ul></div></div>
+</section>
+
+<section class="lab-panel" id="model" aria-labelledby="model-title"><h2 id="model-title">The state-space model and the problem</h2>
+<p class="lab-formula">x(n+1) = F(n+1,n) x(n) + v₁(n),    y(n) = C(n) x(n) + v₂(n)</p>
+<p>The state x(n) is in ℂ<sup>M</sup> and the observation y(n) is in ℂ<sup>N</sup>, usually with N ≪ M: a few sensors watch a larger state. The process noise v₁(n) and the measurement noise v₂(n) are white and zero-mean, with correlation matrices Q₁(n) and Q₂(n), and they are uncorrelated with each other and with the initial state. F(n+1,n) is the transition matrix and C(n) the measurement matrix; the experiment below is time-invariant, so it writes F and C.</p>
+<p>Given the observations up to time n, with span 𝒴<sub>n</sub> = span{y(1), …, y(n)}, estimating x(i) is called <strong>filtering</strong> when i = n, <strong>smoothing</strong> when i &lt; n and <strong>prediction</strong> when i &gt; n. This lesson develops the one-step predictor x̂(n+1|𝒴<sub>n</sub>). Its predicted state error is ε(n,n−1) = x(n) − x̂(n|𝒴<sub>n−1</sub>), and K(n,n−1) = E[ε(n,n−1)ε<sup>H</sup>(n,n−1)] is the predicted state-error covariance.</p>
 </section>
 
 <section class="lab-panel" id="experiment" aria-labelledby="exp-title"><h2 id="exp-title">Experiment</h2>
@@ -49,36 +55,49 @@
 <p id="verdict" class="ld-verdict" role="status" aria-live="polite"></p>
 <div class="ld-plots">
 <figure class="kp-wide"><figcaption><strong>Position: truth, readings and one-step predictions</strong><span>Solid: true position x₁(n+1). Dots: readings y(n). Dashed with band: the prediction x̂₁(n+1|𝒴<sub>n</sub>) ± 2√K₁₁(n+1,n). The vertical line marks the current n.</span></figcaption><svg id="plot-track" viewBox="0 0 1040 280" role="img" aria-labelledby="plot-track-t plot-track-d"><title id="plot-track-t">Position track and predictions</title><desc id="plot-track-d">Updated after each step.</desc></svg></figure>
-<figure><figcaption><strong>Innovations α(n)</strong><span>Bars: α(n). Band: ±2√(C K(n,n−1)Cᵀ + Q₂), the innovation's predicted standard deviation.</span></figcaption><svg id="plot-innov" viewBox="0 0 520 240" role="img" aria-labelledby="plot-innov-t plot-innov-d"><title id="plot-innov-t">Innovation sequence</title><desc id="plot-innov-d">Updated after each step.</desc></svg></figure>
-<figure><figcaption><strong>Whiteness check</strong><span>Sample autocorrelation of the normalized innovations α(n)/√(C K(n,n−1)Cᵀ + Q₂) for samples 1 to n, lags 1 to 15. Dashed: ±2/√n. Shown once n ≥ 20.</span></figcaption><svg id="plot-acf" viewBox="0 0 520 240" role="img" aria-labelledby="plot-acf-t plot-acf-d"><title id="plot-acf-t">Innovation autocorrelation</title><desc id="plot-acf-d">Updated after each step.</desc></svg></figure>
+<figure><figcaption><strong>Innovations α(n)</strong><span>Bars: α(n). Band: ±2√(C K(n,n−1)Cᴴ + Q₂), the innovation's predicted standard deviation.</span></figcaption><svg id="plot-innov" viewBox="0 0 520 240" role="img" aria-labelledby="plot-innov-t plot-innov-d"><title id="plot-innov-t">Innovation sequence</title><desc id="plot-innov-d">Updated after each step.</desc></svg></figure>
+<figure><figcaption><strong>Whiteness check</strong><span>Sample autocorrelation of the normalized innovations α(n)/√(C K(n,n−1)Cᴴ + Q₂) for samples 1 to n, lags 1 to 15. Dashed: ±2/√n. Shown once n ≥ 20.</span></figcaption><svg id="plot-acf" viewBox="0 0 520 240" role="img" aria-labelledby="plot-acf-t plot-acf-d"><title id="plot-acf-t">Innovation autocorrelation</title><desc id="plot-acf-d">Updated after each step.</desc></svg></figure>
 <figure><figcaption><strong>Gain G(n)</strong><span>Solid: G₁ (position). Dashed: G₂ (velocity). Thin lines: the steady-state values.</span></figcaption><svg id="plot-gain" viewBox="0 0 520 240" role="img" aria-labelledby="plot-gain-t plot-gain-d"><title id="plot-gain-t">Kalman gain over time</title><desc id="plot-gain-d">Updated after each step.</desc></svg></figure>
 <figure><figcaption><strong>Predicted error variances</strong><span>Diagonal of K(n+1,n) on a log scale. Solid: position. Dashed: velocity. Thin lines: the steady state.</span></figcaption><svg id="plot-cov" viewBox="0 0 520 240" role="img" aria-labelledby="plot-cov-t plot-cov-d"><title id="plot-cov-t">Error covariance over time</title><desc id="plot-cov-d">Updated after each step.</desc></svg></figure>
 </div>
 <p class="lab-muted">The covariances and gains do not depend on the data: they follow from the model alone, and the values shown are exact up to floating-point rounding. The track, the readings and the innovations come from one seeded simulation with Gaussian noise. The steady state is found by iterating the five steps until K changes by less than 10⁻¹³ relative.</p>
 </section>
 
+<section class="lab-panel" id="derive" aria-labelledby="derive-title"><h2 id="derive-title">Deriving the predictor from the innovations</h2>
+<p>The innovation of the observations is α(n) = y(n) − ŷ(n|𝒴<sub>n−1</sub>) = y(n) − C(n) x̂(n|𝒴<sub>n−1</sub>) = C(n) ε(n,n−1) + v₂(n). Its correlation matrix is R(n) = E[α(n)α<sup>H</sup>(n)] = C(n) K(n,n−1) C<sup>H</sup>(n) + Q₂(n), an N × N matrix. The innovations α(1), …, α(n) are mutually orthogonal and span 𝒴<sub>n</sub> (see the <a href="./innovations.html">innovations lesson</a>).</p>
+<ol>
+<li><strong>Write the estimate as a sum over innovations:</strong> x̂(n+1|𝒴<sub>n</sub>) = Σ<sub>k=1</sub><sup>n</sup> B(k) α(k).</li>
+<li><strong>Find the coefficients by orthogonality.</strong> The error x(n+1) − x̂(n+1|𝒴<sub>n</sub>) is orthogonal to every α(k), and the α(k) are orthogonal to each other, so each coefficient is found on its own: B(k) = E[x(n+1)α<sup>H</sup>(k)] R<sup>−1</sup>(k).</li>
+<li><strong>Split off the newest term:</strong> x̂(n+1|𝒴<sub>n</sub>) = Σ<sub>k=1</sub><sup>n−1</sup> E[x(n+1)α<sup>H</sup>(k)] R<sup>−1</sup>(k) α(k) + G(n) α(n), with the gain G(n) = E[x(n+1)α<sup>H</sup>(n)] R<sup>−1</sup>(n).</li>
+<li><strong>Substitute the plant model.</strong> For k ≤ n, α(k) depends only on x(k), v₂(k) and earlier noise, so v₁(n) is uncorrelated with it and E[x(n+1)α<sup>H</sup>(k)] = F(n+1,n) E[x(n)α<sup>H</sup>(k)]. The sum over k ≤ n − 1 is therefore F(n+1,n) x̂(n|𝒴<sub>n−1</sub>): the old prediction propagated through F.</li>
+<li><strong>Add gain times innovation:</strong> x̂(n+1|𝒴<sub>n</sub>) = F(n+1,n) x̂(n|𝒴<sub>n−1</sub>) + G(n) α(n).</li>
+</ol>
+<p>The same substitution evaluates the gain. Since x(n) = x̂(n|𝒴<sub>n−1</sub>) + ε(n,n−1), the estimate is orthogonal to ε(n,n−1), and v₂(n) is uncorrelated with x(n), E[x(n+1)α<sup>H</sup>(n)] = F(n+1,n) K(n,n−1) C<sup>H</sup>(n), so G(n) = F(n+1,n) K(n,n−1) C<sup>H</sup>(n) R<sup>−1</sup>(n). G(n) maps the innovation straight into the next-state prediction; compared with a gain that produces the filtered estimate x̂(n|𝒴<sub>n</sub>), it has one extra factor of F(n+1,n) in front.</p>
+<p>The covariance recursion that completes the summary, steps ④ and ⑤ below, is called the <strong>Riccati equation</strong>; it is stated here, not derived. Its simplified form ④ uses F⁻¹, so F must be invertible. The only inverse needed at each step is R⁻¹(n), which is N × N.</p>
+</section>
+
 <section class="lab-panel" id="steps" aria-labelledby="steps-title"><h2 id="steps-title">The five steps at the current sample</h2>
-<p>Each step uses only quantities available after y(n) arrives. Values are for the current n in the experiment.</p>
+<p>In summary order: the gain, the innovation, the state update, then the two covariance updates. Each step uses only quantities available after y(n) arrives. Values are for the current n in the experiment, which is real-valued, so ᴴ is the plain transpose there.</p>
 <ol class="kp-steps" id="step-list">
-<li><span class="kp-eq">① G(n) = F K(n,n−1) Cᵀ [C K(n,n−1) Cᵀ + Q₂]⁻¹</span><span class="kp-val" id="val-1">—</span></li>
+<li><span class="kp-eq">① G(n) = F K(n,n−1) Cᴴ [C K(n,n−1) Cᴴ + Q₂]⁻¹</span><span class="kp-val" id="val-1">—</span></li>
 <li><span class="kp-eq">② α(n) = y(n) − C x̂(n|𝒴<sub>n−1</sub>)</span><span class="kp-val" id="val-2">—</span></li>
 <li><span class="kp-eq">③ x̂(n+1|𝒴<sub>n</sub>) = F x̂(n|𝒴<sub>n−1</sub>) + G(n) α(n)</span><span class="kp-val" id="val-3">—</span></li>
 <li><span class="kp-eq">④ K(n) = K(n,n−1) − F⁻¹ G(n) C K(n,n−1)</span><span class="kp-val" id="val-4">—</span></li>
-<li><span class="kp-eq">⑤ K(n+1,n) = F K(n) Fᵀ + Q₁</span><span class="kp-val" id="val-5">—</span></li>
+<li><span class="kp-eq">⑤ K(n+1,n) = F K(n) Fᴴ + Q₁</span><span class="kp-val" id="val-5">—</span></li>
 </ol>
-<p>Two points worth noticing. First, the only matrix inverse is [C K(n,n−1) Cᵀ + Q₂]⁻¹, whose size is the number of sensors, not the size of the state: here it is a single number. Second, the innovations α(1), α(2), … are orthogonal to each other, so each new one adds a term to the estimate whose coefficient can be found on its own, without revisiting the earlier ones. That is why the update ③ needs only the latest α(n).</p>
+<p>Two points worth noticing. First, the only matrix inverse is [C K(n,n−1) Cᴴ + Q₂]⁻¹, whose size is the number of sensors, not the size of the state: here it is a single number. Second, the innovations α(1), α(2), … are orthogonal to each other, so each new one adds a term to the estimate whose coefficient can be found on its own, without revisiting the earlier ones. That is why the update ③ needs only the latest α(n).</p>
 <p>Step ④ uses F⁻¹, so it needs F to be invertible. For the constant-velocity model det F = 1, so it is.</p>
 </section>
 
 <section class="lab-panel" id="riccati" aria-labelledby="ric-title"><h2 id="ric-title">Why the gain settles: the Riccati map</h2>
-<p>Steps ①, ④ and ⑤ together map K(n,n−1) to K(n+1,n) without touching the data. For a scalar random walk (F = 1, C = 1) the map is</p>
+<p>Steps ①, ④ and ⑤ together, the Riccati equation, map K(n,n−1) to K(n+1,n) without touching the data. For a scalar random walk (F = 1, C = 1) the map is</p>
 <p class="lab-formula">K(n+1,n) = K(n,n−1)·Q₂ / (K(n,n−1) + Q₂) + Q₁</p>
 <p>Its graph crosses the 45° line once, at the steady-state variance, and the cobweb shows every starting value being pulled in. The plot uses this page's q and Q₂ values as the scalar Q₁ and Q₂.</p>
 <figure><figcaption><strong>Scalar Riccati cobweb</strong><span>Curve: the map. Diagonal: K(n+1,n) = K(n,n−1). Steps: the iteration from k₀.</span></figcaption><svg id="plot-cobweb" viewBox="0 0 520 360" role="img" aria-labelledby="plot-cobweb-t plot-cobweb-d"><title id="plot-cobweb-t">Cobweb of the scalar Riccati recursion</title><desc id="plot-cobweb-d">Updated after each change.</desc></svg></figure>
 </section>
 
 <section class="lab-panel" aria-labelledby="worked-title"><h2 id="worked-title">Worked examples</h2>
-<details open><summary>Example 1: the first step by hand (defaults: q = 0.05, Q₂ = 4, k₀ = 10)</summary><p class="lab-formula">K(1,0) = 10·I,  C K Cᵀ + Q₂ = 10 + 4 = 14,  G(1) = F·[10, 0]ᵀ/14 = [10/14, 0]ᵀ ≈ [0.7143, 0]ᵀ</p><p class="lab-formula">K(1) = [[10 − 100/14, 0], [0, 10]] ≈ [[2.8571, 0], [0, 10]],  K(2,1) = F K(1) Fᵀ + Q₁ ≈ [[12.8738, 10.025], [10.025, 10.05]]</p><p>The first reading cuts the position variance from 10 to about 2.86, but the velocity is still unknown. Propagating through F mixes the two, so the predicted position variance grows again to about 12.87.</p><button type="button" class="ld-load" data-load="base">Load into the experiment</button></details>
+<details open><summary>Example 1: the first step by hand (defaults: q = 0.05, Q₂ = 4, k₀ = 10)</summary><p class="lab-formula">K(1,0) = 10·I,  C K Cᴴ + Q₂ = 10 + 4 = 14,  G(1) = F·[10, 0]ᵀ/14 = [10/14, 0]ᵀ ≈ [0.7143, 0]ᵀ</p><p class="lab-formula">K(1) = [[10 − 100/14, 0], [0, 10]] ≈ [[2.8571, 0], [0, 10]],  K(2,1) = F K(1) Fᵀ + Q₁ ≈ [[12.8738, 10.025], [10.025, 10.05]]</p><p>The first reading cuts the position variance from 10 to about 2.86, but the velocity is still unknown. Propagating through F mixes the two, so the predicted position variance grows again to about 12.87.</p><button type="button" class="ld-load" data-load="base">Load into the experiment</button></details>
 <details open><summary>Example 2: the steady state</summary><p class="lab-formula">Same model:  G(n) → [0.4650, 0.0883]ᵀ,  K₁₁(n+1,n) → 2.4184,  innovation variance → 2.4184 + 4 = 6.4184</p><p>By n = 20 the gain is within 0.001 of its limit. The limit does not depend on k₀; try the "Confident start" preset.</p></details>
 <details open><summary>Example 3: a scalar random walk with Q₁ = Q₂ = 1</summary><p class="lab-formula">k = k·1/(k + 1) + 1  ⇔  k² − k − 1 = 0  ⇔  k = (1 + √5)/2 ≈ 1.6180</p><p>The steady-state prediction variance is the golden ratio. Set q = 1 and Q₂ = 1 to see the cobweb converge to it.</p></details>
 </section>
@@ -87,10 +106,10 @@
 <dl class="ld-mis">
 <dt>“The gain depends on the readings.”</dt><dd>Not for this linear Gaussian model. G(n) and K(n+1,n) follow from F, C, Q₁, Q₂ and K(1,0) only. Change the seed: the track changes, the gain plot does not.</dd>
 <dt>“A smaller Q₁ always gives a better filter.”</dt><dd>Only if the target really moves that smoothly. A filter that believes its model too much reacts slowly to real changes, and its innovations then stop being white. (On this page the simulated target always follows the filter's model, so this mismatch is not shown.)</dd>
-<dt>“Innovations are the same as measurement noise.”</dt><dd>α(n) = C(x(n) − x̂(n|𝒴<sub>n−1</sub>)) + v₂(n) contains the prediction error as well, so its variance is C K(n,n−1)Cᵀ + Q₂, which is larger than Q₂.</dd>
-<dt>“The filter needs to invert a state-sized matrix.”</dt><dd>It inverts C K(n,n−1)Cᵀ + Q₂, whose size is the number of sensors. Here that is 1 × 1.</dd>
+<dt>“Innovations are the same as measurement noise.”</dt><dd>α(n) = C(x(n) − x̂(n|𝒴<sub>n−1</sub>)) + v₂(n) contains the prediction error as well, so its variance is C K(n,n−1)Cᴴ + Q₂, which is larger than Q₂.</dd>
+<dt>“The filter needs to invert a state-sized matrix.”</dt><dd>It inverts C K(n,n−1)Cᴴ + Q₂, whose size is the number of sensors. Here that is 1 × 1.</dd>
 </dl>
-<aside class="kp-beyond" aria-labelledby="beyond-title"><h3 id="beyond-title" class="ld-h3">Beyond the core material: the predict/correct form</h3><p>Many references write the same filter as two half-steps, a correction with the gain K(n,n−1)Cᵀ[C K(n,n−1)Cᵀ + Q₂]⁻¹ followed by a prediction through F. The one-step predictor here folds the two together: its gain G(n) is F times that correction gain, which is why step ④ contains F⁻¹G(n). Both forms produce the same predictions.</p></aside>
+<aside class="kp-beyond" aria-labelledby="beyond-title"><h3 id="beyond-title" class="ld-h3">Beyond the core material: the predict/correct form</h3><p>The same filter can also be written in predict/correct form, as two half-steps: a correction that produces the filtered estimate x̂(n|𝒴<sub>n</sub>) with its own gain, then a prediction through F. This page uses the one-step predictor form throughout, whose gain G(n) carries the extra F, which is why step ④ contains F⁻¹G(n). Both forms produce the same predictions, but each form's gain goes with its own covariance updates; mixing the two gives wrong covariances.</p></aside>
 </section>
 
 <section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
@@ -102,7 +121,7 @@
 </ul>
 <p><strong>Further reading:</strong> R. E. Kalman, “A New Approach to Linear Filtering and Prediction Problems,” <em>Journal of Basic Engineering</em> 82(1), 1960. G. Welch and G. Bishop, “An Introduction to the Kalman Filter,” UNC Chapel Hill technical report TR 95-041; it uses the predict/correct form described above.</p>
 <p>The target model, its parameters, the presets, the worked examples and all graphics are original.</p>
-<p><strong>Conventions:</strong> real data, so ᴴ in the complex form becomes ᵀ. Time indices are in round brackets, x(n). K(n,n−1) is the covariance of the predicted state error x(n) − x̂(n|𝒴<sub>n−1</sub>); K(n) is the filtered state-error covariance, taken here as a definition. "Prediction error" is always spelled out. The sample time is 1.</p>
+<p><strong>Conventions:</strong> data are complex in general, with ᴴ the conjugate transpose; the example is real, so ᴴ becomes ᵀ there. Time indices are in round brackets, x(n). K(n,n−1) is the covariance of the predicted state error x(n) − x̂(n|𝒴<sub>n−1</sub>); K(n) is the filtered state-error covariance, taken here as a definition. The forward prediction error of the innovations lesson is always spelled out, never abbreviated. The sample time is 1.</p>
 </section>
 <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./innovations.html" rel="prev">Turn a correlated process into innovations</a></span><span>Next: <a href="./acf-estimation.html" rel="next">Try the autocorrelation estimation explorer</a></span></nav><!-- /lesson-sequence -->
 </main>

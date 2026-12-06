@@ -34,18 +34,6 @@ test('AR(2): Γ2 = ρ² (= −c2), P2 = 1, later Γ = 0, and A2(z) has zeros at 
   }
 });
 
-test('MA(1): Γm matches the closed-form partial autocorrelation and never reaches zero', () => {
-  for (const th of [0.8, -0.5, 1.3]) {
-    const res = levinson(makeSequence({kind: 'ma1', theta: th}, 10).r, 10);
-    assert.equal(res.status, 'valid');
-    res.orders.slice(1).forEach(o => {
-      const ref = (-th) ** o.m * (1 - th * th) / (1 - th ** (2 * o.m + 2)); // Γm = −(partial autocorrelation)
-      close(o.Gamma, ref, 1e-10, `θ=${th} m=${o.m}`);
-      assert.ok(Math.abs(o.Gamma) > 1e-4);
-    });
-  }
-});
-
 test('the recursion equals an independent Gaussian-elimination solve, and det R = P0⋯Pm', () => {
   let s = 12345; const u = () => (s = (Math.imul(s, 1103515245) + 12345) >>> 0) / 2 ** 32 - 0.5;
   for (let trial = 0; trial < 20; trial++) {
@@ -109,20 +97,20 @@ test('after a singular order, a later lag that breaks the only admissible contin
 });
 
 test('1/(N−k) estimate of a short record can be invalid; the 1/N estimate cannot', () => {
-  const x = [1, 2, 3, 2, 1, -1];
+  const x = [1, 3, 4, 2, 1, -1];
   // Independent hand computation of the lag sums Σ x[n]x[n+k].
-  const sums = [20, 15, 8, 1, -1, -1], N = 6;
+  const sums = [32, 24, 12, 1, -2, -1], N = 6;
   const ru = sums.map((v, k) => v / (N - k)), rb = sums.map(v => v / N);
   makeSequence({kind: 'record', x, estimator: 'unbiased'}).r.forEach((v, k) => close(v, ru[k], 1e-14));
   const bad = levinson(ru, 5);
-  assert.equal(bad.status, 'invalid'); assert.equal(bad.firstBad, 2); close(bad.orders[2].Gamma, 1.1053, 1e-4);
+  assert.equal(bad.status, 'invalid'); assert.equal(bad.firstBad, 2); close(bad.orders[2].Gamma, 1.3026, 1e-4);
   assert.ok(toeplitzEigenvalues(ru, 3)[0] < 0);
   const good = levinson(rb, 5);
   assert.equal(good.status, 'valid'); assert.ok(toeplitzEigenvalues(rb, 6)[0] > 0);
 });
 
 test('partial correlation from a Schur complement equals −Γm (independent route)', () => {
-  const seqs = [makeSequence({kind: 'ar2', rho: 0.9, f: 0.15}, 6).r, makeSequence({kind: 'ma1', theta: 0.6}, 6).r, [3, 1, -0.5, 0.2, 0.4]];
+  const seqs = [makeSequence({kind: 'ar2', rho: 0.9, f: 0.15}, 6).r, [3, 1, -0.5, 0.2, 0.4]];
   for (const r of seqs) {
     const res = levinson(r, r.length - 1);
     res.orders.slice(1).forEach(o => close(partialCorrelation(r, o.m), -o.Gamma, 1e-10, `m=${o.m}`));
@@ -191,8 +179,4 @@ test('an inside-band coefficient after indefiniteness cannot restore validity', 
   assert.equal(Math.abs(A.result.orders[2].Gamma), 0);
   assert.equal(A.result.status, 'invalid');
   assert.match(derivationSteps(A, 2).at(-1).detail, /algebraic quantities/);
-});
-
-test('theta zero reduces MA(1) to white noise', () => {
-  assert.ok(gammas(levinson(makeSequence({kind: 'ma1', theta: 0}, 4).r, 4)).every(g => g === 0));
 });

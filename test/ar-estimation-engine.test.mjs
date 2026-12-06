@@ -16,8 +16,11 @@ test('invalid inputs are rejected with RangeError', () => {
   assert.throws(() => E.forwardLS([1, 1, 1, 1, 1, 1, 1, 1], 2), RangeError, 'singular normal equations');
 });
 
-test('the AR(1) example x[n] = 0.5x[n−1] + w[n] has P(f) = 4/(5 − 4cos 2πf)', () => {
-  for (let j = 0; j <= 50; j++) { const f = j / 100; close(E.arSpectrum({a: [0.5], sigma2: 1}, f), 4 / (5 - 4 * Math.cos(2 * Math.PI * f)), 1e-13); }
+test('arSpectrum of an AR(1) model equals σ²/|1 − a e^{−j2πf}|² evaluated directly', () => {
+  for (let j = 0; j <= 50; j++) {
+    const f = j / 100, re = 1 - 0.5 * Math.cos(2 * Math.PI * f), im = 0.5 * Math.sin(2 * Math.PI * f);
+    close(E.arSpectrum({a: [0.5], sigma2: 1}, f), 1 / (re * re + im * im), 1e-13);
+  }
 });
 
 test('Yule–Walker on the exact ACF recovers the course models; extra orders give zero coefficients', () => {
@@ -35,9 +38,9 @@ test('Yule–Walker on the exact ACF recovers the course models; extra orders gi
 });
 
 test('forward least squares: p = 1 closed form, and the residual is orthogonal to every regressor', () => {
-  const x = [1, 2, 3, 2, 1, -1];
-  // a = Σ x[n]x[n−1] / Σ x[n−1]² over n = 1..5 = 15/19; residual power by hand.
-  const fit = E.forwardLS(x, 1), a = 15 / 19;
+  const x = [1, 3, 4, 2, 1, -1];
+  // a = Σ x[n]x[n−1] / Σ x[n−1]² over n = 1..5 = 24/31; residual power by hand.
+  const fit = E.forwardLS(x, 1), a = 24 / 31;
   close(fit.a[0], a, 1e-15);
   let rss = 0; for (let n = 1; n < 6; n++) rss += (x[n] - a * x[n - 1]) ** 2;
   close(fit.sigma2, rss / 5, 1e-14);
@@ -89,7 +92,7 @@ test('MA(1): AR fits to the exact ACF approach the true PSD as p grows (approxim
 });
 
 test('order criteria match a hand computation and pick the true order for clean AR records', () => {
-  const x = [1, 2, 3, 2, 1, -1, 0, 1], N = 8, C = E.orderCriteria(x, 2);
+  const x = [1, 3, 4, 2, 1, -1, 0, 1], N = 8, C = E.orderCriteria(x, 2);
   for (const row of C.rows) {
     const s2 = E.residualPower(x, E.forwardLS(x, row.p).a) / (N - row.p);
     close(row.fpe, N / (N - 2 * row.p) * s2, 1e-14);

@@ -67,7 +67,7 @@ function render() {
   const dg = Math.max(Math.abs(R.G[0] - steady.G[0]), Math.abs(R.G[1] - steady.G[1]));
   const z = Math.abs(R.alpha) / Math.sqrt(R.S);
   $('verdict').textContent = `n = ${n}: the gain is ${dg < 1e-3 ? 'within 0.001 of' : fmt(dg, 3) + ' away from'} its steady state. The innovation is ${fmt(z, 2)} predicted standard deviations from zero${z > 2 ? ', an unusually large surprise' : ''}.`;
-  $('val-1').textContent = `C K(n,n−1) Cᵀ + Q₂ = ${fmt(R.S)};  G(n) = ${vec(R.G)}`;
+  $('val-1').textContent = `C K(n,n−1) Cᴴ + Q₂ = ${fmt(R.S)};  G(n) = ${vec(R.G)}`;
   $('val-2').textContent = `y(n) = ${fmt(R.y)},  C x̂(n|𝒴ₙ₋₁) = ${fmt(R.xp[0])};  α(n) = ${fmt(R.alpha)}`;
   $('val-3').textContent = `x̂(n+1|𝒴ₙ) = ${vec(R.xNext)}  (true x(n+1) = ${vec(R.xNextTrue)})`;
   $('val-4').textContent = `K(n) = ${mat(R.Kf)}`;

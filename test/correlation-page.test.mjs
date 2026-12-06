@@ -37,6 +37,16 @@ test('the rank panel: rank 1 without noise, full rank with it, and the eigenvect
   for (const S of [a, b]) S.phase.forEach((p, m) => { const want = wrap(-2 * Math.PI * 0.22 * m); assert.ok(Math.abs(Math.cos(p) - Math.cos(want)) < 1e-9 && Math.abs(Math.sin(p) - Math.sin(want)) < 1e-9, `m=${m}`); });
 });
 
+test('one convention note states the autocorrelation, AR sign and frequency units', () => {
+  const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
+  assert.equal(notes.length, 1); assert.match(notes[0], /[Tt]his page uses/i);
+  for (const s of ['r[k] = E', 'A(z) = 1 +', 'rad/sample', 'cycles/sample']) assert.ok(notes[0].includes(s), s);
+  const order = ['<strong>Hermitian.</strong>', '<strong>Toeplitz.</strong>', '<strong>Nonnegative definite.</strong>'].map(s => html.indexOf(s));
+  assert.ok(order[0] > 0 && order[0] < order[1] && order[1] < order[2]);
+  assert.match(html, /R_M = \[ r\[0\] r\[1\] ⋯ r\[M−1\]/); assert.match(html, /lag k = n − n′ occurs N − \|k\| times/);
+  assert.doesNotMatch(html.replace(/<[^>]+>/g, ' '), /the course|the instructor|in class|lecture|slides|syllabus|course convention/i);
+});
+
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /r\[k\] = E\[u\[n\]u\*\[n−k\]\]/);
   assert.match(html, /u\[n\] = \[u\[n\], u\[n−1\], …, u\[n−M\+1\]\]ᵀ/);

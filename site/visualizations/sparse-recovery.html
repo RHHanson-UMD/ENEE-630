@@ -14,23 +14,26 @@
 <main class="lab-shell container" id="main">
 <p class="section-label">SPARSITY / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>Sparse recovery: shrink, threshold, and why ℓ1 finds the sparse solution</h1>
-<p>Many signals have only a few nonzero coefficients in the right basis. This lesson follows that idea from a well-posed problem, where the question is how to estimate θ from noisy y = Xθ + w, to an underdetermined one, where X has fewer rows than columns and only sparsity can single out the right θ. Ridge shrinks every coefficient; the ℓ1 penalty sets small ones exactly to zero; and minimizing ‖θ‖₁ recovers a sparse θ exactly when X has small enough coherence.</p>
+<p>Many signals have only a few nonzero coefficients in the right basis. This lesson follows that idea from a well-posed problem, where the question is how to estimate θ from noisy y = Xθ + e, to an underdetermined one, where X has fewer rows than columns and only sparsity can single out the right θ. Ridge shrinks every coefficient; the ℓ1 penalty sets small ones exactly to zero; and minimizing ‖θ‖₁ recovers a sparse θ exactly when X has small enough coherence. That last step is the most proof-oriented part of the lesson, and it is where “sparse” gets a precise meaning: fewer than ½(1 + 1/μ) nonzeros, with μ the coherence of X.</p>
 
 <section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
 <div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
 <li>compute least-squares, ridge and ℓ1 estimates for an orthonormal design, and say why only ℓ1 gives exact zeros;</li>
 <li>explain how a small eigenvalue of XᵀX amplifies noise, and what ridge trades for taming it;</li>
 <li>describe the solution set of a fat system and why the minimum-ℓ1 solution tends to be sparse;</li>
-<li>compute the rank, spark and coherence of a small matrix, and apply the coherence condition for unique sparse recovery.</li></ul></div>
+<li>compute the rank, spark and coherence of a small matrix, and apply the coherence condition for unique sparse recovery;</li>
+<li>follow the three-step proof that ℓ1 minimization returns the sparsest solution below the coherence threshold.</li></ul></div>
 <div><h3 class="ld-h3">Before you start</h3><ul>
 <li>Least squares and the normal equations (refresher: <a href="https://rhhanson-umd.github.io/math/least-squares/">least squares</a>).</li>
 <li>Convex functions and sets (refresher: <a href="https://rhhanson-umd.github.io/math/convexity/">convexity</a>).</li>
 <li>Rank, null space and linear independence of columns.</li></ul></div></div>
-<p class="lab-muted"><strong>Conventions.</strong> y = Xθ + w with X of size N × ℓ, real entries. ‖θ‖₀ counts nonzeros, ‖θ‖₁ = Σ|θⱼ|, ‖θ‖₂ is the Euclidean norm. The ℓ1 estimator minimizes ‖y − Xθ‖² + λ‖θ‖₁ <em>with no factor ½</em>, so its threshold is λ/2; ridge minimizes ‖y − Xθ‖² + λ‖θ‖². Columns xⱼ of X are normalized to unit length where stated.</p>
+<p class="lab-muted"><strong>Conventions.</strong> y = Xθ, or y = Xθ + e with noise e, where X ∈ ℝ^{N×ℓ} has real entries and, in the sparse-recovery sections, N ≪ ℓ. θ₀ is the true vector and s = ‖θ₀‖₀ its number of nonzeros. ‖θ‖₀ counts nonzeros; it is called a norm but is only a quasi-norm, since ‖cθ‖₀ = ‖θ‖₀ for every c ≠ 0, so homogeneity fails. ‖θ‖₁ = Σ|θⱼ|, ‖θ‖₂ is the Euclidean norm, and ‖θ‖_p = (Σ|θⱼ|^p)^{1/p}. The ℓp ball is convex for p ≥ 1 and nonconvex for p &lt; 1, so ℓ1 is the sweet spot: the closest convex relative of ℓ0. The ℓ1 estimator minimizes ‖y − Xθ‖² + λ‖θ‖₁ <em>with no factor ½</em>, so its threshold is λ/2; ridge minimizes ‖y − Xθ‖² + λ‖θ‖². Columns xⱼ of X are normalized to unit length where stated.</p>
+<p class="lab-muted">This page uses y = Xθ. This page uses ‖y − Xθ‖² + λ‖θ‖₁, so the threshold is λ/2.</p>
 </section>
 
 <section class="lab-panel" id="shrink" aria-labelledby="shrink-title"><h2 id="shrink-title">1. Shrink against threshold (orthonormal X)</h2>
 <p>When XᵀX = I, everything decouples. With z = Xᵀy, least squares gives θ̂ = z, ridge gives θ̂ = z/(1 + λ), and the ℓ1 estimator gives the soft threshold θ̂ⱼ = sign(zⱼ)·max(|zⱼ| − λ/2, 0). Ridge scales every coefficient by the same factor and never reaches zero; the soft threshold removes every coefficient inside the band ±λ/2 and moves the rest toward zero by λ/2.</p>
+<p>The soft threshold comes from a subgradient condition. With XᵀX = I, ‖y − Xθ‖² = ‖z − θ‖² + const, so the cost separates into (zⱼ − θⱼ)² + λ|θⱼ| per coordinate. The subdifferential of |t| is {sign t} for t ≠ 0 and the interval [−1, 1] at t = 0, and θⱼ minimizes when 0 ∈ 2(θⱼ − zⱼ) + λ∂|θⱼ|. If θⱼ ≠ 0 this gives θⱼ = zⱼ − (λ/2)sign θⱼ, which needs |zⱼ| &gt; λ/2; otherwise θⱼ = 0, which works exactly when |zⱼ| ≤ λ/2.</p>
 <div class="lab-controls">
 <label for="sk">Nonzeros in θ₀ (of 16)<input id="sk" type="range" min="1" max="16" step="1" value="4"><output id="sk-value" for="sk">4</output></label>
 <label for="ssig">Noise σ<input id="ssig" type="range" min="0" max="1" step="0.05" value="0.35"><output id="ssig-value" for="ssig">0.35</output></label>
@@ -50,7 +53,7 @@
 </section>
 
 <section class="lab-panel" id="noise" aria-labelledby="noise-title"><h2 id="noise-title">2. Noise amplification and what ridge buys</h2>
-<p>For a general X, least squares is θ̂ = (XᵀX)⁻¹Xᵀy, so noise along an eigenvector of XᵀX with a small eigenvalue δ is multiplied by up to 1/δ. Ridge replaces (XᵀX)⁻¹ by (XᵀX + λI)⁻¹, whose largest gain is 1/(δ + λ), at the price of a bias toward zero.</p>
+<p>For a general X with full column rank, least squares is θ̂ = (XᵀX)⁻¹Xᵀy, so noise along an eigenvector of XᵀX with a small eigenvalue δ is multiplied by up to 1/δ. Ridge replaces (XᵀX)⁻¹ by (XᵀX + λI)⁻¹, whose largest gain is 1/(δ + λ), at the price of a bias toward zero.</p>
 <div class="lab-controls">
 <label for="nd">Small eigenvalue δ (log scale)<input id="nd" type="range" min="-3" max="0" step="0.05" value="-1.5"><output id="nd-value" for="nd">0.032</output></label>
 <label for="nlam">Ridge λ<input id="nlam" type="range" min="0" max="1" step="0.01" value="0.2"><output id="nlam-value" for="nlam">0.2</output></label>
@@ -87,11 +90,13 @@
 <div><small>θ̂₁ (minimum ℓ1, by linear programming)</small><strong id="g3-p1">—</strong></div>
 </div>
 <div class="ld-plots"><figure class="sp-wide"><figcaption><strong>Solution line and octahedron</strong><span>Octahedron: ‖θ‖₁ = ‖θ̂₁‖₁. Diamond: θ̂₁.</span></figcaption><svg id="plot-3d" viewBox="0 0 1040 400" role="img" aria-labelledby="plot-3d-t"><title id="plot-3d-t">Three-dimensional view of the solution line with the l1 ball</title></svg></figure></div>
-<p class="lab-muted">The ℓ0 problem, minimize ‖θ‖₀ subject to Xθ = y, needs a search over supports. Minimizing ‖θ‖₁ instead is a linear program: write θ = u − v with u, v ≥ 0 and minimize 1ᵀ(u + v) subject to [X, −X][u; v] = y. Every ℓ1 result on this page comes from that program.</p>
+<p class="lab-muted">The constrained problems come next. The ℓ0 problem, minimize ‖θ‖₀ subject to Xθ = y, needs a search over supports. Minimizing ‖θ‖₁ instead (basis pursuit) is a linear program, found by splitting θ into nonnegative parts: write θ = u − v with u, v ≥ 0 and minimize 1ᵀ(u + v) subject to [X, −X][u; v] = y. Every ℓ1 result on this page comes from that program.</p>
 </section>
 
 <section class="lab-panel" id="spark" aria-labelledby="spark-title"><h2 id="spark-title">4. Spark, rank and coherence</h2>
-<p>The <strong>spark</strong> of X is the smallest number of linearly dependent columns. If a solution θ has ‖θ‖₀ &lt; spark(X)/2, it is the unique sparsest solution, because two different solutions would differ by a null-space vector with fewer than spark(X) nonzeros. Spark needs a search over column sets; the <strong>coherence</strong> μ(X) = max over i ≠ j of |xᵢᵀxⱼ|/(‖xᵢ‖‖xⱼ‖) is easy to compute and gives spark(X) ≥ 1 + 1/μ. Hence ‖θ‖₀ &lt; ½(1 + 1/μ) guarantees uniqueness, and the basis-pursuit recovery theorem states that basis pursuit then recovers θ exactly.</p>
+<p>The <strong>spark</strong> of X is the smallest number of linearly dependent columns; rank, by contrast, is the largest number of independent ones. If a solution θ has ‖θ‖₀ &lt; spark(X)/2, it is the unique sparsest solution, because two different solutions would differ by a null-space vector with fewer than spark(X) nonzeros. Spark needs a search over column sets; the <strong>mutual coherence</strong> μ(X) = max over i ≠ j of |xᵢᵀxⱼ|/(‖xᵢ‖‖xⱼ‖) is easy to compute. With unit-norm columns it is the largest off-diagonal entry, in absolute value, of the Gram matrix G = XᵀX, and it gives spark(X) ≥ 1 + 1/μ. Hence ‖θ‖₀ &lt; ½(1 + 1/μ) guarantees uniqueness.</p>
+<p><strong>Theorem (Donoho–Elad).</strong> Let X have unit-norm columns and coherence μ, and let y = Xθ₀ with s = ‖θ₀‖₀ &lt; ½(1 + 1/μ). Then θ₀ is the unique minimizer of ‖θ‖₁ subject to Xθ = y, so ℓ1 returns the ℓ0 solution. Both inequalities are strict.</p>
+<p><strong>Proof sketch, in three steps.</strong> Let S be the support of θ₀ and let h ≠ 0 satisfy Xh = 0, so θ₀ + h is another solution. (1) <em>Cone condition.</em> The triangle inequality on S and off S gives ‖θ₀ + h‖₁ ≥ ‖θ₀‖₁ − ‖h_S‖₁ + ‖h_{S^c}‖₁, so θ₀ wins strictly whenever ‖h_S‖₁ &lt; ‖h_{S^c}‖₁, that is, ‖h_S‖₁ &lt; ½‖h‖₁. (2) <em>Coordinate bound.</em> Xh = 0 gives Gh = 0; since Gⱼⱼ = 1, hⱼ = −Σ_{i≠j} Gⱼᵢhᵢ, so |hⱼ| ≤ μ(‖h‖₁ − |hⱼ|) and |hⱼ| ≤ μ/(1 + μ)·‖h‖₁. (3) <em>Contraction.</em> Summing over the s entries of S, ‖h_S‖₁ ≤ sμ/(1 + μ)·‖h‖₁, and 2sμ/(1 + μ) &lt; 1 exactly when s &lt; ½(1 + 1/μ). Then step 1 applies to every h, and θ₀ is the unique ℓ1 minimizer.</p>
 <div class="lab-controls">
 <label for="mx" class="sp-matrix">Matrix X: one row per line, up to 6 rows and 12 columns<textarea id="mx" rows="4" spellcheck="false">1 0 0 2 0.5
 0 1 0 -1 0.5

@@ -2,7 +2,8 @@
 // real, zero-mean, wide-sense stationary discrete-time process from N samples.
 //
 // Conventions used here:
-//   r_x[k] = E{ x[n+k] x*[n] }   (real data here, so the conjugate is the identity)
+//   r_x[k] = E{ x[n] x*[n-k] } = E{ x[n+k] x*[n] }   (real data here, so the conjugate is the identity)
+//   AR(1): A(z) = 1 + a1 z^-1 with a1 = -a, i.e. pole at z = a (the model field `a` holds the pole).
 //   biased    r̂[k] = (1/N)       Σ_{n=0}^{N-|k|-1} x[n+|k|] x[n],  |k| <= N-1
 //   unbiased  r̃[k] = (1/(N-|k|)) Σ_{n=0}^{N-|k|-1} x[n+|k|] x[n]   (supplemental comparison)
 //   frequency f in cycles/sample; DTFT P(f) = Σ_k r[k] e^{-j2πfk}; periodogram |Σ x[n] e^{-j2πfn}|² / N.
@@ -21,7 +22,7 @@ export function validateModel(model) {
   if (kind === 'white') {
     if (!isNum(model.sigma2) || model.sigma2 <= 0 || model.sigma2 > 100) throw new RangeError('Noise variance must be in (0, 100].');
   } else if (kind === 'ar1') {
-    if (!isNum(model.a) || Math.abs(model.a) >= 1) throw new RangeError('AR(1) coefficient must satisfy |a| < 1 for a stationary process.');
+    if (!isNum(model.a) || Math.abs(model.a) >= 1) throw new RangeError('The AR(1) pole a must satisfy |a| < 1 for a stationary process.');
     if (!isNum(model.sigma2) || model.sigma2 <= 0 || model.sigma2 > 100) throw new RangeError('Innovation variance must be in (0, 100].');
   } else if (kind === 'harmonic') {
     if (!isNum(model.amp) || model.amp < 0 || model.amp > 10) throw new RangeError('Amplitude must be in [0, 10].');
@@ -254,8 +255,8 @@ export function derivationSteps(x, toeplitzSize = Math.min(16, x.length)) {
       detail: 'For any vector u with DTFT U(f), the Toeplitz quadratic form equals a frequency integral of the spectrum weighted by |U(f)|². A nonnegative spectrum makes every eigenvalue nonnegative; it is strictly positive whenever x is not identically zero.'},
     {title: 'The unbiased estimate loses the guarantee', formula: `r̃[k] = r̂[k] · N/(N−|k|);  P̃(0.1) = ${fmt(pU)},  min P̃ = ${fmt(a.minCorrU)},  smallest eigenvalue = ${fmt(a.eigU[0])}`,
       detail: 'Multiplying the lags by N/(N−|k|) multiplies by a window that grows toward the end of the record. Its DTFT is not nonnegative, so the correlogram can dip below zero and the Toeplitz matrix can have negative eigenvalues, an impossible "negative power".'},
-    {title: 'The price of each choice', formula: 'E r̂[k] = (1 − |k|/N) r[k]     E r̃[k] = r[k]     Var r̃[k] grows like 1/(N−|k|)',
-      detail: 'The 1/N estimate is biased toward zero at large lags (a triangular, Bartlett window) but its variance stays small; for white Gaussian noise, Var r̂[k] = (N−|k|)σ⁴/N² and Var r̃[k] = σ⁴/(N−|k|) for k ≠ 0. For a fixed k both bias terms vanish as N → ∞, but consistency also needs the variance to vanish, which wide-sense stationarity alone does not give: it needs an ergodicity condition, such as a Gaussian process with Σ r[k]² < ∞ (true for the white and AR(1) models). The random-phase sinusoid is ergodic for 0 < f₀ < ½ but not at f₀ = 0 or ½, where r̂[k] tends to A²cos²φ·(±1)^k (plus σ² at k = 0) instead of r[k].'},
+    {title: 'The price of each choice', formula: 'E r̂[k] = (1 − |k|/N) r[k]     E r̃[k] = r[k]     spread: the ensemble bands in the autocorrelation plot',
+      detail: 'The 1/N estimate is biased toward zero at large lags (a triangular, Bartlett window) but its spread stays small. For the random models, the shaded mean ± 1 SD bands in the autocorrelation plot show this by Monte Carlo over the ensemble realizations: the orange 1/(N−k) band widens toward the largest lags, where the fewest products are averaged, while the green 1/N band stays narrow. For a fixed k both bias terms vanish as N → ∞, but consistency also needs the variance to vanish, which wide-sense stationarity alone does not give: it needs an ergodicity condition, such as a Gaussian process with Σ r[k]² < ∞ (true for the white and AR(1) models). The random-phase sinusoid is ergodic for 0 < f₀ < ½ but not at f₀ = 0 or ½, where r̂[k] tends to A²cos²φ·(±1)^k (plus σ² at k = 0) instead of r[k].'},
   ];
 }
 
