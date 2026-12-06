@@ -32,6 +32,38 @@ This repo is independently deployed with GitHub Actions. In GitHub, choose
 Settings > Pages > Build and deployment > Source: GitHub Actions. The workflow
 publishes `site/` on pushes to `main`.
 
+## Checks
+
+Run before opening a pull request:
+
+```sh
+npm test                                  # engines, lessons and static site checks
+python3 scripts/check_publication.py     # publication safety gate
+```
+
+`test/static-site.test.mjs` checks `site/` without a browser and with Node
+built-ins only. It verifies that:
+
+- every relative `href`/`src` resolves to a file in `site/`, and every `#anchor`
+  names an id on its target page;
+- ids are unique on each page, and every id a page script looks up exists on that page;
+- every `<label for>` names a control, and every input, select and textarea has a label;
+- every JavaScript file parses;
+- the theme toggle restores, switches and stores the theme, even when storage is blocked.
+
+Each check also runs on the deliberately broken mini-site in
+`test/fixtures/static-fixtures.mjs`, written to a temporary directory, to show it
+reports exactly the planted defects.
+
+These checks cannot establish contrast, layout at small widths, focus order or
+real keyboard behaviour. Check those by hand in a browser. Pattern scanning in
+the publication gate is a safeguard, not a guarantee.
+
+Green pull-request checks do not mean the site is live. After a merge, confirm
+that the Deploy GitHub Pages run on `main` succeeded, then open the changed page
+at https://rhhanson-umd.github.io/ENEE-630/ and check that it returns 200 and
+shows the change.
+
 ## Content rules
 
 - Publish original explanations and independently drawn visualizations.
