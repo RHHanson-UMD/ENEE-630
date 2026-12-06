@@ -2,12 +2,15 @@
 // list of human-readable problems; an empty list means the check passes. test/static-site.test.mjs runs them on
 // site/ and on deliberately broken fixtures (test/fixtures/static-fixtures.mjs) to prove each one can fail.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
-import { join, dirname, resolve, relative, sep } from 'node:path';
+import path, { join, dirname, resolve, relative, sep } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 export const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 const pages = root => walk(root).filter(f => f.endsWith('.html'));
 const rel = (root, f) => relative(root, f).split(sep).join('/');
+/** True when target is not inside root. A name that merely starts with ".." ("..notes.html") is inside; a target
+ *  on another Windows drive gives an absolute relative path and is outside. `p` is node:path, or path.win32 in tests. */
+export const outside = (root, target, p = path) => { const r = p.relative(root, target); return r === '..' || r.startsWith(`..${p.sep}`) || p.isAbsolute(r); };
 /** Markup with <script> and <style> bodies and comments removed, so their text is not read as attributes. */
 const markup = html => html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b([^>]*)>[\s\S]*?<\/\1>/gi, '<$1$2></$1>');
 export const idsOf = html => [...markup(html).matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
@@ -22,7 +25,7 @@ export function checkLinks(root) {
       if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(url)) continue; // external: https:, mailto:, data:, protocol-relative
       const [beforeHash, anchor] = url.split('#'), path = decodeURIComponent(beforeHash.split('?')[0]);
       let target = path ? resolve(dirname(page), path) : page;
-      if (rel(root, target).startsWith('..')) { problems.push(`${rel(root, page)}: ${attr}="${raw}" leaves the site`); continue; }
+      if (outside(root, target)) { problems.push(`${rel(root, page)}: ${attr}="${raw}" leaves the site`); continue; }
       if (existsSync(target) && statSync(target).isDirectory()) target = join(target, 'index.html');
       if (!existsSync(target)) { problems.push(`${rel(root, page)}: ${attr}="${raw}" points to a missing file`); continue; }
       if (anchor && target.endsWith('.html') && !idsAt(target).has(decodeURIComponent(anchor))) problems.push(`${rel(root, page)}: ${attr}="${raw}" names no id "${anchor}" on ${rel(root, target)}`);
