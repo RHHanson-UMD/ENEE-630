@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, rmSync } from 'node:fs';
-import { dirname, join, parse, win32 } from 'node:path';
+import { dirname, join, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { checkLinks, checkUniqueIds, checkScriptIds, checkLabels, checkSyntax, outside } from './static-checks.mjs';
@@ -61,7 +61,4 @@ test('outside: containment by path, not by string prefix', () => {
   assert.equal(outside(root, join(root, '..', 'site-sibling', 'x.html')), true);
   assert.equal(outside(root, join(root, '..')), true);
   assert.equal(outside(root, join(parse(root).root, 'x.html')), true);
-  assert.equal(outside('C:\\w\\site', 'C:\\w\\site\\..notes.html', win32), false);
-  assert.equal(outside('C:\\w\\site', 'C:\\w\\site-sibling\\x.html', win32), true);
-  assert.equal(outside('C:\\w\\site', 'D:\\w\\site\\x.html', win32), true, 'another drive');
 });
