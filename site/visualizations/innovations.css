@@ -1,0 +1,4 @@
+/* Innovations lesson. Shared lab styles come from sampling-spectra.css and levinson-durbin.css. */
+:root{--inn0:#eef3fb}
+[data-theme="light"]{--inn0:#1b2430}
+#e-rows td{font-variant-numeric:tabular-nums}
