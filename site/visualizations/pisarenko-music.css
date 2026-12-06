@@ -1,0 +1,7 @@
+/* Pisarenko and MUSIC lesson. Shared lab styles come from sampling-spectra.css and levinson-durbin.css. */
+:root{--pm3:#b6a5fa}[data-theme="light"]{--pm3:#6453a4}
+.lab-controls label.pm-check{display:flex;align-items:center;gap:10px;align-self:end}
+.lab-controls label.pm-check input{width:20px;height:20px;padding:0}
+.lab-controls input:disabled{opacity:.45}
+.pm-note{margin-top:18px;padding:14px 16px;border-left:3px solid var(--mint);background:var(--surface2);border-radius:0 10px 10px 0}
+.pm-note svg{display:block;width:100%;height:auto;margin-top:10px}
