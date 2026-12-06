@@ -66,6 +66,6 @@ test('the index and learning guide list the lesson in the multirate topic', () =
   for (const page of ['index.html', 'learning-guide.html']) {
     const s = read(page), block = s.match(/id="(?:guide-)?multirate"[\s\S]*?<\/details>/)[0];
     assert.match(block, /href="\.\/visualizations\/z-transform-roc\.html"/, page);
-    assert.match(block, /Lectures 1–9 \(August 31 – September 30\) · 6 interactives/, page);
+    assert.match(block, /Lectures 1–9 \(August 31 – September 30\) · 7 interactives/, page);
   }
 });
