@@ -81,7 +81,7 @@ function updateModel() {
 }
 function updatePisarenko() {
   const { m } = state, P = pisarenko(m);
-  $('p-lmin').textContent = `${fmt(P.lambdaMin, 6)} (σ² = ${m.s2})`; $('p-freqs').textContent = list(P.freqs, 6); $('p-true').textContent = list([...m.f].sort((a, b) => a - b), 6);
+  $('p-lmin').textContent = `${fmt(P.lambdaMin, 6)} (σ_w² = ${m.s2})`; $('p-freqs').textContent = list(P.freqs, 6); $('p-true').textContent = list([...m.f].sort((a, b) => a - b), 6);
   $('p-rad').textContent = Math.max(...P.zeros.map(z => Math.abs(Math.hypot(...z) - 1))).toExponential(1).replace('-', '−');
   zPlane($('plot-pz'), [{ zs: P.zeros, color: C().a }], m.f);
   spectrumPlot($('plot-ps'), 520, 400, [{ pts: dbCurve(P.spectrum, -0.5, 0.5), color: C().a }], m.f);
@@ -115,7 +115,7 @@ function updateFinite() {
   $('op').max = String(Math.min(4, M - 1)); if (+$('op').value > M - 1) $('op').value = String(M - 1);
   const S = finiteState(N, +$('fsnr').value, sep, M, seed, +$('op').value), noise = S.Mu.values.slice(0, S.Rh.length - 2);
   $('f-ray').textContent = `${fmt(1 / N, 4)} against ${fmt(sep, 3)}`; $('f-pg').textContent = S.pgOk ? 'yes' : 'no'; $('f-mu').textContent = S.musicOk ? 'yes' : 'no';
-  $('f-noise').textContent = `${fmt(Math.min(...noise), 4)} to ${fmt(Math.max(...noise), 4)} (σ² = ${fmt(S.m.s2, 4)})`;
+  $('f-noise').textContent = `${fmt(Math.min(...noise), 4)} to ${fmt(Math.max(...noise), 4)} (σ_w² = ${fmt(S.m.s2, 4)})`;
   zPlane($('plot-fz'), S.Mu.zerosEach.map((zs, i) => ({ zs, color: PALETTE[i % PALETTE.length] })), S.m.f);
   const half = Math.max(3 * sep, 0.08), lo = 0.2 - half, hi = 0.2 + half;
   spectrumPlot($('plot-fs'), 520, 400, [{ pts: dbCurve(S.Mu.spectrum, lo, hi, 600), color: C().a, width: 2.4 }, { pts: dbCurve(S.pg, lo, hi, 600), color: C().b, dash: '7 5' }], S.m.f, lo, hi);
