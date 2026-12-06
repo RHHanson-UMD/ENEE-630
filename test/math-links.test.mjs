@@ -8,7 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-const PUBLISHED = new Set(['autocorrelation', 'power-spectral-density', 'least-squares', 'fourier-transform', 'z-transform', 'roots-of-unity', 'covariance', 'positive-semidefinite-matrices', 'determinants-inverses', 'quadratic-forms']);
+const PUBLISHED = new Set(['autocorrelation', 'power-spectral-density', 'least-squares', 'fourier-transform', 'z-transform', 'roots-of-unity', 'covariance', 'positive-semidefinite-matrices', 'determinants-inverses', 'quadratic-forms', 'convexity']);
 const site = fileURLToPath(new URL('../site/', import.meta.url));
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
 

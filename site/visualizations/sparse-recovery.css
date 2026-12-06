@@ -1,0 +1,12 @@
+/* Sparse-recovery lesson. Base lab styles: sampling-spectra.css; ld- helpers: levinson-durbin.css. */
+:root{--sp3:#b6a5fa}
+[data-theme="light"]{--sp3:#5b45c4}
+.sp-wide{grid-column:1/-1}
+.sp-mono{font-family:ui-monospace,monospace;color:var(--ink);overflow-wrap:anywhere}
+.sp-matrix{grid-column:1/-1}
+.sp-matrix textarea{width:100%;font-family:ui-monospace,monospace;font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);resize:vertical}
+.sp-matrix textarea[aria-invalid="true"]{border-color:var(--warm)}
+.sp-matrix-table td{font-family:ui-monospace,monospace;text-align:right;padding:4px 10px}
+.sp-matrix-table td[data-dep="true"]{background:color-mix(in srgb,var(--mint) 22%,transparent);color:var(--ink)}
+.ld-preset-label{color:var(--muted);align-self:center}
+@media(max-width:820px){.sp-wide{grid-column:auto}}
