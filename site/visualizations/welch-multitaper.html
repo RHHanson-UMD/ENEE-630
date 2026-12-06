@@ -23,7 +23,7 @@
 <li>describe the Slepian (DPSS) tapers, their concentration λ_k and why K ≈ 2NW − 1 are used;</li>
 <li>compare the raw, tapered, Welch and multitaper estimates on bias, variance and resolution.</li></ul></div>
 <div><h3 class="ld-h3">Before you start</h3><ul>
-<li>Power spectral density (refresher: <a href="https://rhhanson-umd.github.io/math/power-spectral-density/">power spectral density</a>; that page uses ω = 2πf in rad/sample).</li>
+<li>Power spectral density (refresher: <a href="https://rhhanson-umd.github.io/math/power-spectral-density/">power spectral density</a>; that page uses ω = 2πf in rad/sample).</li> <li>Refresher: <a href="https://rhhanson-umd.github.io/math/periodogram-welch/">periodogram, Bartlett and Welch estimation</a>.</li>
 <li>Related lessons: <a href="./periodogram.html">the periodogram</a> (averaging independent blocks), <a href="./taper-bias-variance.html">taper bias and periodogram variance</a> (the window shapes and their kernels) and <a href="./ar-spectral-estimation.html">AR spectral estimation</a> (the parametric alternative).</li></ul></div></div>
 <p class="lab-muted"><strong>Conventions.</strong> Frequency f is in cycles/sample; spectra of real data are even, so 0 ≤ f ≤ ½ is shown. X(f) = Σₙ x[n]e^{−j2πfn}. The models are AR: x[n] = Σₖ aₖx[n−k] + w[n], with w white Gaussian of variance 1, and P(f) = 1/|1 − Σₖ aₖe^{−j2πfk}|². Records have N = 512 samples. A taper h of length L is scaled so that Σh[n]² = L, and a segment's estimate is |Σₙ h[n]x[n]e^{−j2πfn}|²/L. A Slepian taper v_k has Σv_k[n]² = 1, and its eigenspectrum is |Σₙ v_k[n]x[n]e^{−j2πfn}|². W = NW/N is the half-bandwidth, and λ_k is the fraction of v_k's energy in |f| ≤ W.</p>
 </section>
