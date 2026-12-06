@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shaping White Noise: Poles Make Peaks, Zeros Make Notches | ENEE 630 Learning Lab</title>
+<meta name="description" content="Original interactive lesson: place poles and zeros to shape the PSD of filtered white noise, check three routes to the output autocorrelation, design a notch and a boost, solve Yule–Walker from the exact ACF, and expand an ARMA(1,1) model.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./arma-shaping.css">
+<script src="../assets/course.js" defer></script><script type="module" src="./arma-shaping.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lesson</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#prediction">Prediction topics</a><a href="#editor">Pole-zero editor</a><a href="#lti">Through H</a><a href="#yw">Yule–Walker</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">&#9790;</button></div></div></header>
+<main class="lab-shell container" id="main">
+<p class="section-label">LINEAR PREDICTION / ORIGINAL SYNTHETIC EXAMPLE</p>
+<h1>Shaping white noise: poles make peaks, zeros make notches</h1>
+<p>Pass white noise through a rational filter H(z) = B(z)/A(z) and the output's power spectral density is σ²|H(e^{jω})|²: flat noise, reshaped by the filter. Poles near the unit circle raise sharp peaks, and zeros near it carve notches. This lesson lets you place them, checks the output autocorrelation three independent ways, and connects the model to the Yule–Walker equations and to its infinite AR and MA forms.</p>
+
+<section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
+<div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
+<li>predict the shape of P_x(ω) from a pole-zero plot;</li>
+<li>compute the autocorrelation of filtered white noise in time and in frequency;</li>
+<li>design a notch with zeros and a band boost with poles;</li>
+<li>solve the Yule–Walker equations for an AR(p) model from its autocorrelation;</li>
+<li>expand an ARMA model as MA(∞) or AR(∞), and judge a finite AR approximation.</li></ul></div>
+<div><h3 class="ld-h3">Before you start</h3><ul>
+<li>The z-transform and frequency response (refresher: <a href="https://rhhanson-umd.github.io/math/z-transform/">z-transform</a>).</li>
+<li>Autocorrelation and the PSD (refreshers: <a href="https://rhhanson-umd.github.io/math/autocorrelation/">autocorrelation</a>, <a href="https://rhhanson-umd.github.io/math/power-spectral-density/">power spectral density</a>).</li>
+<li>Related lessons: <a href="./levinson-durbin.html">the Levinson–Durbin recursion</a>, <a href="./prediction.html">forward and backward prediction</a>, and <a href="./ar-spectral-estimation.html">AR spectral estimation</a>, which estimates an AR spectrum from data where this lesson builds spectra from models.</li></ul></div></div>
+<p class="lab-muted"><strong>Conventions.</strong> x[n] = −Σ_{k≥1} a[k]x[n−k] + Σ_{k≥0} b[k]v[n−k], with a[0] = b[0] = 1 and v white with zero mean and variance σ². So H(z) = B(z)/A(z), A(z) = 1 + a[1]z⁻¹ + …, and P_x(ω) = σ²|B(e^{jω})|²/|A(e^{jω})|². r[k] = E[x[n]x*[n−k]], and every process here is real. Frequency ω is in radians/sample; f = ω/2π is in cycles/sample.</p>
+</section>
+
+<section class="lab-panel" id="editor" aria-labelledby="editor-title"><h2 id="editor-title">1. The pole-zero editor</h2>
+<p>Each pair below is a conjugate pair ρe^{±jθ}, so the coefficients stay real; at 0° or 180° a pair becomes a single real root. Drag a marker on the z-plane or use the sliders. Poles stay inside the unit circle, so the filter is stable. P_x(z) = σ²B(z)B(1/z)/(A(z)A(1/z)) has every root twice: once at ρe^{jθ} and once at its conjugate-reciprocal mirror e^{jθ}/ρ, drawn as faint ghost markers.</p>
+<div class="lab-controls">
+<label for="p1r">Pole pair 1: radius<input id="p1r" type="range" min="0" max="0.98" step="0.01" value="0.9"><output id="p1r-value" for="p1r">0.9</output></label>
+<label for="p1t">Pole pair 1: angle (degrees)<input id="p1t" type="range" min="0" max="180" step="1" value="54"><output id="p1t-value" for="p1t">54</output></label>
+<label for="p2on" class="ar-check"><input id="p2on" type="checkbox">Use pole pair 2</label>
+<label for="p2r">Pole pair 2: radius<input id="p2r" type="range" min="0" max="0.98" step="0.01" value="0.6"><output id="p2r-value" for="p2r">0.6</output></label>
+<label for="p2t">Pole pair 2: angle (degrees)<input id="p2t" type="range" min="0" max="180" step="1" value="120"><output id="p2t-value" for="p2t">120</output></label>
+<label for="z1on" class="ar-check"><input id="z1on" type="checkbox" checked>Use zero pair 1</label>
+<label for="z1r">Zero pair 1: radius<input id="z1r" type="range" min="0" max="1.2" step="0.01" value="1"><output id="z1r-value" for="z1r">1</output></label>
+<label for="z1t">Zero pair 1: angle (degrees)<input id="z1t" type="range" min="0" max="180" step="1" value="135"><output id="z1t-value" for="z1t">135</output></label>
+<label for="z2on" class="ar-check"><input id="z2on" type="checkbox">Use zero pair 2</label>
+<label for="z2r">Zero pair 2: radius<input id="z2r" type="range" min="0" max="1.2" step="0.01" value="0.8"><output id="z2r-value" for="z2r">0.8</output></label>
+<label for="z2t">Zero pair 2: angle (degrees)<input id="z2t" type="range" min="0" max="180" step="1" value="30"><output id="z2t-value" for="z2t">30</output></label>
+<label for="s2">Input variance σ²<input id="s2" type="range" min="0.1" max="3" step="0.1" value="1"><output id="s2-value" for="s2">1</output></label>
+<label for="xseed">Realization seed<input id="xseed" type="number" min="0" max="4294967295" step="1" value="12" inputmode="numeric"></label>
+</div>
+<p id="eerror" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>A(z) coefficients</small><strong id="e-a">—</strong></div>
+<div><small>B(z) coefficients</small><strong id="e-b">—</strong></div>
+<div><small>Largest P_x and where (ω/π)</small><strong id="e-peak">—</strong></div>
+<div><small>Smallest P_x and where (ω/π)</small><strong id="e-dip">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>The z-plane</strong><span>×: poles. ○: zeros. Faint markers: the mirrors 1/ρ* that P_x(z) adds. Dashed: the unit circle.</span></figcaption><svg id="plot-z" viewBox="0 0 400 400" role="img" aria-labelledby="plot-z-t"><title id="plot-z-t">Pole-zero plot with mirror images</title></svg></figure>
+<figure><figcaption><strong>P_x(ω) in dB</strong><span>10 log₁₀ P_x over 0 ≤ ω ≤ π. Values below −60 dB are clipped.</span></figcaption><svg id="plot-psd" viewBox="0 0 520 400" role="img" aria-labelledby="plot-psd-t"><title id="plot-psd-t">Power spectral density in decibels</title></svg></figure>
+<figure class="ar-wide"><figcaption><strong>A seeded realization of x[n]</strong><span>200 samples after a long burn-in, so start-up effects are negligible.</span></figcaption><svg id="plot-x" viewBox="0 0 1040 220" role="img" aria-labelledby="plot-x-t"><title id="plot-x-t">Realization of the shaped process</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" id="lti" aria-labelledby="lti-title"><h2 id="lti-title">2. White noise through H: three routes to r_x</h2>
+<p>For a white input with r_v[k] = σ²δ[k], the output autocorrelation is r_x = h * h̃ * r_v, that is r_x[k] = σ² Σ_n h[n]h[n+k], with h̃[n] = h*[−n]. In frequency the same statement is P_x = |H|²P_v = σ²|H|². The third route is a measurement: the sample autocorrelation of a long seeded realization. The plot uses the model from section 1.</p>
+<div class="lab-output">
+<div><small>Largest gap, time route against frequency route</small><strong id="l-tf">—</strong></div>
+<div><small>Largest gap, sample ACF against exact, ÷ r[0]</small><strong id="l-se">—</strong></div>
+<div><small>Realization length</small><strong id="l-n">—</strong></div>
+</div>
+<div class="ld-plots"><figure class="ar-wide"><figcaption><strong>r_x[k] for k = 0 to 20</strong><span>Stems: time route σ²Σh[n]h[n+k]. Squares: inverse DTFT of σ²|H|². Dots: sample ACF. The stated tolerance for the sample ACF is 0.06·r[0].</span></figcaption><svg id="plot-acf" viewBox="0 0 1040 300" role="img" aria-labelledby="plot-acf-t"><title id="plot-acf-t">Autocorrelation by three routes</title></svg></figure></div>
+</section>
+
+<section class="lab-panel" id="design" aria-labelledby="design-title"><h2 id="design-title">3. MA and AR special cases: two design cards</h2>
+<p>With A(z) = 1 the model is MA: only zeros, so P_x is a polynomial in cos ω, and a zero on the unit circle makes P_x exactly 0 there. With B(z) = 1 the model is AR: only poles, and a pole close to the circle makes a tall, narrow peak.</p>
+<div class="ar-cards">
+<div class="ar-card"><h3 class="ld-h3">Notch a tone (MA(2))</h3>
+<div class="lab-controls">
+<label for="nt">Tone f_t (cycles/sample)<input id="nt" type="range" min="0.02" max="0.48" step="0.01" value="0.18"><output id="nt-value" for="nt">0.18</output></label>
+<label for="nr">Zero radius ρ<input id="nr" type="range" min="0.8" max="1" step="0.01" value="1"><output id="nr-value" for="nr">1</output></label>
+</div>
+<div class="lab-output"><div><small>B(z) taps</small><strong id="n-b">—</strong></div><div><small>P_x at the tone</small><strong id="n-at">—</strong></div></div>
+<svg id="plot-notch" viewBox="0 0 520 280" role="img" aria-labelledby="plot-notch-t"><title id="plot-notch-t">Notch filter PSD</title></svg></div>
+<div class="ar-card"><h3 class="ld-h3">Boost a band (AR(2))</h3>
+<div class="lab-controls">
+<label for="bf">Band centre f_b (cycles/sample)<input id="bf" type="range" min="0.02" max="0.48" step="0.01" value="0.31"><output id="bf-value" for="bf">0.31</output></label>
+<label for="br">Pole radius ρ<input id="br" type="range" min="0.5" max="0.98" step="0.02" value="0.9"><output id="br-value" for="br">0.9</output></label>
+</div>
+<div class="lab-output"><div><small>A(z) taps</small><strong id="b-a">—</strong></div><div><small>Peak P_x and where (f)</small><strong id="b-peak">—</strong></div></div>
+<svg id="plot-boost" viewBox="0 0 520 280" role="img" aria-labelledby="plot-boost-t"><title id="plot-boost-t">Band-boost filter PSD</title></svg></div>
+</div>
+</section>
+
+<section class="lab-panel" id="yw" aria-labelledby="yw-title"><h2 id="yw-title">4. Yule–Walker from the true ACF</h2>
+<p>Multiply the AR(p) recursion x[n] + Σ a[k]x[n−k] = v[n] by x*[n−ℓ] and take expectations. For ℓ = 1, …, p the right side vanishes, because v[n] is uncorrelated with past x: r[ℓ] + Σ_k a[k]r[ℓ−k] = 0. That is p linear equations R a = −r for the coefficients. At ℓ = 0 it gives the noise power σ² = r[0] + Σ_k a[k]r*[k]. The table computes the exact r[0..p] of an original AR(p) by long impulse-response sums, solves the equations, and compares the result with the model.</p>
+<div class="lab-controls"><label for="arp">AR model<select id="arp"><option value="ar2" selected>AR(2): poles 0.85e^{±j0.4π}</option><option value="ar3">AR(3): poles −0.6 and 0.8e^{±j0.15π}</option><option value="ar4">AR(4): poles 0.9e^{±j0.7π} and 0.55e^{±j0.25π}</option></select></label></div>
+<div class="ld-table-wrap"><table class="ld-table"><caption>Exact autocorrelation, and the model recovered by Yule–Walker</caption><thead><tr><th scope="col">k</th><th scope="col">r[k]</th><th scope="col">a[k], model</th><th scope="col">a[k], Yule–Walker</th></tr></thead><tbody id="yw-rows"></tbody></table></div>
+<div class="lab-output"><div><small>σ²: model, Yule–Walker</small><strong id="yw-s2">—</strong></div><div><small>Largest coefficient error</small><strong id="yw-err">—</strong></div></div>
+<aside class="ar-note" aria-labelledby="ywnote-title"><h3 id="ywnote-title" class="ld-h3">Why there is no closed form for b</h3>
+<p>For a general ARMA(p, q) model the same step gives r[ℓ] + Σ_k a[k]r[ℓ−k] = σ² Σ_j b[j]h*[j−ℓ]. For ℓ &gt; q the right side is zero, so the a coefficients still satisfy linear equations. For ℓ ≤ q the right side involves the impulse response h, which itself depends on both a and b, so b enters through products of its own coefficients. The equations are nonlinear in b, and in general there is no closed-form solution for it.</p></aside>
+</section>
+
+<section class="lab-panel" id="inf" aria-labelledby="inf-title"><h2 id="inf-title">5. ARMA(1,1) as MA(∞) and as AR(∞)</h2>
+<p>Take x[n] = p·x[n−1] + v[n] + q·v[n−1], so A(z) = 1 − p z⁻¹ and B(z) = 1 + q z⁻¹. Long division of B/A gives the MA(∞) form x[n] = Σ c[k]v[n−k] with c[0] = 1 and c[k] = (p + q)p^{k−1}, decaying geometrically like the pole. Division the other way, A/B, gives an AR(∞) form whose coefficients decay like the zero, (−q)^k. Keeping only the first N AR coefficients gives an AR(N) model whose PSD approaches the true one as N grows. This is the expansion in the lecture's example, here with original parameters.</p>
+<div class="lab-controls">
+<label for="ip">Pole p<input id="ip" type="range" min="-0.95" max="0.95" step="0.05" value="0.7"><output id="ip-value" for="ip">0.7</output></label>
+<label for="iq">Zero coefficient q<input id="iq" type="range" min="-0.95" max="0.95" step="0.05" value="0.4"><output id="iq-value" for="iq">0.4</output></label>
+<label for="iN">AR truncation order N<input id="iN" type="range" min="1" max="32" step="1" value="3"><output id="iN-value" for="iN">3</output></label>
+</div>
+<div class="lab-output">
+<div><small>c[1], c[2], c[3]</small><strong id="i-c">—</strong></div>
+<div><small>Largest PSD error of AR(N), dB</small><strong id="i-err">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>MA(∞) coefficients c[k]</strong><span>Stems: long division of B/A. Line: the closed form (p + q)p^{k−1}.</span></figcaption><svg id="plot-c" viewBox="0 0 520 300" role="img" aria-labelledby="plot-c-t"><title id="plot-c-t">MA infinity coefficients</title></svg></figure>
+<figure><figcaption><strong>True PSD against AR(N)</strong><span>Solid: the ARMA(1,1) PSD. Dashed: the AR(N) truncation. Both in dB.</span></figcaption><svg id="plot-ar" viewBox="0 0 520 300" role="img" aria-labelledby="plot-ar-t"><title id="plot-ar-t">ARMA PSD against its AR truncation</title></svg></figure>
+<figure class="ar-wide"><figcaption><strong>Largest PSD error against N</strong><span>Logarithmic scale. The ring marks the current N.</span></figcaption><svg id="plot-errN" viewBox="0 0 1040 260" role="img" aria-labelledby="plot-errN-t"><title id="plot-errN-t">Truncation error against AR order</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
+<dl class="ld-mis">
+<dt>“A zero inside the circle makes a notch to zero.”</dt><dd>Only a zero on the unit circle makes P_x vanish. Inside, it makes a dip whose depth depends on the radius; slide ρ in the notch card.</dd>
+<dt>“A pole's angle is exactly where the peak is.”</dt><dd>Close to the circle the peak sits near the pole angle, but the conjugate pole and the other roots pull it. For poles far from the circle the peak can move noticeably.</dd>
+<dt>“The ghost points are extra poles of the filter.”</dt><dd>They belong to P_x(z), not to H(z). H keeps the roots inside; the mirrors appear because P_x(z) = σ²H(z)H*(1/z*).</dd>
+<dt>“Yule–Walker also gives the MA part.”</dt><dd>Only the equations for lags beyond q are linear, and they involve only a. Recovering b is a nonlinear problem.</dd>
+<dt>“A finite AR model can match an ARMA spectrum exactly.”</dt><dd>Not when there are zeros; AR(N) only approaches it as N grows, more slowly the closer the zero is to the circle.</dd>
+</dl>
+</section>
+
+<section class="lab-panel" id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Practice</h2>
+<p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Give a[1] and a[2] of A(z), and b[1] of B(z) = 1 + b[1]z⁻¹ + z⁻².</p>
+<form id="practice-form" class="ld-practice" novalidate>
+<label for="ans-a1">a[1]<input id="ans-a1" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-a2">a[2]<input id="ans-a2" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-b1">b[1]<input id="ans-b1" inputmode="decimal" autocomplete="off"></label>
+</form>
+<div class="lab-actions"><button type="submit" form="practice-form">Check answers</button><button type="button" id="practice-show">Show solution</button><button type="button" id="practice-new">New problem</button></div>
+<p id="practice-feedback" class="ld-verdict" role="status" aria-live="polite"></p>
+<div id="practice-solution" class="ld-step" hidden></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+<p><strong>Course grounding:</strong></p>
+<ul>
+<li><strong>ENEE 630 Lecture 11 (October 7, 2026), notes pp. 3–4:</strong> a WSS process through an LTI system.</li>
+<li><strong>ENEE 630 Lecture 12 (October 14, 2026), notes p. 1:</strong> the full LTI derivation; <strong>pp. 1–2:</strong> shaping white noise; <strong>pp. 2–3:</strong> ARMA, MA and AR models.</li>
+<li><strong>ENEE 630 Lecture 13 (October 19, 2026), notes pp. 1–2:</strong> the general Yule–Walker relation and AR(p); <strong>p. 2:</strong> MA(q), and ARMA as AR(∞) or MA(∞).</li>
+</ul>
+<p><strong>Open source:</strong> <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a> (CC BY-NC-SA). Further reading: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011</a>, the units on random processes through LTI systems.</p>
+<p>The pole-zero placements, the design cards, the AR presets, the ARMA(1,1) parameters, the practice generator and all graphics are original.</p>
+</section>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
