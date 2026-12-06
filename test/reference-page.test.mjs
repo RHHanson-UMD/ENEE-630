@@ -46,7 +46,7 @@ test('each citation is the lesson’s own: its lecture and pages, or its slides,
     assert.ok(cites.length >= 1, E.id);
     for (const c of cites) {
       const lec = c.match(/^(Lecture \d+ \([A-Z][a-z]+ \d+, 2026\))(?:, notes ((?:pp?\. \d+(?:–\d+)?(?: and \d+)?)(?: and pp?\. \d+(?:–\d+)?)*))?$/);
-      const sl = c.match(/^(Nonparametric|Parametric) spectral-estimation slides,? (?:frames? )?(\d+(?:–\d+)?)$/);
+      const sl = c.match(/^(Nonparametric|Parametric) spectral-estimation slides?,? (?:frames? )?(\d+(?:–\d+)?)$/);
       assert.ok(lec || sl, `${E.id}: ${c}`);
       if (lec) {
         const seg = segment(src, lec[1]); assert.ok(seg != null, `${E.id}: ${lec[1]} is not cited by ${E.slug}`);
