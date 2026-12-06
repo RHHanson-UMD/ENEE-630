@@ -1,0 +1,9 @@
+/* Correlation-matrix lesson. Base lab styles: sampling-spectra.css; ld- helpers: levinson-durbin.css. */
+:root{--cm3:#b6a5fa}
+[data-theme="light"]{--cm3:#5b45c4}
+.cm-beyond{border:1px dashed var(--line);border-radius:12px;padding:14px 18px;margin:4px 0 16px;background:var(--surface2)}
+.cm-tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:12px}
+.cm-table td{font-family:ui-monospace,monospace;font-size:.82rem;text-align:right;padding:4px 8px;white-space:nowrap}
+.cm-table td[data-block="true"]{background:color-mix(in srgb,var(--mint) 22%,transparent);color:var(--ink)}
+.cm-table td[data-corner="true"]{background:color-mix(in srgb,var(--warm) 22%,transparent);color:var(--ink)}
+label[hidden]{display:none!important}
