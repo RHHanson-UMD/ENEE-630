@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taming Periodogram Variance: Welch Averaging and Multitaper | ENEE 630 Learning Lab</title>
+<meta name="description" content="Original interactive lesson: reduce the variance of a spectral estimate by averaging tapered segments (Welch) or orthogonal Slepian tapers (multitaper), and measure what each costs in bias and resolution.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./welch-multitaper.css">
+<script src="../assets/course.js" defer></script><script type="module" src="./welch-multitaper.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lesson</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#spectral">Spectral topics</a><a href="#welch">Welch</a><a href="#multitaper">Multitaper</a><a href="#compare">Compare</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">&#9790;</button></div></div></header>
+<main class="lab-shell container" id="main">
+<p class="section-label">SPECTRAL ESTIMATION / ORIGINAL SYNTHETIC EXAMPLE</p>
+<h1>Taming periodogram variance: Welch averaging and multitaper</h1>
+<p>A periodogram's spread does not shrink as the record grows: its standard deviation stays about as large as its mean. The cure is to average several estimates that are nearly independent. <strong>Welch's method</strong> cuts the record into shorter, tapered, possibly overlapping segments and averages their periodograms. The <strong>multitaper method</strong> keeps the whole record and averages the spectra seen through K orthogonal Slepian tapers. Both lower the variance; both pay in resolution. This page measures the trade on one original model, with 200 seeded records behind every variance number.</p>
+
+<section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
+<div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
+<li>count Welch segments for a given length L and overlap, and predict the variance trend;</li>
+<li>explain the resolution cost of shorter segments through the main-lobe width;</li>
+<li>describe the Slepian (DPSS) tapers, their concentration λ_k and why K ≈ 2NW − 1 are used;</li>
+<li>compare the raw, tapered, Welch and multitaper estimates on bias, variance and resolution.</li></ul></div>
+<div><h3 class="ld-h3">Before you start</h3><ul>
+<li>Power spectral density (refresher: <a href="https://rhhanson-umd.github.io/math/power-spectral-density/">power spectral density</a>; that page uses ω = 2πf in rad/sample).</li>
+<li>Related lessons: <a href="./periodogram.html">the periodogram</a> (averaging independent blocks), <a href="./taper-bias-variance.html">taper bias and periodogram variance</a> (the window shapes and their kernels) and <a href="./ar-spectral-estimation.html">AR spectral estimation</a> (the parametric alternative).</li></ul></div></div>
+<p class="lab-muted"><strong>Conventions.</strong> Frequency f is in cycles/sample; spectra of real data are even, so 0 ≤ f ≤ ½ is shown. X(f) = Σₙ x[n]e^{−j2πfn}. The models are AR: x[n] = Σₖ aₖx[n−k] + w[n], with w white Gaussian of variance 1, and P(f) = 1/|1 − Σₖ aₖe^{−j2πfk}|². Records have N = 512 samples. A taper h of length L is scaled so that Σh[n]² = L, and a segment's estimate is |Σₙ h[n]x[n]e^{−j2πfn}|²/L. A Slepian taper v_k has Σv_k[n]² = 1, and its eigenspectrum is |Σₙ v_k[n]x[n]e^{−j2πfn}|². W = NW/N is the half-bandwidth, and λ_k is the fraction of v_k's energy in |f| ≤ W.</p>
+</section>
+
+<section class="lab-panel" id="welch" aria-labelledby="welch-title"><h2 id="welch-title">1. Welch: average shorter segments</h2>
+<p>Segments of length L start every L(1 − overlap) samples; each is tapered, and their periodograms are averaged. More segments mean a smaller variance; a shorter L means a wider main lobe, so peaks are smeared.</p>
+<div class="lab-controls">
+<label for="proc">Model<select id="proc"><option value="mild">AR(2): one broad peak (poles 0.8 at f = ±0.2)</option><option value="peaky" selected>AR(4): two sharp peaks (poles 0.97 at f = ±0.11 and 0.9 at f = ±0.3)</option></select></label>
+<label for="wL">Segment length L = 2^m<input id="wL" type="range" min="4" max="9" step="1" value="6"><output id="wL-value" for="wL">64</output></label>
+<label for="wov">Overlap<input id="wov" type="range" min="0" max="0.75" step="0.25" value="0.5"><output id="wov-value" for="wov">50%</output></label>
+<label for="wtaper">Taper<select id="wtaper"><option value="rectangular">Rectangular</option><option value="hann" selected>Hann</option><option value="hamming">Hamming</option></select></label>
+<label for="wseed">Record seed<input id="wseed" type="number" min="0" max="4294967295" step="1" value="20"></label>
+</div>
+<p id="w-error" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>Segments averaged</small><strong id="w-seg">—</strong></div>
+<div><small>Half-power main-lobe width</small><strong id="w-res">—</strong></div>
+<div><small>E P̂ against P at the main peak</small><strong id="w-peak">—</strong></div>
+<div><small>Mean |bias| over 0.05 ≤ f ≤ 0.45</small><strong id="w-bias">—</strong></div>
+<div><small>Var P̂ / (E P̂)², 200 records</small><strong id="w-nv">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>Spectrum in dB</strong><span>Dashed: true P(f). Warm: the exact mean E P̂(f) of this Welch estimate. Mint: the estimate from one seeded record.</span></figcaption><svg id="plot-welch" viewBox="0 0 520 320" role="img" aria-labelledby="plot-welch-t"><title id="plot-welch-t">True spectrum, Welch mean and one Welch estimate</title></svg></figure>
+<figure><figcaption><strong>Variance against the number of segments</strong><span>Dots: Var P̂/(E P̂)² averaged over 0.05 ≤ f ≤ 0.45, from 200 records, for L = 512 down to 16 with this taper and overlap. Dashed: 1/(number of segments). The ringed dot is the current L.</span></figcaption><svg id="plot-wvar" viewBox="0 0 520 320" role="img" aria-labelledby="plot-wvar-t"><title id="plot-wvar-t">Normalized variance against segments, log–log</title></svg></figure>
+</div>
+<p id="w-status" class="lab-muted" role="status" aria-live="polite"></p>
+</section>
+
+<section class="lab-panel" id="multitaper" aria-labelledby="mt-title"><h2 id="mt-title">2. Multitaper: average orthogonal tapers</h2>
+<p>The Slepian sequences of length N and half-bandwidth W are the unit-energy tapers whose spectra are most concentrated in |f| ≤ W. They are orthogonal, so on a nearly flat stretch of spectrum their eigenspectra are nearly uncorrelated, and averaging K of them divides the variance by about K. The first 2NW − 1 or so have λ_k close to 1; after that the concentration drops and leakage grows. The tapers here are computed as eigenvectors of the tridiagonal matrix that commutes with the sinc kernel. The model and record are those of section 1.</p>
+<div class="lab-controls">
+<label for="mNW">Time-bandwidth NW<select id="mNW"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option></select></label>
+<label for="mK">Tapers K<input id="mK" type="range" min="1" max="8" step="1" value="7"><output id="mK-value" for="mK">7</output></label>
+</div>
+<div class="lab-output">
+<div><small>Full bandwidth 2W = 2NW/N</small><strong id="m-bw">—</strong></div>
+<div><small>Concentrations λ₀ … λ_{K−1}</small><strong id="m-lambda">—</strong></div>
+<div><small>Var P̂ / (E P̂)², 200 records</small><strong id="m-nv">—</strong></div>
+<div><small>K × (that ratio) / (ratio for K = 1)</small><strong id="m-ratio">—</strong></div>
+<div><small>Mean |bias| over 0.05 ≤ f ≤ 0.45</small><strong id="m-bias">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>The tapers v₀ … v_{K−1}</strong><span>Each Slepian taper has k zero crossings; even ones are symmetric, odd ones antisymmetric.</span></figcaption><svg id="plot-tapers" viewBox="0 0 520 320" role="img" aria-labelledby="plot-tapers-t"><title id="plot-tapers-t">Slepian tapers</title></svg></figure>
+<figure><figcaption><strong>Eigenspectra and their average, in dB</strong><span>Thin lines: the K eigenspectra of one record. Mint: their average, the multitaper estimate. Dashed: true P(f).</span></figcaption><svg id="plot-eigen" viewBox="0 0 520 320" role="img" aria-labelledby="plot-eigen-t"><title id="plot-eigen-t">Eigenspectra and multitaper estimate</title></svg></figure>
+<figure><figcaption><strong>Variance against K</strong><span>Dots: Var P̂/(E P̂)² over 0.05 ≤ f ≤ 0.45, from 200 records, for K = 1 to 2NW. Dashed: 1/K. The ringed dot is the current K.</span></figcaption><svg id="plot-mvar" viewBox="0 0 520 320" role="img" aria-labelledby="plot-mvar-t"><title id="plot-mvar-t">Normalized variance against the number of tapers</title></svg></figure>
+</div>
+<p id="m-status" class="lab-muted" role="status" aria-live="polite"></p>
+</section>
+
+<section class="lab-panel" id="compare" aria-labelledby="cmp-title"><h2 id="cmp-title">3. Four estimators side by side</h2>
+<p>The same seeded record from section 1, four ways. Bias is computed exactly from the model; variance is measured on 200 records; resolution is the half-power width of the estimator's kernel (for multitaper, the full bandwidth 2W).</p>
+<div class="lab-controls">
+<label for="cshow">Estimate drawn<select id="cshow"><option value="raw">Raw periodogram</option><option value="hann">Hann-tapered periodogram</option><option value="welch">Welch: L = 64, 50% overlap, Hann</option><option value="mt" selected>Multitaper: NW = 4, K = 7</option></select></label>
+</div>
+<div class="ld-table-wrap"><table class="ld-table"><caption>Estimators on records of N = 512 samples</caption><thead><tr><th scope="col">Estimator</th><th scope="col">Resolution</th><th scope="col">Mean |bias|, dB</th><th scope="col">Var P̂ / (E P̂)²</th></tr></thead><tbody id="c-rows"></tbody></table></div>
+<div class="ld-plots">
+<figure><figcaption><strong>One record, in dB</strong><span>Dashed: true P(f). Warm: the chosen estimator's exact mean. Mint: its estimate from the record.</span></figcaption><svg id="plot-compare" viewBox="0 0 520 320" role="img" aria-labelledby="plot-compare-t"><title id="plot-compare-t">One estimate against the truth</title></svg></figure>
+<figure><figcaption><strong>Bias and variance</strong><span>Left bars: mean |bias| in dB. Right bars: Var P̂/(E P̂)². Lower is better for both; the chosen estimator is highlighted.</span></figcaption><svg id="plot-cbars" viewBox="0 0 520 320" role="img" aria-labelledby="plot-cbars-t"><title id="plot-cbars-t">Bias and variance bars</title></svg></figure>
+</div>
+<p id="c-status" class="lab-muted" role="status" aria-live="polite"></p>
+</section>
+
+<section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
+<dl class="ld-mis">
+<dt>“Averaging removes bias.”</dt><dd>Averaging targets the variance; the average converges to E P̂, the true spectrum smoothed by the segment's kernel. Shorter segments make that kernel wider, so Welch adds bias at sharp peaks: compare the peak readout at L = 512 and L = 16.</dd>
+<dt>“More overlap always means proportionally less variance.”</dt><dd>Overlapping segments share samples, so their periodograms are correlated. At L = 64, going from 0% to 75% overlap raises the segment count from 8 to 29, but with the Hann taper the variance only about halves: compare the dots in section 1.</dd>
+<dt>“K segments always divide the variance by K.”</dt><dd>Only if the segments are nearly uncorrelated. With the sharp-peaked model, short segments are shorter than the process's memory, and the variance stops falling: set L = 16 on that model and compare with the broad-peaked one.</dd>
+<dt>“Multitaper splits the record like Welch.”</dt><dd>Every Slepian taper spans the whole record. The estimates differ because the tapers are orthogonal, not because they see different samples.</dd>
+<dt>“Use as many Slepian tapers as possible.”</dt><dd>Beyond about 2NW − 1 the concentration λ_k falls quickly, and those tapers leak power from far away. Set K = 2NW and look at the last λ and the bias readout.</dd>
+</dl>
+</section>
+
+<section class="lab-panel" id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Practice</h2>
+<p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span></p>
+<form id="practice-form" class="ld-practice" novalidate>
+<label for="ans-seg">Welch segments<input id="ans-seg" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-k">Tapers K = 2NW − 1<input id="ans-k" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-bw">Full bandwidth 2W<input id="ans-bw" inputmode="decimal" autocomplete="off"></label>
+</form>
+<div class="lab-actions"><button type="submit" form="practice-form">Check answers</button><button type="button" id="practice-show">Show solution</button><button type="button" id="practice-new">New problem</button></div>
+<p id="practice-feedback" class="ld-verdict" role="status" aria-live="polite"></p>
+<div id="practice-solution" class="ld-step" hidden></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+<p><strong>Course grounding:</strong></p>
+<ul>
+<li><strong>ENEE 630 Lecture 19 (November 11, 2026):</strong> the periodogram's mean and variance, and averaging.</li>
+<li><strong>ENEE 630 Lecture 20 (November 16, 2026), notes p. 2:</strong> tapering. <strong>Lecture 20 (November 16, 2026):</strong> averaging, Welch's method and multitaper estimation.</li>
+</ul>
+<p><strong>Open source:</strong> <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a> (CC BY-NC-SA). Further reading: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a> (free to read), including its chapter on Welch's method.</p>
+<p>The models, seeds, the comparison settings, the practice generator and all graphics are original. Every variance on this page is measured from 200 seeded records; the means are computed exactly from the models' autocorrelations.</p>
+</section>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>

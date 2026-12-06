@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Spectrogram: Trading Time for Frequency Resolution | ENEE 630 Learning Lab</title>
+<meta name="description" content="Original interactive lesson: the short-time Fourier transform of a chirp, a tone burst and a step in noise level, with window length, hop and window type, the time-frequency tiling and the resolution trade-off.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./spectrogram.css">
+<script src="../assets/course.js" defer></script><script type="module" src="./spectrogram.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lesson</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#spectral">Spectral topics</a><a href="#stft">Spectrogram</a><a href="#tradeoff">Trade-off</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">&#9790;</button></div></div></header>
+<main class="lab-shell container" id="main">
+<p class="section-label">SPECTRAL ESTIMATION / ORIGINAL SYNTHETIC EXAMPLE</p>
+<h1>The spectrogram: trading time for frequency resolution</h1>
+<p>A single periodogram assumes the spectrum does not change during the record. When it does, slide a window along the signal and take a spectrum of each windowed piece: the short-time Fourier transform. Its squared magnitude, the spectrogram, shows how the spectrum evolves. The window length sets the price: a short window pins down <em>when</em> something happens but blurs <em>which frequency</em> it has, and a long window does the reverse. The signal here is original: a linear chirp, a short tone burst and a jump in the noise level.</p>
+
+<section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
+<div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
+<li>compute a short-time Fourier transform with a chosen window length, hop and window;</li>
+<li>read chirps, bursts and noise changes from a spectrogram;</li>
+<li>explain the time–frequency trade-off and why Δt·Δf is fixed by the window's shape;</li>
+<li>choose a window length for a signal whose frequency changes at a known rate.</li></ul></div>
+<div><h3 class="ld-h3">Before you start</h3><ul>
+<li>The DFT and spectral leakage: see the <a href="./spectral-leakage.html">spectral leakage explorer</a>.</li>
+<li>The periodogram: see the <a href="./periodogram.html">periodogram explorer</a>.</li>
+<li>Refresher: <a href="https://rhhanson-umd.github.io/math/fourier-transform/">the Fourier transform</a>.</li></ul></div></div>
+<p class="lab-muted"><strong>Conventions.</strong> Time n is in samples, 0 ≤ n &lt; N = 2048, and frequency f in cycles/sample, 0 ≤ f ≤ ½ (the signal is real). Frame m starts at s_m = mH − (L − H), so every sample lies in L/H frames, and x[n] = 0 outside the record. X_m(f) = Σ_{i=0}^{L−1} w[i]x[s_m + i]e^{−j2πfi}, computed on f = k/512 (zero-padded). The window w is a symmetric taper scaled so that Σw[i]² = H; then the overlap sum c[n] = Σ_m w[n − s_m]² averages 1, and the frame energies Σ_k|X_m(k/K)|²/K add up to Σ_n c[n]x[n]². The spectrogram is |X_m(f)|²/Σw², in dB.</p>
+</section>
+
+<section class="lab-panel" id="stft" aria-labelledby="stft-title"><h2 id="stft-title">1. The spectrogram of a changing signal</h2>
+<p>The signal is x[n] = cos(2π(0.05n + 0.35n²/(2N))) + a burst of 1.5·cos(2π·0.15(n − 1400)) for 1400 ≤ n &lt; 1432 + white Gaussian noise of standard deviation 0.05 before n = 1024 and 0.3 after. The chirp's instantaneous frequency rises linearly from 0.05 to 0.4.</p>
+<div class="lab-controls">
+<label for="sL">Window length L = 2^m<input id="sL" type="range" min="4" max="9" step="1" value="6"><output id="sL-value" for="sL">64</output></label>
+<label for="shop">Hop H<select id="shop"><option value="4">L/4</option><option value="2" selected>L/2</option><option value="1">L (no overlap)</option></select></label>
+<label for="swin">Window<select id="swin"><option value="rectangular">Rectangular</option><option value="hann" selected>Hann</option><option value="hamming">Hamming</option></select></label>
+<label for="sseed">Noise seed<input id="sseed" type="number" min="0" max="4294967295" step="1" value="11"></label>
+<label for="st">Slice at time n<input id="st" type="range" min="0" max="2047" step="1" value="1416"><output id="st-value" for="st">1416</output></label>
+</div>
+<p id="s-error" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>Frames (hop H)</small><strong id="s-frames">—</strong></div>
+<div><small>Chirp ridge: mean |f̂ − f_inst|</small><strong id="s-ridge">—</strong></div>
+<div><small>Burst: half-maximum duration in time</small><strong id="s-burst">—</strong></div>
+<div><small>Σ frame energies / Σ c[n]x[n]² / Σ x[n]²</small><strong id="s-energy">—</strong></div>
+<div><small>Overlap-sum ripple max |c[n] − 1|</small><strong id="s-ripple">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>Spectrogram, dB</strong><span>Time across, frequency up. Brighter is stronger; 50 dB of range. Dashed: the chirp's true instantaneous frequency. Box: the burst. Vertical line: the slice.</span></figcaption><svg id="plot-spec" viewBox="0 0 520 340" role="img" aria-labelledby="plot-spec-t"><title id="plot-spec-t">Spectrogram of the signal</title></svg></figure>
+<figure><figcaption><strong>One slice: |X_m(f)|²/Σw² at the frame nearest the chosen time</strong><span>Dashed: the chirp's frequency at the frame centre. Dotted: the burst frequency, 0.15.</span></figcaption><svg id="plot-slice" viewBox="0 0 520 340" role="img" aria-labelledby="plot-slice-t"><title id="plot-slice-t">Spectrum of one frame</title></svg></figure>
+<figure><figcaption><strong>The signal and the chosen frame's window</strong><span>Grey: x[n]. Mint: the window w over the samples of the chosen frame, scaled to the plot.</span></figcaption><svg id="plot-wave" viewBox="0 0 520 300" role="img" aria-labelledby="plot-wave-t"><title id="plot-wave-t">Signal with the analysis window</title></svg></figure>
+<figure><figcaption><strong>Burst power at f = 0.15 across frames</strong><span>Power at the bin nearest 0.15 against frame centre time. Dashed: the true burst interval. Longer windows spread it over more time.</span></figcaption><svg id="plot-burst" viewBox="0 0 520 300" role="img" aria-labelledby="plot-burst-t"><title id="plot-burst-t">Burst track across frames</title></svg></figure>
+</div>
+<p class="lab-muted">The lecture's example applies the spectrogram to measured signals whose spectrum changes over time. The signal here is synthetic, so the true chirp frequency and burst timing are known and the estimates can be checked.</p>
+</section>
+
+<section class="lab-panel" id="tradeoff" aria-labelledby="trade-title"><h2 id="trade-title">2. The trade-off and the tiling</h2>
+<p>Each spectrogram value describes a cell of the time–frequency plane: about Δt samples wide and Δf cycles/sample tall. Here Δt is the half-power duration of w² and Δf the half-power width of the window's main lobe |W(f)|². Lengthening the window by a factor stretches Δt by that factor and shrinks Δf by the same factor, so the cell's area Δt·Δf depends only on the window's shape. The hop H only sets how densely cells are laid along time.</p>
+<div class="lab-output">
+<div><small>Δt, samples</small><strong id="t-dt">—</strong></div>
+<div><small>Δf, cycles/sample</small><strong id="t-df">—</strong></div>
+<div><small>Δt·Δf</small><strong id="t-prod">—</strong></div>
+<div><small>Chirp sweep inside one window, 0.35·L/N</small><strong id="t-sweep">—</strong></div>
+<div><small>Verdict for the chirp</small><strong id="t-verdict">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>Time–frequency tiling</strong><span>Each rectangle is Δt × Δf, centred on a frame (every frame up to 48, then evenly thinned). Dashed: the chirp's path.</span></figcaption><svg id="plot-tiles" viewBox="0 0 520 340" role="img" aria-labelledby="plot-tiles-t"><title id="plot-tiles-t">Time-frequency resolution cells</title></svg></figure>
+<figure><figcaption><strong>Δf and the chirp sweep against L</strong><span>Mint: Δf for this window. Warm: the chirp's frequency change inside one window. The chirp's ridge is narrowest near the crossing; the ring marks the current L.</span></figcaption><svg id="plot-cross" viewBox="0 0 520 340" role="img" aria-labelledby="plot-cross-t"><title id="plot-cross-t">Frequency resolution against chirp sweep</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
+<dl class="ld-mis">
+<dt>“A longer window always gives a sharper spectrogram.”</dt><dd>Only for components that hold still. The chirp changes frequency by 0.35·L/N inside one window; with Hann that equals Δf near L ≈ 92, and beyond it the chirp's ridge widens again, though its peak still sits near the true frequency. Compare L = 64 and L = 512.</dd>
+<dt>“A smaller hop improves the resolution.”</dt><dd>The hop only samples the time axis more densely. Δt and Δf are set by the window alone; a smaller hop draws the same blur with more frames.</dd>
+<dt>“The right window makes Δt·Δf as small as you like.”</dt><dd>The product is fixed by the shape: about 0.886 for the rectangle and 0.524 for Hann with these half-power measures, whatever L is. Better localization in one direction costs the other.</dd>
+<dt>“Each column is the power spectral density at that time.”</dt><dd>Each column is a periodogram of one windowed piece, with the same variance problem as any periodogram: look at the speckle in the noisy second half.</dd>
+</dl>
+</section>
+
+<section class="lab-panel" id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Practice</h2>
+<p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span></p>
+<form id="practice-form" class="ld-practice" novalidate>
+<label for="ans-frames">Frames<input id="ans-frames" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-ms">Frame spacing, ms<input id="ans-ms" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-sweep">Sweep inside one frame<input id="ans-sweep" inputmode="decimal" autocomplete="off"></label>
+</form>
+<div class="lab-actions"><button type="submit" form="practice-form">Check answers</button><button type="button" id="practice-show">Show solution</button><button type="button" id="practice-new">New problem</button></div>
+<p id="practice-feedback" class="ld-verdict" role="status" aria-live="polite"></p>
+<div id="practice-solution" class="ld-step" hidden></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+<p><strong>Course grounding:</strong></p>
+<ul>
+<li><strong>ENEE 630 Lecture 21 (November 18, 2026):</strong> applications of spectral estimation and the sliding-window spectrogram.</li>
+</ul>
+<p><strong>Open source:</strong> <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a> (free to read), including its chapters on the short-time Fourier transform.</p>
+<p>The signal, its parameters, the measurements, the practice generator and all graphics are original.</p>
+</section>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>

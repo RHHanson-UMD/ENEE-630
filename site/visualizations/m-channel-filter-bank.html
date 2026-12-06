@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M-Channel Maximally Decimated Filter Banks | ENEE 630 Learning Lab</title>
+<meta name="description" content="Original interactive lesson: the M alias components of an M-channel filter bank, perfect reconstruction through the polyphase condition R(z)E(z) = c z^(−m0) I, a uniform DFT bank built from polyphase filters and a DFT, and the first-order all-pass section.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./m-channel-filter-bank.css">
+<script src="../assets/course.js" defer></script><script type="module" src="./m-channel-filter-bank.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lesson</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#multirate">Topics</a><a href="#bank">Aliasing</a><a href="#polyphase">PR</a><a href="#dft">DFT bank</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">&#9790;</button></div></div></header>
+<main class="lab-shell container" id="main">
+<p class="section-label">MULTIRATE / ORIGINAL SYNTHETIC EXAMPLE</p>
+<h1>M-channel maximally decimated filter banks</h1>
+<p>An M-channel bank splits x[n] with analysis filters H₀, …, H_{M−1}, keeps every M-th sample of each channel, and rebuilds the signal by expanding each channel by M, filtering with F₀, …, F_{M−1}, and adding. Decimation creates M − 1 shifted copies of the spectrum, and the synthesis filters must cancel all of them. This page shows those alias components, the compact polyphase test for perfect reconstruction, a DFT bank whose M filters cost little more than one, and the all-pass section used to build IIR banks.</p>
+
+<section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
+<div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
+<li>write the output of an M-channel bank as a sum of M alias components and state when it is alias-free;</li>
+<li>form the polyphase matrices E(z) and R(z) and test perfect reconstruction with R(z)E(z) = c z^{−m₀} I;</li>
+<li>build a uniform DFT bank from one prototype and count its multiplies against direct filtering;</li>
+<li>explain why a first-order all-pass section has a flat magnitude and what its phase does.</li></ul></div>
+<div><h3 class="ld-h3">Before you start</h3><ul>
+<li>Decimation, expansion, the noble identities, and the two-channel bank.</li>
+<li>Refreshers: <a href="https://rhhanson-umd.github.io/math/roots-of-unity/">roots of unity</a> and <a href="https://rhhanson-umd.github.io/math/z-transform/">the z-transform</a>.</li>
+<li>Related lessons: <a href="./qmf-perfect-reconstruction.html">the two-channel bank</a> and <a href="./polyphase-noble.html">polyphase filters and the noble identities</a>.</li></ul></div></div>
+<p class="lab-muted"><strong>Conventions.</strong> W = e^{−j2π/M}. Type-1 analysis polyphase: E_{k,l}(z) = Σₙ h_k[nM + l]z⁻ⁿ, so H_k(z) = Σ_l z^{−l}E_{k,l}(z^M). Type-2 synthesis polyphase: F_k(z) = Σ_l z^{−(M−1−l)}R_{l,k}(z^M). ω is in rad/sample at the input rate. The all-pass section is written A(z) = (a + z⁻¹)/(1 + a z⁻¹) with real |a| &lt; 1, so its pole is at z = −a (texts that write (z⁻¹ − a*)/(1 − a z⁻¹) put the pole at z = a). Multiply counts are per block of M input samples, which gives one output sample per channel. They count real multiplies: a complex number times a real one costs 2, and a full complex-by-complex product would cost 4, but none occurs here because the polyphase outputs that enter the DFT are real.</p>
+</section>
+
+<section class="lab-panel" id="bank" aria-labelledby="bank-title"><h2 id="bank-title">1. The M alias components</h2>
+<p>With decimation and expansion by M, the output is Y(z) = Σ_{l=0}^{M−1} A_l(z) X(zW^l), where A_l(z) = (1/M) Σ_k H_k(zW^l)F_k(z). A₀ is the distortion function T(z), and A₁, …, A_{M−1} carry the aliased copies. The bank is alias-free when A_l ≡ 0 for every l ≥ 1. In matrix form, the alias-component matrix with rows H_k(zW^l), multiplied by the vector of F_k, must equal (T(z), 0, …, 0). It is a perfect-reconstruction (PR) bank when, in addition, T(z) = c z^{−d}.</p>
+<div class="lab-controls">
+<label for="bpreset">Bank<select id="bpreset"><option value="pu3">Paraunitary, M = 3, one delay stage</option><option value="pu4" selected>Paraunitary, M = 4, two delay stages</option><option value="pu6q">Paraunitary, M = 6, synthesis rounded to two decimals</option><option value="dft5">DFT bank, M = 5, Kaiser prototype with 20 taps (not PR)</option></select></label>
+<label for="btheta">Rotation angle θ (degrees)<input id="btheta" type="range" min="0" max="180" step="1" value="25"><output id="btheta-value" for="btheta">25</output></label>
+</div>
+<div class="lab-output">
+<div><small>M and filter length</small><strong id="b-size">—</strong></div>
+<div><small>Alias energy Σ_{l≥1} mean |A_l|²</small><strong id="b-alias">—</strong></div>
+<div><small>|T(e^{jω})| from min to max</small><strong id="b-T">—</strong></div>
+<div><small>Random input: y[n] against c·x[n − d]</small><strong id="b-run">—</strong></div>
+</div>
+<p id="b-verdict" class="ld-verdict" role="status" aria-live="polite"></p>
+<div class="ld-plots">
+<figure><figcaption><strong>|H_k(e^{jω})|, 0 ≤ ω ≤ 2π</strong><span>One curve per analysis filter. The paraunitary filters are not good band splitters, but they reconstruct exactly; the DFT filters are good band splitters, and they do not.</span></figcaption><svg id="plot-H" viewBox="0 0 520 320" role="img" aria-labelledby="plot-H-t"><title id="plot-H-t">Magnitude responses of the analysis filters</title></svg></figure>
+<figure><figcaption><strong>|A_l(e^{jω})|, l = 0, …, M − 1</strong><span>Mint: |T| = |A₀|. Warm: the alias components l ≥ 1, which should be 0. Log scale from 10⁻¹².</span></figcaption><svg id="plot-A" viewBox="0 0 520 320" role="img" aria-labelledby="plot-A-t"><title id="plot-A-t">Magnitudes of the alias components</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" id="polyphase" aria-labelledby="pr-title"><h2 id="pr-title">2. The polyphase route to perfect reconstruction</h2>
+<p>By the noble identities the bank becomes the M phases x[nM − l] of the input, the matrix E(z) running at the low rate, then R(z), then expanders that interleave the M outputs. The matrices are harmless when R(z)E(z) = c z^{−m₀} I: the whole bank is then c times a delay of Mm₀ + M − 1 samples. The paraunitary banks here are built as E(z) = V_K Λ(z) ⋯ Λ(z) V₀, with orthogonal V_i (a DCT, then rotations by multiples of θ) and Λ(z) = diag(1, …, 1, z⁻¹). Then Ẽ(z)E(z) = I, so time-reversed synthesis filters f_k[n] = h_k[L − 1 − n] give R(z) = z^{−K}Ẽ(z), and the bank is PR for every θ.</p>
+<div class="lab-output">
+<div><small>m₀ and c in R(z)E(z) ≈ c z^{−m₀} I</small><strong id="p-m0">—</strong></div>
+<div><small>max |R(z)E(z) − c z^{−m₀} I|, over all coefficients</small><strong id="p-err">—</strong></div>
+<div><small>Predicted delay Mm₀ + M − 1</small><strong id="p-delay">—</strong></div>
+</div>
+<div class="ld-plots one-plot"><figure><figcaption><strong>The entries of R(z)E(z)</strong><span>Each cell is one entry (i, j); its bars are the coefficients of z⁰, z⁻¹, … (one bar per power). PR shows the same single bar on the diagonal and nothing off it.</span></figcaption><svg id="plot-RE" viewBox="0 0 880 420" role="img" aria-labelledby="plot-RE-t"><title id="plot-RE-t">Coefficients of the product of the polyphase matrices</title></svg></figure></div>
+</section>
+
+<section class="lab-panel" id="dft" aria-labelledby="dft-title"><h2 id="dft-title">3. A uniform DFT filter bank</h2>
+<p>Take one lowpass prototype P(z) with cutoff π/M and shift it: H_k(z) = P(zW^k), so h_k[n] = p[n]e^{j2πkn/M} is centred at 2πk/M. Splitting p into M polyphase components gives every subband at once. Filter the M decimated phases of x with the components p_r[l] = p[lM + r], then take an M-point DFT across the phases. The filtering costs N multiplies per block of M input samples instead of 2MN, plus the DFT (2M² here, or about M log₂ M with an FFT when M is a power of 2).</p>
+<div class="lab-controls">
+<label for="dM">Channels M<input id="dM" type="range" min="3" max="8" step="1" value="5"><output id="dM-value" for="dM">5</output></label>
+<label for="dN">Prototype taps N<input id="dN" type="range" min="12" max="64" step="1" value="30"><output id="dN-value" for="dN">30</output></label>
+</div>
+<div class="lab-output">
+<div><small>Polyphase + DFT against direct, max difference</small><strong id="d-diff">—</strong></div>
+<div><small>Multiplies per block: every filter at full rate</small><strong id="d-full">—</strong></div>
+<div><small>Only the kept outputs</small><strong id="d-kept">—</strong></div>
+<div><small>Polyphase + direct DFT</small><strong id="d-poly">—</strong></div>
+</div>
+<div class="ld-plots one-plot"><figure><figcaption><strong>|H_k(e^{jω})| = |P(e^{j(ω − 2πk/M)})|, dB</strong><span>The prototype (k = 0) in mint and its shifts. Dashed lines: the centres 2πk/M.</span></figcaption><svg id="plot-dft" viewBox="0 0 880 320" role="img" aria-labelledby="plot-dft-t"><title id="plot-dft-t">Responses of the DFT bank</title></svg></figure></div>
+</section>
+
+<section class="lab-panel" id="allpass" aria-labelledby="ap-title"><h2 id="ap-title">4. The first-order all-pass section</h2>
+<p>A(z) = (a + z⁻¹)/(1 + a z⁻¹) with |a| &lt; 1 has its zero at −1/a, the reciprocal of its pole at −a. On the unit circle the numerator is e^{−jω} times the conjugate of the denominator, so |A(e^{jω})| = 1 at every frequency: the section changes only the phase. Its group delay (1 − a²)/(1 + 2a cos ω + a²) shifts with a. Lecture 9 uses such sections as the building blocks of two-channel IIR banks.</p>
+<div class="lab-controls">
+<label for="aa">Coefficient a<input id="aa" type="range" min="-0.95" max="0.95" step="0.01" value="0.5"><output id="aa-value" for="aa">0.50</output></label>
+</div>
+<div class="lab-output">
+<div><small>max ||A(e^{jω})| − 1|</small><strong id="a-mag">—</strong></div>
+<div><small>Group delay at ω = 0 and ω = π</small><strong id="a-delay">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>Phase of A(e^{jω}), 0 ≤ ω ≤ π</strong><span>It falls from 0 to −π; a sets where the fall is fast.</span></figcaption><svg id="plot-ph" viewBox="0 0 520 300" role="img" aria-labelledby="plot-ph-t"><title id="plot-ph-t">Phase response of the all-pass section</title></svg></figure>
+<figure><figcaption><strong>Group delay, samples</strong><span>Mint: (1 − a²)/(1 + 2a cos ω + a²). Its average over [0, π] is 1 sample for every a.</span></figcaption><svg id="plot-gd" viewBox="0 0 520 300" role="img" aria-labelledby="plot-gd-t"><title id="plot-gd-t">Group delay of the all-pass section</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
+<dl class="ld-mis">
+<dt>“Good band-splitting filters give perfect reconstruction.”</dt><dd>The DFT bank’s filters split the band well, yet its alias components are not zero. The paraunitary banks split poorly and reconstruct exactly. PR is a condition on the whole bank, R(z)E(z) = c z^{−m₀} I.</dd>
+<dt>“Alias-free means perfect reconstruction.”</dt><dd>Alias-free only removes A₁, …, A_{M−1}. T(z) must also be a scaled delay, with no amplitude or phase distortion.</dd>
+<dt>“An M-channel bank costs M times one filter.”</dt><dd>Run at the low rate through polyphase components and a DFT, a uniform bank costs about one prototype plus one transform.</dd>
+<dt>“PR survives any small change to the coefficients.”</dt><dd>Rounding the synthesis filters to two decimals leaves small but nonzero alias components and a non-identity R(z)E(z).</dd>
+</dl>
+</section>
+
+<section class="lab-panel" id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Practice</h2>
+<p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Counts must be exact; the centre within 0.001.</p>
+<form id="practice-form" class="ld-practice" novalidate>
+<label for="ans-kept">Direct, kept outputs only<input id="ans-kept" inputmode="numeric" autocomplete="off"></label>
+<label for="ans-poly">Polyphase + direct DFT<input id="ans-poly" inputmode="numeric" autocomplete="off"></label>
+<label for="ans-centre">Centre of channel k, in units of π<input id="ans-centre" inputmode="decimal" autocomplete="off"></label>
+</form>
+<div class="lab-actions"><button type="submit" form="practice-form">Check answers</button><button type="button" id="practice-show">Show solution</button><button type="button" id="practice-new">New problem</button></div>
+<p id="practice-feedback" class="ld-verdict" role="status" aria-live="polite"></p>
+<div id="practice-solution" class="ld-step" hidden></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+<p><strong>Course grounding:</strong></p>
+<ul>
+<li><strong>ENEE 630 Lecture 9 (September 30, 2026), notes pp. 1–2:</strong> the all-pass section; <strong>p. 2:</strong> the M-channel bank; <strong>p. 3:</strong> alias-free and perfect-reconstruction conditions in matrix form; <strong>pp. 3–4:</strong> the polyphase route.</li>
+</ul>
+<p><strong>Open source:</strong> <a href="https://waveletsandsubbandcoding.org/" rel="noopener noreferrer">Vetterli &amp; Kovačević, <em>Wavelets and Subband Coding</em></a> (free to read).</p>
+<p>The banks, the prototype, the practice generator and all graphics are original.</p>
+</section>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>

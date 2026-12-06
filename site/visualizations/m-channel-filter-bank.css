@@ -1,0 +1,5 @@
+/* M-channel filter-bank lesson. Shared lab styles come from sampling-spectra.css and levinson-durbin.css. */
+:root{--mcf0:#eef3fb}[data-theme="light"]{--mcf0:#1b2430}
+.ld-plots.one-plot{grid-template-columns:1fr}
+.lab-controls input:disabled{opacity:.45}
+#b-run{overflow-wrap:anywhere}
