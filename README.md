@@ -29,8 +29,8 @@ renders, solves and grades its practice problems exactly as at a base commit.
 ## Reference sheet
 
 `site/reference.html` lists definitions, conventions and key results restated
-from the published lessons, by topic, each with the lecture and notes pages (or
-course slides) its lesson cites and a link to the lesson. It prints on Letter
+from the published lessons, grouped by topic area and subtopic, each with a link
+to its lesson and an open source. It prints on Letter
 paper; links print with their short names.
 
 ## Deploy
@@ -92,8 +92,9 @@ This repository follows the Learning Lab figure provenance standard
 ## Content rules
 
 - Publish original explanations and independently drawn visualizations.
-- Attribute textbooks and source examples. Never copy, trace, scan or embed textbook figures or reuse their captions or tables. When the instructor references a textbook figure, an original animation of the same idea is encouraged: build it from the underlying math with our own generated data, styling and wording, and attribute it neutrally, e.g. ‘Original animation of the idea in [KAY] Fig. 4.2, referenced in Lecture 20.’ Use the syllabus citation key.
+- Attribute textbooks and source examples. Never copy, trace, scan or embed textbook figures or reuse their captions or tables. Where a textbook figure is cited, build an original animation of the same idea with different data, unless it is a standard demonstration from a listed open source. Attribute it neutrally, e.g. ‘Original animation of the idea in [KAY] Fig. 4.2.’ Use the textbook citation key.
 - Do not publish unreleased or restricted homework.
+- No dates and no lecture, lesson or class numbers anywhere public. Order lessons by how the material builds (`site/visualizations/course-sequence.js`), and cite the textbook section plus an open source, never a lecture or slide deck.
 - Even once officially released, confirm permission to republish solutions.
 - Keep algorithm math tested independently of the presentation layer.
 
