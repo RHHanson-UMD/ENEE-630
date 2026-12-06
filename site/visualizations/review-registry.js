@@ -23,14 +23,19 @@ import * as arest from './ar-estimation-engine.js';
 import * as welch from './welch-engine.js';
 import * as spectrogram from './spectrogram-engine.js';
 import * as sparse from './sparse-engine.js';
+import { AREAS, SUBTOPICS, SEQUENCE, ALIASES } from './course-sequence.js';
 
-/** Topics in index order, with the ids used on the course index. */
-export const TOPICS = [
-  { id: 'multirate', label: 'Multirate signal processing' },
-  { id: 'prediction', label: 'Linear prediction and filtering' },
-  { id: 'spectral', label: 'Spectral estimation' },
-  { id: 'sparsity', label: 'Sparsity-aware signal processing' },
-];
+/** Topics (the four areas) in index order, with the ids used on the course index; see course-sequence.js. */
+export const TOPICS = AREAS.map(a => ({ id: a.id, label: a.title }));
+/** Subtopic id of a registered lesson, from the lesson page's place in course-sequence.js. */
+export const subtopicOf = L => SEQUENCE.find(x => x.page === L.page)?.subtopic ?? null;
+/** Resolve a ?chapter= or ?topic= value: an area id (or an earlier alias of one), or a subtopic with registered lessons. */
+export function resolveChapter(value) {
+  if (value == null) return null;
+  if (Object.hasOwn(ALIASES, value)) return { topic: ALIASES[value], subtopic: null };
+  const s = SUBTOPICS.find(x => x.id === value);
+  return s && LESSONS.some(L => subtopicOf(L) === s.id) ? { topic: s.area, subtopic: s.id, label: s.title } : null;
+}
 
 /** Problem codes are (seed − 1)·CODE_BASE + index, so CODE_BASE bounds the number of entries ever registered. */
 export const CODE_BASE = 64;
@@ -45,14 +50,14 @@ export const LESSONS = [
   { index: 5, slug: 'm-channel-filter-bank', page: 'm-channel-filter-bank', topic: 'multirate', title: 'M-Channel Maximally Decimated Filter Banks', engine: mchannel, note: 'Counts must be exact; the centre within 0.001.' },
   { index: 6, slug: 'correlation-matrix', page: 'correlation-matrix', topic: 'prediction', title: 'The Correlation Matrix: Toeplitz, Hermitian, Nonnegative', engine: correlation, note: 'Give r[0], r[1] and the two eigenvalues of the 2 × 2 correlation matrix.' },
   { index: 7, slug: 'arma-shaping', page: 'arma-shaping', topic: 'prediction', title: 'Shaping White Noise: Poles Make Peaks, Zeros Make Notches', engine: arma, note: 'Give a[1] and a[2] of A(z), and b[1] of B(z) = 1 + b[1]z⁻¹ + z⁻².' },
-  { index: 8, slug: 'levinson-durbin', page: 'levinson-durbin', topic: 'prediction', title: 'Levinson–Durbin Recursion: Reflection Coefficients and Valid Autocorrelations', engine: levinson, note: 'Answers within 0.5% are accepted; fractions such as 3/4 are fine. Use the lecture sign Γ_m = −Δ_{m−1}/P_{m−1}.' },
+  { index: 8, slug: 'levinson-durbin', page: 'levinson-durbin', topic: 'prediction', title: 'Levinson–Durbin Recursion: Reflection Coefficients and Valid Autocorrelations', engine: levinson, note: 'Answers within 0.5% are accepted; fractions such as 3/4 are fine. Use the prediction-error sign Γ_m = −Δ_{m−1}/P_{m−1}.' },
   { index: 9, slug: 'wiener-error-surface', page: 'wiener-error-surface', topic: 'prediction', title: 'FIR Wiener Filter: Error Surface and Orthogonality', engine: wiener, note: '' },
   { index: 10, slug: 'innovations', page: 'innovations', topic: 'prediction', title: 'Innovations: Turning a Correlated Process into an Orthogonal One', engine: innovations, note: 'Answers within 0.001 count.' },
   { index: 11, slug: 'acf-estimation', page: 'acf-estimation', topic: 'spectral', title: 'Autocorrelation Estimation: 1/N versus 1/(N−k)', engine: acf, note: 'Fractions such as 7/3 are accepted; decimals within 0.01 are accepted.' },
   { index: 12, slug: 'periodogram-frequency', page: 'periodogram', topic: 'spectral', title: 'Periodogram Explorer', engine: pfreq, note: 'Answers within 0.5% are accepted; fractions are fine.' },
   { index: 13, slug: 'taper-bias-variance', page: 'taper-bias-variance', topic: 'spectral', title: 'Tapers: Leakage Bias and Periodogram Variance', engine: taper, note: 'Answers within 0.5% are accepted; fractions such as 5/2 are fine.' },
   { index: 14, slug: 'pisarenko-music', page: 'pisarenko-music', topic: 'spectral', title: 'Frequencies from Eigenvectors: Pisarenko and MUSIC', engine: music, note: 'Give the largest and smallest eigenvalues of R_x, and the angle in degrees, in (−180, 180], of the zero of V_min(z) when M = 2.' },
-  { index: 15, slug: 'ar-spectral-estimation', page: 'ar-spectral-estimation', topic: 'spectral', title: 'Parametric (AR) Spectral Estimation: Fits and Model Order', engine: arest, note: 'The AR spectral-estimation lesson writes x[n] = a_1x[n−1] + … + a_px[n−p] + w[n], so P(f) = σ²/|1 − Σ a_ke^{−j2πfk}|², as in the course data sets and the Levinson–Durbin lesson. Answers within 0.5% are accepted, and fractions such as 17/48 are fine.', frame: t => `The biased ACF of a record is r̂ = ${t}. Fit an AR(2) model by the Yule–Walker equations.` },
+  { index: 15, slug: 'ar-spectral-estimation', page: 'ar-spectral-estimation', topic: 'spectral', title: 'Parametric (AR) Spectral Estimation: Fits and Model Order', engine: arest, note: 'The AR spectral-estimation lesson writes x[n] = a_1x[n−1] + … + a_px[n−p] + w[n], so P(f) = σ²/|1 − Σ a_ke^{−j2πfk}|², as in the shared test processes and the Levinson–Durbin lesson. Answers within 0.5% are accepted, and fractions such as 17/48 are fine.', frame: t => `The biased ACF of a record is r̂ = ${t}. Fit an AR(2) model by the Yule–Walker equations.` },
   { index: 16, slug: 'welch-multitaper', page: 'welch-multitaper', topic: 'spectral', title: 'Taming Periodogram Variance: Welch Averaging and Multitaper', engine: welch, note: '' },
   { index: 17, slug: 'spectrogram', page: 'spectrogram', topic: 'spectral', title: 'The Spectrogram: Trading Time for Frequency Resolution', engine: spectrogram, note: '' },
   { index: 18, slug: 'sparse-recovery', page: 'sparse-recovery', topic: 'sparsity', title: 'Sparse Recovery: Shrink, Threshold and ℓ1', engine: sparse, note: '' },
@@ -75,8 +80,8 @@ export function buildProblem(lesson, seed) {
 
 /** Deterministic session generator: pick a lesson uniformly among the checked topics, then a seed. */
 export function mulberry(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-export function drawProblem(rng, topicIds) {
-  const pool = LESSONS.filter(L => topicIds.includes(L.topic)); if (!pool.length) return null;
+export function drawProblem(rng, topicIds, subtopic = null) {
+  const pool = LESSONS.filter(L => topicIds.includes(L.topic) && (subtopic == null || subtopicOf(L) === subtopic)); if (!pool.length) return null;
   const lesson = pool[Math.floor(rng() * pool.length)], seed = 1 + Math.floor(rng() * MAX_SEED);
   return buildProblem(lesson, seed);
 }

@@ -127,7 +127,7 @@ test('partial correlation from a Schur complement equals −Γm (independent rou
     const res = levinson(r, r.length - 1);
     res.orders.slice(1).forEach(o => close(partialCorrelation(r, o.m), -o.Gamma, 1e-10, `m=${o.m}`));
   }
-  assert.deepEqual(signConventions(0.3), {lecture: 0.3, lastPredictor: -0.3, partialCorrelation: -0.3});
+  assert.deepEqual(signConventions(0.3), {predictionError: 0.3, lastPredictor: -0.3, partialCorrelation: -0.3});
 });
 
 test('degenerate and invalid inputs', () => {

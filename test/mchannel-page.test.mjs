@@ -32,7 +32,7 @@ test('page states: PR presets reconstruct with delay Mm₀ + M − 1; the others
 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /W = e\^\{−j2π\/M\}/); assert.match(html, /its pole is at z = −a/); assert.match(html, /per block of M input samples, which gives one output sample per channel/); assert.match(html, /R\(z\)E\(z\) = c z\^\{−m₀\} I/);
-  assert.match(html, /ENEE 630 Lecture 9 \(September 30, 2026\), notes pp\. 1–2:/);
+  assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /href="https:\/\/waveletsandsubbandcoding\.org\/" rel="noopener noreferrer">/);
   for (const slug of ['roots-of-unity', 'z-transform']) assert.match(html, new RegExp(`href="https://rhhanson-umd\\.github\\.io/math/${slug}/"`));
   for (const page of ['qmf-perfect-reconstruction', 'polyphase-noble']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));

@@ -1,6 +1,6 @@
 /** Innovations of a WSS process: Gram–Schmidt on u(0), …, u(N−1), the factorization R = L D Lᵀ, the link to forward
  *  prediction errors, and linear MMSE estimation as a sum of separate projections onto the innovations.
- *  Original real-valued processes for ENEE 630 Lecture 17. Pure functions, no DOM.
+ *  Original real-valued processes for ENEE 630. Pure functions, no DOM.
  *
  *  Conventions: real data, so Lᴴ = Lᵀ. α(n) = u(n) − û(n | u(0), …, u(n−1)); D = diag(E[α(n)²]); u = L α with L unit
  *  lower-triangular. White driving noise v has variance 1.

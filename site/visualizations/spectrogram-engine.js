@@ -1,5 +1,5 @@
 /** The short-time Fourier transform and the spectrogram of an original synthetic signal: a linear chirp, a short tone
- *  burst and a step change in noise level (ENEE 630 Lecture 21). Pure functions, no DOM.
+ *  burst and a step change in noise level. Pure functions, no DOM.
  *
  *  Conventions: f in cycles/sample; frame m starts at s_m = mH − (L − H) so that every sample is covered by L/H frames,
  *  with x[n] = 0 outside 0 ≤ n < N. X_m[k] = Σ_{i=0}^{L−1} w[i]x[s_m + i]e^{−j2πki/K} (K ≥ L, zero-padded).

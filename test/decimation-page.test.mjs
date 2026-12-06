@@ -39,15 +39,14 @@ test('ω₀ labels reduce correctly', () => {
 test('sources, conventions and publication boundaries', () => {
   assert.doesNotMatch(html + js, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_|[A-Z]:\\\\/i);
   assert.match(html, /ORIGINAL SYNTHETIC EXAMPLE/);
-  assert.match(html, /ENEE 630 Lecture 3 \(September 9, 2026\), class notes/);
-  assert.match(html, /ENEE 630 Lecture 4 \(September 14, 2026\), class notes pp\. 1–3/);
+  assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /\[PPV\] Ch\. 4/);
   assert.match(html, /href="https:\/\/ocw\.mit\.edu\/courses\/6-341-discrete-time-signal-processing-fall-2005\/resources\/lec05\/"/);
   assert.match(html, /href="https:\/\/ccrma\.stanford\.edu\/~jos\/resample\/"/);
   assert.match(html, /departs from the cycles\/sample default/);
   assert.match(html, /W<sub>M<\/sub> = e<sup>−j2π\/M<\/sup>/);
   assert.match(html, /X\(ω\) means X\(e<sup>jω<\/sup>\)/);
-  assert.match(html, /Beyond the lecture/);
+  assert.match(html, /Beyond the core material/);
   assert.match(html, /not an official UMD course website/);
   assert.match(html, /href="\.\/sampling-aliasing\.html"/);
   // Avoid-list material stays off the page: no expanders in the experiment, no cascades or

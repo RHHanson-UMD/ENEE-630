@@ -90,20 +90,21 @@
 <dt>“Innovations are the same as measurement noise.”</dt><dd>α(n) = C(x(n) − x̂(n|𝒴<sub>n−1</sub>)) + v₂(n) contains the prediction error as well, so its variance is C K(n,n−1)Cᵀ + Q₂, which is larger than Q₂.</dd>
 <dt>“The filter needs to invert a state-sized matrix.”</dt><dd>It inverts C K(n,n−1)Cᵀ + Q₂, whose size is the number of sensors. Here that is 1 × 1.</dd>
 </dl>
-<aside class="kp-beyond" aria-labelledby="beyond-title"><h3 id="beyond-title" class="ld-h3">Beyond the lecture: the predict/correct form</h3><p>Many references write the same filter as two half-steps, a correction with the gain K(n,n−1)Cᵀ[C K(n,n−1)Cᵀ + Q₂]⁻¹ followed by a prediction through F. The one-step predictor here folds the two together: its gain G(n) is F times that correction gain, which is why step ④ contains F⁻¹G(n). Both forms produce the same predictions.</p></aside>
+<aside class="kp-beyond" aria-labelledby="beyond-title"><h3 id="beyond-title" class="ld-h3">Beyond the core material: the predict/correct form</h3><p>Many references write the same filter as two half-steps, a correction with the gain K(n,n−1)Cᵀ[C K(n,n−1)Cᵀ + Q₂]⁻¹ followed by a prediction through F. The one-step predictor here folds the two together: its gain G(n) is F times that correction gain, which is why step ④ contains F⁻¹G(n). Both forms produce the same predictions.</p></aside>
 </section>
 
 <section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-<p><strong>Course grounding:</strong></p>
+<p><strong>Topics:</strong></p>
 <ul>
-<li><strong>ENEE 630 Lecture 17 (November 4, 2026), notes p. 2:</strong> properties of the forward prediction error, innovations, the estimator in an orthogonal basis, and the state-space set-up.</li>
-<li><strong>ENEE 630 Lecture 18 (November 9, 2026), notes pp. 1–4:</strong> the model, α(n) = C ε(n,n−1) + v₂(n), the estimator in the innovations basis, the state update, the gain, the Riccati recursion and the five-step summary.</li>
+<li>properties of the forward prediction error, innovations, the estimator in an orthogonal basis, and the state-space set-up.</li>
+<li>the model, α(n) = C ε(n,n−1) + v₂(n), the estimator in the innovations basis, the state update, the gain, the Riccati recursion and the five-step summary.</li>
 <li><strong>[HAY] Ch. 7:</strong> Kalman filtering, for further reading.</li>
 </ul>
 <p><strong>Further reading:</strong> R. E. Kalman, “A New Approach to Linear Filtering and Prediction Problems,” <em>Journal of Basic Engineering</em> 82(1), 1960. G. Welch and G. Bishop, “An Introduction to the Kalman Filter,” UNC Chapel Hill technical report TR 95-041; it uses the predict/correct form described above.</p>
-<p>The target model, its parameters, the presets, the worked examples and all graphics are original. No classroom figure is reproduced.</p>
-<p><strong>Conventions:</strong> real data, so ᴴ in the lectures becomes ᵀ. Time indices are in round brackets, x(n). K(n,n−1) is the covariance of the predicted state error x(n) − x̂(n|𝒴<sub>n−1</sub>); K(n) is the filtered state-error covariance, taken here as a definition. "Prediction error" is always spelled out. The sample time is 1.</p>
+<p>The target model, its parameters, the presets, the worked examples and all graphics are original.</p>
+<p><strong>Conventions:</strong> real data, so ᴴ in the complex form becomes ᵀ. Time indices are in round brackets, x(n). K(n,n−1) is the covariance of the predicted state error x(n) − x̂(n|𝒴<sub>n−1</sub>); K(n) is the filtered state-error covariance, taken here as a definition. "Prediction error" is always spelled out. The sample time is 1.</p>
 </section>
+<!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./innovations.html" rel="prev">Turn a correlated process into innovations</a></span><span>Next: <a href="./acf-estimation.html" rel="next">Try the autocorrelation estimation explorer</a></span></nav><!-- /lesson-sequence -->
 </main>
 <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

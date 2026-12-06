@@ -101,7 +101,7 @@
 </section>
 
 <section class="lab-panel" id="inf" aria-labelledby="inf-title"><h2 id="inf-title">5. ARMA(1,1) as MA(∞) and as AR(∞)</h2>
-<p>Take x[n] = p·x[n−1] + v[n] + q·v[n−1], so A(z) = 1 − p z⁻¹ and B(z) = 1 + q z⁻¹. Long division of B/A gives the MA(∞) form x[n] = Σ c[k]v[n−k] with c[0] = 1 and c[k] = (p + q)p^{k−1}, decaying geometrically like the pole. Division the other way, A/B, gives an AR(∞) form whose coefficients decay like the zero, (−q)^k. Keeping only the first N AR coefficients gives an AR(N) model whose PSD approaches the true one as N grows. This is the expansion in the lecture's example, here with original parameters.</p>
+<p>Take x[n] = p·x[n−1] + v[n] + q·v[n−1], so A(z) = 1 − p z⁻¹ and B(z) = 1 + q z⁻¹. Long division of B/A gives the MA(∞) form x[n] = Σ c[k]v[n−k] with c[0] = 1 and c[k] = (p + q)p^{k−1}, decaying geometrically like the pole. Division the other way, A/B, gives an AR(∞) form whose coefficients decay like the zero, (−q)^k. Keeping only the first N AR coefficients gives an AR(N) model whose PSD approaches the true one as N grows. The parameters here are original.</p>
 <div class="lab-controls">
 <label for="ip">Pole p<input id="ip" type="range" min="-0.95" max="0.95" step="0.05" value="0.7"><output id="ip-value" for="ip">0.7</output></label>
 <label for="iq">Zero coefficient q<input id="iq" type="range" min="-0.95" max="0.95" step="0.05" value="0.4"><output id="iq-value" for="iq">0.4</output></label>
@@ -141,15 +141,16 @@
 </section>
 
 <section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-<p><strong>Course grounding:</strong></p>
+<p><strong>Topics:</strong></p>
 <ul>
-<li><strong>ENEE 630 Lecture 11 (October 7, 2026), notes pp. 3–4:</strong> a WSS process through an LTI system.</li>
-<li><strong>ENEE 630 Lecture 12 (October 14, 2026), notes p. 1:</strong> the full LTI derivation; <strong>pp. 1–2:</strong> shaping white noise; <strong>pp. 2–3:</strong> ARMA, MA and AR models.</li>
-<li><strong>ENEE 630 Lecture 13 (October 19, 2026), notes pp. 1–2:</strong> the general Yule–Walker relation and AR(p); <strong>p. 2:</strong> MA(q), and ARMA as AR(∞) or MA(∞).</li>
+<li>a WSS process through an LTI system.</li>
+<li>the full LTI derivation; shaping white noise; ARMA, MA and AR models.</li>
+<li>the general Yule–Walker relation and AR(p); MA(q), and ARMA as AR(∞) or MA(∞).</li>
 </ul>
 <p><strong>Open source:</strong> <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a> (CC BY-NC-SA). Further reading: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011</a>, the units on random processes through LTI systems.</p>
 <p>The pole-zero placements, the design cards, the AR presets, the ARMA(1,1) parameters, the practice generator and all graphics are original.</p>
 </section>
+<!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./correlation-matrix.html" rel="prev">Look inside the correlation matrix</a></span><span>Next: <a href="./wiener-error-surface.html" rel="next">Explore the FIR Wiener filter</a></span></nav><!-- /lesson-sequence -->
 </main>
 <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

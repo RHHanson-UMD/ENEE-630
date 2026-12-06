@@ -42,10 +42,8 @@ test('presets exist on both sides, are reachable by the sliders, and avoid the r
 test('sources, conventions and publication boundaries', () => {
   assert.doesNotMatch(html + js, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_|[A-Z]:\\\\/i);
   assert.match(html, /ORIGINAL SYNTHETIC EXAMPLE/);
-  assert.match(html, /ENEE 630 Lecture 13 \(October 19, 2026\)/);
-  assert.match(html, /ENEE 630 Lecture 14 \(October 26, 2026\), notes pp\. 1–7:/);
-  assert.match(html, /ENEE 630 Lecture 15 \(October 28, 2026\), class notes pp\. 1–4/);
-  assert.match(html, /Original animation of the error-performance surface idea in \[HAY\], drawn on the board in Lecture 14|original animation of the error-performance surface idea in \[HAY\], drawn on the board in Lecture 14/);
+  assert.match(html, /<strong>Topics:<\/strong>/);
+  assert.match(html, /original animation of the error-performance surface idea in \[HAY\]\./);
   assert.match(html, /R a\* = p, which is the same as Rᵀa = p\*/);
   assert.match(html, /d\[n\] = α d\[n−1\] \+ v\[n\], as in the <a href="\.\/ar-spectral-estimation\.html">/);
   assert.match(html, /href="https:\/\/rhhanson-umd\.github\.io\/ENEE-620\/visualizations\/mmse-orthogonality\.html"/);

@@ -1,5 +1,5 @@
 /** Sparse recovery: least squares, ridge and soft thresholding; the minimum-ℓ1 solution; spark, rank and
- *  coherence; basis pursuit as a linear program. Original models for ENEE 630 Lectures 23–24.
+ *  coherence; basis pursuit as a linear program. Original models for ENEE 630.
  *  Pure functions, no DOM. Matrices are arrays of rows.
  *
  *  Convention: the ℓ1 estimator minimizes ‖y − Xθ‖² + λ‖θ‖₁ (no ½), so its threshold is λ/2;

@@ -26,7 +26,7 @@
 <li>Autocorrelation, the correlation matrix, and the orthogonality principle.</li>
 <li>Refreshers: <a href="https://rhhanson-umd.github.io/math/covariance/">covariance</a> and <a href="https://rhhanson-umd.github.io/math/positive-semidefinite-matrices/">positive-semidefinite matrices</a>.</li>
 <li>Related lessons: <a href="./correlation-matrix.html">the correlation matrix</a>, <a href="./levinson-durbin.html">the Levinson–Durbin recursion</a>, <a href="./wiener-error-surface.html">the FIR Wiener filter</a> and <a href="./kalman-predictor.html">the Kalman predictor</a>.</li></ul></div></div>
-<p class="lab-muted"><strong>Conventions.</strong> Real-valued, zero-mean processes, so Lᴴ = Lᵀ (the lecture's complex form uses Lᴴ). The samples are u(0), …, u(N−1) and R is their N × N correlation matrix with entries r[i − j]. α(n) = u(n) − û(n | u(0), …, u(n−1)), D = diag(E[α(0)²], …, E[α(N−1)²]), and u = L α with L unit lower-triangular. The driving noise v is white with variance 1. AR(2): u[n] = c₁u[n−1] + c₂u[n−2] + v[n]. ARMA(1,1): u[n] = p·u[n−1] + v[n] + q·v[n−1].</p>
+<p class="lab-muted"><strong>Conventions.</strong> Real-valued, zero-mean processes, so Lᴴ = Lᵀ (the complex form uses Lᴴ). The samples are u(0), …, u(N−1) and R is their N × N correlation matrix with entries r[i − j]. α(n) = u(n) − û(n | u(0), …, u(n−1)), D = diag(E[α(0)²], …, E[α(N−1)²]), and u = L α with L unit lower-triangular. The driving noise v is white with variance 1. AR(2): u[n] = c₁u[n−1] + c₂u[n−2] + v[n]. ARMA(1,1): u[n] = p·u[n−1] + v[n] + q·v[n−1].</p>
 </section>
 
 <section class="lab-panel" id="basis" aria-labelledby="basis-title"><h2 id="basis-title">1. Gram–Schmidt on a process</h2>
@@ -100,13 +100,14 @@
 </section>
 
 <section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-<p><strong>Course grounding:</strong></p>
+<p><strong>Topics:</strong></p>
 <ul>
-<li><strong>ENEE 630 Lecture 17 (November 4, 2026), notes p. 2:</strong> properties of the forward prediction error, the innovations and their properties, and estimation in an orthogonal basis.</li>
+<li>properties of the forward prediction error, the innovations and their properties, and estimation in an orthogonal basis.</li>
 </ul>
 <p><strong>Open source:</strong> <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a> (CC BY-NC-SA).</p>
 <p>The processes, the practice generator and all graphics are original.</p>
 </section>
+<!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./levinson-durbin.html" rel="prev">Run the Levinson–Durbin recursion</a></span><span>Next: <a href="./kalman-predictor.html" rel="next">Step through the Kalman predictor</a></span></nav><!-- /lesson-sequence -->
 </main>
 <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

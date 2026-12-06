@@ -32,7 +32,7 @@
 
 <section class="lab-panel" id="experiment" aria-labelledby="exp-title"><h2 id="exp-title">Experiment</h2>
 <div class="lab-controls">
-<label for="process">Process<select id="process"><option value="white">White noise (course data set 1)</option><option value="ar2">AR(2), course data set 2</option><option value="ar4">AR(4), course data set 3</option><option value="ma1">MA(1), not an AR process</option></select><small>Gaussian innovations, σ² = 1</small></label>
+<label for="process">Process<select id="process"><option value="white">White noise (test process A)</option><option value="ar2">AR(2), test process B</option><option value="ar4">AR(4), test process C</option><option value="ma1">MA(1), not an AR process</option></select><small>Gaussian innovations, σ² = 1</small></label>
 <label for="length">Record length N<select id="length"><option value="64">64</option><option value="128">128</option><option value="256">256</option><option value="512">512</option><option value="1024">1024</option></select><small>One seeded realization</small></label>
 <label for="order-p">AR order p<input id="order-p" type="range" min="1" max="12" step="1" value="2"><output id="order-p-value" for="order-p">2</output></label>
 <label for="method">Show<select id="method"><option value="both">Both fits</option><option value="yw">Yule–Walker only</option><option value="ls">Forward least squares only</option></select></label>
@@ -74,7 +74,7 @@
 </section>
 
 <section class="lab-panel" aria-labelledby="conv-title"><h2 id="conv-title">Sign convention</h2>
-<p>This page writes x[n] = a<sub>1</sub>x[n−1] + … + a<sub>p</sub>x[n−p] + w[n], so P(f) = σ²/|1 − Σ a<sub>k</sub>e<sup>−j2πfk</sup>|², as in the course data sets and the Levinson–Durbin lesson. The slides' frames 2–3 and 8 write x[n] = −a<sub>p,1</sub>x[n−1] − … + w[n], so a<sub>p,k</sub> = −a<sub>k</sub> and the denominator becomes |1 + Σ a<sub>p,k</sub>e<sup>−j2πfk</sup>|². The spectrum, σ², the poles and every criterion are the same in both conventions.</p>
+<p>This page writes x[n] = a<sub>1</sub>x[n−1] + … + a<sub>p</sub>x[n−p] + w[n], so P(f) = σ²/|1 − Σ a<sub>k</sub>e<sup>−j2πfk</sup>|², as in the shared test processes and the Levinson–Durbin lesson. Another common convention writes x[n] = −a<sub>p,1</sub>x[n−1] − … + w[n], so a<sub>p,k</sub> = −a<sub>k</sub> and the denominator becomes |1 + Σ a<sub>p,k</sub>e<sup>−j2πfk</sup>|². The spectrum, σ², the poles and every criterion are the same in both conventions.</p>
 </section>
 
 <section class="lab-panel" aria-labelledby="worked-title"><h2 id="worked-title">Worked examples</h2>
@@ -89,7 +89,7 @@
 <dt>“Yule–Walker and least squares are the same estimate.”</dt><dd>They solve different equations from the same data and agree only approximately. For a true AR(p) process both are consistent, with the same large-N error covariance σ²R<sub>p</sub>⁻¹/N, but at finite N they can differ a lot: see Example 3.</dd>
 <dt>“A fitted AR model is always stable.”</dt><dd>The Yule–Walker fit from the biased ACF is: R̂ is positive definite, so every |Γ<sub>m</sub>| &lt; 1. Least squares carries no such guarantee, although a stationary record usually gives a stable fit.</dd>
 <dt>“The criteria recover the true order.”</dt><dd>Often, not always (supplemental). The simulation shows how often each picks each p. AIC and FPE overestimate the order with a probability that does not vanish as N grows. MDL's p ln N penalty does not have that defect. For a process that is not AR, such as MA(1), there is no true order to recover.</dd>
-<dt>“If the spectrum is not AR, an AR fit is wrong.”</dt><dd>Any continuous spectrum can be approximated by an AR spectrum of high enough order (frame 4). The MA(1) preset shows the cost: the order the criteria choose grows with N.</dd>
+<dt>“If the spectrum is not AR, an AR fit is wrong.”</dt><dd>Any continuous spectrum can be approximated by an AR spectrum of high enough order. The MA(1) preset shows the cost: the order the criteria choose grows with N.</dd>
 </dl>
 </section>
 
@@ -106,18 +106,19 @@
 </section>
 
 <section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-<p><strong>Course grounding:</strong> ENEE 630 parametric spectral-estimation slides, reviewed on December 4, 2026. The frames used are:</p>
+<p><strong>Topics:</strong></p>
 <ul>
-<li>frames 2–4: the AR(p) model, its spectrum, the AR(1) example and the approximation property;</li>
-<li>frame 7: the biased ACF, the Yule–Walker fit and the Levinson–Durbin alternative;</li>
-<li>frame 8: forward least squares and its σ̂²;</li>
-<li>frame 10: the three course data sets;</li>
-<li>frame 12: AR estimates as the order grows;</li>
-<li>frames 13–14: FPE, AIC and MDL.</li>
+<li>the AR(p) model, its spectrum, the AR(1) example and the approximation property;</li>
+<li>the biased ACF, the Yule–Walker fit and the Levinson–Durbin alternative;</li>
+<li>forward least squares and its σ̂²;</li>
+<li>three data sets;</li>
+<li>AR estimates as the order grows;</li>
+<li>FPE, AIC and MDL.</li>
 </ul>
-<p>Frame 9 (the exact maximum-likelihood fit) is outside this page. The recorded-data examples on frames 15–21 are not used. The records, the MA(1) mismatch case, the condition-number analysis, the simulations, the worked examples, the practice generator and all graphics are original. No classroom figure, recitation or homework material is reproduced.</p>
+<p>The exact maximum-likelihood fit is outside this page. The records, the MA(1) mismatch case, the condition-number analysis, the simulations, the worked examples, the practice generator and all graphics are original.</p>
 <p><strong>Conventions:</strong> real data. f is in cycles/sample on [0, ½]. r̂[k] = (1/N)Σ x[n+k]x[n]. The periodogram is |Σ x[n]e<sup>−j2πfn</sup>|²/N. For the sign of a<sub>k</sub>, see the Sign convention section.</p>
 </section>
+<!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./spectrogram.html" rel="prev">Read a spectrogram</a></span><span>Next: <a href="./pisarenko-music.html" rel="next">Find frequencies from eigenvectors</a></span></nav><!-- /lesson-sequence -->
 </main>
 <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

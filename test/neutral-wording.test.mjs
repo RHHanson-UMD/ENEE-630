@@ -1,5 +1,5 @@
-// Public pages describe the course neutrally (issue #57; this test was described in #58 but first committed here): course material is cited by lecture
-// number, date and notes page only, and every topic section links at least one open source.
+// Public pages describe the course neutrally (issue #57; this test was described in #58 but first committed here): no page cites a lecture, and every
+// topic section links at least one open source.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -28,7 +28,7 @@ test('every topic section on the index and the learning guide links an open sour
     assert.equal(sections.length, 4, page);
     for (const s of sections) {
       const id = s.match(/id="([^"]+)"/)[1];
-      assert.match(s, /<small>Lectures \d+–\d+ \([A-Z][a-z]+ \d+ – [A-Z][a-z]+ \d+\) · (\d+ interactives?|lessons in progress)<\/small>/, `${page} #${id} subtitle`);
+      assert.match(s, /<small>\d+ subtopics? · \d+ interactives?<\/small>/, `${page} #${id} subtitle`);
       const external = [...s.matchAll(/<a href="(https:\/\/[^"]+)" rel="noopener noreferrer">/g)];
       assert.ok(external.length >= 1, `${page} #${id} has an open source`);
       assert.match(s, /Open source: <a href="https:\/\//, `${page} #${id} open-source line`);

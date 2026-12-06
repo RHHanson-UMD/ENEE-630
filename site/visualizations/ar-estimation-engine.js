@@ -1,15 +1,15 @@
 // Original educational engine: parametric (AR) spectral estimation from one record.
 // Pure and deterministic; no DOM access. Issue #45.
 //
-// Convention (this page and the course AR data sets in spectral-core.js):
+// Convention (this page and the shared AR test processes in spectral-core.js):
 //   x[n] = Σ_{k=1}^{p} a_k x[n−k] + w[n],  w white Gaussian with variance σ²,  real data,
 //   P(f) = σ² / |1 − Σ_k a_k e^{−j2πfk}|²,  f in cycles/sample.
-// The parametric slides write x[n] = −Σ a_{p,k} x[n−k] + w[n] on frames 2–3 and 8, so a_{p,k} = −a_k.
-// Biased ACF r̂[k] = (1/N) Σ_{n=0}^{N−k−1} x[n+k]x[n] (frame 7).
+// Another common convention writes x[n] = −Σ a_{p,k} x[n−k] + w[n], so a_{p,k} = −a_k.
+// Biased ACF r̂[k] = (1/N) Σ_{n=0}^{N−k−1} x[n+k]x[n].
 // Fits:
 //   Yule–Walker: solve R̂_p a = r̂_p with the Levinson–Durbin recursion (levinson-engine.js); σ̂² = P_p.
-//   Forward least squares (frame 8): rows n = p..N−1 of x[n] ≈ Σ a_k x[n−k]; σ̂² = ‖residual‖²/(N − p).
-// Order criteria (frame 13), using the forward-LS σ̂²:
+//   Forward least squares: rows n = p..N−1 of x[n] ≈ Σ a_k x[n−k]; σ̂² = ‖residual‖²/(N − p).
+// Order criteria, using the forward-LS σ̂²:
 //   FPE(p) = N/(N − 2p)·σ̂²,  AIC(p) ≈ N ln σ̂² + 2p,  MDL(p) ≈ N ln σ̂² + p ln N.
 import {seededUniform} from './periodogram-engine.js';
 import {levinson, filterZeros} from './levinson-engine.js';
@@ -25,12 +25,12 @@ export const CRITERIA = Object.freeze(['fpe', 'aic', 'mdl']);
 export const BURN_IN = 4000;
 const MA_THETA = 0.9;
 
-/** Processes: white noise and the course's AR(2)/AR(4) data sets (frame 10), and an MA(1) process,
+/** Processes: white noise and standard AR(2)/AR(4) test processes, and an MA(1) process,
  *  which no finite AR order represents exactly (an original mismatch case). σ² = 1 throughout. */
 export const PROCESSES = Object.freeze({
-  white: Object.freeze({label: 'White noise (course data set 1)', kind: 'ar', a: Object.freeze([]), sigma2: 1, order: 0}),
-  ar2: Object.freeze({label: 'AR(2), course data set 2', kind: 'ar', a: COURSE_AR2, sigma2: 1, order: 2}),
-  ar4: Object.freeze({label: 'AR(4), course data set 3', kind: 'ar', a: COURSE_AR4, sigma2: 1, order: 4}),
+  white: Object.freeze({label: 'White noise (test process A)', kind: 'ar', a: Object.freeze([]), sigma2: 1, order: 0}),
+  ar2: Object.freeze({label: 'AR(2), test process B', kind: 'ar', a: COURSE_AR2, sigma2: 1, order: 2}),
+  ar4: Object.freeze({label: 'AR(4), test process C', kind: 'ar', a: COURSE_AR4, sigma2: 1, order: 4}),
   ma1: Object.freeze({label: `MA(1), x[n] = w[n] + ${MA_THETA}w[n−1] (not AR)`, kind: 'ma', theta: MA_THETA, sigma2: 1, order: null}),
 });
 
@@ -120,7 +120,7 @@ function solve(A, b) {
   return z;
 }
 
-/** Forward least-squares fit of order p (frame 8): minimise Σ_{n=p}^{N−1} (x[n] − Σ a_k x[n−k])². */
+/** Forward least-squares fit of order p: minimise Σ_{n=p}^{N−1} (x[n] − Σ a_k x[n−k])². */
 export function forwardLS(x, p) {
   checkRecord(x); checkOrder(p, x.length);
   const N = x.length, G = Array.from({length: p}, () => new Array(p).fill(0)), g = new Array(p).fill(0);
@@ -167,7 +167,7 @@ export function practiceProblem(seed) {
   }
 }
 
-/** Order-selection criteria for p = 1..maxOrder from forward-LS fits (frame 13). */
+/** Order-selection criteria for p = 1..maxOrder from forward-LS fits. */
 export function orderCriteria(x, maxOrder) {
   checkRecord(x); checkOrder(maxOrder, x.length);
   const N = x.length, rows = [];

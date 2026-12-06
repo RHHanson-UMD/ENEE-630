@@ -35,14 +35,13 @@ test('presets exist on both sides and do what their labels say', () => {
 test('sources, conventions and publication boundaries', () => {
   assert.doesNotMatch(html + js, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_|[A-Z]:\\\\/i);
   assert.match(html, /ORIGINAL SYNTHETIC EXAMPLE/);
-  assert.match(html, /ENEE 630 Lecture 17 \(November 4, 2026\), notes p\. 2:/);
-  assert.match(html, /ENEE 630 Lecture 18 \(November 9, 2026\), notes pp\. 1–4:/);
+  assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /\[HAY\] Ch\. 7/);
   assert.match(html, /Journal of Basic Engineering<\/em> 82\(1\), 1960/);
   assert.match(html, /TR 95-041; it uses the predict\/correct form/);
   for (const eq of ['① G(n) = F K(n,n−1) Cᵀ [C K(n,n−1) Cᵀ + Q₂]⁻¹', '② α(n) = y(n) − C x̂(n|𝒴', '④ K(n) = K(n,n−1) − F⁻¹ G(n) C K(n,n−1)', '⑤ K(n+1,n) = F K(n) Fᵀ + Q₁']) assert.ok(html.includes(eq), eq);
   assert.match(html, /det F = 1/);
-  assert.match(html, /Beyond the lecture/);
+  assert.match(html, /Beyond the core material/);
   assert.match(html, /not an official UMD course website/);
   assert.match(html, /href="\.\/wiener-error-surface\.html"/);
   // Avoid list: no "FPE" abbreviation, no finance examples, no derivation of the K(n) identities.

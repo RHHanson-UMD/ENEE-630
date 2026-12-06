@@ -4,7 +4,7 @@ import {MAX_ORDER, SINGULAR_TOL, makeSequence, analyze, signConventions, partial
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
-const DEFAULTS = {source: 'ar1', order: 6, rho1: 0.8, ar2rho: 0.9, ar2f: 0.15, theta: 0.8, f0: 0.1, noise: 0, record: '1, 2, 3, 2, 1, -1', estimator: 'biased', custom: '1, 0.9, 0.1', inspect: 1, convention: 'lecture'};
+const DEFAULTS = {source: 'ar1', order: 6, rho1: 0.8, ar2rho: 0.9, ar2f: 0.15, theta: 0.8, f0: 0.1, noise: 0, record: '1, 2, 3, 2, 1, -1', estimator: 'biased', custom: '1, 0.9, 0.1', inspect: 1, convention: 'pef'};
 const PRESETS = {
   ar1: {source: 'ar1', rho1: 0.8, order: 6, inspect: 2},
   ar2: {source: 'ar2', ar2rho: 0.9, ar2f: 0.15, order: 6, inspect: 2},
@@ -189,7 +189,7 @@ function renderTable(A, m, s) {
 function plotGamma(A, m, s) {
   const svg = $('plot-gamma'), os = A.result.orders.slice(1), M = A.M;
   const big = Math.max(1.2, ...os.map(o => Math.abs(o.Gamma) * 1.1));
-  const {px, py, body} = axes(svg, [0.4, M + 0.6], [-big, big], 'order m', s === 1 ? 'Γₘ (lecture sign)' : '−Γₘ (opposite sign)', Array.from({length: M}, (_, i) => i + 1));
+  const {px, py, body} = axes(svg, [0.4, M + 0.6], [-big, big], 'order m', s === 1 ? 'Γₘ (prediction-error sign)' : '−Γₘ (opposite sign)', Array.from({length: M}, (_, i) => i + 1));
   body.append(el('rect', {x: px(0.4), y: py(1), width: px(M + 0.6) - px(0.4), height: py(-1) - py(1), fill: css('--mint'), opacity: 0.1}));
   [1, -1].forEach(v => body.append(el('line', {x1: px(0.4), x2: px(M + 0.6), y1: py(v), y2: py(v), stroke: css('--mint'), 'stroke-dasharray': '5 4', 'stroke-width': 1.2})));
   os.forEach(o => {
@@ -251,9 +251,9 @@ function plotZeros(A) {
 
 function renderConventions(A, m) {
   const o = A.result.orders[m];
-  if (!o || o.Gamma == null) { ['conv-lecture', 'conv-pred', 'conv-parcor', 'conv-schur'].forEach(id => { $(id).textContent = '—'; }); return; }
+  if (!o || o.Gamma == null) { ['conv-pef', 'conv-pred', 'conv-parcor', 'conv-schur'].forEach(id => { $(id).textContent = '—'; }); return; }
   const c = signConventions(o.Gamma);
-  $('conv-lecture').textContent = `Γ${sub(m)} = ${fmt(c.lecture)}`;
+  $('conv-pef').textContent = `Γ${sub(m)} = ${fmt(c.predictionError)}`;
   $('conv-pred').textContent = fmt(c.lastPredictor);
   if (A.result.orders.slice(1, m + 1).some(order => order.kind === 'outside')) {
     $('conv-parcor').textContent = '— (indefinite block)';

@@ -53,7 +53,7 @@
 <figure><figcaption><strong>The signal and the chosen frame's window</strong><span>Grey: x[n]. Mint: the window w over the samples of the chosen frame, scaled to the plot.</span></figcaption><svg id="plot-wave" viewBox="0 0 520 300" role="img" aria-labelledby="plot-wave-t"><title id="plot-wave-t">Signal with the analysis window</title></svg></figure>
 <figure><figcaption><strong>Burst power at f = 0.15 across frames</strong><span>Power at the bin nearest 0.15 against frame centre time. Dashed: the true burst interval. Longer windows spread it over more time.</span></figcaption><svg id="plot-burst" viewBox="0 0 520 300" role="img" aria-labelledby="plot-burst-t"><title id="plot-burst-t">Burst track across frames</title></svg></figure>
 </div>
-<p class="lab-muted">The lecture's example applies the spectrogram to measured signals whose spectrum changes over time. The signal here is synthetic, so the true chirp frequency and burst timing are known and the estimates can be checked.</p>
+<p class="lab-muted">Spectrograms are usually applied to measured signals whose spectrum changes over time. The signal here is synthetic, so the true chirp frequency and burst timing are known and the estimates can be checked.</p>
 </section>
 
 <section class="lab-panel" id="tradeoff" aria-labelledby="trade-title"><h2 id="trade-title">2. The trade-off and the tiling</h2>
@@ -93,13 +93,14 @@
 </section>
 
 <section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-<p><strong>Course grounding:</strong></p>
+<p><strong>Topics:</strong></p>
 <ul>
-<li><strong>ENEE 630 Lecture 21 (November 18, 2026):</strong> applications of spectral estimation and the sliding-window spectrogram.</li>
+<li>applications of spectral estimation and the sliding-window spectrogram.</li>
 </ul>
 <p><strong>Open source:</strong> <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a> (free to read), including its chapters on the short-time Fourier transform.</p>
 <p>The signal, its parameters, the measurements, the practice generator and all graphics are original.</p>
 </section>
+<!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./welch-multitaper.html" rel="prev">Tame periodogram variance</a></span><span>Next: <a href="./ar-spectral-estimation.html" rel="next">Fit an AR spectral estimate</a></span></nav><!-- /lesson-sequence -->
 </main>
 <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

@@ -1,6 +1,6 @@
 /** M-channel maximally decimated filter banks: alias components, the polyphase condition R(z)E(z) = c z^{−m₀} I,
  *  paraunitary FIR banks built from rotations and delays, a uniform DFT bank (polyphase plus DFT), and the first-order
- *  all-pass section (ENEE 630 Lecture 9). Original filters. Pure functions, no DOM.
+ *  all-pass section. Original filters. Pure functions, no DOM.
  *
  *  Conventions: W = e^{−j2π/M}. Analysis filters H_k, decimate by M, expand by M, synthesis filters F_k. Type-1 analysis
  *  polyphase E_{k,l}(z) = Σ_n h_k[nM + l] z^{−n}; type-2 synthesis polyphase R_{l,k}(z) = Σ_n f_k[nM + M − 1 − l] z^{−n}.

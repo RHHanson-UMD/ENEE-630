@@ -1,11 +1,11 @@
 // Original educational engine for the Kalman one-step predictor lesson. Pure functions only; no DOM.
 //
-// State-space model (real data, round brackets as in the lectures):
+// State-space model (real data, time indices in round brackets):
 //   x(n+1) = F x(n) + v₁(n),   v₁ white, covariance Q₁
 //   y(n)   = C x(n) + v₂(n),   v₂ white, covariance Q₂, independent of v₁ and x(1)
 // Example: constant velocity, state [position, velocity], unit sample time:
 //   F = [[1, 1], [0, 1]],  C = [1, 0],  Q₁ = q·[[1/3, 1/2], [1/2, 1]] (white acceleration),  Q₂ = r.
-// One-step predictor, five steps per sample (the lecture's form, not predict/correct):
+// One-step predictor, five steps per sample (the one-step-predictor form, not predict/correct):
 //   ① G(n) = F K(n,n−1) Cᵀ [C K(n,n−1) Cᵀ + Q₂]⁻¹
 //   ② α(n) = y(n) − C x̂(n|𝒴_{n−1})
 //   ③ x̂(n+1|𝒴_n) = F x̂(n|𝒴_{n−1}) + G(n) α(n)

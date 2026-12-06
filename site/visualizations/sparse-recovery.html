@@ -91,7 +91,7 @@
 </section>
 
 <section class="lab-panel" id="spark" aria-labelledby="spark-title"><h2 id="spark-title">4. Spark, rank and coherence</h2>
-<p>The <strong>spark</strong> of X is the smallest number of linearly dependent columns. If a solution θ has ‖θ‖₀ &lt; spark(X)/2, it is the unique sparsest solution, because two different solutions would differ by a null-space vector with fewer than spark(X) nonzeros. Spark needs a search over column sets; the <strong>coherence</strong> μ(X) = max over i ≠ j of |xᵢᵀxⱼ|/(‖xᵢ‖‖xⱼ‖) is easy to compute and gives spark(X) ≥ 1 + 1/μ. Hence ‖θ‖₀ &lt; ½(1 + 1/μ) guarantees uniqueness, and the lecture's main theorem states that basis pursuit then recovers θ exactly.</p>
+<p>The <strong>spark</strong> of X is the smallest number of linearly dependent columns. If a solution θ has ‖θ‖₀ &lt; spark(X)/2, it is the unique sparsest solution, because two different solutions would differ by a null-space vector with fewer than spark(X) nonzeros. Spark needs a search over column sets; the <strong>coherence</strong> μ(X) = max over i ≠ j of |xᵢᵀxⱼ|/(‖xᵢ‖‖xⱼ‖) is easy to compute and gives spark(X) ≥ 1 + 1/μ. Hence ‖θ‖₀ &lt; ½(1 + 1/μ) guarantees uniqueness, and the basis-pursuit recovery theorem states that basis pursuit then recovers θ exactly.</p>
 <div class="lab-controls">
 <label for="mx" class="sp-matrix">Matrix X: one row per line, up to 6 rows and 12 columns<textarea id="mx" rows="4" spellcheck="false">1 0 0 2 0.5
 0 1 0 -1 0.5
@@ -150,14 +150,15 @@
 </section>
 
 <section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-<p><strong>Course grounding:</strong></p>
+<p><strong>Topics:</strong></p>
 <ul>
-<li><strong>ENEE 630 Lecture 23 (November 30, 2026), notes pp. 1–2:</strong> the sparse model and its applications; <strong>pp. 2–3:</strong> least squares and ridge; <strong>pp. 3–4:</strong> the geometry of the penalties; <strong>pp. 4–5:</strong> the ℓ1 estimator and soft thresholding.</li>
-<li><strong>ENEE 630 Lecture 24 (December 2, 2026), notes pp. 1–2:</strong> the geometry of the solution set; <strong>pp. 2–3:</strong> ℓ0 and ℓ1 minimization, and ℓ1 as a linear program; <strong>p. 3:</strong> spark and rank; <strong>p. 4:</strong> coherence and the main theorem.</li>
+<li>the sparse model and its applications; least squares and ridge; the geometry of the penalties; the ℓ1 estimator and soft thresholding.</li>
+<li>the geometry of the solution set; ℓ0 and ℓ1 minimization, and ℓ1 as a linear program; spark and rank; coherence and the main theorem.</li>
 </ul>
 <p><strong>Open sources:</strong> <a href="https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/" rel="noopener noreferrer">MIT OCW 18.065, <em>Matrix Methods in Data Analysis, Signal Processing, and Machine Learning</em></a> (CC BY-NC-SA); <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">T. Hastie, R. Tibshirani and M. Wainwright, <em>Statistical Learning with Sparsity</em></a> (free to read); <a href="https://web.stanford.edu/~boyd/cvxbook/" rel="noopener noreferrer">S. Boyd and L. Vandenberghe, <em>Convex Optimization</em></a> (free to read). Further reading: <a href="https://doi.org/10.1073/pnas.0437847100" rel="noopener noreferrer">D. L. Donoho and M. Elad, “Optimally sparse representation in general (nonorthogonal) dictionaries via ℓ1 minimization,” PNAS, 2003</a> (open access); R. Tibshirani, “Regression shrinkage and selection via the lasso,” J. Royal Statistical Society B, 1996.</p>
 <p>The models, matrices, presets, experiments, the practice generator and all graphics are original. The spikes-and-Hadamard matrix is a standard construction from the literature above.</p>
 </section>
+<!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./pisarenko-music.html" rel="prev">Find frequencies from eigenvectors</a></span></nav><!-- /lesson-sequence -->
 </main>
 <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

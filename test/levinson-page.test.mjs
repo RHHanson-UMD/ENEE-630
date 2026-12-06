@@ -20,7 +20,7 @@ test('presets and load buttons exist, controls are labelled, and nothing points 
   for (const [, src] of html.matchAll(/data-for="([^"]+)"/g)) assert.match(html, new RegExp(`<option value="${src}"`), src);
   assert.doesNotMatch(html + js, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_|[A-Z]:\\\\/i);
   assert.match(html, /ORIGINAL SYNTHETIC EXAMPLE/);
-  assert.match(html, /Lecture 16 \(November 2, 2026\), notes pp\. 1–5 and 8/);
+  assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /not an official UMD course website/);
   assert.match(read('index.html'), /href="\.\/visualizations\/levinson-durbin\.html"/);
   assert.match(read('learning-guide.html'), /href="\.\/visualizations\/levinson-durbin\.html"/);

@@ -1,6 +1,6 @@
 // Full-frequency periodogram model: exact finite-record mean and variance at every frequency,
 // asymptotic approximations kept separate, and a seeded Monte Carlo check.
-// Convention (course slides, nonparametric spectral estimation): P̂(f) = (1/N)|Σ h[n]x[n]e^{−j2πfn}|²,
+// Convention used here: P̂(f) = (1/N)|Σ h[n]x[n]e^{−j2πfn}|²,
 // frequency f in cycles/sample, real zero-mean stationary data. No DOM access in this module.
 import {seededUniform} from './periodogram-engine.js';
 import {fftReal as fft, arAcf, arPsd, COURSE_AR2, COURSE_AR4, taperValue, scaleToEnergy} from './spectral-core.js';
@@ -10,14 +10,14 @@ export const TAPERS = Object.freeze(['rectangular', 'hann', 'hamming']);
 export const NORMALIZATIONS = Object.freeze(['energy', 'coherent']);
 
 /** Data models. White models are i.i.d.; `kurtosis` is the excess kurtosis μ₄/σ⁴ − 3 of each sample.
- *  The AR(2) and AR(4) coefficients are the course's data sets; AR(1) is a supplemental low-pass model. */
+ *  The AR(2) and AR(4) coefficients are the shared test processes B and C; AR(1) is a supplemental low-pass model. */
 export const PROCESSES = Object.freeze({
   white: Object.freeze({label: 'Gaussian white noise', a: Object.freeze([]), sigma2: 1, dist: 'gauss', kurtosis: 0}),
   uniform: Object.freeze({label: 'Uniform white noise (not Gaussian)', a: Object.freeze([]), sigma2: 1, dist: 'uniform', kurtosis: -1.2}),
   laplace: Object.freeze({label: 'Laplace white noise (heavy tails)', a: Object.freeze([]), sigma2: 1, dist: 'laplace', kurtosis: 3}),
   ar1: Object.freeze({label: 'Gaussian AR(1), a₁ = 0.9 (supplemental)', a: Object.freeze([0.9]), sigma2: 1, dist: 'gauss', kurtosis: 0}),
-  ar2: Object.freeze({label: 'Gaussian AR(2) (course data set 2)', a: COURSE_AR2, sigma2: 1, dist: 'gauss', kurtosis: 0}),
-  ar4: Object.freeze({label: 'Gaussian AR(4) (course data set 3)', a: COURSE_AR4, sigma2: 1, dist: 'gauss', kurtosis: 0}),
+  ar2: Object.freeze({label: 'Gaussian AR(2) (test process B)', a: COURSE_AR2, sigma2: 1, dist: 'gauss', kurtosis: 0}),
+  ar4: Object.freeze({label: 'Gaussian AR(4) (test process C)', a: COURSE_AR4, sigma2: 1, dist: 'gauss', kurtosis: 0}),
 });
 
 function proc(name) {

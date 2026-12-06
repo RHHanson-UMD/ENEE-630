@@ -43,8 +43,7 @@ test('the finite-data size is capped at N/2 so R̂ has full rank', async () => {
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /R_x = E\[x_n x_nᴴ\] = S D Sᴴ \+ σ²I/);
   assert.match(html, /e\(f\) = \[1, e\^\{−j2πf\}, …, e\^\{−j2πf\(M−1\)\}\]ᵀ/);
-  assert.match(html, /ENEE 630 Lecture 21 \(November 18, 2026\), notes p\. 1:/);
-  assert.match(html, /ENEE 630 Lecture 22 \(November 23, 2026\), notes pp\. 1–2:/);
+  assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /Open source:<\/strong> <a href="https:\/\/ocw\.mit\.edu\/courses\/6-341-[^"]+" rel="noopener noreferrer">/);
   assert.match(html, /Multiple emitter location and signal parameter estimation/);
   for (const slug of ['eigenvalues-eigenvectors', 'autocorrelation']) assert.match(html, new RegExp(`href="https://rhhanson-umd\\.github\\.io/math/${slug}/"`));

@@ -42,9 +42,7 @@ test('Yule–Walker readouts recover each preset', () => {
 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /P_x\(ω\) = σ²\|B\(e\^\{jω\}\)\|²\/\|A\(e\^\{jω\}\)\|²/);
-  assert.match(html, /ENEE 630 Lecture 11 \(October 7, 2026\), notes pp\. 3–4:/);
-  assert.match(html, /ENEE 630 Lecture 12 \(October 14, 2026\), notes p\. 1:/);
-  assert.match(html, /ENEE 630 Lecture 13 \(October 19, 2026\), notes pp\. 1–2:/);
+  assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /Open source:<\/strong> <a href="https:\/\/ocw\.mit\.edu\/courses\/6-341-[^"]+" rel="noopener noreferrer">/);
   for (const slug of ['z-transform', 'autocorrelation', 'power-spectral-density']) assert.match(html, new RegExp(`href="https://rhhanson-umd\\.github\\.io/math/${slug}/"`));
   for (const page of ['ar-spectral-estimation', 'levinson-durbin', 'prediction', 'correlation-matrix']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));

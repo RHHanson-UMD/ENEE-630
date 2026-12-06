@@ -40,9 +40,9 @@ test('the signal and the numbers printed on the page match the engine', () => {
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /frequency f in cycles\/sample/);
   assert.match(html, /X_m\(f\) = Σ_\{i=0\}\^\{L−1\} w\[i\]x\[s_m \+ i\]e\^\{−j2πfi\}/);
-  assert.match(html, /<strong>ENEE 630 Lecture 21 \(November 18, 2026\):<\/strong>/);
+  assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /<strong>Open source:<\/strong> <a href="https:\/\/ccrma\.stanford\.edu\/~jos\/sasp\/" rel="noopener noreferrer">/);
-  assert.match(html, /The lecture's example applies the spectrogram to measured signals whose spectrum changes over time\./);
+  assert.match(html, /Spectrograms are usually applied to measured signals whose spectrum changes over time\./);
   for (const page of ['periodogram', 'spectral-leakage', 'welch-multitaper']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));
   assert.doesNotMatch(html, /transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|HW ?\d|recitation|discussion|\bexams?\b/i);
   assert.doesNotMatch(html + js, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_/i);

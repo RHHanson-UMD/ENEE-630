@@ -1,7 +1,7 @@
 // Original educational engine: estimating the autocorrelation sequence of a
 // real, zero-mean, wide-sense stationary discrete-time process from N samples.
 //
-// Conventions (match the course's nonparametric spectral-estimation slides):
+// Conventions used here:
 //   r_x[k] = E{ x[n+k] x*[n] }   (real data here, so the conjugate is the identity)
 //   biased    r̂[k] = (1/N)       Σ_{n=0}^{N-|k|-1} x[n+|k|] x[n],  |k| <= N-1
 //   unbiased  r̃[k] = (1/(N-|k|)) Σ_{n=0}^{N-|k|-1} x[n+|k|] x[n]   (supplemental comparison)

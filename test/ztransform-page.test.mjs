@@ -41,9 +41,8 @@ test('the page text agrees with the presets: the bandpass pair, the outside pole
 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /H\(z\) = Σₙ h\[n\]z⁻ⁿ/);
-  assert.match(html, /ENEE 630 Lecture 1 \(August 31, 2026\), notes p\. 2:/);
-  assert.match(html, /ENEE 630 Lecture 2 \(September 2, 2026\), notes p\. 1:/);
-  assert.match(html, /<strong>pp\. 5–6:<\/strong> BIBO stability/);
+  assert.match(html, /<strong>Topics:<\/strong>/);
+  assert.match(html, /<li>[^<]*BIBO stability/);
   assert.match(html, /Open source:<\/strong> <a href="https:\/\/ocw\.mit\.edu\/courses\/6-341-[^"]+" rel="noopener noreferrer">/);
   for (const slug of ['z-transform', 'fourier-transform']) assert.match(html, new RegExp(`href="https://rhhanson-umd\\.github\\.io/math/${slug}/"`));
   for (const page of ['sampling-aliasing', 'arma-shaping']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));
@@ -66,6 +65,6 @@ test('the index and learning guide list the lesson in the multirate topic', () =
   for (const page of ['index.html', 'learning-guide.html']) {
     const s = read(page), block = s.match(/id="(?:guide-)?multirate"[\s\S]*?<\/details>/)[0];
     assert.match(block, /href="\.\/visualizations\/z-transform-roc\.html"/, page);
-    assert.match(block, /Lectures 1–9 \(August 31 – September 30\) · 7 interactives/, page);
+    assert.match(block, /4 subtopics · 7 interactives/, page);
   }
 });

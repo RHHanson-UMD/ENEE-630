@@ -1,5 +1,5 @@
 /** Cheaper filters: filter length against specifications, interpolated FIR (IFIR) design, and multistage decimation
- *  (ENEE 630 Lectures 6–7). Original specifications. Pure functions, no DOM.
+ * . Original specifications. Pure functions, no DOM.
  *
  *  Conventions: ω in rad/sample at the rate where the filter runs; lowpass specs are a passband [0, ω_p] with ripple δ_p,
  *  a stopband [ω_s, π] with ripple δ_s, and a transition width Δω = ω_s − ω_p. Filters are linear-phase FIR designed

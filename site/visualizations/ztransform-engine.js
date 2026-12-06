@@ -1,5 +1,5 @@
 /** Poles, zeros and the region of convergence: rational z-transforms, their inverse for every ROC, stability, the DTFT,
- *  Parseval and convolution (ENEE 630 Lectures 1–2). Original pole-zero sets. Pure functions, no DOM.
+ *  Parseval and convolution. Original pole-zero sets. Pure functions, no DOM.
  *
  *  Conventions: H(z) = B(z⁻¹)/A(z⁻¹) with B(w) = Π_k (1 − z_k w) and A(w) = Π_i (1 − p_i w), w = z⁻¹, gain 1.
  *  A pole or zero is given by radius r and angle θ in degrees: θ = 0 or 180 is one real root; 0 < θ < 180 is the conjugate

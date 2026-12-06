@@ -1,5 +1,5 @@
 /** Frequencies from eigenvectors: Pisarenko and MUSIC for complex harmonics in white noise. Original models for
- *  ENEE 630 Lectures 21–22. Pure functions, no DOM.
+ *  ENEE 630. Pure functions, no DOM.
  *
  *  Model: x[n] = Σᵢ Aᵢ e^{j(2πfᵢn + φᵢ)} + w[n], with φᵢ independent and uniform, and w complex white noise of
  *  variance σ². With the tap vector x_n = [x[n], x[n−1], …, x[n−M+1]]ᵀ, R = E[x_n x_nᴴ] = Σᵢ Aᵢ² e(fᵢ)e(fᵢ)ᴴ + σ²I,
