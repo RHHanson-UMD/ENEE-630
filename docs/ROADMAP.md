@@ -64,7 +64,7 @@ applicable item holds and has a test.
 - Frequency is in cycles/sample on [−½, ½].
 - r[k] = E{x[n+k]x*[n]}.
 - Periodogram P̂(f) = (1/N)|Σ h[n]x[n]e^{−j2πfn}|².
-- Taper normalization must be stated: energy, Σh² = N; or coherent gain, Σh = N. Where the slides omit or move a factor, say how the conversion is made.
+- Taper normalization must be stated: energy, Σh² = N; or coherent gain, Σh = N. Where a textbook omits or moves a factor, say how the conversion is made.
 
 **Exact versus asymptotic**
 - Label every result as exact for finite N (for example, E P̂ as a kernel-smoothed PSD, or the Gaussian identity Var P̂ = (E P̂)² + |Q|²) or as asymptotic.
@@ -104,7 +104,7 @@ applicable item holds and has a test.
 - Test against closed forms (white noise, AR(1)), brute-force DTFT sums, simulation with justified tolerances, and degenerate or counterexample cases. A test must not repeat the engine's own formula.
 
 **Course sources**
-- Cite slides by neutral deck and slide number.
+- Pages carry no dates and no lecture, lesson or slide numbers; cite the textbook section where a page already names one, plus an open source.
 - Suspected source discrepancies are kept in the owner’s private notes and never published; lessons state the correct result without commenting on the source.
 - Never publish homework-specific solutions or restricted examples.
 

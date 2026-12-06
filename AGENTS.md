@@ -24,7 +24,7 @@ Work **only within ENEE 630** in this repository. Do not modify or assume contro
 Course lectures, notes, recitations, slides, transcripts and the actual syllabus are maintained privately (for example, in connected Google Drive); they are **evidence**, not assets to copy into this public repository.
 
 - For every course-specific claim, **open the exact relevant source** before describing the instructor's notation, examples, figures, or coverage. A filename, syllabus schedule, search snippet, older summary, or deck's existence alone is insufficient.
-- The Fall 2026 syllabus schedule is **tentative**. Distinguish **confirmed classroom coverage**, **scheduled but unverified**, **source available but coverage unverified**, and **independently developed supplemental examples**. Where dated actual notes disagree with the tentative schedule, state the discrepancy and do not present the schedule as historical fact.
+- The Fall 2026 syllabus schedule is **tentative**. Distinguish **confirmed classroom coverage**, **scheduled but unverified**, **source available but coverage unverified**, and **independently developed supplemental examples**. Keep this tracking private; the public site never states what was taught when.
 - Preserve source-specific mathematical assumptions, Fourier/DFT sign, normalized-frequency units (cycles/sample versus radians/sample), indexing, autocorrelation orientation, PSD normalization, conjugation and AR coefficient sign. If unsure, mark as **unverified**, do not silently choose a convention.
 - For a visual figure audit, **render and inspect every PDF page or slide overlay**, including diagrams in handwritten notes and photographs. Text extraction alone is not a visual audit. Record a neutral page/slide/overlay identifier, diagram type, whether numbering actually appears, confirmed/unconfirmed details and interactive suitability. Audit *non-interactive* figures too. Distinguish figure counts, mathematics-only displays, page-level first passes and enlarged-photograph uniqueness checks.
 - Never claim an exhaustive audit or mark an issue checkbox complete until its stated verification has actually happened. Update #2 and cross-reference #3/#4 with the exact next chronological source/page.
@@ -39,9 +39,14 @@ This is a **public GitHub repository**. Never put the following in any public br
 - Student information, grades, or identifying details from classroom materials.
 - **Unreleased or confidential homework/exam/project solutions, answer keys or worked instructor answers.** Even if official solutions are released, publication additionally requires confirmed public sharing/redistribution rights.
 
-Use neutral source references such as `Lecture 16 (Nov 2), PDF p. 2` in public provenance records, without exposing private access locations or copying source solutions. Prefer independently created examples, synthetic signals and original explanatory diagrams. A figure *inspired by a topic* must be identified as original, not passed off as an instructor figure.
+Public pages, provenance records, tests, commits and PRs carry **no dates and no lecture, lesson or class numbers**. Cite the textbook section where a page already names one, plus an open source; never cite a lecture, slide deck or notes page, and never expose private access locations or copy source solutions. Prefer independently created examples, synthetic signals and original explanatory diagrams. A figure *inspired by a topic* must be identified as original, not passed off as an instructor figure.
 
 Before committing, review both tracked changes and generated artifacts for these restrictions. If source access or sharing rights are uncertain, stop the source-derived publication step, record the blocker without sensitive details, and continue with safe original material.
+
+## Ordering (owner rule)
+
+- Lessons follow how the material builds. `site/visualizations/course-sequence.js` is the single source of the topic areas, subtopics and lesson order; run `node scripts/build-sequence.mjs` after changing it.
+- `test/no-dates.test.mjs` and `test/progression.test.mjs` enforce the ordering and the no-dates rule for `site/`.
 
 ## Architecture and implementation
 
