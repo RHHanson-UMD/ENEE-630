@@ -41,7 +41,7 @@ test('sources, conventions and publication boundaries', () => {
   assert.match(html, /TR 95-041; it uses the predict\/correct form/);
   for (const eq of ['① G(n) = F K(n,n−1) Cᵀ [C K(n,n−1) Cᵀ + Q₂]⁻¹', '② α(n) = y(n) − C x̂(n|𝒴', '④ K(n) = K(n,n−1) − F⁻¹ G(n) C K(n,n−1)', '⑤ K(n+1,n) = F K(n) Fᵀ + Q₁']) assert.ok(html.includes(eq), eq);
   assert.match(html, /det F = 1/);
-  assert.match(html, /Beyond the lecture/);
+  assert.match(html, /Beyond the core material/);
   assert.match(html, /not an official UMD course website/);
   assert.match(html, /href="\.\/wiener-error-surface\.html"/);
   // Avoid list: no "FPE" abbreviation, no finance examples, no derivation of the K(n) identities.

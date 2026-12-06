@@ -79,7 +79,7 @@
 <div class="ld-plots">
 <figure class="qm-wide"><figcaption><strong>|H<sub>0</sub>(ω)| and |H<sub>1</sub>(ω)|</strong><span>Shaded: the stopbands of the subband test. Solid: H<sub>0</sub>. Dashed: H<sub>1</sub>.</span></figcaption><svg id="plot-h" viewBox="0 0 1040 280" role="img" aria-labelledby="plot-h-t"><title id="plot-h-t">Analysis filter magnitudes</title></svg></figure>
 </div>
-<p>Try the presets. The Haar pair passes every test except the subband one and is perfectly reconstructing, T(z) = 2z<sup>−1</sup>, but it barely separates the bands. The longer windowed designs separate the bands well but leave a small ripple in |T|. Under the QMF choice with FIR filters, perfect reconstruction forces H<sub>0</sub> to have just two nonzero taps, so a good subband split and perfect reconstruction cannot both be had. That trade-off is where the lecture turns to other strategies.</p>
+<p>Try the presets. The Haar pair passes every test except the subband one and is perfectly reconstructing, T(z) = 2z<sup>−1</sup>, but it barely separates the bands. The longer windowed designs separate the bands well but leave a small ripple in |T|. Under the QMF choice with FIR filters, perfect reconstruction forces H<sub>0</sub> to have just two nonzero taps, so a good subband split and perfect reconstruction cannot both be had. That trade-off motivates other design strategies.</p>
 </section>
 
 <section class="lab-panel" id="linear" aria-labelledby="lin-title"><h2 id="lin-title">4. Linear-phase prototypes: odd N against even N</h2>
@@ -124,7 +124,7 @@
 <p id="rstatus" class="ld-verdict" role="status" aria-live="polite"></p>
 </section>
 
-<section class="lab-panel" id="allpass" aria-labelledby="ap-title"><h2 id="ap-title">Beyond the lecture: a first-order all-pass</h2>
+<section class="lab-panel" id="allpass" aria-labelledby="ap-title"><h2 id="ap-title">Beyond the core material: a first-order all-pass</h2>
 <p>Another route keeps |T| exactly flat and accepts a phase that is not linear. The basic building block is the all-pass A(z) = (a + z<sup>−1</sup>)/(1 + a z<sup>−1</sup>), with |a| &lt; 1. Its magnitude is 1 at every frequency, while its group delay (1 − a²)/(1 + 2a cos ω + a²) bends with a. This box only shows the building block; it does not design a bank.</p>
 <div class="lab-controls"><label for="apa">Coefficient a<input id="apa" type="range" min="-0.9" max="0.9" step="0.05" value="0.5"><output id="apa-value" for="apa">0.5</output></label></div>
 <div class="ld-plots">
@@ -165,6 +165,7 @@
 <p><strong>Open sources:</strong> <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a> (CC BY-NC-SA), multirate section; <a href="https://ccrma.stanford.edu/~jos/filters/" rel="noopener noreferrer">J. O. Smith III, <em>Introduction to Digital Filters</em></a> (free to read), for all-pass filters. Further reading: J. D. Johnston, “A filter family designed for use in quadrature mirror filter banks,” Proc. IEEE ICASSP, 1980 (cited only; no designs from it are used).</p>
 <p>The prototypes, the factor presets, the practice generator and all graphics are original. The windowed prototypes are Hann-windowed ideal lowpass filters, with the cutoff of the even-length ones tuned so that |H<sub>0</sub>(e<sup>jπ/2</sup>)|² = ½.</p>
 </section>
+<!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./ifir-multistage.html" rel="prev">Build cheaper filters</a></span><span>Next: <a href="./m-channel-filter-bank.html" rel="next">Go from two channels to M</a></span></nav><!-- /lesson-sequence -->
 </main>
 <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

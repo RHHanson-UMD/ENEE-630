@@ -46,7 +46,7 @@ test('sources, conventions and publication boundaries', () => {
   assert.match(html, /departs from the cycles\/sample default/);
   assert.match(html, /W<sub>M<\/sub> = e<sup>−j2π\/M<\/sup>/);
   assert.match(html, /X\(ω\) means X\(e<sup>jω<\/sup>\)/);
-  assert.match(html, /Beyond the lecture/);
+  assert.match(html, /Beyond the core material/);
   assert.match(html, /not an official UMD course website/);
   assert.match(html, /href="\.\/sampling-aliasing\.html"/);
   // Avoid-list material stays off the page: no expanders in the experiment, no cascades or

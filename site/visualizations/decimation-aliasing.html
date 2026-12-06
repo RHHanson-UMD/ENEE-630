@@ -91,7 +91,7 @@
 <dt>“Aliasing only adds energy at high frequencies.”</dt><dd>A copy can fold anywhere in [−π, π]. Set M = 6 and ω₀ = π: every copy covers the whole interval and all of them add up everywhere.</dd>
 <dt>“Decimation keeps the spectrum's height.”</dt><dd>The 1/M factor scales every copy, so without aliasing the peak of Y<sub>D</sub> is 1/M times the peak of X. The area over one period is unchanged, because the band is M times wider: (1/2π)∫Y<sub>D</sub> dω = y<sub>D</sub>[0] = x[0] = (1/2π)∫X dω.</dd>
 </dl>
-<aside class="dc-beyond" aria-labelledby="beyond-title"><h3 id="beyond-title" class="ld-h3">Beyond the lecture: a spectrum that is not symmetric</h3><p>A real sequence has X(−ω) = X(ω)*, so its magnitude spectrum is symmetric. The asymmetric ramp therefore belongs to a complex sequence x[n]. It is included so that you can see that each copy keeps its orientation: stretching and shifting never mirror a copy.</p></aside>
+<aside class="dc-beyond" aria-labelledby="beyond-title"><h3 id="beyond-title" class="ld-h3">Beyond the core material: a spectrum that is not symmetric</h3><p>A real sequence has X(−ω) = X(ω)*, so its magnitude spectrum is symmetric. The asymmetric ramp therefore belongs to a complex sequence x[n]. It is included so that you can see that each copy keeps its orientation: stretching and shifting never mirror a copy.</p></aside>
 </section>
 
 <section class="lab-panel" id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Practice</h2>
@@ -115,12 +115,13 @@
 </ul>
 <p><strong>Further reading (free):</strong></p>
 <ul>
-<li>A. V. Oppenheim, <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/resources/lec05/">“Sampling Rate Conversion”</a>, in the lecture notes of <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/pages/lecture-notes/">6.341 Discrete-Time Signal Processing</a> (Fall 2005), MIT OpenCourseWare.</li>
+<li>A. V. Oppenheim, <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/resources/lec05/">“Sampling Rate Conversion”</a>, from <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/pages/lecture-notes/">6.341 Discrete-Time Signal Processing</a> (Fall 2005), MIT OpenCourseWare.</li>
 <li>J. O. Smith, <a href="https://ccrma.stanford.edu/~jos/resample/">Digital Audio Resampling Home Page</a>, CCRMA, Stanford University.</li>
 </ul>
 <p>The spectra, presets, worked examples, practice generator and all graphics are original. The page uses a single decimator only.</p>
-<p><strong>Conventions:</strong> ω is in radians/sample, as in the lecture notes, and X(ω) means X(e<sup>jω</sup>). This departs from the cycles/sample default of the other ENEE 630 lessons because the lecture works in ω; in those units f = ω/2π, so the limit π/M is f = 1/(2M). W<sub>M</sub> = e<sup>−j2π/M</sup>. The decimator keeps samples n = 0, ±M, ±2M, …, so y<sub>D</sub>[0] = x[0].</p>
+<p><strong>Conventions:</strong> ω is in radians/sample, the convention used here, and X(ω) means X(e<sup>jω</sup>). This departs from the cycles/sample default of the other ENEE 630 lessons because the derivation works in ω; in those units f = ω/2π, so the limit π/M is f = 1/(2M). W<sub>M</sub> = e<sup>−j2π/M</sup>. The decimator keeps samples n = 0, ±M, ±2M, …, so y<sub>D</sub>[0] = x[0].</p>
 </section>
+<!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./sampling-aliasing.html" rel="prev">Try sampling and aliasing</a></span><span>Next: <a href="./polyphase-noble.html" rel="next">Run every filter at the low rate</a></span></nav><!-- /lesson-sequence -->
 </main>
 <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

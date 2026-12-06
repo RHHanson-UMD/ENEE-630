@@ -16,7 +16,7 @@ test('invalid inputs are rejected with RangeError', () => {
   assert.throws(() => E.forwardLS([1, 1, 1, 1, 1, 1, 1, 1], 2), RangeError, 'singular normal equations');
 });
 
-test('the slide example x[n] = 0.5x[n−1] + w[n] has P(f) = 4/(5 − 4cos 2πf)', () => {
+test('the AR(1) example x[n] = 0.5x[n−1] + w[n] has P(f) = 4/(5 − 4cos 2πf)', () => {
   for (let j = 0; j <= 50; j++) { const f = j / 100; close(E.arSpectrum({a: [0.5], sigma2: 1}, f), 4 / (5 - 4 * Math.cos(2 * Math.PI * f)), 1e-13); }
 });
 

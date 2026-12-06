@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { AREAS, SUBTOPICS, SEQUENCE, ALIASES } from '../site/visualizations/course-sequence.js';
 import { FILES, REVIEWABLE } from '../scripts/build-sequence.mjs';
+import { execFileSync } from 'node:child_process';
 import { LESSONS, TOPICS, subtopicOf, resolveChapter, drawProblem, mulberry } from '../site/visualizations/review-registry.js';
 import { startState } from '../site/visualizations/review.js';
 
@@ -69,4 +70,26 @@ test('review links resolve: subtopic ids, area ids and earlier aliases', () => {
   }
   for (const s of SUBTOPICS.filter(x => !REVIEWABLE.has(x.id))) assert.equal(resolveChapter(s.id), null, s.id);
   assert.equal(resolveChapter('nope'), null); assert.equal(startState('?chapter=nope').topics.length, AREAS.length);
+});
+
+test('every lesson page ends with a Builds on / Next bar matching its neighbours in SEQUENCE', () => {
+  assert.equal(SEQUENCE.length, 23);
+  SEQUENCE.forEach((x, i) => {
+    const html = read(`visualizations/${x.page}.html`);
+    const bars = html.match(/<!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence">(.*?)<\/nav><!-- \/lesson-sequence -->/g) ?? [];
+    assert.equal(bars.length, 1, x.page);
+    assert.ok(html.indexOf(bars[0]) < html.indexOf('</main>'), `${x.page}: bar sits inside <main>`);
+    const prev = bars[0].match(/Builds on: <a href="\.\/([a-z0-9-]+)\.html" rel="prev">/);
+    const next = bars[0].match(/Next: <a href="\.\/([a-z0-9-]+)\.html" rel="next">/);
+    assert.equal(prev?.[1] ?? null, i > 0 ? SEQUENCE[i - 1].page : null, `${x.page} prev`);
+    assert.equal(next?.[1] ?? null, i < SEQUENCE.length - 1 ? SEQUENCE[i + 1].page : null, `${x.page} next`);
+    if (prev) assert.ok(bars[0].includes(`rel="prev">${SEQUENCE[i - 1].title}</a>`), `${x.page} prev title`);
+    if (next) assert.ok(bars[0].includes(`rel="next">${SEQUENCE[i + 1].title}</a>`), `${x.page} next title`);
+  });
+});
+
+test('the generator reports every page current (node scripts/build-sequence.mjs --check)', () => {
+  const out = execFileSync(process.execPath, [new URL('../scripts/build-sequence.mjs', import.meta.url).pathname, '--check'], {encoding: 'utf8'});
+  assert.match(out, new RegExp(`checked ${FILES.length} files`));
+  assert.equal(FILES.length, 3 + SEQUENCE.length);
 });

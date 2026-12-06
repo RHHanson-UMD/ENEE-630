@@ -41,7 +41,7 @@ test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /r\[k\] = E\[u\[n\]u\*\[n−k\]\]/);
   assert.match(html, /u\[n\] = \[u\[n\], u\[n−1\], …, u\[n−M\+1\]\]ᵀ/);
   assert.match(html, /x\[n\] = −Σ a\[k\]x\[n−k\] \+ v\[n\]/);
-  assert.match(html, /Beyond the lecture/);
+  assert.match(html, /Beyond the core material/);
   assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /Open sources:<\/strong> <a href="https:\/\/ocw\.mit\.edu\/courses\/6-432-[^"]+" rel="noopener noreferrer">/);
   assert.match(html, /href="\.\/acf-estimation\.html"/); assert.match(html, /href="\.\/levinson-durbin\.html"/);

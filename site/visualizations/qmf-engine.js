@@ -234,7 +234,7 @@ export const FACTOR_PRESETS = {
   longer: { label: 'Five factors', factors: [{ type: 'upper', c: [0.7] }, { type: 'delay' }, { type: 'lower', c: [-0.45, 0.2] }, { type: 'butterfly' }, { type: 'delay' }] },
 };
 
-// ---------------------------------------------------------------- first-order all-pass (beyond the lecture)
+// ---------------------------------------------------------------- first-order all-pass (beyond the core material)
 
 /** A(z) = (a + z⁻¹)/(1 + a z⁻¹): |A| = 1, group delay (1 − a²)/(1 + 2a cos ω + a²). */
 export function allpass(a, w) {

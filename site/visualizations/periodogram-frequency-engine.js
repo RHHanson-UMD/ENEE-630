@@ -1,6 +1,6 @@
 // Full-frequency periodogram model: exact finite-record mean and variance at every frequency,
 // asymptotic approximations kept separate, and a seeded Monte Carlo check.
-// Convention (course slides, nonparametric spectral estimation): P̂(f) = (1/N)|Σ h[n]x[n]e^{−j2πfn}|²,
+// Convention used here: P̂(f) = (1/N)|Σ h[n]x[n]e^{−j2πfn}|²,
 // frequency f in cycles/sample, real zero-mean stationary data. No DOM access in this module.
 import {seededUniform} from './periodogram-engine.js';
 import {fftReal as fft, arAcf, arPsd, COURSE_AR2, COURSE_AR4, taperValue, scaleToEnergy} from './spectral-core.js';

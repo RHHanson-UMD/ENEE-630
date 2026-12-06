@@ -138,7 +138,7 @@ export function filterZeros(a) {
 
 /** The same reflection coefficient in the conventions a reader may meet (real data). */
 export function signConventions(Gamma) {
-  return {lecture: Gamma, lastPredictor: -Gamma, partialCorrelation: -Gamma};
+  return {predictionError: Gamma, lastPredictor: -Gamma, partialCorrelation: -Gamma};
 }
 
 /** Partial correlation of u[n] and u[n−m] given u[n−1], …, u[n−m+1], computed from the (m+1)×(m+1)

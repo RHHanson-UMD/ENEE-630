@@ -3,7 +3,7 @@
 // Run with --check to verify only (exit 1 if anything is stale).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { AREAS, SUBTOPICS } from '../site/visualizations/course-sequence.js';
+import { AREAS, SUBTOPICS, SEQUENCE } from '../site/visualizations/course-sequence.js';
 import { LESSONS } from '../site/visualizations/review-registry.js';
 
 const site = new URL('../site/', import.meta.url);
@@ -83,7 +83,26 @@ export function applyReference(html) {
   return html;
 }
 
-export const FILES = [['index.html', applyIndex], ['learning-guide.html', applyGuide], ['reference.html', applyReference]];
+/** "Builds on / Next" bar for a lesson page, from its neighbours in SEQUENCE (titles are already HTML). */
+export const NAV_OPEN = '<!-- lesson-sequence -->', NAV_CLOSE = '<!-- /lesson-sequence -->';
+export function renderNav(page) {
+  const i = SEQUENCE.findIndex(x => x.page === page);
+  if (i < 0) throw new Error(`${page} is not in SEQUENCE`);
+  const parts = [];
+  if (i > 0) parts.push(`<span>Builds on: <a href="./${SEQUENCE[i - 1].page}.html" rel="prev">${SEQUENCE[i - 1].title}</a></span>`);
+  if (i < SEQUENCE.length - 1) parts.push(`<span>Next: <a href="./${SEQUENCE[i + 1].page}.html" rel="next">${SEQUENCE[i + 1].title}</a></span>`);
+  return `${NAV_OPEN}<nav class="lesson-sequence" aria-label="Lesson sequence">${parts.join('')}</nav>${NAV_CLOSE}`;
+}
+export function applyNav(html, page) {
+  const block = renderNav(page), a = html.indexOf(NAV_OPEN);
+  if (a >= 0) { const b = html.indexOf(NAV_CLOSE, a); return html.slice(0, a) + block + html.slice(b + NAV_CLOSE.length); }
+  const m = html.indexOf('</main>');
+  if (m < 0 || html.indexOf('</main>', m + 1) >= 0) throw new Error(`${page}: expected exactly one </main>`);
+  return html.slice(0, m) + block + '\n' + html.slice(m);
+}
+
+export const FILES = [['index.html', applyIndex], ['learning-guide.html', applyGuide], ['reference.html', applyReference],
+  ...SEQUENCE.map(x => [`visualizations/${x.page}.html`, html => applyNav(html, x.page)])];
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const check = process.argv.includes('--check'), stale = [];
