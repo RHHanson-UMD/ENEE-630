@@ -27,12 +27,10 @@ latest #25 checkpoint for their current state:
 | Spectral estimation | Spectral leakage and tapering (deterministic) | inline page script |
 | Spectral estimation | Taper bias and periodogram variance | `taper-engine.js` |
 
-Suspected source discrepancies are kept in the owner’s private notes and never published; lessons state the correct result without commenting on the source.
-
 ## 2. Roadmap (in priority order)
 
 Each item needs its own issue, acceptance criteria and PR, within the limit of three substantial
-unmerged PRs. Instructor coverage must be confirmed from the exact source before it is cited.
+unmerged PRs.
 
 1. **P2, linear prediction: Levinson–Durbin recursion.** Order-by-order reflection
    coefficients, prediction-error power, |k_m| < 1 ⇔ positive definite Toeplitz, and the
@@ -105,7 +103,7 @@ applicable item holds and has a test.
 
 **Course sources**
 - Pages carry no dates and no lecture, lesson or slide numbers; cite the textbook section where a page already names one, plus an open source.
-- Suspected source discrepancies are kept in the owner’s private notes and never published; lessons state the correct result without commenting on the source.
+- Never state a suspected error in a source as a confirmed correction; give the convention the page uses.
 - Never publish homework-specific solutions or restricted examples.
 
 ## 4. Checkpoint and recovery
