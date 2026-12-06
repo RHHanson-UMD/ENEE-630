@@ -3,6 +3,8 @@
  *  Pure functions, no DOM.
  *
  *  Conventions (as spectral-core.js): x[n] = Σ_k a_k x[n−k] + w[n], f in cycles/sample, X(f) = Σ_n x[n]e^{−j2πfn}.
+ *  The page writes the minus-sign form x[n] = −Σ_k a_k x[n−k] + w[n], A(z) = 1 + Σ_k a_k z^{−k}; its coefficients are
+ *  the negatives of the internal ones, and the page shows only poles, so nothing displayed depends on the sign.
  *  A taper h of length L is scaled so that Σ h[n]² = L, and its periodogram is |Σ h[n]x[n]e^{−j2πfn}|²/L.
  *  A DPSS taper v has Σ v[n]² = 1, and its eigenspectrum is |Σ v[n]x[n]e^{−j2πfn}|².
  */

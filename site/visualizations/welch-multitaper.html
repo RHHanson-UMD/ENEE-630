@@ -20,16 +20,17 @@
 <div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
 <li>count Welch segments for a given length L and overlap, and predict the variance trend;</li>
 <li>explain the resolution cost of shorter segments through the main-lobe width;</li>
-<li>describe the Slepian (DPSS) tapers, their concentration λ_k and why K ≈ 2NW − 1 are used;</li>
-<li>compare the raw, tapered, Welch and multitaper estimates on bias, variance and resolution.</li></ul></div>
+<li>describe the Slepian (DPSS) tapers with half-bandwidth W = α/N, their concentration λ_k and why about 2α − 1 of them (a few fewer in practice) are used;</li>
+<li>compare the raw, tapered, Welch and multitaper estimates on bias, variance and resolution, and say why multitaper is the usual default.</li></ul></div>
 <div><h3 class="ld-h3">Before you start</h3><ul>
 <li>Power spectral density (refresher: <a href="https://rhhanson-umd.github.io/math/power-spectral-density/">power spectral density</a>; that page uses ω = 2πf in rad/sample).</li> <li>Refresher: <a href="https://rhhanson-umd.github.io/math/periodogram-welch/">periodogram, Bartlett and Welch estimation</a>.</li>
 <li>Related lessons: <a href="./periodogram.html">the periodogram</a> (averaging independent blocks), <a href="./taper-bias-variance.html">taper bias and periodogram variance</a> (the window shapes and their kernels) and <a href="./ar-spectral-estimation.html">AR spectral estimation</a> (the parametric alternative).</li></ul></div></div>
-<p class="lab-muted"><strong>Conventions.</strong> Frequency f is in cycles/sample; spectra of real data are even, so 0 ≤ f ≤ ½ is shown. X(f) = Σₙ x[n]e^{−j2πfn}. The models are AR: x[n] = Σₖ aₖx[n−k] + w[n], with w white Gaussian of variance 1, and P(f) = 1/|1 − Σₖ aₖe^{−j2πfk}|². Records have N = 512 samples. A taper h of length L is scaled so that Σh[n]² = L, and a segment's estimate is |Σₙ h[n]x[n]e^{−j2πfn}|²/L. A Slepian taper v_k has Σv_k[n]² = 1, and its eigenspectrum is |Σₙ v_k[n]x[n]e^{−j2πfn}|². W = NW/N is the half-bandwidth, and λ_k is the fraction of v_k's energy in |f| ≤ W.</p>
+<p class="convention-note"><strong>Conventions.</strong> Some references write frequency as ω = 2πf in rad/sample; this page uses f in cycles/sample on [−½, ½]. Frequency f is in cycles/sample throughout; spectra of real data are even, so 0 ≤ f ≤ ½ is shown. X(f) = Σₙ x[n]e^{−j2πfn}. The models are AR, and this page uses the minus-sign recursion x[n] = −Σₖ aₖx[n−k] + w[n], so A(z) = 1 + Σₖ aₖz^{−k} and P(f) = 1/|A(e^{j2πf})|², with w white Gaussian of variance 1. Some references write the plus sign, x[n] = Σₖ aₖx[n−k] + w[n] with P(f) = 1/|1 − Σₖ aₖe^{−j2πfk}|²; the coefficients change sign and the spectrum is the same. The models here are described by their poles, which do not depend on the sign choice.</p>
+<p class="lab-muted">Records have N = 512 samples. A taper h of length L is scaled so that Σh[n]² = L, and a segment's estimate is |Σₙ h[n]x[n]e^{−j2πfn}|²/L. A Slepian taper v_k has Σv_k[n]² = 1, and its eigenspectrum is |Σₙ v_k[n]x[n]e^{−j2πfn}|². The half-bandwidth is W = α/N, where α = NW is the time-bandwidth product, and λ_k is the fraction of v_k's energy in |f| ≤ W.</p>
 </section>
 
 <section class="lab-panel" id="welch" aria-labelledby="welch-title"><h2 id="welch-title">1. Welch: average shorter segments</h2>
-<p>Segments of length L start every L(1 − overlap) samples; each is tapered, and their periodograms are averaged. More segments mean a smaller variance; a shorter L means a wider main lobe, so peaks are smeared.</p>
+<p>Segments of length L start every L(1 − overlap) samples; each is tapered, and their periodograms are averaged. With no overlap, a record of N = K·L samples gives K segments of length L. With N fixed, more segments mean a smaller variance, but each is shorter, so its main lobe is wider, peaks are smeared and the bias grows: a bias–variance trade set by L. Overlapping the segments (Welch's weighted overlapped segment averaging, WOSA) gives more of them from the same record, but segments that share samples are correlated, not independent, so the variance falls by less than the count suggests.</p>
 <div class="lab-controls">
 <label for="proc">Model<select id="proc"><option value="mild">AR(2): one broad peak (poles 0.8 at f = ±0.2)</option><option value="peaky" selected>AR(4): two sharp peaks (poles 0.97 at f = ±0.11 and 0.9 at f = ±0.3)</option></select></label>
 <label for="wL">Segment length L = 2^m<input id="wL" type="range" min="4" max="9" step="1" value="6"><output id="wL-value" for="wL">64</output></label>
@@ -53,13 +54,13 @@
 </section>
 
 <section class="lab-panel" id="multitaper" aria-labelledby="mt-title"><h2 id="mt-title">2. Multitaper: average orthogonal tapers</h2>
-<p>The Slepian sequences of length N and half-bandwidth W are the unit-energy tapers whose spectra are most concentrated in |f| ≤ W. They are orthogonal, so on a nearly flat stretch of spectrum their eigenspectra are nearly uncorrelated, and averaging K of them divides the variance by about K. The first 2NW − 1 or so have λ_k close to 1; after that the concentration drops and leakage grows. The tapers here are computed as eigenvectors of the tridiagonal matrix that commutes with the sinc kernel. The model and record are those of section 1.</p>
+<p>The Slepian sequences (discrete prolate spheroidal sequences, DPSS) of length N and half-bandwidth W = α/N are the unit-energy tapers whose spectra are most concentrated in |f| ≤ W. They are orthogonal, so on a nearly flat stretch of spectrum their eigenspectra are nearly uncorrelated. The multitaper estimate averages K of them, P̂_MT(f) = (1/K) Σ_{k=0}^{K−1} |Σₙ v_k[n]x[n]e^{−j2πfn}|². About the first 2α − 1 have λ_k close to 1, and a few fewer are used in practice; after that the concentration drops and leakage grows. In summary: the resolution is about the full bandwidth 2W, the variance is roughly proportional to 1/K, and the bias is controlled by the tapers' concentration. A larger α admits more well-concentrated tapers but widens 2W, so bandwidth and taper count are chosen together. With that choice made, multitaper is the recommended default estimator for a stationary record. The tapers here are computed as eigenvectors of the tridiagonal matrix that commutes with the sinc kernel. The model and record are those of section 1.</p>
 <div class="lab-controls">
-<label for="mNW">Time-bandwidth NW<select id="mNW"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option></select></label>
+<label for="mNW">Time-bandwidth α = NW<select id="mNW"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option></select></label>
 <label for="mK">Tapers K<input id="mK" type="range" min="1" max="8" step="1" value="7"><output id="mK-value" for="mK">7</output></label>
 </div>
 <div class="lab-output">
-<div><small>Full bandwidth 2W = 2NW/N</small><strong id="m-bw">—</strong></div>
+<div><small>Full bandwidth 2W = 2α/N</small><strong id="m-bw">—</strong></div>
 <div><small>Concentrations λ₀ … λ_{K−1}</small><strong id="m-lambda">—</strong></div>
 <div><small>Var P̂ / (E P̂)², 200 records</small><strong id="m-nv">—</strong></div>
 <div><small>K × (that ratio) / (ratio for K = 1)</small><strong id="m-ratio">—</strong></div>
@@ -68,7 +69,7 @@
 <div class="ld-plots">
 <figure><figcaption><strong>The tapers v₀ … v_{K−1}</strong><span>Each Slepian taper has k zero crossings; even ones are symmetric, odd ones antisymmetric.</span></figcaption><svg id="plot-tapers" viewBox="0 0 520 320" role="img" aria-labelledby="plot-tapers-t"><title id="plot-tapers-t">Slepian tapers</title></svg></figure>
 <figure><figcaption><strong>Eigenspectra and their average, in dB</strong><span>Thin lines: the K eigenspectra of one record. Mint: their average, the multitaper estimate. Dashed: true P(f).</span></figcaption><svg id="plot-eigen" viewBox="0 0 520 320" role="img" aria-labelledby="plot-eigen-t"><title id="plot-eigen-t">Eigenspectra and multitaper estimate</title></svg></figure>
-<figure><figcaption><strong>Variance against K</strong><span>Dots: Var P̂/(E P̂)² over 0.05 ≤ f ≤ 0.45, from 200 records, for K = 1 to 2NW. Dashed: 1/K. The ringed dot is the current K.</span></figcaption><svg id="plot-mvar" viewBox="0 0 520 320" role="img" aria-labelledby="plot-mvar-t"><title id="plot-mvar-t">Normalized variance against the number of tapers</title></svg></figure>
+<figure><figcaption><strong>Variance against K</strong><span>Dots: Var P̂/(E P̂)² over 0.05 ≤ f ≤ 0.45, from 200 records, for K = 1 to 2α. Dashed: 1/K. The ringed dot is the current K.</span></figcaption><svg id="plot-mvar" viewBox="0 0 520 320" role="img" aria-labelledby="plot-mvar-t"><title id="plot-mvar-t">Normalized variance against the number of tapers</title></svg></figure>
 </div>
 <p id="m-status" class="lab-muted" role="status" aria-live="polite"></p>
 </section>
@@ -92,7 +93,7 @@
 <dt>“More overlap always means proportionally less variance.”</dt><dd>Overlapping segments share samples, so their periodograms are correlated. At L = 64, going from 0% to 75% overlap raises the segment count from 8 to 29, but with the Hann taper the variance only about halves: compare the dots in section 1.</dd>
 <dt>“K segments always divide the variance by K.”</dt><dd>Only if the segments are nearly uncorrelated. With the sharp-peaked model, short segments are shorter than the process's memory, and the variance stops falling: set L = 16 on that model and compare with the broad-peaked one.</dd>
 <dt>“Multitaper splits the record like Welch.”</dt><dd>Every Slepian taper spans the whole record. The estimates differ because the tapers are orthogonal, not because they see different samples.</dd>
-<dt>“Use as many Slepian tapers as possible.”</dt><dd>Beyond about 2NW − 1 the concentration λ_k falls quickly, and those tapers leak power from far away. Set K = 2NW and look at the last λ and the bias readout.</dd>
+<dt>“Use as many Slepian tapers as possible.”</dt><dd>Beyond about 2α − 1 the concentration λ_k falls quickly, and those poorly concentrated tapers leak power from far away, so the bias grows. Set K = 2α and look at the last λ and the bias readout. More tapers with good concentration need a larger α, which widens the band 2W.</dd>
 </dl>
 </section>
 
