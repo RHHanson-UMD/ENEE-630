@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poles, Zeros and the Region of Convergence | ENEE 630 Learning Lab</title>
+<meta name="description" content="Original interactive lesson: place poles and zeros, choose a region of convergence, and see the matching sequence, causality, BIBO stability, the DTFT, Parseval and convolution.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./z-transform-roc.css">
+<script src="../assets/course.js" defer></script><script type="module" src="./z-transform-roc.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lesson</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#multirate">Topics</a><a href="#editor">ROC</a><a href="#dtft">DTFT</a><a href="#conv">Convolution</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">&#9790;</button></div></div></header>
+<main class="lab-shell container" id="main">
+<p class="section-label">FOUNDATIONS / ORIGINAL SYNTHETIC EXAMPLE</p>
+<h1>Poles, zeros and the region of convergence</h1>
+<p>A rational z-transform does not name a sequence on its own. The same poles and zeros describe a right-sided sequence, a left-sided one, or a two-sided one, depending on which ring of the z-plane is declared the region of convergence (ROC). The ring decides causality and stability too: the system is causal when the ROC is the outside of the outermost pole, and BIBO stable exactly when the ROC contains the unit circle, where the z-transform becomes the DTFT. Place poles and zeros, pick a ring, and watch the sequence change.</p>
+
+<section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
+<div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
+<li>list the possible ROCs of a rational H(z) and find h[n] for each by partial fractions;</li>
+<li>decide causality and BIBO stability from the ROC;</li>
+<li>read the DTFT as H(z) on the unit circle and check Parseval's relation;</li>
+<li>compute y = h ∗ x and match it with Y(z) = H(z)X(z);</li>
+<li>tell FIR from IIR systems by their poles.</li></ul></div>
+<div><h3 class="ld-h3">Before you start</h3><ul>
+<li>Complex numbers in polar form, and geometric series.</li>
+<li>Refreshers: <a href="https://rhhanson-umd.github.io/math/z-transform/">the z-transform</a> and <a href="https://rhhanson-umd.github.io/math/fourier-transform/">the Fourier transform</a>.</li>
+<li>Related lessons: <a href="./sampling-aliasing.html">sampling and aliasing</a> and <a href="./arma-shaping.html">shaping white noise with poles and zeros</a>.</li></ul></div></div>
+<p class="lab-muted"><strong>Conventions.</strong> H(z) = Σₙ h[n]z⁻ⁿ. A system is written H(z) = Π_k(1 − z_k z⁻¹)/Π_i(1 − p_i z⁻¹) with gain 1, so a numerator of higher degree than the denominator adds poles at z = 0. A pole or zero at radius r and angle θ with 0° &lt; θ &lt; 180° stands for the conjugate pair re^{±jθ}, so every h[n] is real; θ = 0° or 180° is a single real root. ω is in rad/sample on the unit circle z = e^{jω}, and the DTFT is H(e^{jω}) = Σₙ h[n]e^{−jωn}.</p>
+</section>
+
+<section class="lab-panel" id="editor" aria-labelledby="editor-title"><h2 id="editor-title">1. Poles, zeros and the ROC</h2>
+<p>For each pole p_i, partial fractions give a term A_i/(1 − p_i z⁻¹). If the ROC lies outside |p_i| the term is A_i p_iⁿ for n ≥ 0; if inside, it is −A_i p_iⁿ for n ≤ −1. Each ring of the z-plane between consecutive pole radii is one valid ROC.</p>
+<div class="lab-controls">
+<label for="zpreset">Preset<select id="zpreset"><option value="straddle" selected>Real poles at 0.55 and −1.3, zero at −0.35</option><option value="bandpass">Pole pair 0.85∠±60°, zeros at +1 and −1</option><option value="outside">Poles at 0.4 and 1.15, zero pair 0.7∠±120°</option><option value="fir">FIR: zero pair 0.6∠±72° and a zero at 1.6 (poles only at z = 0)</option></select></label>
+<label for="zel">Edit<select id="zel"></select></label>
+<label for="zr">Radius r<input id="zr" type="range" min="0" max="1.8" step="0.01" value="0.55"><output id="zr-value" for="zr">0.55</output></label>
+<label for="zt">Angle θ (degrees)<input id="zt" type="range" min="0" max="180" step="1" value="0"><output id="zt-value" for="zt">0</output></label>
+<label for="zroc">Region of convergence<select id="zroc"></select></label>
+</div>
+<div class="lab-actions"><button type="button" id="z-add-pole">Add pole</button><button type="button" id="z-add-zero">Add zero</button><button type="button" id="z-remove">Remove selected</button></div>
+<p id="z-error" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>H(z)</small><strong id="z-H">—</strong></div>
+<div><small>Sequence</small><strong id="z-kind">—</strong></div>
+<div><small>Causal?</small><strong id="z-causal">—</strong></div>
+<div><small>BIBO stable?</small><strong id="z-stable">—</strong></div>
+<div><small>FIR or IIR</small><strong id="z-type">—</strong></div>
+<div><small>Partial fractions against contour sampling, max |Δh|, |n| ≤ 30</small><strong id="z-check">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>The z-plane</strong><span>×: poles. ○: zeros. Dashed: the unit circle. Shaded: the chosen ROC. A number beside z = 0 counts poles there.</span></figcaption><svg id="plot-zplane" viewBox="0 0 400 400" role="img" aria-labelledby="plot-zplane-t"><title id="plot-zplane-t">Pole-zero plot with the region of convergence</title></svg></figure>
+<figure><figcaption><strong>h[n] for −30 ≤ n ≤ 30</strong><span>From partial fractions for the chosen ROC. Values beyond the plot are clipped and marked with a triangle.</span></figcaption><svg id="plot-h" viewBox="0 0 520 340" role="img" aria-labelledby="plot-h-t"><title id="plot-h-t">The sequence for the chosen ROC</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" id="dtft" aria-labelledby="dtft-title"><h2 id="dtft-title">2. BIBO stability and the DTFT</h2>
+<p>An LTI system is BIBO stable exactly when Σₙ|h[n]| &lt; ∞. For a rational system that happens exactly when the ROC contains the unit circle |z| = 1; then H(e^{jω}) is the DTFT, and Parseval's relation Σₙ|h[n]|² = (1/2π)∫_{−π}^{π}|H(e^{jω})|²dω holds.</p>
+<div class="lab-output">
+<div><small>Σ|h[n]| over |n| ≤ 400</small><strong id="d-sum">—</strong></div>
+<div><small>Σ|h[n]|²</small><strong id="d-time">—</strong></div>
+<div><small>(1/2π)∫|H(e^{jω})|²dω</small><strong id="d-freq">—</strong></div>
+</div>
+<p id="d-note" class="lab-muted" role="status" aria-live="polite"></p>
+<div class="ld-plots">
+<figure><figcaption><strong>Partial sums Σ_{|n|≤N} |h[n]|</strong><span>They level off when the system is stable and grow without bound otherwise (log scale).</span></figcaption><svg id="plot-bibo" viewBox="0 0 520 320" role="img" aria-labelledby="plot-bibo-t"><title id="plot-bibo-t">Partial sums of the absolute impulse response</title></svg></figure>
+<figure><figcaption><strong>|H(e^{jω})| in dB, 0 ≤ ω ≤ π</strong><span>Drawn only when the ROC contains the unit circle. Dashed: the DTFT of h[n] computed from the samples.</span></figcaption><svg id="plot-mag" viewBox="0 0 520 320" role="img" aria-labelledby="plot-mag-t"><title id="plot-mag-t">Magnitude of the DTFT</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" id="conv" aria-labelledby="conv-title"><h2 id="conv-title">3. Convolution and the product of transforms</h2>
+<p>An LTI system's output is y[n] = Σ_k x[k]h[n − k]. Here x = (1, 2, −1, 0.5) at n = 0, 1, 2, 3, and h is the sequence above. Step through n to see each output sample built. In the z-domain, Y(z) = H(z)X(z) wherever both converge; the readout compares Σₙ y[n]z⁻ⁿ with H(z)X(z) at 16 points inside the ROC.</p>
+<div class="lab-controls">
+<label for="cn">Output index n<input id="cn" type="range" min="-10" max="30" step="1" value="3"><output id="cn-value" for="cn">3</output></label>
+</div>
+<div class="lab-output">
+<div><small>y[n]</small><strong id="c-y">—</strong></div>
+<div><small>Terms x[k]h[n − k]</small><strong id="c-terms">—</strong></div>
+<div><small>max |Y(z) − H(z)X(z)| / max(1, |H(z)X(z)|)</small><strong id="c-check">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>x[k] and h[n − k]</strong><span>Warm: x[k]. Mint: h flipped and shifted by n. Their products at each k sum to y[n].</span></figcaption><svg id="plot-terms" viewBox="0 0 520 300" role="img" aria-labelledby="plot-terms-t"><title id="plot-terms-t">Input and flipped impulse response</title></svg></figure>
+<figure><figcaption><strong>y[n]</strong><span>Ring: the current sample.</span></figcaption><svg id="plot-y" viewBox="0 0 520 300" role="img" aria-labelledby="plot-y-t"><title id="plot-y-t">Output sequence</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
+<dl class="ld-mis">
+<dt>“H(z) determines h[n].”</dt><dd>Only together with the ROC. The default preset has three rings, and each gives a different sequence: right-sided, two-sided and left-sided.</dd>
+<dt>“You can read stability from the pole positions alone.”</dt><dd>Stability depends on the ROC: the system is BIBO stable exactly when its ROC contains |z| = 1. In the default preset the middle ring contains the unit circle, so that choice is stable even though one pole lies outside it.</dd>
+<dt>“An FIR system has no poles.”</dt><dd>Written in z rather than z⁻¹, an FIR transfer function has all its poles at z = 0, as many as its numerator degree. They never threaten stability.</dd>
+<dt>“Zeros affect stability.”</dt><dd>Moving a zero changes the response's shape, never its sidedness or summability; only poles and the ROC do.</dd>
+</dl>
+</section>
+
+<section class="lab-panel" id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Practice</h2>
+<p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
+<form id="practice-form" class="ld-practice" novalidate>
+<label for="ans-h0">h[0]<input id="ans-h0" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-h2">h[2]<input id="ans-h2" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-hm1">h[−1]<input id="ans-hm1" inputmode="decimal" autocomplete="off"></label>
+</form>
+<div class="lab-actions"><button type="submit" form="practice-form">Check answers</button><button type="button" id="practice-show">Show solution</button><button type="button" id="practice-new">New problem</button></div>
+<p id="practice-feedback" class="ld-verdict" role="status" aria-live="polite"></p>
+<div id="practice-solution" class="ld-step" hidden></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+<p><strong>Course grounding:</strong></p>
+<ul>
+<li><strong>ENEE 630 Lecture 1 (August 31, 2026), notes p. 2:</strong> the z-transform; <strong>p. 3:</strong> the DTFT.</li>
+<li><strong>ENEE 630 Lecture 2 (September 2, 2026), notes p. 1:</strong> the ROC; <strong>pp. 1–2:</strong> Parseval's relation; <strong>p. 3:</strong> LTI systems and convolution; <strong>p. 4:</strong> rational transfer functions and causality; <strong>p. 5:</strong> FIR and IIR systems; <strong>pp. 5–6:</strong> BIBO stability.</li>
+</ul>
+<p><strong>Open source:</strong> <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a> (CC BY-NC-SA).</p>
+<p>The pole-zero sets, the input, the practice generator and all graphics are original.</p>
+</section>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
