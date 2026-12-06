@@ -1,7 +1,7 @@
 # ENEE 630 roadmap, acceptance criteria and recovery
 
 Persistent planning record for this repository. GitHub issues remain the authoritative backlog
-(standard: AI-DEVELOPMENT.md, portal revision `49cff11`); this file summarizes direction and the
+(standard: AI-DEVELOPMENT.md, portal revision `99e3aeb`); this file summarizes direction and the
 course-specific rules a lesson must meet. Update it in the same PR that changes the plan.
 
 This file holds durable direction and requirements only. Transient status (open PRs, CI,
