@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cheaper Filters: IFIR and Multistage Decimation | ENEE 630 Learning Lab</title>
+<meta name="description" content="Original interactive lesson: FIR length against transition width and ripple, interpolated FIR filters G(z^M)I(z), and multistage decimation with an optimizer over factorizations.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./ifir-multistage.css">
+<script src="../assets/course.js" defer></script><script type="module" src="./ifir-multistage.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lesson</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#multirate">Topics</a><a href="#length">Length</a><a href="#ifir">IFIR</a><a href="#multistage">Stages</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">&#9790;</button></div></div></header>
+<main class="lab-shell container" id="main">
+<p class="section-label">MULTIRATE / ORIGINAL SYNTHETIC EXAMPLE</p>
+<h1>Cheaper filters: IFIR and multistage decimation</h1>
+<p>An FIR lowpass needs a number of taps roughly proportional to 1/Δω, where Δω is its transition width. Narrow transitions are therefore expensive. Two multirate ideas cut the cost. An interpolated FIR (IFIR) filter G(z^M)I(z) designs G with an M-times wider transition and lets a short I(z) remove the images that stretching creates. Multistage decimation splits a factor M into stages, so that the early stages, which run at high rates, can have wide transition bands.</p>
+
+<section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
+<div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
+<li>estimate FIR length from Δω and the ripples, and explain the 1/Δω scaling;</li>
+<li>design an IFIR filter: the specs for G and I, and the band 2π/M − ω_s that I must stop;</li>
+<li>count multiplies for a direct and an IFIR design and pick the best stretch M;</li>
+<li>plan a multistage decimator: each stage's relaxed transition band and the multiply rate of each factorization.</li></ul></div>
+<div><h3 class="ld-h3">Before you start</h3><ul>
+<li>Decimation, aliasing and the noble identities.</li>
+<li>Refresher: <a href="https://rhhanson-umd.github.io/math/fourier-transform/">the Fourier transform</a>.</li>
+<li>Related lessons: <a href="./decimation-aliasing.html">decimation and aliasing</a> and <a href="./polyphase-noble.html">polyphase filters and the noble identities</a>.</li></ul></div></div>
+<p class="lab-muted"><strong>Conventions.</strong> ω is in rad/sample at the rate where a filter runs. A lowpass spec is a passband [0, ω_p] with ripple δ_p, a stopband [ω_s, π] with ripple δ_s, and a transition width Δω = ω_s − ω_p; A = −20 log₁₀ δ is in dB. Every filter here is a linear-phase FIR designed with a Kaiser window and checked against its spec on a dense frequency grid. N is the number of taps, and multiply counts ignore coefficient symmetry.</p>
+</section>
+
+<section class="lab-panel" id="length" aria-labelledby="length-title"><h2 id="length-title">1. Filter length against the specification</h2>
+<p>Kaiser’s window formula estimates the order as N − 1 ≈ (A − 7.95)/(2.285 Δω), with A from the smaller ripple, since a window design has nearly equal ripples in both bands. Bellanger’s formula, N ≈ (2/3) log₁₀(1/(10 δ_p δ_s)) · 2π/Δω, estimates the length of an optimal equiripple design. Both grow like 1/Δω: halving the transition width doubles the length. Ripples enter only through a logarithm, so tightening them is comparatively cheap.</p>
+<div class="lab-controls">
+<label for="ldw">Transition width Δω/π<input id="ldw" type="range" min="0.01" max="0.3" step="0.005" value="0.05"><output id="ldw-value" for="ldw">0.050</output></label>
+<label for="lA">Stopband attenuation A_s (dB)<input id="lA" type="range" min="30" max="90" step="1" value="65"><output id="lA-value" for="lA">65</output></label>
+<label for="ldp">Passband ripple δ_p<select id="ldp"><option value="0.001">0.001</option><option value="0.008" selected>0.008</option><option value="0.05">0.05</option></select></label>
+</div>
+<div class="lab-output">
+<div><small>Kaiser estimate N</small><strong id="l-kaiser">—</strong></div>
+<div><small>Bellanger estimate N (equiripple)</small><strong id="l-bell">—</strong></div>
+<div><small>Kaiser-window design that meets the spec</small><strong id="l-design">—</strong></div>
+<div><small>Measured δ_p and δ_s</small><strong id="l-meas">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>Length against Δω (log–log)</strong><span>Solid: Kaiser’s estimate. Dashed: Bellanger’s. Dots: the designed lengths at a few widths. Ring: the current width. A slope of −1 is 1/Δω.</span></figcaption><svg id="plot-len" viewBox="0 0 520 340" role="img" aria-labelledby="plot-len-t"><title id="plot-len-t">Filter length against transition width</title></svg></figure>
+<figure><figcaption><strong>The current design, |H(e^{jω})| in dB</strong><span>Shaded: the spec. The band edges are ω_c ∓ Δω/2 with ω_c = 0.3π.</span></figcaption><svg id="plot-resp" viewBox="0 0 520 340" role="img" aria-labelledby="plot-resp-t"><title id="plot-resp-t">Magnitude response of the current design</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" id="ifir" aria-labelledby="ifir-title"><h2 id="ifir-title">2. Interpolated FIR: H(z) = G(z^M) I(z)</h2>
+<p>Design G(z) for the stretched spec Mω_p, Mω_s, which has an M-times wider transition and so about 1/M of the taps. Replacing each delay by M delays gives G(z^M), whose response G(e^{jMω}) repeats every 2π/M: it has the wanted passband at 0 and images at 2πk/M. The first image’s passband begins at 2π/M − ω_p and its transition at 2π/M − ω_s, so I(z) must pass [0, ω_p] and stop everything from 2π/M − ω_s up. That transition is wide, so I is short too. The passband ripple is split between the two filters, and the split is tightened until the cascade meets the original spec.</p>
+<div class="lab-controls">
+<label for="ispec">Specification<select id="ispec"><option value="narrow" selected>Narrow lowpass: ω_p = 0.05π, ω_s = 0.065π, δ_p = 0.008, δ_s = 0.0005 (66 dB)</option><option value="wider">Wider lowpass: ω_p = 0.12π, ω_s = 0.15π, δ_p = 0.02, δ_s = 0.003 (50.5 dB)</option><option value="deep">Deep stopband: ω_p = 0.04π, ω_s = 0.055π, δ_p = 0.005, δ_s = 0.0001 (80 dB)</option></select></label>
+<label for="iM">Stretch M<input id="iM" type="range" min="1" max="15" step="1" value="4"><output id="iM-value" for="iM">4</output></label>
+</div>
+<div class="lab-output">
+<div><small>Direct design N</small><strong id="i-direct">—</strong></div>
+<div><small>N_G + N_I</small><strong id="i-parts">—</strong></div>
+<div><small>Multiplies per output sample</small><strong id="i-total">—</strong></div>
+<div><small>I(z) stopband edge 2π/M − ω_s</small><strong id="i-edge">—</strong></div>
+<div><small>Cascade δ_p and δ_s, measured</small><strong id="i-meas">—</strong></div>
+<div><small>Cheapest stretch</small><strong id="i-best">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>G(e^{jMω}) and I(e^{jω}), dB</strong><span>Mint: the stretched G with its images. Warm: I. Dashed line: 2π/M − ω_s, where I’s stopband begins.</span></figcaption><svg id="plot-parts" viewBox="0 0 520 340" role="img" aria-labelledby="plot-parts-t"><title id="plot-parts-t">Responses of the stretched filter and the image suppressor</title></svg></figure>
+<figure><figcaption><strong>The cascade G(e^{jMω})I(e^{jω}), dB</strong><span>Shaded: the original spec, which the cascade meets.</span></figcaption><svg id="plot-casc" viewBox="0 0 520 340" role="img" aria-labelledby="plot-casc-t"><title id="plot-casc-t">Response of the IFIR cascade</title></svg></figure>
+</div>
+<figure class="ifir-wide"><figcaption><strong>Multiplies per output sample against M</strong><span>M = 1 is the direct design. Ring: the current M. The cost first falls as G shortens, then rises as I’s transition 2π/M − ω_s − ω_p narrows.</span></figcaption><svg id="plot-sweep" viewBox="0 0 880 280" role="img" aria-labelledby="plot-sweep-t"><title id="plot-sweep-t">Total multiplies against the stretch factor</title></svg></figure>
+</section>
+
+<section class="lab-panel" id="multistage" aria-labelledby="ms-title"><h2 id="ms-title">3. Multistage decimation</h2>
+<p>To decimate by M, a single filter must keep [0, f_p] and stop everything from f_s = 1/(2M) up (frequencies in cycles per input sample), with a transition width of only f_s − f_p. Split M = M₁M₂(M₃). A stage that leaves the rate at F_i only has to remove content that would alias into the final band [0, f_s], so its stopband can start at F_i − f_s. Early stages therefore have wide transitions, and their filters are short. Each stage runs at its own output rate F_i, so its cost is N_i·F_i multiplies per input sample. The passband ripple is split evenly between stages.</p>
+<div class="lab-controls">
+<label for="mM">Total factor M<select id="mM"><option value="8">8</option><option value="10">10</option><option value="16">16</option><option value="20" selected>20</option><option value="25">25</option><option value="32">32</option><option value="40">40</option></select></label>
+<label for="mrho">Passband edge f_p as a fraction of 1/(2M)<input id="mrho" type="range" min="0.5" max="0.95" step="0.01" value="0.8"><output id="mrho-value" for="mrho">0.80</output></label>
+<label for="mA">Stopband attenuation A_s (dB)<input id="mA" type="range" min="40" max="90" step="1" value="65"><output id="mA-value" for="mA">65</output></label>
+<label for="mdp">Passband ripple δ_p (total)<select id="mdp"><option value="0.001">0.001</option><option value="0.008" selected>0.008</option><option value="0.05">0.05</option></select></label>
+</div>
+<div class="lab-output">
+<div><small>Single stage: N and multiplies per input sample</small><strong id="m-single">—</strong></div>
+<div><small>Best factorization</small><strong id="m-best">—</strong></div>
+<div><small>Saving</small><strong id="m-save">—</strong></div>
+</div>
+<div class="ld-table-wrap"><table class="ld-table"><caption>Every factorization, cheapest first. Δω_i is each stage’s transition width at its own input rate.</caption><thead><tr><th scope="col">Stages</th><th scope="col">Δω_i/π</th><th scope="col">N_i</th><th scope="col">Multiplies per input sample</th></tr></thead><tbody id="m-rows"></tbody></table></div>
+<figure class="ifir-wide"><figcaption><strong>The best plan’s stages on one frequency axis</strong><span>Cycles per input sample, log scale. For each stage: mint is the passband [0, f_p], grey the transition, and warm the start of the stopband at F_i − f_s. The last stage has the narrowest transition but runs at the lowest rate.</span></figcaption><svg id="plot-stages" viewBox="0 0 880 260" role="img" aria-labelledby="plot-stages-t"><title id="plot-stages-t">Transition bands of each stage</title></svg></figure>
+</section>
+
+<section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
+<dl class="ld-mis">
+<dt>“A bigger stretch M is always cheaper.”</dt><dd>G shortens like 1/M, but I’s transition 2π/M − ω_s − ω_p shrinks, so I grows. The sweep in section 2 has a minimum.</dd>
+<dt>“G(z^M) is just a sharper version of G.”</dt><dd>It is sharper, but it is also periodic with period 2π/M. Without I(z) its images pass straight through.</dd>
+<dt>“Splitting decimation into stages needs more filtering, so it costs more.”</dt><dd>There are more filters, but the early ones have wide transitions and the late ones run at low rates. For every M on this page the best split beats one stage.</dd>
+<dt>“Tighter ripple is what makes filters long.”</dt><dd>Length grows only with the logarithm of 1/δ, but like 1/Δω in the transition width.</dd>
+</dl>
+</section>
+
+<section class="lab-panel" id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Practice</h2>
+<p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Lengths must be exact.</p>
+<form id="practice-form" class="ld-practice" novalidate>
+<label for="ans-direct">Direct N<input id="ans-direct" inputmode="numeric" autocomplete="off"></label>
+<label for="ans-G">N_G<input id="ans-G" inputmode="numeric" autocomplete="off"></label>
+<label for="ans-I">N_I<input id="ans-I" inputmode="numeric" autocomplete="off"></label>
+</form>
+<div class="lab-actions"><button type="submit" form="practice-form">Check answers</button><button type="button" id="practice-show">Show solution</button><button type="button" id="practice-new">New problem</button></div>
+<p id="practice-feedback" class="ld-verdict" role="status" aria-live="polite"></p>
+<div id="practice-solution" class="ld-step" hidden></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+<p><strong>Course grounding:</strong></p>
+<ul>
+<li><strong>ENEE 630 Lecture 6 (September 21, 2026), notes p. 4:</strong> filter-design specifications; <strong>pp. 5–6:</strong> interpolated FIR filters.</li>
+<li><strong>ENEE 630 Lecture 7 (September 23, 2026), notes p. 1:</strong> the IFIR recap and the band 2π/M − ω_s; <strong>pp. 1–2:</strong> multistage decimation.</li>
+</ul>
+<p><strong>Open sources:</strong> <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a> (CC BY-NC-SA); <a href="https://waveletsandsubbandcoding.org/" rel="noopener noreferrer">Vetterli &amp; Kovačević, <em>Wavelets and Subband Coding</em></a> (free to read).</p>
+<p>The specifications, the factors, the practice generator and all graphics are original.</p>
+</section>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
