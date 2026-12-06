@@ -1,0 +1,1206 @@
+{
+  "records": [
+    {
+      "figure_id": "asset-assets-enee-630-cover-png",
+      "page": "assets/enee-630-cover.png",
+      "basis": "owner-created",
+      "author": "RHHanson-UMD (repository owner)",
+      "generator": "Created by the site owner with an AI image tool (ChatGPT) from the owner's own prompts; reviewed by the owner.",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "RHHanson-UMD (repository owner)"
+      }
+    },
+    {
+      "figure_id": "asset-assets-favicon-svg",
+      "page": "assets/favicon.svg",
+      "basis": "original-computed",
+      "generator": "site/assets/favicon.svg",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "index-html-img-1",
+      "page": "index.html",
+      "basis": "owner-created",
+      "author": "RHHanson-UMD (repository owner)",
+      "generator": "Created by the site owner with an AI image tool (ChatGPT) from the owner's own prompts; reviewed by the owner.",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "RHHanson-UMD (repository owner)"
+      }
+    },
+    {
+      "figure_id": "visualizations-acf-estimation-html-svg-id-plot-x",
+      "page": "visualizations/acf-estimation.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/acf-estimation.js; site/visualizations/acf-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-acf-estimation-html-svg-id-plot-acf",
+      "page": "visualizations/acf-estimation.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/acf-estimation.js; site/visualizations/acf-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-acf-estimation-html-svg-id-plot-psd",
+      "page": "visualizations/acf-estimation.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/acf-estimation.js; site/visualizations/acf-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-acf-estimation-html-svg-id-plot-eig",
+      "page": "visualizations/acf-estimation.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/acf-estimation.js; site/visualizations/acf-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-ar-spectral-estimation-html-svg-id-plot-psd",
+      "page": "visualizations/ar-spectral-estimation.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/ar-spectral-estimation.js; site/visualizations/ar-estimation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-ar-spectral-estimation-html-svg-id-plot-poles",
+      "page": "visualizations/ar-spectral-estimation.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/ar-spectral-estimation.js; site/visualizations/ar-estimation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-ar-spectral-estimation-html-svg-id-plot-crit",
+      "page": "visualizations/ar-spectral-estimation.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/ar-spectral-estimation.js; site/visualizations/ar-estimation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-ar-spectral-estimation-html-svg-id-plot-sel",
+      "page": "visualizations/ar-spectral-estimation.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/ar-spectral-estimation.js; site/visualizations/ar-estimation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-arma-shaping-html-svg-id-plot-z",
+      "page": "visualizations/arma-shaping.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/arma-shaping.js; site/visualizations/arma-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-arma-shaping-html-svg-id-plot-psd",
+      "page": "visualizations/arma-shaping.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/arma-shaping.js; site/visualizations/arma-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-arma-shaping-html-svg-id-plot-x",
+      "page": "visualizations/arma-shaping.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/arma-shaping.js; site/visualizations/arma-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-arma-shaping-html-svg-id-plot-acf",
+      "page": "visualizations/arma-shaping.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/arma-shaping.js; site/visualizations/arma-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-arma-shaping-html-svg-id-plot-notch",
+      "page": "visualizations/arma-shaping.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/arma-shaping.js; site/visualizations/arma-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-arma-shaping-html-svg-id-plot-boost",
+      "page": "visualizations/arma-shaping.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/arma-shaping.js; site/visualizations/arma-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-arma-shaping-html-svg-id-plot-c",
+      "page": "visualizations/arma-shaping.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/arma-shaping.js; site/visualizations/arma-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-arma-shaping-html-svg-id-plot-ar",
+      "page": "visualizations/arma-shaping.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/arma-shaping.js; site/visualizations/arma-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-arma-shaping-html-svg-id-plot-errn",
+      "page": "visualizations/arma-shaping.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/arma-shaping.js; site/visualizations/arma-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-correlation-matrix-html-svg-id-plot-heat",
+      "page": "visualizations/correlation-matrix.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/correlation-matrix.js; site/visualizations/correlation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-correlation-matrix-html-svg-id-plot-eig",
+      "page": "visualizations/correlation-matrix.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/correlation-matrix.js; site/visualizations/correlation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-correlation-matrix-html-svg-id-plot-psd",
+      "page": "visualizations/correlation-matrix.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/correlation-matrix.js; site/visualizations/correlation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-correlation-matrix-html-svg-id-plot-fill",
+      "page": "visualizations/correlation-matrix.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/correlation-matrix.js; site/visualizations/correlation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-correlation-matrix-html-svg-id-plot-heig",
+      "page": "visualizations/correlation-matrix.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/correlation-matrix.js; site/visualizations/correlation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-correlation-matrix-html-svg-id-plot-hvec",
+      "page": "visualizations/correlation-matrix.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/correlation-matrix.js; site/visualizations/correlation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-correlation-matrix-html-svg-id-plot-mse",
+      "page": "visualizations/correlation-matrix.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/correlation-matrix.js; site/visualizations/correlation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-correlation-matrix-html-svg-id-plot-paths",
+      "page": "visualizations/correlation-matrix.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/correlation-matrix.js; site/visualizations/correlation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-decimation-aliasing-html-svg-id-plot-x",
+      "page": "visualizations/decimation-aliasing.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/decimation-aliasing.js; site/visualizations/decimation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-decimation-aliasing-html-svg-id-plot-terms",
+      "page": "visualizations/decimation-aliasing.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/decimation-aliasing.js; site/visualizations/decimation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-decimation-aliasing-html-svg-id-plot-sum",
+      "page": "visualizations/decimation-aliasing.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/decimation-aliasing.js; site/visualizations/decimation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-decimation-aliasing-html-svg-id-plot-time",
+      "page": "visualizations/decimation-aliasing.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/decimation-aliasing.js; site/visualizations/decimation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-decimation-aliasing-html-svg-id-plot-comb",
+      "page": "visualizations/decimation-aliasing.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/decimation-aliasing.js; site/visualizations/decimation-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-ifir-multistage-html-svg-id-plot-len",
+      "page": "visualizations/ifir-multistage.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/ifir-multistage.js; site/visualizations/ifir-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-ifir-multistage-html-svg-id-plot-resp",
+      "page": "visualizations/ifir-multistage.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/ifir-multistage.js; site/visualizations/ifir-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-ifir-multistage-html-svg-id-plot-parts",
+      "page": "visualizations/ifir-multistage.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/ifir-multistage.js; site/visualizations/ifir-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-ifir-multistage-html-svg-id-plot-casc",
+      "page": "visualizations/ifir-multistage.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/ifir-multistage.js; site/visualizations/ifir-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-ifir-multistage-html-svg-id-plot-sweep",
+      "page": "visualizations/ifir-multistage.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/ifir-multistage.js; site/visualizations/ifir-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-ifir-multistage-html-svg-id-plot-stages",
+      "page": "visualizations/ifir-multistage.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/ifir-multistage.js; site/visualizations/ifir-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-innovations-html-svg-id-ilmap",
+      "page": "visualizations/innovations.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/innovations.js; site/visualizations/innovations-engine.js; site/visualizations/levinson-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-innovations-html-svg-id-idbar",
+      "page": "visualizations/innovations.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/innovations.js; site/visualizations/innovations-engine.js; site/visualizations/levinson-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-innovations-html-svg-id-icorru",
+      "page": "visualizations/innovations.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/innovations.js; site/visualizations/innovations-engine.js; site/visualizations/levinson-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-innovations-html-svg-id-icorra",
+      "page": "visualizations/innovations.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/innovations.js; site/visualizations/innovations-engine.js; site/visualizations/levinson-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-innovations-html-svg-id-iest",
+      "page": "visualizations/innovations.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/innovations.js; site/visualizations/innovations-engine.js; site/visualizations/levinson-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-innovations-html-svg-id-imse",
+      "page": "visualizations/innovations.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/innovations.js; site/visualizations/innovations-engine.js; site/visualizations/levinson-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-kalman-predictor-html-svg-id-plot-track",
+      "page": "visualizations/kalman-predictor.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/kalman-predictor.js; site/visualizations/kalman-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-kalman-predictor-html-svg-id-plot-innov",
+      "page": "visualizations/kalman-predictor.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/kalman-predictor.js; site/visualizations/kalman-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-kalman-predictor-html-svg-id-plot-acf",
+      "page": "visualizations/kalman-predictor.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/kalman-predictor.js; site/visualizations/kalman-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-kalman-predictor-html-svg-id-plot-gain",
+      "page": "visualizations/kalman-predictor.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/kalman-predictor.js; site/visualizations/kalman-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-kalman-predictor-html-svg-id-plot-cov",
+      "page": "visualizations/kalman-predictor.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/kalman-predictor.js; site/visualizations/kalman-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-kalman-predictor-html-svg-id-plot-cobweb",
+      "page": "visualizations/kalman-predictor.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/kalman-predictor.js; site/visualizations/kalman-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-levinson-durbin-html-svg-id-plot-gamma",
+      "page": "visualizations/levinson-durbin.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/levinson-durbin.js; site/visualizations/levinson-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-levinson-durbin-html-svg-id-plot-power",
+      "page": "visualizations/levinson-durbin.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/levinson-durbin.js; site/visualizations/levinson-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-levinson-durbin-html-svg-id-plot-matrix",
+      "page": "visualizations/levinson-durbin.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/levinson-durbin.js; site/visualizations/levinson-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-levinson-durbin-html-svg-id-plot-zeros",
+      "page": "visualizations/levinson-durbin.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/levinson-durbin.js; site/visualizations/levinson-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-m-channel-filter-bank-html-svg-id-plot-h",
+      "page": "visualizations/m-channel-filter-bank.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/m-channel-filter-bank.js; site/visualizations/mchannel-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-m-channel-filter-bank-html-svg-id-plot-a",
+      "page": "visualizations/m-channel-filter-bank.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/m-channel-filter-bank.js; site/visualizations/mchannel-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-m-channel-filter-bank-html-svg-id-plot-re",
+      "page": "visualizations/m-channel-filter-bank.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/m-channel-filter-bank.js; site/visualizations/mchannel-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-m-channel-filter-bank-html-svg-id-plot-dft",
+      "page": "visualizations/m-channel-filter-bank.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/m-channel-filter-bank.js; site/visualizations/mchannel-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-m-channel-filter-bank-html-svg-id-plot-ph",
+      "page": "visualizations/m-channel-filter-bank.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/m-channel-filter-bank.js; site/visualizations/mchannel-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-m-channel-filter-bank-html-svg-id-plot-gd",
+      "page": "visualizations/m-channel-filter-bank.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/m-channel-filter-bank.js; site/visualizations/mchannel-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-periodogram-html-svg-id-distribution",
+      "page": "visualizations/periodogram.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/periodogram.js; site/visualizations/periodogram-engine.js; site/visualizations/periodogram-frequency.js; site/visualizations/periodogram-frequency-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-periodogram-html-svg-id-pf-mean-plot",
+      "page": "visualizations/periodogram.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/periodogram.js; site/visualizations/periodogram-engine.js; site/visualizations/periodogram-frequency.js; site/visualizations/periodogram-frequency-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-periodogram-html-svg-id-pf-var-plot",
+      "page": "visualizations/periodogram.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/periodogram.js; site/visualizations/periodogram-engine.js; site/visualizations/periodogram-frequency.js; site/visualizations/periodogram-frequency-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-pisarenko-music-html-svg-id-plot-eig",
+      "page": "visualizations/pisarenko-music.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/pisarenko-music.js; site/visualizations/music-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-pisarenko-music-html-svg-id-plot-orth",
+      "page": "visualizations/pisarenko-music.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/pisarenko-music.js; site/visualizations/music-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-pisarenko-music-html-svg-id-plot-pz",
+      "page": "visualizations/pisarenko-music.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/pisarenko-music.js; site/visualizations/music-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-pisarenko-music-html-svg-id-plot-ps",
+      "page": "visualizations/pisarenko-music.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/pisarenko-music.js; site/visualizations/music-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-pisarenko-music-html-svg-id-plot-uz",
+      "page": "visualizations/pisarenko-music.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/pisarenko-music.js; site/visualizations/music-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-pisarenko-music-html-svg-id-plot-us",
+      "page": "visualizations/pisarenko-music.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/pisarenko-music.js; site/visualizations/music-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-pisarenko-music-html-svg-id-plot-fz",
+      "page": "visualizations/pisarenko-music.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/pisarenko-music.js; site/visualizations/music-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-pisarenko-music-html-svg-id-plot-fs",
+      "page": "visualizations/pisarenko-music.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/pisarenko-music.js; site/visualizations/music-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-pisarenko-music-html-svg-id-plot-o",
+      "page": "visualizations/pisarenko-music.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/pisarenko-music.js; site/visualizations/music-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-polyphase-noble-html-svg-id-plot-g",
+      "page": "visualizations/polyphase-noble.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/polyphase-noble.js; site/visualizations/polyphase-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-polyphase-noble-html-svg-id-plot-paths",
+      "page": "visualizations/polyphase-noble.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/polyphase-noble.js; site/visualizations/polyphase-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-polyphase-noble-html-svg-id-plot-h",
+      "page": "visualizations/polyphase-noble.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/polyphase-noble.js; site/visualizations/polyphase-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-polyphase-noble-html-svg-id-plot-comp",
+      "page": "visualizations/polyphase-noble.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/polyphase-noble.js; site/visualizations/polyphase-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-polyphase-noble-html-svg-id-plot-struct",
+      "page": "visualizations/polyphase-noble.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/polyphase-noble.js; site/visualizations/polyphase-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-polyphase-noble-html-svg-id-plot-comm",
+      "page": "visualizations/polyphase-noble.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/polyphase-noble.js; site/visualizations/polyphase-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-qmf-perfect-reconstruction-html-svg-id-plot-ta",
+      "page": "visualizations/qmf-perfect-reconstruction.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/qmf-perfect-reconstruction.js; site/visualizations/qmf-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-qmf-perfect-reconstruction-html-svg-id-plot-w",
+      "page": "visualizations/qmf-perfect-reconstruction.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/qmf-perfect-reconstruction.js; site/visualizations/qmf-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-qmf-perfect-reconstruction-html-svg-id-plot-period",
+      "page": "visualizations/qmf-perfect-reconstruction.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/qmf-perfect-reconstruction.js; site/visualizations/qmf-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-qmf-perfect-reconstruction-html-svg-id-plot-h",
+      "page": "visualizations/qmf-perfect-reconstruction.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/qmf-perfect-reconstruction.js; site/visualizations/qmf-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-qmf-perfect-reconstruction-html-svg-id-plot-lin",
+      "page": "visualizations/qmf-perfect-reconstruction.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/qmf-perfect-reconstruction.js; site/visualizations/qmf-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-qmf-perfect-reconstruction-html-svg-id-plot-pr",
+      "page": "visualizations/qmf-perfect-reconstruction.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/qmf-perfect-reconstruction.js; site/visualizations/qmf-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-qmf-perfect-reconstruction-html-svg-id-plot-ap",
+      "page": "visualizations/qmf-perfect-reconstruction.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/qmf-perfect-reconstruction.js; site/visualizations/qmf-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-sampling-aliasing-html-canvas-id-graph",
+      "page": "visualizations/sampling-aliasing.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/sampling-aliasing.html",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-sparse-recovery-html-svg-id-plot-est",
+      "page": "visualizations/sparse-recovery.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/sparse-recovery.js; site/visualizations/sparse-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-sparse-recovery-html-svg-id-plot-maps",
+      "page": "visualizations/sparse-recovery.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/sparse-recovery.js; site/visualizations/sparse-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-sparse-recovery-html-svg-id-plot-cloud",
+      "page": "visualizations/sparse-recovery.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/sparse-recovery.js; site/visualizations/sparse-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-sparse-recovery-html-svg-id-plot-2d",
+      "page": "visualizations/sparse-recovery.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/sparse-recovery.js; site/visualizations/sparse-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-sparse-recovery-html-svg-id-plot-3d",
+      "page": "visualizations/sparse-recovery.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/sparse-recovery.js; site/visualizations/sparse-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-sparse-recovery-html-svg-id-plot-rec",
+      "page": "visualizations/sparse-recovery.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/sparse-recovery.js; site/visualizations/sparse-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-spectral-leakage-html-canvas-id-spectrum",
+      "page": "visualizations/spectral-leakage.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/spectral-leakage.html",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-spectrogram-html-svg-id-plot-spec",
+      "page": "visualizations/spectrogram.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/spectrogram.js; site/visualizations/spectrogram-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-spectrogram-html-svg-id-plot-slice",
+      "page": "visualizations/spectrogram.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/spectrogram.js; site/visualizations/spectrogram-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-spectrogram-html-svg-id-plot-wave",
+      "page": "visualizations/spectrogram.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/spectrogram.js; site/visualizations/spectrogram-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-spectrogram-html-svg-id-plot-burst",
+      "page": "visualizations/spectrogram.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/spectrogram.js; site/visualizations/spectrogram-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-spectrogram-html-svg-id-plot-tiles",
+      "page": "visualizations/spectrogram.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/spectrogram.js; site/visualizations/spectrogram-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-spectrogram-html-svg-id-plot-cross",
+      "page": "visualizations/spectrogram.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/spectrogram.js; site/visualizations/spectrogram-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-taper-bias-variance-html-svg-id-plot-psd",
+      "page": "visualizations/taper-bias-variance.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/taper-bias-variance.js; site/visualizations/taper-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-taper-bias-variance-html-svg-id-plot-kernel",
+      "page": "visualizations/taper-bias-variance.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/taper-bias-variance.js; site/visualizations/taper-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-taper-bias-variance-html-svg-id-plot-var",
+      "page": "visualizations/taper-bias-variance.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/taper-bias-variance.js; site/visualizations/taper-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-taper-bias-variance-html-svg-id-plot-taper",
+      "page": "visualizations/taper-bias-variance.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/taper-bias-variance.js; site/visualizations/taper-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-welch-multitaper-html-svg-id-plot-welch",
+      "page": "visualizations/welch-multitaper.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/welch-multitaper.js; site/visualizations/welch-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-welch-multitaper-html-svg-id-plot-wvar",
+      "page": "visualizations/welch-multitaper.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/welch-multitaper.js; site/visualizations/welch-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-welch-multitaper-html-svg-id-plot-tapers",
+      "page": "visualizations/welch-multitaper.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/welch-multitaper.js; site/visualizations/welch-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-welch-multitaper-html-svg-id-plot-eigen",
+      "page": "visualizations/welch-multitaper.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/welch-multitaper.js; site/visualizations/welch-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-welch-multitaper-html-svg-id-plot-mvar",
+      "page": "visualizations/welch-multitaper.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/welch-multitaper.js; site/visualizations/welch-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-welch-multitaper-html-svg-id-plot-compare",
+      "page": "visualizations/welch-multitaper.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/welch-multitaper.js; site/visualizations/welch-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-welch-multitaper-html-svg-id-plot-cbars",
+      "page": "visualizations/welch-multitaper.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/welch-multitaper.js; site/visualizations/welch-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-wiener-error-surface-html-svg-id-plot-bowl",
+      "page": "visualizations/wiener-error-surface.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/wiener-error-surface.js; site/visualizations/wiener-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-wiener-error-surface-html-svg-id-plot-orth",
+      "page": "visualizations/wiener-error-surface.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/wiener-error-surface.js; site/visualizations/wiener-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-wiener-error-surface-html-svg-id-plot-power",
+      "page": "visualizations/wiener-error-surface.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/wiener-error-surface.js; site/visualizations/wiener-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-z-transform-roc-html-svg-id-plot-zplane",
+      "page": "visualizations/z-transform-roc.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/z-transform-roc.js; site/visualizations/ztransform-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-z-transform-roc-html-svg-id-plot-h",
+      "page": "visualizations/z-transform-roc.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/z-transform-roc.js; site/visualizations/ztransform-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-z-transform-roc-html-svg-id-plot-bibo",
+      "page": "visualizations/z-transform-roc.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/z-transform-roc.js; site/visualizations/ztransform-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-z-transform-roc-html-svg-id-plot-mag",
+      "page": "visualizations/z-transform-roc.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/z-transform-roc.js; site/visualizations/ztransform-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-z-transform-roc-html-svg-id-plot-terms",
+      "page": "visualizations/z-transform-roc.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/z-transform-roc.js; site/visualizations/ztransform-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-z-transform-roc-html-svg-id-plot-y",
+      "page": "visualizations/z-transform-roc.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/z-transform-roc.js; site/visualizations/ztransform-engine.js",
+      "reviewed": {
+        "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    }
+  ]
+}

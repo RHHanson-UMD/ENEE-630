@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Learning Lab public-safe figure record file",
+  "$comment": "The companion validator also checks unique figure_id values within each file and real calendar dates. Metadata validation is not publication approval or a copyright determination.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "records"
+  ],
+  "properties": {
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/record"
+      }
+    }
+  },
+  "$defs": {
+    "publicText": {
+      "type": "string",
+      "pattern": "^(?![\\s\\S]*(?:[dD][rR][iI][vV][eE]\\.[gG][oO][oO][gG][lL][eE]\\.[cC][oO][mM]|[dD][oO][cC][sS]\\.[gG][oO][oO][gG][lL][eE]\\.[cC][oO][mM]|[eE][lL][mM][sS]\\.[uU][mM][dD]\\.[eE][dD][uU]|[iI][nN][sS][tT][rR][uU][cC][tT][uU][rR][eE]\\.[cC][oO][mM]|[fF][iI][lL][eE]:))[\\s\\S]*\\S[\\s\\S]*$"
+    },
+    "httpsUrl": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/publicText"
+        },
+        {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^/\\s?#@]+(?:[/?#][^\\s]*)?$"
+        }
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "figure_id",
+        "page",
+        "basis",
+        "reviewed"
+      ],
+      "properties": {
+        "figure_id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/publicText"
+            },
+            {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            }
+          ]
+        },
+        "page": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/publicText"
+            },
+            {
+              "pattern": "^(?!/)(?!.*\\.\\.)(?!.*[:\\\\%?#\\s]).+$"
+            }
+          ],
+          "description": "Site-relative path, without schemes, leading slash, parent traversal, backslashes, URL escapes, query or fragment."
+        },
+        "basis": {
+          "enum": [
+            "original-computed",
+            "open-license",
+            "public-domain",
+            "owner-created"
+          ]
+        },
+        "generator": {
+          "$ref": "#/$defs/publicText"
+        },
+        "illustrates": {
+          "$ref": "#/$defs/publicText"
+        },
+        "source_url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "author": {
+          "$ref": "#/$defs/publicText"
+        },
+        "license": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/publicText"
+            },
+            {
+              "pattern": "^(?!.*[nN][dD]).+$"
+            }
+          ]
+        },
+        "license_url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "changes": {
+          "$ref": "#/$defs/publicText"
+        },
+        "reviewed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "date",
+            "by"
+          ],
+          "properties": {
+            "date": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "by": {
+              "$ref": "#/$defs/publicText"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "basis": {
+                "const": "original-computed"
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          },
+          "then": {
+            "required": [
+              "generator"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "basis": {
+                "const": "open-license"
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          },
+          "then": {
+            "required": [
+              "source_url",
+              "author",
+              "license",
+              "license_url",
+              "changes"
+            ],
+            "properties": {
+              "license": {
+                "enum": [
+                  "CC0-1.0",
+                  "CC-BY-3.0",
+                  "CC-BY-4.0",
+                  "CC-BY-SA-3.0",
+                  "CC-BY-SA-4.0",
+                  "CC-BY-NC-3.0",
+                  "CC-BY-NC-4.0",
+                  "CC-BY-NC-SA-3.0",
+                  "CC-BY-NC-SA-4.0"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "basis": {
+                "const": "public-domain"
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          },
+          "then": {
+            "required": [
+              "source_url",
+              "license"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "basis": {
+                "const": "owner-created"
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          },
+          "then": {
+            "required": [
+              "author",
+              "generator"
+            ],
+            "properties": {
+              "reviewed": {
+                "properties": {
+                  "by": {
+                    "pattern": "^(?![\\s\\S]*[pP][eE][nN][dD][iI][nN][gG])[\\s\\S]*$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

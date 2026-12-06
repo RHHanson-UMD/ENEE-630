@@ -53,7 +53,7 @@ test("reject invalid arguments",()=>{
 });
 test("course-cover and both lesson links are present in live-site source tree",()=>{
  const html=readFileSync("site/index.html","utf8");
- assert.match(html,/ENEE%20630%20Cover\.png/);
+ assert.match(html,/enee-630-cover\.png/);
  assert.match(html,/sampling-aliasing\.html/);
  assert.match(html,/spectral-leakage\.html/);
  for(const page of ["site/visualizations/sampling-aliasing.html","site/visualizations/spectral-leakage.html"]){
@@ -66,7 +66,7 @@ test("course-cover and both lesson links are present in live-site source tree",(
 });
 
 test("original user-uploaded course cover is a valid PNG asset in the published tree",()=>{
- const bytes=readFileSync("site/assets/ENEE 630 Cover.png");
+ const bytes=readFileSync("site/assets/enee-630-cover.png");
  assert.ok(bytes.byteLength>1000);
  assert.deepEqual([...bytes.subarray(0,8)],[137,80,78,71,13,10,26,10]);
  assert.equal(bytes.toString("ascii",12,16),"IHDR");
