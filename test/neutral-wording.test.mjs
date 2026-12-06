@@ -38,3 +38,18 @@ test('every topic section on the index and the learning guide links an open sour
     }
   }
 });
+
+// Visible text only: markup, scripts, styles and comments are removed first.
+const visible = html => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, ' ')
+  .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+const ATTRIBUTION = ['the course', 'the instructor', 'in class', 'in lecture'];
+// The single Resources statement about topic order is the one allowed mention.
+const RESOURCES_LINE = 'topics, their order and conventions follow the course.';
+
+test('pages never attribute content or conventions to the course or an instructor', () => {
+  for (const file of pages) {
+    let text = visible(readFileSync(file, 'utf8'));
+    if (file.endsWith('resources.html')) text = text.replace(RESOURCES_LINE, ' ');
+    for (const phrase of ATTRIBUTION) assert.ok(!text.includes(phrase), `"${phrase}" in ${file.slice(site.length)}`);
+  }
+});
