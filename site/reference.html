@@ -217,38 +217,38 @@
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/levinson-durbin.html" data-short="levinson-durbin">Levinson–Durbin Recursion: Reflection Coefficients and Valid Autocorrelations</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-innovations-1" data-lesson="innovations">
-<p class="ref-statement"><strong>Innovations.</strong> α(n) = u(n) − û(n | u(0), …, u(n−1)) is the new information in u(n). Computing it sample by sample is Gram–Schmidt on the process; α(n) is the order-n forward prediction error, and the α(n) are uncorrelated.</p>
+<p class="ref-statement"><strong>Innovations.</strong> α(n) = u(n) − û(n | 𝒴_{n−1}), where 𝒴_{n−1} is the span of all past observations, is the new information in u(n). It is the order-n forward prediction error; the innovations are orthogonal to the past, mutually orthogonal, and span the same space as the observations. Computing them sample by sample is Gram–Schmidt on the process.</p>
 <label class="ref-can" for="can-innovations-1"><input type="checkbox" id="can-innovations-1" data-mastery="innovations-1"> I can compute innovations recursively and explain why they are uncorrelated.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/innovations.html" data-short="innovations">Innovations: Turning a Correlated Process into an Orthogonal One</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-innovations-2" data-lesson="innovations">
-<p class="ref-statement"><strong>Triangular factorization.</strong> u = L α with L unit lower-triangular, so R = L D Lᴴ (L D Lᵀ for real data), where D = diag(E[α(0)²], …) holds the prediction-error powers.</p>
-<label class="ref-can" for="can-innovations-2"><input type="checkbox" id="can-innovations-2" data-mastery="innovations-2"> I can read u = L α and R = L D Lᵀ.</label>
+<p class="ref-statement"><strong>Triangular factorization.</strong> With the samples in time order, u = L α with L unit lower-triangular (det L = 1, so always invertible), and R = L D Lᴴ (L D Lᵀ for real data), where D = diag(E[|α(0)|²], …) holds the forward prediction error powers.</p>
+<label class="ref-can" for="can-innovations-2"><input type="checkbox" id="can-innovations-2" data-mastery="innovations-2"> I can read u = L α and R = L D Lᴴ.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/innovations.html" data-short="innovations">Innovations: Turning a Correlated Process into an Orthogonal One</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-innovations-3" data-lesson="innovations">
-<p class="ref-statement"><strong>Estimation in an orthogonal basis.</strong> A linear MMSE estimate is a sum of separate projections, d̂ₙ = Σ_{k≤n} (E[d α(k)]/E[α(k)²]) α(k). A new sample adds one term, d̂ₙ = d̂ₙ₋₁ + gₙ α(n); earlier coefficients never change.</p>
+<p class="ref-statement"><strong>Estimation in an orthogonal basis.</strong> In the innovations basis the normal equations are diagonal, so a linear MMSE estimate is a sum of separate projections, d̂ₙ = Σ_{k≤n} (E[d α*(k)]/E[|α(k)|²]) α(k), each coefficient a cross-correlation over an innovation power. A new sample adds one term, d̂ₙ = d̂ₙ₋₁ + gₙ α(n); earlier coefficients never change.</p>
 <label class="ref-can" for="can-innovations-3"><input type="checkbox" id="can-innovations-3" data-mastery="innovations-3"> I can update a linear MMSE estimate when one more sample arrives.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/innovations.html" data-short="innovations">Innovations: Turning a Correlated Process into an Orthogonal One</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <h3 class="ref-subtopic" id="ref-kalman-filtering">Kalman filtering and smoothing</h3>
 <article class="ref-entry" id="ref-kalman-predictor-1" data-lesson="kalman-predictor">
-<p class="ref-statement"><strong>State-space model.</strong> x(n+1) = F x(n) + v₁(n), y(n) = C x(n) + v₂(n), with noise covariances Q₁ and Q₂. K(n,n−1) is the covariance of the predicted state error x(n) − x̂(n|𝒴_{n−1}).</p>
+<p class="ref-statement"><strong>State-space model.</strong> x(n+1) = F(n+1,n) x(n) + v₁(n), y(n) = C(n) x(n) + v₂(n), with the state in ℂ^M, the observation in ℂ^N (N ≪ M), and white, zero-mean, mutually uncorrelated noises with correlation matrices Q₁ and Q₂. K(n,n−1) is the covariance of the predicted state error x(n) − x̂(n|𝒴_{n−1}).</p>
 <label class="ref-can" for="can-kalman-predictor-1"><input type="checkbox" id="can-kalman-predictor-1" data-mastery="kalman-predictor-1"> I can write the state-space model of the one-step predictor.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/kalman-predictor.html" data-short="kalman-predictor">Kalman One-Step Predictor, Step by Step</a> · <span class="ref-source">Open source: <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python" rel="noopener noreferrer">Labbe, <em>Kalman and Bayesian Filters in Python</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-kalman-predictor-2" data-lesson="kalman-predictor">
-<p class="ref-statement"><strong>Gain, innovation and state update.</strong> G(n) = F K(n,n−1)Cᵀ[C K(n,n−1)Cᵀ + Q₂]⁻¹, α(n) = y(n) − C x̂(n|𝒴_{n−1}), and x̂(n+1|𝒴_n) = F x̂(n|𝒴_{n−1}) + G(n)α(n).</p>
+<p class="ref-statement"><strong>Gain, innovation and state update.</strong> G(n) = E[x(n+1)αᴴ(n)]R⁻¹(n) = F K(n,n−1)Cᴴ[C K(n,n−1)Cᴴ + Q₂]⁻¹, α(n) = y(n) − C x̂(n|𝒴_{n−1}), and x̂(n+1|𝒴_n) = F x̂(n|𝒴_{n−1}) + G(n)α(n).</p>
 <label class="ref-can" for="can-kalman-predictor-2"><input type="checkbox" id="can-kalman-predictor-2" data-mastery="kalman-predictor-2"> I can compute the gain, the innovation and the state update for one sample.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/kalman-predictor.html" data-short="kalman-predictor">Kalman One-Step Predictor, Step by Step</a> · <span class="ref-source">Open source: <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python" rel="noopener noreferrer">Labbe, <em>Kalman and Bayesian Filters in Python</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-kalman-predictor-3" data-lesson="kalman-predictor">
-<p class="ref-statement"><strong>Riccati recursion.</strong> The Riccati recursion, with the gain G(n), maps the predicted state-error covariance K(n,n−1) to K(n+1,n) using F, C, Q₁ and Q₂ only, without touching the data.</p>
+<p class="ref-statement"><strong>Riccati equation.</strong> The covariance recursion, called the Riccati equation, with the gain G(n), maps the predicted state-error covariance K(n,n−1) to K(n+1,n) using F, C, Q₁ and Q₂ only, without touching the data.</p>
 <label class="ref-can" for="can-kalman-predictor-3"><input type="checkbox" id="can-kalman-predictor-3" data-mastery="kalman-predictor-3"> I can say what the Riccati recursion maps, and why it needs no data.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/kalman-predictor.html" data-short="kalman-predictor">Kalman One-Step Predictor, Step by Step</a> · <span class="ref-source">Open source: <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python" rel="noopener noreferrer">Labbe, <em>Kalman and Bayesian Filters in Python</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-kalman-predictor-4" data-lesson="kalman-predictor">
-<p class="ref-statement"><strong>Innovation variance.</strong> α(n) = C ε(n,n−1) + v₂(n) has variance C K(n,n−1)Cᵀ + Q₂. The only matrix inverted is this one, whose size is the number of sensors, not the size of the state.</p>
+<p class="ref-statement"><strong>Innovation variance.</strong> α(n) = C ε(n,n−1) + v₂(n) has correlation matrix R(n) = C K(n,n−1)Cᴴ + Q₂. The only matrix inverted is this N × N one, whose size is the number of sensors, not the size of the state.</p>
 <label class="ref-can" for="can-kalman-predictor-4"><input type="checkbox" id="can-kalman-predictor-4" data-mastery="kalman-predictor-4"> I can check that a running filter&#x27;s innovations have the predicted variance.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/kalman-predictor.html" data-short="kalman-predictor">Kalman One-Step Predictor, Step by Step</a> · <span class="ref-source">Open source: <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python" rel="noopener noreferrer">Labbe, <em>Kalman and Bayesian Filters in Python</em></a></span></p>
 </article>
@@ -257,17 +257,17 @@
 <h2 id="ref-spectral-title">Spectral estimation</h2>
 <h3 class="ref-subtopic" id="ref-nonparametric-spectra">Non-parametric spectral estimation</h3>
 <article class="ref-entry" id="ref-acf-estimation-1" data-lesson="acf-estimation">
-<p class="ref-statement"><strong>Autocorrelation and PSD.</strong> r_x[k] = E{x[n+k]x*[n]}, and the PSD is its DTFT (Wiener–Khinchin), with frequency f in cycles/sample.</p>
+<p class="ref-statement"><strong>Autocorrelation and PSD.</strong> r_x[k] = E{x[n]x*[n−k]} = E{x[n+k]x*[n]} for WSS data, and the PSD is its DTFT (Wiener–Khinchin), with frequency f in cycles/sample.</p>
 <label class="ref-can" for="can-acf-estimation-1"><input type="checkbox" id="can-acf-estimation-1" data-mastery="acf-estimation-1"> I can relate the autocorrelation to the PSD.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/acf-estimation.html" data-short="acf-estimation">Autocorrelation Estimation: 1/N versus 1/(N−k)</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-acf-estimation-2" data-lesson="acf-estimation">
-<p class="ref-statement"><strong>The 1/N estimator.</strong> The 1/N estimator r̂[k], for k = 0, ±1, …, ±(N−1), adds the N − |k| products x[n+k]x[n] and divides by N. Its mean has the triangular bias E r̂[k] = (1 − |k|/N) r[k].</p>
+<p class="ref-statement"><strong>The 1/N estimator.</strong> The 1/N (“biased”) estimator r̂[k], for k = 0, ±1, …, ±(N−1), adds the N − |k| products x[n+k]x[n] and divides by N. Its mean has the triangular bias E r̂[k] = (1 − |k|/N) r[k].</p>
 <label class="ref-can" for="can-acf-estimation-2"><input type="checkbox" id="can-acf-estimation-2" data-mastery="acf-estimation-2"> I can compute the 1/N estimator and state its triangular bias.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/acf-estimation.html" data-short="acf-estimation">Autocorrelation Estimation: 1/N versus 1/(N−k)</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-periodogram-1" data-lesson="periodogram">
-<p class="ref-statement"><strong>Averaging segments.</strong> For 0 &lt; f &lt; ½ the periodogram is asymptotically unbiased, with variance ≈ P(f)² that does not shrink with N. Averaging K roughly independent segment periodograms cuts the variance by about K, at the cost of resolution.</p>
+<p class="ref-statement"><strong>Averaging segments.</strong> For 0 &lt; f &lt; ½ the periodogram is asymptotically unbiased, with variance ≈ P(f)² that does not shrink with N. Averaging K roughly independent segment periodograms, P̂^AVPER, cuts the variance by about K, at the cost of resolution.</p>
 <label class="ref-can" for="can-periodogram-1"><input type="checkbox" id="can-periodogram-1" data-mastery="periodogram-1"> I can explain what averaging segments does to variance and resolution.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/periodogram.html" data-short="periodogram">Periodogram Explorer</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
@@ -287,13 +287,13 @@
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/spectral-leakage.html" data-short="spectral-leakage">Spectral Leakage and Windows</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-spectral-leakage-2" data-lesson="spectral-leakage">
-<p class="ref-statement"><strong>Leakage and the Hann window.</strong> Under a rectangular window, a cosine at an integer bin other than DC or Nyquist aligns with the DFT bins; off-bin, its sidelobes spread across frequencies. A Hann window suppresses far sidelobes but broadens the main lobe.</p>
+<p class="ref-statement"><strong>Leakage and the Hann window.</strong> Under a rectangular window, a cosine at an integer bin other than DC or Nyquist aligns with the DFT bins; off-bin, its sidelobes spread across frequencies. The periodogram's Fejér kernel (1/N)(sin πfN/sin πf)² has its first null at 1/N and a first sidelobe about 13 dB down for every N. A Hann window suppresses far sidelobes but broadens the main lobe.</p>
 <label class="ref-can" for="can-spectral-leakage-2"><input type="checkbox" id="can-spectral-leakage-2" data-mastery="spectral-leakage-2"> I can explain leakage and what a Hann window trades.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/spectral-leakage.html" data-short="spectral-leakage">Spectral Leakage and Windows</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-taper-bias-variance-1" data-lesson="taper-bias-variance">
-<p class="ref-statement"><strong>Tapered periodogram mean.</strong> The mean of a tapered periodogram is the true spectrum smeared by the taper kernel |H(f)|²: E P̂(f) = (1/N)∫|H(f − f′)|²P(f′)df′, with the taper scaled so that Σh² = N.</p>
-<label class="ref-can" for="can-taper-bias-variance-1"><input type="checkbox" id="can-taper-bias-variance-1" data-mastery="taper-bias-variance-1"> I can write the mean of a tapered periodogram with the Σh² = N scaling.</label>
+<p class="ref-statement"><strong>Tapered periodogram mean.</strong> With an energy-normalized taper, Σh² = 1, P̂_TAPERED(f) = |Σ h[n]x[n]e^{−j2πfn}|² has mean (|H|² ∗ P)(f): the true spectrum smeared by the taper kernel. The rectangular h = 1/√N gives the plain periodogram; scaling the taper to Σh² = N instead puts the 1/N in front.</p>
+<label class="ref-can" for="can-taper-bias-variance-1"><input type="checkbox" id="can-taper-bias-variance-1" data-mastery="taper-bias-variance-1"> I can write the mean of a tapered periodogram.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/taper-bias-variance.html" data-short="taper-bias-variance">Tapers: Leakage Bias and Periodogram Variance</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-taper-bias-variance-2" data-lesson="taper-bias-variance">

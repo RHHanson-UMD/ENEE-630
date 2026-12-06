@@ -15,7 +15,7 @@ export const PROCESSES = Object.freeze({
   white: Object.freeze({label: 'Gaussian white noise', a: Object.freeze([]), sigma2: 1, dist: 'gauss', kurtosis: 0}),
   uniform: Object.freeze({label: 'Uniform white noise (not Gaussian)', a: Object.freeze([]), sigma2: 1, dist: 'uniform', kurtosis: -1.2}),
   laplace: Object.freeze({label: 'Laplace white noise (heavy tails)', a: Object.freeze([]), sigma2: 1, dist: 'laplace', kurtosis: 3}),
-  ar1: Object.freeze({label: 'Gaussian AR(1), a₁ = 0.9 (supplemental)', a: Object.freeze([0.9]), sigma2: 1, dist: 'gauss', kurtosis: 0}),
+  ar1: Object.freeze({label: 'Gaussian AR(1), pole at 0.9 (supplemental)', a: Object.freeze([0.9]), sigma2: 1, dist: 'gauss', kurtosis: 0}),
   ar2: Object.freeze({label: 'Gaussian AR(2) (test process B)', a: COURSE_AR2, sigma2: 1, dist: 'gauss', kurtosis: 0}),
   ar4: Object.freeze({label: 'Gaussian AR(4) (test process C)', a: COURSE_AR4, sigma2: 1, dist: 'gauss', kurtosis: 0}),
 });

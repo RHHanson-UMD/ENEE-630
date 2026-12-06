@@ -2,7 +2,8 @@
 // real, zero-mean, wide-sense stationary discrete-time process from N samples.
 //
 // Conventions used here:
-//   r_x[k] = E{ x[n+k] x*[n] }   (real data here, so the conjugate is the identity)
+//   r_x[k] = E{ x[n] x*[n-k] } = E{ x[n+k] x*[n] }   (real data here, so the conjugate is the identity)
+//   AR(1): A(z) = 1 + a1 z^-1 with a1 = -a, i.e. pole at z = a (the model field `a` holds the pole).
 //   biased    r̂[k] = (1/N)       Σ_{n=0}^{N-|k|-1} x[n+|k|] x[n],  |k| <= N-1
 //   unbiased  r̃[k] = (1/(N-|k|)) Σ_{n=0}^{N-|k|-1} x[n+|k|] x[n]   (supplemental comparison)
 //   frequency f in cycles/sample; DTFT P(f) = Σ_k r[k] e^{-j2πfk}; periodogram |Σ x[n] e^{-j2πfn}|² / N.
@@ -21,7 +22,7 @@ export function validateModel(model) {
   if (kind === 'white') {
     if (!isNum(model.sigma2) || model.sigma2 <= 0 || model.sigma2 > 100) throw new RangeError('Noise variance must be in (0, 100].');
   } else if (kind === 'ar1') {
-    if (!isNum(model.a) || Math.abs(model.a) >= 1) throw new RangeError('AR(1) coefficient must satisfy |a| < 1 for a stationary process.');
+    if (!isNum(model.a) || Math.abs(model.a) >= 1) throw new RangeError('The AR(1) pole a must satisfy |a| < 1 for a stationary process.');
     if (!isNum(model.sigma2) || model.sigma2 <= 0 || model.sigma2 > 100) throw new RangeError('Innovation variance must be in (0, 100].');
   } else if (kind === 'harmonic') {
     if (!isNum(model.amp) || model.amp < 0 || model.amp > 10) throw new RangeError('Amplitude must be in [0, 10].');

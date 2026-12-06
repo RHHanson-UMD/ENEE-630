@@ -2,15 +2,16 @@
  *  prediction errors, and linear MMSE estimation as a sum of separate projections onto the innovations.
  *  Original real-valued processes for ENEE 630. Pure functions, no DOM.
  *
- *  Conventions: real data, so Lᴴ = Lᵀ. α(n) = u(n) − û(n | u(0), …, u(n−1)); D = diag(E[α(n)²]); u = L α with L unit
- *  lower-triangular. White driving noise v has variance 1.
+ *  Conventions: real data, so Lᴴ = Lᵀ. α(n) = u(n) − û(n | 𝒴_{n−1}), 𝒴_{n−1} = span{u(0), …, u(n−1)}; D = diag(E[α(n)²]);
+ *  u = L α with L unit lower-triangular (time-ordered vector). White driving noise v has variance 1.
  */
 import { normals } from './kalman-engine.js';
 
 export const MAX_N = 10, MIN_N = 3;
 
-/** Original presets. AR(2): u[n] = c₁u[n−1] + c₂u[n−2] + v[n] with c₁ = p₁ + p₂, c₂ = −p₁p₂.
- *  ARMA(1,1): u[n] = p·u[n−1] + v[n] + q·v[n−1]. */
+/** Original presets. AR(2): A(z) = 1 + a₁z⁻¹ + a₂z⁻², u(n) = −a₁u(n−1) − a₂u(n−2) + v(n). The arrays below store the
+ *  feedback coefficients c₁ = −a₁ = p₁ + p₂ and c₂ = −a₂ = −p₁p₂, so u(n) = c₁u(n−1) + c₂u(n−2) + v(n).
+ *  ARMA(1,1): u(n) − p·u(n−1) = v(n) + q·v(n−1). */
 export const PRESETS = {
   ar2c: { label: 'AR(2), poles 0.7e^{±j0.55π}', kind: 'ar2', poles: { r: 0.7, theta: 0.55 * Math.PI } },
   ar2r: { label: 'AR(2), real poles 0.8 and −0.5', kind: 'ar2', real: [0.8, -0.5] },

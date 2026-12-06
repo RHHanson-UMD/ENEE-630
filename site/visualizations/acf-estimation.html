@@ -14,11 +14,11 @@
 <main class="lab-shell container" id="main">
 <p class="section-label">SPECTRAL ESTIMATION / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>Estimating the autocorrelation from N samples</h1>
-<p>Spectral estimation starts with r̂[k], an estimate of r<sub>x</sub>[k] = E{x[n+k]x*[n]} from one finite record. Compare the course's 1/N estimator with the “unbiased” 1/(N−k) alternative: watch the bias–variance tradeoff across lags, and see why only the 1/N version always gives a valid (nonnegative) spectrum and a positive semidefinite Toeplitz matrix.</p>
+<p>Spectral estimation starts with r̂[k], an estimate of r<sub>x</sub>[k] = E{x[n]x*[n−k]} = E{x[n+k]x*[n]} from one finite record. Compare the 1/N estimator, called “biased”, with the “unbiased” 1/(N−k) alternative: watch the bias–variance tradeoff across lags, and see why only the 1/N version always gives a valid (nonnegative) spectrum and a positive semidefinite Toeplitz matrix.</p>
 
 <section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
 <div class="acf-two"><div><h3 class="acf-h3">You will be able to</h3><ul>
-<li>compute r̂[k] and r̃[k] by hand for a short record;</li>
+<li>compute the “biased” 1/N estimate r̂[k] and the “unbiased” 1/(N−k) estimate r̃[k] by hand for a short record;</li>
 <li>explain the triangular bias E r̂[k] = (1 − |k|/N) r[k] and why r̃[k] is noisy at large lags;</li>
 <li>prove that the 1/N correlogram equals the periodogram, hence its Toeplitz matrix is positive semidefinite;</li>
 <li>recognize when an estimated ACF is not a valid autocorrelation.</li></ul></div>
@@ -31,9 +31,9 @@
 
 <section class="lab-panel" id="experiment" aria-labelledby="exp-title"><h2 id="exp-title">Experiment</h2>
 <div class="lab-controls">
-<label for="model">Process<select id="model"><option value="ar1">AR(1): x[n] = a·x[n−1] + w[n]</option><option value="white">White Gaussian noise</option><option value="harmonic">Random-phase sinusoid + noise</option><option value="custom">Your own data</option></select><small>Zero-mean, wide-sense stationary models</small></label>
+<label for="model">Process<select id="model"><option value="ar1">AR(1) with its pole at a</option><option value="white">White Gaussian noise</option><option value="harmonic">Random-phase sinusoid + noise</option><option value="custom">Your own data</option></select><small>Zero-mean, wide-sense stationary models</small></label>
 <label for="N" data-for-models="ar1 white harmonic">Record length N<input id="N" type="number" min="4" max="256" step="1" value="32"><small>4 to 256 samples</small></label>
-<label for="a" data-for-models="ar1">AR coefficient a<input id="a" type="number" min="-0.98" max="0.98" step="0.01" value="0.8"><small>|a| &lt; 1 for stationarity</small></label>
+<label for="a" data-for-models="ar1">AR(1) pole a<input id="a" type="number" min="-0.98" max="0.98" step="0.01" value="0.8"><small>|a| &lt; 1 for stationarity</small></label>
 <label for="sigma2">Noise variance σ²<input id="sigma2" type="number" min="0" max="100" step="0.1" value="1"><small>Innovation variance for AR(1)</small></label>
 <label for="amp" data-for-models="harmonic">Sinusoid amplitude A<input id="amp" type="number" min="0" max="10" step="0.1" value="2"><small>Line power A²/4 at ±f₀ (one line of power A²/2 at f₀ = 0 or ½)</small></label>
 <label for="f0" data-for-models="harmonic">Sinusoid frequency f₀<input id="f0" type="number" min="0" max="0.5" step="0.005" value="0.12"><small>cycles/sample</small></label>
@@ -79,6 +79,8 @@
 <dt>“r̂[k] near k = N − 1 is as reliable as r̂[1].”</dt><dd>Lag N − 1 uses a single product. Watch the orange band widen toward the right of the ACF plot.</dd>
 <dt>“A matrix of estimated correlations is automatically a covariance matrix.”</dt><dd>Only if it is positive semidefinite. The 1/N Toeplitz matrix is; the 1/(N−k) matrix may not be (try the counterexample preset), and algorithms such as Levinson–Durbin or Cholesky can then fail or return unstable models.</dd>
 <dt>“The biased estimator is inconsistent.”</dt><dd>For any fixed lag the bias −(k/N) r[k] vanishes as N → ∞, so it is asymptotically unbiased. Consistency also needs the variance to vanish, and that requires more than wide-sense stationarity: an ergodicity condition, such as a Gaussian process with Σ r[k]² &lt; ∞ (true for the white and AR(1) models here). The random-phase sinusoid is a counterexample at f₀ = 0 or ½: each record sees one value of φ, and r̂[k] tends to A²cos²φ·(±1)^k (plus σ² at k = 0), not r[k] (try f₀ = 0 with several seeds). For 0 &lt; f₀ &lt; ½ it is ergodic. The periodogram's well-known inconsistency is a different issue: for a Gaussian process with a continuous PSD, its variance at a fixed frequency 0 &lt; f &lt; ½ tends to P²(f) rather than to zero, and at f = 0 or ½ (real data) to 2P²(f).</dd>
+<dt>“Any lag can be estimated from a long enough average.”</dt><dd>From N samples, lags |k| ≥ N cannot be estimated at all: no two samples are that far apart. A large lag below N is an average of only N − |k| products, so the largest lags are the least reliable values on the page. This is also why AR model fitting uses only the low lags r̂[0], …, r̂[p], each built from many products.</dd>
+<dt>“One record tells you the ensemble average.”</dt><dd>Both estimators replace an expectation by a time average over a single record, which assumes the process is ergodic. In practice that assumption is usually made without being checked; the random-phase sinusoid at f₀ = 0 or ½ shows what happens when it fails.</dd>
 <dt>“Subtracting the mean doesn't matter.”</dt><dd>These formulas estimate E{x[n+k]x[n]}. For a process with nonzero mean, estimate the mean first and decide explicitly whether you want correlation or covariance. The models here are zero-mean.</dd>
 </dl></section>
 
@@ -106,7 +108,7 @@
 
 <section class="lab-panel" aria-labelledby="src-title"><h2 id="src-title">Source, scope and conventions</h2>
 <p class="lab-muted"><strong>Topics:</strong> the autocorrelation r<sub>x</sub>[k] = E{x[n+k]x*[n]}, the Wiener–Khinchin relation in cycles/sample, and the 1/N estimator for k = 0, ±1, …, ±(N−1). The 1/(N−k) estimator, the Toeplitz eigenvalue analysis and every example on this page are original supplemental material.</p>
-<p class="lab-muted"><strong>Conventions:</strong> real-valued, zero-mean data; zero-based n and k; r[−k] = r[k]; correlogram P(f) = r[0] + 2Σ<sub>k≥1</sub> r[k]cos(2πfk); periodogram |Σ x[n]e<sup>−j2πfn</sup>|²/N; linear power scale; random-phase sinusoid φ ~ Uniform[0, 2π). Validation and tests: <a href="https://github.com/RHHanson-UMD/ENEE-630/blob/main/test/acf-estimation.test.mjs">acf-estimation.test.mjs</a>.</p>
+<p class="convention-note"><strong>Conventions:</strong> this page uses r[k] = E{x[n]x*[n−k]}, which equals E{x[n+k]x*[n]} for WSS data; some references conjugate the leading sample instead, E{x*[n]x[n−k]}, which gives r*[k]. Negative lags follow by conjugate symmetry, r[−k] = r*[k]; the simulated models and the data box are real, so r[−k] = r[k] here. Frequency f is in cycles/sample on [−½, ½]; some references use ω = 2πf in rad/sample, as the linked refreshers do. Some references write the AR(1) recursion with a plus sign, x[n] = a·x[n−1] + w[n]; this page uses A(z) = 1 + a₁z⁻¹ with a₁ = −a, so the AR(1) model is x[n] = −a₁x[n−1] + w[n] with its pole at z = a. Zero-mean data; zero-based n and k; correlogram P(f) = r[0] + 2Σ<sub>k≥1</sub> r[k]cos(2πfk); periodogram |Σ x[n]e<sup>−j2πfn</sup>|²/N; linear power scale; random-phase sinusoid φ ~ Uniform[0, 2π). Validation and tests: <a href="https://github.com/RHHanson-UMD/ENEE-630/blob/main/test/acf-estimation.test.mjs">acf-estimation.test.mjs</a>.</p>
 </section>
 <p><a href="../index.html#spectral">Back to spectral estimation topics</a> · <a href="./periodogram.html">Periodogram averaging</a> · <a href="./spectral-leakage.html">Spectral leakage</a> · <a href="./prediction.html">Linear prediction</a> · <a href="https://rhhanson-umd.github.io/">Main portal</a></p>
 <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./kalman-predictor.html" rel="prev">Step through the Kalman predictor</a></span><span>Next: <a href="./periodogram.html" rel="next">Try the original periodogram explorer</a></span></nav><!-- /lesson-sequence -->

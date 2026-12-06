@@ -18,6 +18,10 @@ test('presets exist, controls are labelled, and nothing points at private storag
   for (const [, id] of html.matchAll(/<(?:input|select)[^>]*id="([^"]+)"/g)) assert.match(html, new RegExp(`<label[^>]*for="${id}"`), id);
   assert.doesNotMatch(html + js, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_/i);
   assert.match(html, /ORIGINAL SYNTHETIC EXAMPLE/);
+  const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
+  assert.equal(notes.length, 1);
+  for (const s of ['this page uses', 'cycles/sample', 'r[k] = E', 'A(z) = 1 +']) assert.ok(notes[0].includes(s), s);
+  for (const s of ['Σ h[n]² = 1', 'h[n] = 1/√N', 'P̂<sub>TAPERED</sub>', 'Chebyshev', 'Zeroth-order DPSS', 'Four estimators at a glance']) assert.ok(html.includes(s), s);
   // The page states the correct variance cases and does not comment on the source.
   assert.doesNotMatch(html, /slide 22|discrepanc|not corrected|flagged/i);
   assert.match(html, /one degree of freedom, so Var = 2\(E P̂\)²/);
