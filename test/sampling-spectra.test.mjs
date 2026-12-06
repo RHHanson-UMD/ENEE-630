@@ -77,6 +77,6 @@ test("the sampling page states its frequency convention in exactly one conventio
  const html=readFileSync("site/visualizations/sampling-aliasing.html","utf8");
  const notes=html.match(/<p class="convention-note">[\s\S]*?<\/p>/g)??[];
  assert.equal(notes.length,1);
- assert.match(notes[0],/this page uses/);
+ assert.match(notes[0],/[Tt]his page uses/);
  assert.match(notes[0],/rad\/sample/);
 });

@@ -75,9 +75,7 @@ export function expectedTapered(processName, h, freqs) {
   });
 }
 
-/** Exact variance for a Gaussian process: Var P̂(f) = (E P̂(f))² + |Q(f)|²,
- *  Q(f) = (1/N) Σ_n Σ_m h[n] h[m] r(n−m) e^{-j2πf(n+m)}  (the "pseudo-covariance" term).
- *  Q(0) = Q(1/2) = E P̂, giving 2E²; for 0 < f < 1/2, Q is usually small and Var ≈ E² ≈ P². */
+/** Exact finite-record variance for a Gaussian process, evaluated numerically. */
 export function exactVariance(processName, h, freqs) {
   const N = h.length, r = trueAcf(processName, N - 1), E = expectedTapered(processName, h, freqs);
   return freqs.map((f, i) => {

@@ -26,7 +26,7 @@
 <li>Decimation, aliasing and the noble identities.</li>
 <li>Refresher: <a href="https://rhhanson-umd.github.io/math/fourier-transform/">the Fourier transform</a>.</li>
 <li>Related lessons: <a href="./decimation-aliasing.html">decimation and aliasing</a> and <a href="./polyphase-noble.html">polyphase filters and the noble identities</a>.</li></ul></div></div>
-<p class="convention-note"><strong>Frequency convention.</strong> Some references write frequency as f in cycles/sample; this page uses ω in rad/sample at the rate where a filter runs, and a frequency in Hz maps to ω = 2π · (frequency in Hz)/(sampling rate in Hz). Section 3 also measures frequencies in cycles per input sample, f = ω/2π at the input rate, because its stages run at different rates.</p>
+<p class="convention-note"><strong>Frequency convention.</strong> This page uses ω in rad/sample at the rate where a filter runs, and a frequency in Hz maps to ω = 2π · (frequency in Hz)/(sampling rate in Hz). Section 3 also measures frequencies in cycles per input sample, f = ω/2π at the input rate, because its stages run at different rates.</p>
 <p class="lab-muted"><strong>Specifications.</strong> A lowpass spec is a passband [0, ω_p] with ripple δ_p, a stopband [ω_s, π] with ripple δ_s (δ_p and δ_s are also written δ₁ and δ₂), and a transition width Δω = ω_s − ω_p; A = −20 log₁₀ δ is in dB. Every filter here is a linear-phase FIR designed with a Kaiser window and checked against its spec on a dense frequency grid. N is the number of taps, and multiply counts ignore coefficient symmetry.</p>
 </section>
 

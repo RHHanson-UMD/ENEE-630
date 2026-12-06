@@ -39,7 +39,7 @@ test('sources, conventions and publication boundaries', () => {
   assert.match(html, /\[HAY\] Ch\. 7/);
   assert.match(html, /Journal of Basic Engineering<\/em> 82\(1\), 1960/);
   assert.match(html, /TR 95-041; it uses the predict\/correct form/);
-  for (const eq of ['① G(n) = F K(n,n−1) Cᴴ [C K(n,n−1) Cᴴ + Q₂]⁻¹', '② α(n) = y(n) − C x̂(n|𝒴', '④ K(n) = K(n,n−1) − F⁻¹ G(n) C K(n,n−1)', '⑤ K(n+1,n) = F K(n) Fᴴ + Q₁', 'Riccati equation', 'G(n) = E[x(n+1)α<sup>H</sup>(n)] R<sup>−1</sup>(n)', 'ℂ<sup>M</sup>', 'Some references write the Kalman filter in predict/correct form']) assert.ok(html.includes(eq), eq);
+  for (const eq of ['① G(n) = F K(n,n−1) Cᴴ [C K(n,n−1) Cᴴ + Q₂]⁻¹', '② α(n) = y(n) − C x̂(n|𝒴', '④ K(n) = K(n,n−1) − F⁻¹ G(n) C K(n,n−1)', '⑤ K(n+1,n) = F K(n) Fᴴ + Q₁', 'Riccati equation', 'G(n) = E[x(n+1)α<sup>H</sup>(n)] R<sup>−1</sup>(n)', 'ℂ<sup>M</sup>', 'The same filter can also be written in predict/correct form']) assert.ok(html.includes(eq), eq);
   assert.match(html, /det F = 1/);
   assert.match(html, /Beyond the core material/);
   assert.match(html, /not an official UMD course website/);

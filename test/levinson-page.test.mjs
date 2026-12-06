@@ -28,7 +28,7 @@ test('presets and load buttons exist, controls are labelled, and nothing points 
 
 test('one convention note, the B* recursion and its proof order', () => {
   const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
-  assert.equal(notes.length, 1); assert.match(notes[0], /this page uses/i);
+  assert.equal(notes.length, 1); assert.match(notes[0], /[Tt]his page uses/i);
   for (const s of ['r[k] = E', 'A(z) = 1 +', 'cycles/sample']) assert.ok(notes[0].includes(s), s);
   assert.match(html, /Γ<sub>m<\/sub>\[0; a<sup>B\*<\/sup><sub>m−1<\/sub>\]/); assert.match(html, /\(1 − \|Γ<sub>m<\/sub>\|²\)P<sub>m−1<\/sub>/);
   const order = ['Order m − 1, forward:', 'Order m − 1, backward:', 'Pad and apply', '<strong>Combine.</strong>', '<strong>Power.</strong>'].map(s => html.indexOf(s));

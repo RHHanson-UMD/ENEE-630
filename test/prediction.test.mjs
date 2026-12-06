@@ -7,7 +7,7 @@ import {readFileSync} from "node:fs";
 test("page: one convention note with the autocorrelation and AR sign, and the forward prediction error spelled out",()=>{
  const html=readFileSync(new URL("../site/visualizations/prediction.html",import.meta.url),"utf8");
  const notes=html.match(/<p class="convention-note">[\s\S]*?<\/p>/g)??[];
- assert.equal(notes.length,1); assert.match(notes[0],/this page uses/i);
+ assert.equal(notes.length,1); assert.match(notes[0],/[Tt]his page uses/i);
  for(const s of ["r[k] = E","A(z) = 1 +"]) assert.ok(notes[0].includes(s),s);
  assert.match(html,/R c = r, &nbsp; P<sub>M<\/sub> = r\(0\) − rᴴc/); assert.match(html,/forward prediction error<\/strong>/);
  assert.match(html,/g = c<sup>B\*<\/sup>/); assert.doesNotMatch(html,/\bFPE\b/);

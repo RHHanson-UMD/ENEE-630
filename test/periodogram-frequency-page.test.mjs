@@ -17,7 +17,7 @@ test('the original zero-frequency lesson is intact', () => {
 test('conventions and definitions are stated once, in order', () => {
   const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
   assert.equal(notes.length, 1);
-  for (const s of ['this page uses', 'cycles/sample', 'r[k] = E', 'A(z) = 1 +', 'Some references divide the periodogram by N·f']) assert.ok(notes[0].includes(s), s);
+  for (const s of ['page uses', 'cycles/sample', 'r[k] = E', 'A(z) = 1 +']) assert.ok(notes[0].includes(s), s);
   for (const s of ['P̂<sup>PER</sup>(f) = (1/N)', 'P̂<sup>AVPER</sup>', 'Wiener–Khinchin', 'do not trust a raw periodogram']) assert.ok(html.includes(s), s);
   const order = ['asymptotically unbiased</strong>', 'consistent</strong>', 'decorrelated across frequencies</strong>'].map(s => html.indexOf(s));
   assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])));

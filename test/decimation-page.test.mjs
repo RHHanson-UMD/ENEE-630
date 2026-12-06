@@ -78,6 +78,6 @@ test('numbers printed in the worked examples match the engine', () => {
 test('exactly one convention note states the frequency convention', () => {
   const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
   assert.equal(notes.length, 1);
-  assert.match(notes[0], /this page uses/);
+  assert.match(notes[0], /[Tt]his page uses/);
   assert.match(notes[0], /rad\/sample/);
 });

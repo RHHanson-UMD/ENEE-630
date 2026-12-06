@@ -42,7 +42,7 @@ test('Yule–Walker readouts recover each preset', () => {
 
 test('one convention note states the AR sign, the autocorrelation and the frequency unit', () => {
   const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
-  assert.equal(notes.length, 1); assert.match(notes[0], /this page uses/i);
+  assert.equal(notes.length, 1); assert.match(notes[0], /[Tt]his page uses/i);
   for (const s of ['A(z) = 1 +', 'r[k] = E', 'rad/sample', 'r_yx[k] = E[y[n+k]x*[n]]']) assert.ok(notes[0].includes(s), s);
   assert.match(html, /r_y = r_x \* h\[k\] \* h\*\[−k\]/); assert.match(html, /P_y\(z\) = P_x\(z\)H\(z\)H\*\(1\/z\*\)/);
   assert.match(html, /−R_pᵀa = r/); assert.match(html, /σ² = r\[0\] \+ Σ_k a\[k\]r\*\[k\] = r\[0\] \+ aᵀr\*/);

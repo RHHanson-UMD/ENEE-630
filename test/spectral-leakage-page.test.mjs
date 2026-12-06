@@ -7,7 +7,7 @@ const html = readFileSync(new URL('../site/visualizations/spectral-leakage.html'
 test('one convention note states the frequency convention', () => {
   const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
   assert.equal(notes.length, 1);
-  for (const s of ['this page uses', 'cycles/sample', 'Some references']) assert.ok(notes[0].includes(s), s);
+  for (const s of ['page uses', 'cycles/sample']) assert.ok(notes[0].includes(s), s);
 });
 
 test('the Fejér kernel, its sidelobes and the two parts of resolution are stated', () => {

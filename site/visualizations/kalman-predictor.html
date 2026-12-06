@@ -109,7 +109,7 @@
 <dt>“Innovations are the same as measurement noise.”</dt><dd>α(n) = C(x(n) − x̂(n|𝒴<sub>n−1</sub>)) + v₂(n) contains the prediction error as well, so its variance is C K(n,n−1)Cᴴ + Q₂, which is larger than Q₂.</dd>
 <dt>“The filter needs to invert a state-sized matrix.”</dt><dd>It inverts C K(n,n−1)Cᴴ + Q₂, whose size is the number of sensors. Here that is 1 × 1.</dd>
 </dl>
-<aside class="kp-beyond" aria-labelledby="beyond-title"><h3 id="beyond-title" class="ld-h3">Beyond the core material: the predict/correct form</h3><p>Some references write the Kalman filter in predict/correct form, as two half-steps: a correction that produces the filtered estimate x̂(n|𝒴<sub>n</sub>) with its own gain, then a prediction through F. This page uses the one-step predictor form throughout, whose gain G(n) carries the extra F, which is why step ④ contains F⁻¹G(n). Both forms produce the same predictions, but each form's gain goes with its own covariance updates; mixing the two gives wrong covariances.</p></aside>
+<aside class="kp-beyond" aria-labelledby="beyond-title"><h3 id="beyond-title" class="ld-h3">Beyond the core material: the predict/correct form</h3><p>The same filter can also be written in predict/correct form, as two half-steps: a correction that produces the filtered estimate x̂(n|𝒴<sub>n</sub>) with its own gain, then a prediction through F. This page uses the one-step predictor form throughout, whose gain G(n) carries the extra F, which is why step ④ contains F⁻¹G(n). Both forms produce the same predictions, but each form's gain goes with its own covariance updates; mixing the two gives wrong covariances.</p></aside>
 </section>
 
 <section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>

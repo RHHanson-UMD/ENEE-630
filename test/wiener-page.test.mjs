@@ -47,7 +47,7 @@ test('sources, conventions and publication boundaries', () => {
   assert.match(html, /R a\* = p, which is the same as Rᵀa = p\*/);
   assert.match(html, /d\[n\] = α d\[n−1\] \+ v\[n\], that is A\(z\) = 1 − αz⁻¹; see also the <a href="\.\/ar-spectral-estimation\.html">/);
   const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
-  assert.equal(notes.length, 1); assert.match(notes[0], /this page uses/i);
+  assert.equal(notes.length, 1); assert.match(notes[0], /[Tt]his page uses/i);
   for (const s of ['A(z) = 1 +', 'r[k] = E', 'R a* = p', 'Rᵀa = p*']) assert.ok(notes[0].includes(s), s);
   const routes = ['Route 1: complete the square', 'Route 2: differentiate with respect to the conjugate taps', 'Route 3: a table of complex gradients'].map(s => html.indexOf(s));
   assert.ok(routes[0] > 0 && routes[0] < routes[1] && routes[1] < routes[2]);

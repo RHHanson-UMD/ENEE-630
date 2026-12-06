@@ -36,7 +36,7 @@ test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /real-valued, zero-mean processes, so Lᴴ = Lᵀ/);
   const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
   assert.equal(notes.length, 1);
-  for (const s of ['this page uses', 'A(z) = 1 +', 'r[k] = E']) assert.ok(notes[0].includes(s), s);
+  for (const s of ['page uses', 'A(z) = 1 +', 'r[k] = E']) assert.ok(notes[0].includes(s), s);
   const order = ['id="fpe"', 'id="props"', 'id="basis"', 'id="errors"', 'id="estimate"'].map(s => html.indexOf(s));
   assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])), 'forward prediction error properties come before the innovations');
   assert.match(html, /<strong>Topics:<\/strong>/);

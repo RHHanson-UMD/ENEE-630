@@ -73,7 +73,7 @@
 <li><strong>After ↑L:</strong> an interpolation lowpass with cutoff π/L and gain L. It removes the images, and the gain L restores the height: the sequence that interpolates x at the L-times higher rate has a spectrum L times taller than X(Lω).</li>
 <li><strong>A rational change of rate</strong>, up by L and down by M: expand first and decimate last, so that nothing is discarded before it is filtered. The two lowpass filters then sit next to each other at the same rate and merge into one, with cutoff min(π/L, π/M) and gain L.</li>
 </ul>
-<p>The ideal filters are written with the normalized sinc, sinc(x) = sin(πx)/(πx): the anti-aliasing filter has impulse response h[n] = (1/M) sinc(n/M), and the interpolation filter h[n] = sinc(n/L). Some references write the unnormalized sinc, sin(x)/x; this page uses the normalized one.</p>
+<p>The ideal filters are written with the normalized sinc, sinc(x) = sin(πx)/(πx): the anti-aliasing filter has impulse response h[n] = (1/M) sinc(n/M), and the interpolation filter h[n] = sinc(n/L). This page uses the normalized one.</p>
 </section>
 
 <section class="lab-panel" id="comb" aria-labelledby="comb-title"><h2 id="comb-title">Why the formula has M terms: the comb</h2>
@@ -133,7 +133,7 @@
 </ul>
 <p>The spectra, presets, worked examples, practice generator and all graphics are original. The page uses a single decimator only.</p>
 <p class="convention-note"><strong>Conventions:</strong> some references, and the spectral-estimation lessons of this site, write frequency as f in cycles/sample; this page uses ω in rad/sample, because the derivation works in ω, and X(ω) means X(e<sup>jω</sup>). In cycles/sample f = ω/2π, so the limit π/M is f = 1/(2M). W<sub>M</sub> = e<sup>−j2π/M</sup>. The decimator keeps samples n = 0, ±M, ±2M, …, so y<sub>D</sub>[0] = x[0].</p>
-<p>Some references define W<sub>M</sub> with a positive exponent, e<sup>+j2π/M</sup>; this page uses the negative exponent, W<sub>M</sub> = e<sup>−j2π/M</sup>, everywhere.</p>
+<p>This page uses the negative exponent, W<sub>M</sub> = e<sup>−j2π/M</sup>, everywhere.</p>
 </section>
 <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./sampling-aliasing.html" rel="prev">Try sampling and aliasing</a></span><span>Next: <a href="./polyphase-noble.html" rel="next">Run every filter at the low rate</a></span></nav><!-- /lesson-sequence -->
 </main>

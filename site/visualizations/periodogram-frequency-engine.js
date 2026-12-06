@@ -90,9 +90,7 @@ export function expectedPeriodogram(name, h, f, r = trueAcf(name, h.length)) {
   return s / N;
 }
 
-/** Exact Var P̂(f) for real zero-mean data.
- *  Gaussian data: Var = E² + |Q|², Q = (1/N) E[X(f)²] = (1/N) Σ_n Σ_m h_n h_m r[n−m] e^{−j2πf(n+m)}.
- *  I.i.d. non-Gaussian white data adds κσ⁴ Σh⁴/N² (κ = excess kurtosis); colored non-Gaussian data is not modelled. */
+/** Exact finite-record mean and variance of P̂(f) for real zero-mean data, evaluated numerically. */
 export function exactMoments(name, h, f, r = trueAcf(name, h.length)) {
   const N = h.length, p = proc(name), E = expectedPeriodogram(name, h, f, r);
   const cr = new Float64Array(N), ci = new Float64Array(N);

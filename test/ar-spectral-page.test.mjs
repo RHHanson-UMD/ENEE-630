@@ -25,7 +25,7 @@ test('sources, scope and publication boundaries', () => {
   assert.match(html, /The exact maximum-likelihood fit is outside this page/);
   const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
   assert.equal(notes.length, 1);
-  for (const s of ['this page uses', 'A(z) = 1 +', 'cycles/sample', 'r[k] = E']) assert.ok(notes[0].includes(s), s);
+  for (const s of ['page uses', 'A(z) = 1 +', 'cycles/sample', 'r[k] = E']) assert.ok(notes[0].includes(s), s);
   assert.match(notes[0], /x\[n\] = −a<sub>1<\/sub>x\[n−1\] − … − a<sub>p<\/sub>x\[n−p\] \+ w\[n\]/);
   assert.match(html, /FPE\(p\) = \(N \+ p\)\/\(N − p\)/);
   assert.match(html, /not an official UMD course website/);

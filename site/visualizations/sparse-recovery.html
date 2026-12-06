@@ -28,7 +28,7 @@
 <li>Convex functions and sets (refresher: <a href="https://rhhanson-umd.github.io/math/convexity/">convexity</a>).</li>
 <li>Rank, null space and linear independence of columns.</li></ul></div></div>
 <p class="lab-muted"><strong>Conventions.</strong> y = Xθ, or y = Xθ + e with noise e, where X ∈ ℝ^{N×ℓ} has real entries and, in the sparse-recovery sections, N ≪ ℓ. θ₀ is the true vector and s = ‖θ₀‖₀ its number of nonzeros. ‖θ‖₀ counts nonzeros; it is called a norm but is only a quasi-norm, since ‖cθ‖₀ = ‖θ‖₀ for every c ≠ 0, so homogeneity fails. ‖θ‖₁ = Σ|θⱼ|, ‖θ‖₂ is the Euclidean norm, and ‖θ‖_p = (Σ|θⱼ|^p)^{1/p}. The ℓp ball is convex for p ≥ 1 and nonconvex for p &lt; 1, so ℓ1 is the sweet spot: the closest convex relative of ℓ0. The ℓ1 estimator minimizes ‖y − Xθ‖² + λ‖θ‖₁ <em>with no factor ½</em>, so its threshold is λ/2; ridge minimizes ‖y − Xθ‖² + λ‖θ‖². Columns xⱼ of X are normalized to unit length where stated.</p>
-<p class="lab-muted">Some references write the model as y = Ax; this page uses y = Xθ. Some references write the LASSO cost as ½‖y − Xθ‖² + λ‖θ‖₁ and get the soft threshold λ; this page uses ‖y − Xθ‖² + λ‖θ‖₁, so the threshold is λ/2.</p>
+<p class="lab-muted">This page uses y = Xθ. This page uses ‖y − Xθ‖² + λ‖θ‖₁, so the threshold is λ/2.</p>
 </section>
 
 <section class="lab-panel" id="shrink" aria-labelledby="shrink-title"><h2 id="shrink-title">1. Shrink against threshold (orthonormal X)</h2>

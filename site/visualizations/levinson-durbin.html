@@ -80,7 +80,7 @@
 <tr><td>Partial correlation of u[n] and u[n−m]</td><td>Correlation of the two after removing their projections on u[n−1], …, u[n−m+1]; equals −Γ<sub>m</sub> for real data (−Γ<sub>m</sub>* for complex) when the autocorrelation block is positive semidefinite and the residual variances are positive</td><td id="conv-parcor">—</td></tr>
 <tr><td>Same, computed independently</td><td>From a Schur complement of the (m+1)×(m+1) Toeplitz matrix, without the recursion</td><td id="conv-schur">—</td></tr>
 </tbody></table>
-<p class="lab-muted">Some references write the partial correlation itself as the reflection coefficient (common in PARCOR and lattice treatments), or write the error filter as [1, c]; this page uses Γ<sub>m</sub> = a<sub>m</sub>[m] with a<sub>m</sub> = [1, −c]. Either alternative flips the sign of every Γ, but not the magnitudes or the validity test.</p>
+<p class="lab-muted">This page uses Γ<sub>m</sub> = a<sub>m</sub>[m] with a<sub>m</sub> = [1, −c]. Either alternative flips the sign of every Γ, but not the magnitudes or the validity test.</p>
 </section>
 
 <section class="lab-panel" id="proof" aria-labelledby="proof-title"><h2 id="proof-title">Why the recursion works</h2>

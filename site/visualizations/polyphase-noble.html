@@ -27,8 +27,8 @@
 <li>The decimator y[n] = x[Mn] and the expander, which inserts L − 1 zeros between samples.</li>
 <li>FIR filtering as convolution, and the z-transform (refresher: <a href="https://rhhanson-umd.github.io/math/z-transform/">z-transform</a>).</li>
 <li>The decimator spectrum: <a href="./decimation-aliasing.html">decimation and aliasing</a>.</li></ul></div></div>
-<p class="convention-note"><strong>Conventions.</strong> H(z) = Σ h[n] z<sup>−n</sup>, with real, causal taps h[0], h[1], …. ↓M keeps x[Mn]; ↑L gives x[n/L] when L divides n and 0 otherwise. W<sub>M</sub> = e<sup>−j2π/M</sup>, and X(ω) means X(e<sup>jω</sup>). Some references write frequency as f in cycles/sample; this page uses ω in rad/sample. Type I: H(z) = Σ<sub>l</sub> z<sup>−l</sup> E<sub>l</sub>(z<sup>M</sup>) with e<sub>l</sub>[n] = h[Mn + l]. Type II: H(z) = Σ<sub>l</sub> z<sup>−(M−1−l)</sup> R<sub>l</sub>(z<sup>M</sup>) with R<sub>l</sub> = E<sub>M−1−l</sub>. Costs are in MPU and APU, multiplications and additions per unit time, with the input sample period as the unit of time.</p>
-<p class="lab-muted">Some references name or index the Type II components differently; this page uses the form above, R<sub>l</sub> = E<sub>M−1−l</sub>.</p>
+<p class="convention-note"><strong>Conventions.</strong> H(z) = Σ h[n] z<sup>−n</sup>, with real, causal taps h[0], h[1], …. ↓M keeps x[Mn]; ↑L gives x[n/L] when L divides n and 0 otherwise. W<sub>M</sub> = e<sup>−j2π/M</sup>, and X(ω) means X(e<sup>jω</sup>). This page uses ω in rad/sample. Type I: H(z) = Σ<sub>l</sub> z<sup>−l</sup> E<sub>l</sub>(z<sup>M</sup>) with e<sub>l</sub>[n] = h[Mn + l]. Type II: H(z) = Σ<sub>l</sub> z<sup>−(M−1−l)</sup> R<sub>l</sub>(z<sup>M</sup>) with R<sub>l</sub> = E<sub>M−1−l</sub>. Costs are in MPU and APU, multiplications and additions per unit time, with the input sample period as the unit of time.</p>
+<p class="lab-muted">This page uses the form above, R<sub>l</sub> = E<sub>M−1−l</sub>.</p>
 </section>
 
 <section class="lab-panel" id="noble" aria-labelledby="noble-title"><h2 id="noble-title">1. The noble identities, sample by sample</h2>
@@ -102,7 +102,7 @@
 
 <section class="lab-panel" id="fractional" aria-labelledby="frac-title"><h2 id="frac-title">4. Fractional rate L/M</h2>
 <p>To change the rate by L/M, first reduce L/M to lowest terms. Then expand by L, filter, and decimate by M: expand first, decimate last. The interpolation and anti-aliasing lowpass filters sit side by side at the high rate and merge into one H(z) with cutoff min(π/L, π/M). With L and M coprime, ↑L and ↓M commute, and Bezout's identity gives integers n₀ and n₁ with n₀L − n₁M = 1. This page uses that sign arrangement, with 1 ≤ n₀ ≤ M. Then z<sup>−1</sup> = z<sup>−n₀L</sup> z<sup>n₁M</sup>, so each unit delay splits into a delay z<sup>−n₀L</sup> on the expander side, which passes through ↑L as z<sup>−n₀</sup> (Noble II), and an advance z<sup>n₁M</sup> on the decimator side, which passes through ↓M as z<sup>n₁</sup> (Noble I). Apply both noble identities, bring ↑L and ↓M together, and every filter runs at the lowest rate.</p>
-<p class="lab-muted">Some references arrange the signs the other way round, with an advance on the expander side and a delay on the decimator side; this page uses n₀L − n₁M = 1.</p>
+<p class="lab-muted">This page uses n₀L − n₁M = 1.</p>
 <div class="lab-controls">
 <label for="fl">Expansion L<select id="fl"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
 <label for="fm">Decimation M<select id="fm"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>

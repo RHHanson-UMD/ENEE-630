@@ -39,7 +39,7 @@ test('the rank panel: rank 1 without noise, full rank with it, and the eigenvect
 
 test('one convention note states the autocorrelation, AR sign and frequency units', () => {
   const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
-  assert.equal(notes.length, 1); assert.match(notes[0], /this page uses/i);
+  assert.equal(notes.length, 1); assert.match(notes[0], /[Tt]his page uses/i);
   for (const s of ['r[k] = E', 'A(z) = 1 +', 'rad/sample', 'cycles/sample']) assert.ok(notes[0].includes(s), s);
   const order = ['<strong>Hermitian.</strong>', '<strong>Toeplitz.</strong>', '<strong>Nonnegative definite.</strong>'].map(s => html.indexOf(s));
   assert.ok(order[0] > 0 && order[0] < order[1] && order[1] < order[2]);

@@ -42,7 +42,7 @@ test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /x\[n\] = −Σₖ aₖx\[n−k\] \+ w\[n\], so A\(z\) = 1 \+ Σₖ aₖz\^\{−k\}/);
   const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
   assert.equal(notes.length, 1);
-  for (const s of ['this page uses', 'A(z) = 1 +', 'cycles/sample']) assert.ok(notes[0].includes(s), s);
+  for (const s of ['page uses', 'A(z) = 1 +', 'cycles/sample']) assert.ok(notes[0].includes(s), s);
   assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /<strong>Open source:<\/strong> <a href="https:\/\/ocw\.mit\.edu\/courses\/6-341-[^"]+" rel="noopener noreferrer">/);
   assert.match(html, /href="https:\/\/ccrma\.stanford\.edu\/~jos\/sasp\/" rel="noopener noreferrer"/);

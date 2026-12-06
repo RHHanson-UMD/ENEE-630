@@ -32,7 +32,7 @@ test('page states: PR presets reconstruct with delay Mm₀ + M − 1; the others
 
 test('one convention note states the frequency unit and the page choices', () => {
   const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
-  assert.equal(notes.length, 1); assert.match(notes[0], /this page uses/i); assert.match(notes[0], /rad\/sample/); assert.match(notes[0], /W = e\^\{−j2π\/M\}/);
+  assert.equal(notes.length, 1); assert.match(notes[0], /[Tt]his page uses/i); assert.match(notes[0], /rad\/sample/); assert.match(notes[0], /W = e\^\{−j2π\/M\}/);
   assert.match(html, /maximally decimated<\/strong> when the decimation factor equals the number of channels M/);
   assert.match(html, /X̂\(z\) = Σ_\{ℓ=0\}\^\{M−1\} A_ℓ\(z\) X\(W\^ℓ z\)/); assert.match(html, /<strong>P<\/strong>\(z\) = <strong>R<\/strong>\(z\)<strong>E<\/strong>\(z\), in that order/);
   assert.doesNotMatch(html.replace(/<[^>]+>/g, ' '), /the course|the instructor|in class|lecture|slides|syllabus|course convention/i);
