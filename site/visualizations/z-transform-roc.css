@@ -1,0 +1,5 @@
+/* Poles, zeros and ROC lesson. Shared lab styles come from sampling-spectra.css and levinson-durbin.css. */
+#plot-zplane{max-width:420px;margin:0 auto}
+.lab-actions button:disabled{opacity:.45;cursor:not-allowed}
+#z-H{overflow-wrap:anywhere}
+#c-terms{overflow-wrap:anywhere;font-size:.92em}
