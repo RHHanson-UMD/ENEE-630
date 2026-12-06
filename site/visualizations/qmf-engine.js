@@ -258,3 +258,43 @@ export function practiceProblem(seed) {
   const odd = T.map((v, i) => [v, i]).filter(([, i]) => i % 2 === 1), [tv, ti] = odd[Math.floor(r() * odd.length)];
   return { H0, k, ti, answers: { h1: H1[k], t: tv, half: mag(T, Math.PI / 2) } };
 }
+
+// ---------------------------------------------------------------- practice: prompt, solution and grading (plain text, no DOM)
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || !Number.isFinite(v) ? '—' : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+const num = v => (Number.isInteger(v) ? minus(String(v)) : minus(String(+v.toFixed(4))));
+/** A polynomial in z⁻¹ as text, coefficients rounded to d decimals, e.g. [0.35, −0.6] → "0.35 − 0.6z⁻¹". */
+export function polyText(p, d = 3) {
+  const sup = n => String(n).replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+  const terms = p.map((v, k) => [+v.toFixed(d), k]).filter(([v]) => v !== 0);
+  if (!terms.length) return '0';
+  return terms.map(([v, k], i) => {
+    const a = Math.abs(v), coef = k && a === 1 ? '' : String(a), z = k === 0 ? '' : k === 1 ? 'z⁻¹' : `z⁻${sup(k)}`;
+    return `${i === 0 ? (v < 0 ? '−' : '') : v < 0 ? ' − ' : ' + '}${coef}${z}`;
+  }).join('');
+}
+/** The practice prompt as the page shows it, as plain text (without the "Problem #n:" label). */
+export function problemText(p) {
+  return `a QMF bank with alias-cancelling synthesis has H₀ taps [${p.H0.map(num).join(', ')}]. Give h₁[${p.k}], the coefficient of z^−${p.ti} in T(z), and |T(e^{jπ/2})|.`;
+}
+export function solutionText(p) {
+  const sq = []; for (let n = 0; n < 2 * p.H0.length - 1; n++) { let s = 0; for (let i = 0; i <= n; i++) s += (p.H0[i] ?? 0) * (p.H0[n - i] ?? 0); sq.push(s); }
+  return [`H₁(z) = H₀(−z) flips the sign of every odd-indexed tap, so h₁[${p.k}] = ${p.k % 2 ? '−' : ''}h₀[${p.k}] = ${num(p.answers.h1)}.`,
+    `With F₀ = H₀ and F₁ = −H₁, T(z) = ½[H₀²(z) − H₀²(−z)] keeps the odd powers of H₀²(z) = ${polyText(sq)}. The coefficient of z^−${p.ti} is ${num(p.answers.t)}.`,
+    `|T(e^{jπ/2})| = |Σ t[k] (−j)^k| over the odd k, which here is ${fmt(p.answers.half, 4)}.`];
+}
+/** The practice answer controls, in grading order. */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-h1', label: 'h₁ tap' },
+  { id: 'ans-t', label: 'Coefficient of T' },
+  { id: 'ans-half', label: '|T(e^{jπ/2})|' },
+];
+/** One boolean per field: a nonempty number within 1e-9 (h₁ tap, T coefficient) or 0.005 (|T(e^{jπ/2})|). */
+export function grade(answers, raw) {
+  return [[answers.h1, 1e-9], [answers.t, 1e-9], [answers.half, 0.005]].map(([want, tol], i) => {
+    const s = String(raw[i] ?? '').trim(), v = Number(s.replace('−', '-'));
+    return s !== '' && Math.abs(v - want) <= tol;
+  });
+}
+/** Raw answers that grade as fully correct. */
+export function answerKey(p) { return [p.answers.h1, p.answers.t, p.answers.half].map(String); }

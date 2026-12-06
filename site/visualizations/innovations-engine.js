@@ -127,3 +127,23 @@ export function practiceProblem(seed) {
   const r1 = l * r0;
   return { r0, r1, u0, u1, answers: { l10: r1 / r0, D1: r0 - (r1 * r1) / r0, alpha1: u1 - (r1 / r0) * u0 } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 3) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+const sgn = v => fmt(v, Number.isInteger(v) ? 0 : 2);
+export const problemText = P => `A zero-mean WSS process has r[0] = ${sgn(P.r0)} and r[1] = ${sgn(P.r1)}. One realization gives u(0) = ${sgn(P.u0)} and u(1) = ${sgn(P.u1)}. Find L[1][0], the variance E[α(1)²] of the second innovation, and the value of α(1).`;
+export function solutionText(P) {
+  return [`α(0) = u(0), with E[α(0)²] = r[0] = ${sgn(P.r0)}. L[1][0] = E[u(1)α(0)] / E[α(0)²] = r[1] / r[0] = ${sgn(P.r1)} / ${sgn(P.r0)} = ${fmt(P.answers.l10, 4)}.`,
+    `E[α(1)²] = r[0] − r[1]² / r[0] = ${sgn(P.r0)} − ${fmt(P.r1 * P.r1, 4)} / ${sgn(P.r0)} = ${fmt(P.answers.D1, 4)}, the prediction-error power of order 1.`,
+    `α(1) = u(1) − L[1][0]·u(0) = ${sgn(P.u1)} − (${fmt(P.answers.l10, 4)})·(${sgn(P.u0)}) = ${fmt(P.answers.alpha1, 4)}.`];
+}
+export function grade(answers, raw) { return ['l10', 'D1', 'alpha1'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+export const PRACTICE_FIELDS = [
+  { id: 'ans-l', label: 'L[1][0]' },
+  { id: 'ans-d', label: 'E[α(1)²]' },
+  { id: 'ans-a', label: 'α(1)' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.l10), String(P.answers.D1), String(P.answers.alpha1)]; }

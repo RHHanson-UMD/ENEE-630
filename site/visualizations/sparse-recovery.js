@@ -1,8 +1,10 @@
 // Controller for the sparse-recovery lesson. All mathematics lives in sparse-engine.js.
 import {
   matVec, norm1, norm2, sub, soft, shrinkDemo, noiseCloud, basisPursuit, explore, parseMatrix, MATRIX_PRESETS,
-  randomUnitColumns, spikesAndHadamard, coherence, recoveryCurve, sparseVector, practiceProblem,
+  randomUnitColumns, spikesAndHadamard, coherence, recoveryCurve, sparseVector, practiceProblem, solutionText, grade, PRACTICE_FIELDS,
 } from './sparse-engine.js';
+
+export { solutionText };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -177,12 +179,6 @@ function updateRecovery() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-export function solutionText(p) {
-  const tau = p.lambda / 2, z = p.z[p.k];
-  return [`Ridge: θ̂ = z/(1 + λ) = ${fmt(z, 1)}/${fmt(1 + p.lambda, 1)} = ${fmt(p.answers.ridge, 4)}.`,
-    `ℓ1: the threshold is λ/2 = ${fmt(tau, 2)}. ${Math.abs(z) <= tau ? `|z| = ${fmt(Math.abs(z), 1)} ≤ ${fmt(tau, 2)}, so the estimate is 0.` : `|z| = ${fmt(Math.abs(z), 1)} > ${fmt(tau, 2)}, so θ̂ = z ${z > 0 ? '−' : '+'} ${fmt(tau, 2)} = ${fmt(p.answers.lasso, 2)}.`}`,
-    `Coordinates with |zⱼ| > ${fmt(tau, 2)} survive: ${p.answers.support} of ${p.z.length}.`];
-}
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-z').textContent = vec(practice.z, 1); $('practice-lam').textContent = String(practice.lambda); $('practice-k').textContent = String(practice.k + 1);
@@ -208,11 +204,9 @@ function init() {
   $('practice-new').addEventListener('click', () => { practiceN++; showPractice(); });
   $('practice-form').addEventListener('submit', e => {
     e.preventDefault();
-    const A = practice.answers; let right = 0;
-    for (const [id, want, tol] of [['ans-ridge', A.ridge, 0.005], ['ans-lasso', A.lasso, 0.005], ['ans-nnz', A.support, 0]]) {
-      const raw = $(id).value.trim(), v = Number(raw.replace('−', '-')), ok = raw !== '' && Math.abs(v - want) <= tol;
-      $(id).setAttribute('aria-invalid', String(!ok)); if (ok) right++;
-    }
+    const ok = grade(practice.answers, PRACTICE_FIELDS.map(f => $(f.id).value));
+    PRACTICE_FIELDS.forEach((f, i) => $(f.id).setAttribute('aria-invalid', String(!ok[i])));
+    const right = ok.filter(Boolean).length;
     $('practice-feedback').textContent = right === 3 ? 'All three correct.' : `${right} of 3 correct.`;
   });
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });

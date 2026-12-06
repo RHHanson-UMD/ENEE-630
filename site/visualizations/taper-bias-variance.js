@@ -1,6 +1,7 @@
 import {
   LIMITS, TAPER_LABELS, rawTaper, taper, truePsd, expectedTapered, exactVariance, kernelGrid, windowMetrics, frequencyGrid,
-  biasSummary, classifyBias, ensemble, derivationSteps, practiceProblem, checkNumeric,
+  biasSummary, classifyBias, ensemble, derivationSteps, practiceProblem,
+  PRACTICE_FIELDS, problemText, solutionText, grade,
 } from './taper-engine.js';
 
 const $ = id => document.getElementById(id);
@@ -14,7 +15,6 @@ const PRESETS = {
 const FIELDS = ['process', 'taper', 'N', 'probe', 'trials', 'seed'];
 const NS = 'http://www.w3.org/2000/svg';
 let step = 0, current = null;
-const fmt = (v, d = 4) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d);
 const dB = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} dB`;
 const sig = v => (v >= 100 ? v.toFixed(1) : v >= 1 ? v.toFixed(3) : v.toPrecision(3));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -175,8 +175,8 @@ let problemSeed = 1, hintsShown = 0, problem = null;
 function showProblem() {
   const p = practiceProblem(problemSeed);
   $('practice-id').textContent = `#${problemSeed}`;
-  $('practice-text').textContent = `White noise with variance σ² = ${p.sigma2} is tapered with h = [${p.h.join(', ')}] (N = ${p.N}, not rescaled) and P̂(f) = (1/N)|Σ h[n]x[n]e^(−j2πfn)|².`;
-  for (const id of ['ans-sum2', 'ans-mean', 'ans-scale', 'ans-enbw']) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
+  $('practice-text').textContent = problemText(p);
+  for (const {id} of PRACTICE_FIELDS) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
   $('practice-feedback').textContent = ''; $('practice-hints').replaceChildren(); $('practice-solution').hidden = true; hintsShown = 0;
   return p;
 }
@@ -185,15 +185,6 @@ function hintsFor(p) {
     'For white noise r[τ] = σ²δ[τ], so only the τ = 0 term of E P̂(f) = (1/N)Σ r[τ]c_h(τ)e^(−j2πfτ) survives.',
     'c_h(0) = Σ h[n]². Multiplying h by c multiplies Σh² by c².',
     'ENBW compares the noise power passed, Σh², with the squared gain at f = 0, (Σh)², in units of 1/N.',
-  ];
-}
-function solutionFor(p) {
-  const A = p.answers, sum = p.h.reduce((a, v) => a + v, 0);
-  return [
-    `Σh² = ${p.h.map(v => `${v}²`).join(' + ')} = ${A.sum2}.`,
-    `E P̂(f) = σ²·Σh²/N = ${p.sigma2}·${A.sum2}/${p.N} = ${fmt(A.mean)} at every f (the level is off by the factor Σh²/N = ${fmt(A.sum2 / p.N)}).`,
-    `c = √(N/Σh²) = √(${p.N}/${A.sum2}) ≈ ${fmt(A.scale)}.`,
-    `ENBW = N·Σh²/(Σh)² = ${p.N}·${A.sum2}/${sum}² ≈ ${fmt(A.enbw)} bins; scaling h by c does not change it.`,
   ];
 }
 
@@ -218,9 +209,9 @@ function init() {
   $('practice-new').addEventListener('click', () => { problemSeed = (problemSeed + 1) % 4294967296; problem = showProblem(); });
   $('practice-form').addEventListener('submit', e => {
     e.preventDefault();
-    const A = problem.answers, keys = [['ans-sum2', A.sum2, 'Σh²'], ['ans-mean', A.mean, 'E P̂'], ['ans-scale', A.scale, 'c'], ['ans-enbw', A.enbw, 'ENBW']];
-    const ok = keys.map(([id, exp]) => { const r = checkNumeric(exp, $(id).value); $(id).setAttribute('aria-invalid', r ? 'false' : 'true'); return r; });
-    const right = ok.filter(Boolean).length, wrong = keys.filter((_, i) => !ok[i]).map(k => k[2]);
+    const ok = grade(problem.answers, PRACTICE_FIELDS.map(f => $(f.id).value));
+    PRACTICE_FIELDS.forEach((f, i) => $(f.id).setAttribute('aria-invalid', ok[i] ? 'false' : 'true'));
+    const right = ok.filter(Boolean).length, wrong = ['Σh²', 'E P̂', 'c', 'ENBW'].filter((_, i) => !ok[i]);
     $('practice-feedback').textContent = right === 4 ? 'All four correct.' : `${right} of 4 correct. Check: ${wrong.join(', ')}${hintsShown < 3 ? '. Try a hint' : ''}.`;
   });
   $('practice-hint').addEventListener('click', () => {
@@ -230,7 +221,7 @@ function init() {
   });
   $('practice-show').addEventListener('click', () => {
     const sol = $('practice-solution');
-    sol.replaceChildren(...solutionFor(problem).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+    sol.replaceChildren(...solutionText(problem).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
     sol.hidden = false;
   });
   update();

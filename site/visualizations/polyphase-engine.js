@@ -267,3 +267,32 @@ export function rationalByBranches(h, x, L, M) {
   }
   return { y, mults, branches: B };
 }
+
+// ---------------------------------------------------------------- practice: prompt, solution and grading (plain text, no DOM)
+const minus = s => String(s).replace(/-/g, '−');
+const num = v => (Number.isInteger(v) ? minus(String(v)) : minus(String(+v.toFixed(4))));
+/** The practice prompt as the page shows it, as plain text (without the "Problem #n:" label). */
+export function problemText(p) {
+  return `h[n] = [${p.h.map(num).join(', ')}] and M = ${p.M}. Give the Type I component tap e_${p.l}[${p.k}], the length of that component, and the multiplications per input sample of the polyphase decimator.`;
+}
+export function solutionText(p) {
+  const E = typeI(p.h, p.M);
+  return [`e_${p.l}[n] = h[${p.M}n + ${p.l}] = [${E[p.l].map(num).join(', ')}], so e_${p.l}[${p.k}] = h[${p.M * p.k + p.l}] = ${num(p.answers.tap)}.`,
+    `It has ${p.answers.length} taps: the indices ${p.l}, ${p.l + p.M}, … below ${p.h.length}.`,
+    `The polyphase decimator computes one output per ${p.M} input samples, with all ${p.h.length} taps: ${p.h.length}/${p.M} = ${num(p.answers.mults)} multiplications per input sample.`];
+}
+/** The practice answer controls, in grading order. */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-tap', label: 'Component tap' },
+  { id: 'ans-len', label: 'Component length' },
+  { id: 'ans-mults', label: 'Multiplications per input sample' },
+];
+/** One boolean per field: a nonempty number within 1e-9 (tap, length) or 0.005 (multiplications). */
+export function grade(answers, raw) {
+  return [[answers.tap, 1e-9], [answers.length, 1e-9], [answers.mults, 0.005]].map(([want, tol], i) => {
+    const s = String(raw[i] ?? '').trim(), v = Number(s.replace('−', '-'));
+    return s !== '' && Math.abs(v - want) <= tol;
+  });
+}
+/** Raw answers that grade as fully correct. */
+export function answerKey(p) { return [p.answers.tap, p.answers.length, p.answers.mults].map(String); }

@@ -2,8 +2,10 @@
 import {
   parseTaps, expandTaps, maxAbsDiff, nobleDecimation, nobleInterpolation, typeI, typeII, recombineTypeI, recombineTypeII,
   iirTaps, iirComponentForm, IIR, decimateDirect, decimatePolyphase, interpolateDirect, interpolatePolyphase, opCounts,
-  gcd, bezout, rationalDirect, rationalByBranches, rationalCounts, randomInput, practiceProblem,
+  gcd, bezout, rationalDirect, rationalByBranches, rationalCounts, randomInput, practiceProblem, solutionText, grade, PRACTICE_FIELDS,
 } from './polyphase-engine.js';
+
+export { solutionText };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -261,12 +263,6 @@ function showPractice() {
   for (const id of ['ans-tap', 'ans-len', 'ans-mults']) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
   $('practice-feedback').textContent = ''; $('practice-solution').hidden = true;
 }
-export function solutionText(p) {
-  const E = typeI(p.h, p.M);
-  return [`e_${p.l}[n] = h[${p.M}n + ${p.l}] = [${E[p.l].map(num).join(', ')}], so e_${p.l}[${p.k}] = h[${p.M * p.k + p.l}] = ${num(p.answers.tap)}.`,
-    `It has ${p.answers.length} taps: the indices ${p.l}, ${p.l + p.M}, … below ${p.h.length}.`,
-    `The polyphase decimator computes one output per ${p.M} input samples, with all ${p.h.length} taps: ${p.h.length}/${p.M} = ${num(p.answers.mults)} multiplications per input sample.`];
-}
 
 // ---------------------------------------------------------------- wiring
 
@@ -289,9 +285,9 @@ function init() {
   $('practice-new').addEventListener('click', () => { practiceN++; showPractice(); });
   $('practice-form').addEventListener('submit', e => {
     e.preventDefault();
-    const A = practice.answers, checks = [['ans-tap', A.tap, 1e-9], ['ans-len', A.length, 1e-9], ['ans-mults', A.mults, 0.005]];
-    let right = 0;
-    for (const [id, want, tol] of checks) { const v = Number($(id).value.trim().replace('−', '-')); const ok = $(id).value.trim() !== '' && Math.abs(v - want) <= tol; $(id).setAttribute('aria-invalid', String(!ok)); if (ok) right++; }
+    const ok = grade(practice.answers, PRACTICE_FIELDS.map(f => $(f.id).value));
+    PRACTICE_FIELDS.forEach((f, i) => $(f.id).setAttribute('aria-invalid', String(!ok[i])));
+    const right = ok.filter(Boolean).length;
     $('practice-feedback').textContent = right === 3 ? 'All three correct.' : `${right} of 3 correct.`;
   });
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });

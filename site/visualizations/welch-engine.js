@@ -180,3 +180,27 @@ export function compareEstimators(P, mtTapers) {
     mt: { estimate: x => multitaper(x, mtTapers).estimate, expected: () => expectedMultitaper(P, mtTapers) },
   };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 3) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+export const problemText = P => `A record of n = ${P.n} samples is split into Welch segments of length L = ${P.L} with ${Math.round(P.ov * 100)}% overlap (a new segment every ${Math.round(P.L * (1 - P.ov))} samples, as many as fit). How many segments are there? For a multitaper estimate on the same record with NW = ${P.NW}, give the usual number of tapers and the full bandwidth 2W = 2NW/n in cycles/sample.`;
+export function solutionText(P) {
+  const S = Math.round(P.L * (1 - P.ov));
+  return [`Segments start at 0, ${S}, 2·${S}, …, up to the last start ≤ n − L = ${P.n - P.L}: ⌊${P.n - P.L}/${S}⌋ + 1 = ${P.answers.segments}.`,
+    `K = 2NW − 1 = ${P.answers.tapers}.`,
+    `2W = 2·${P.NW}/${P.n} = ${fmt(P.answers.bandwidth, 6)} cycles/sample.`];
+}
+export function grade(answers, raw) {
+  const num = s => { const t = String(s).trim(); if (t === '') return NaN; const m = t.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/); return m ? +m[1] / +m[2] : Number(t); };
+  const v = raw.map(num);
+  return [v[0] === answers.segments, v[1] === answers.tapers, Number.isFinite(v[2]) && Math.abs(v[2] - answers.bandwidth) <= 1e-3 * answers.bandwidth];
+}
+export const PRACTICE_FIELDS = [
+  { id: 'ans-seg', label: 'Welch segments' },
+  { id: 'ans-k', label: 'Tapers K = 2NW − 1' },
+  { id: 'ans-bw', label: 'Full bandwidth 2W' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.segments), String(P.answers.tapers), String(P.answers.bandwidth)]; }

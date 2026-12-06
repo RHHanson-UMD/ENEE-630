@@ -1,5 +1,6 @@
 // Controller for the AR spectral-estimation lesson. All mathematics lives in ar-estimation-engine.js.
-import {MAX_ORDER, CRITERIA, PROCESSES, analyze, truePsd, arSpectrum, poles, selectionFrequencies, practiceProblem} from './ar-estimation-engine.js';
+import {MAX_ORDER, CRITERIA, PROCESSES, analyze, truePsd, arSpectrum, poles, selectionFrequencies, practiceProblem,
+  PRACTICE_FIELDS, problemText, solutionText, grade} from './ar-estimation-engine.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -163,33 +164,23 @@ function runSimulation() {
 }
 
 // ---- Practice ----
-function parseAnswer(s) {
-  const t = s.trim().replace(/−/g, '-'), m = t.match(/^(-?\d+(?:\.\d*)?|-?\.\d+)\s*\/\s*(-?\d+(?:\.\d*)?)$/);
-  const v = m ? Number(m[1]) / Number(m[2]) : t === '' ? NaN : Number(t);
-  return Number.isFinite(v) ? v : null;
-}
 function newPractice() {
   practice = practiceProblem((Date.now() + practiceN * 7919) >>> 0);
   $('practice-id').textContent = `#${practiceN++}`;
-  $('practice-r').textContent = `[${practice.r.map(v => minus(String(v))).join(', ')}]`;
-  for (const id of ['ans-a1', 'ans-a2', 'ans-s2']) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
+  $('practice-r').textContent = problemText(practice);
+  for (const {id} of PRACTICE_FIELDS) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
   $('practice-feedback').textContent = ''; $('practice-solution').hidden = true;
 }
 function checkPractice(ev) {
   ev.preventDefault();
-  const want = {'ans-a1': practice.a1, 'ans-a2': practice.a2, 'ans-s2': practice.sigma2};
-  let right = 0;
-  for (const [id, v] of Object.entries(want)) {
-    const g = parseAnswer($(id).value), ok = g != null && Math.abs(g - v) <= 0.005 * Math.max(Math.abs(v), 1e-9);
-    $(id).setAttribute('aria-invalid', String(!ok)); if (ok) right++;
-  }
+  const ok = grade(practice.answers, PRACTICE_FIELDS.map(f => $(f.id).value));
+  PRACTICE_FIELDS.forEach((f, i) => $(f.id).setAttribute('aria-invalid', String(!ok[i])));
+  const right = ok.filter(Boolean).length;
   $('practice-feedback').textContent = right === 3 ? 'All three correct.' : `${right} of 3 correct. Hint: a₁ = r₁(r₀ − r₂)/(r₀² − r₁²) and a₂ = (r₀r₂ − r₁²)/(r₀² − r₁²).`;
 }
 function showSolution() {
-  const [r0, r1, r2] = practice.r, d = r0 * r0 - r1 * r1, box = $('practice-solution');
-  box.replaceChildren(
-    html('p', {class: 'lab-formula'}, `r₀² − r₁² = ${d};  a₁ = ${minus(String(r1))}·${r0 - r2}/${d} ≈ ${fmt(practice.a1)};  a₂ = (${minus(String(r0 * r2))} − ${r1 * r1})/${d} ≈ ${fmt(practice.a2)}`),
-    html('p', {class: 'lab-formula'}, `σ̂² = r₀ − a₁r₁ − a₂r₂ ≈ ${fmt(practice.sigma2)}`));
+  const box = $('practice-solution');
+  box.replaceChildren(...solutionText(practice).map(t => html('p', {class: 'lab-formula'}, t)));
   box.hidden = false;
 }
 

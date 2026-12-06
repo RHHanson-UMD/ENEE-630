@@ -114,5 +114,42 @@ export function practiceProblem(seed) {
   let p0 = pick(-3, 3), p1 = pick(-3, 3); if (p0 === 0 && p1 === 0) p0 = 2;
   const det = r0 * r0 - r1 * r1, a = [(r0 * p0 - r1 * p1) / det, (r0 * p1 - r1 * p0) / det];
   const explained = p0 * a[0] + p1 * a[1], sd2 = Math.ceil(explained) + pick(1, 3);
-  return {R: [[r0, r1], [r1, r0]], p: [p0, p1], sd2, det, aOpt: a, Jmin: sd2 - explained};
+  const Jmin = sd2 - explained;
+  return {R: [[r0, r1], [r1, r0]], p: [p0, p1], sd2, det, aOpt: a, Jmin, answers: {a0: a[0], a1: a[1], Jmin}};
 }
+
+// ---- Practice: prompt, solution and grading (plain text, no DOM) ----
+const minus = s => s.replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || !Number.isFinite(v) ? '—' : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+/** A number or a fraction such as 7/24, with either minus sign; null if it does not parse. */
+function parseAnswer(s) {
+  const t = s.trim().replace(/−/g, '-'), m = t.match(/^(-?\d+(?:\.\d*)?|-?\.\d+)\s*\/\s*(-?\d+(?:\.\d*)?)$/);
+  const v = m ? Number(m[1]) / Number(m[2]) : t === '' ? NaN : Number(t);
+  return Number.isFinite(v) ? v : null;
+}
+/** The practice prompt as the page shows it, as plain text (without the "Problem #n:" label). */
+export function problemText(P) {
+  const [[r0, r1]] = P.R;
+  return `R = ${minus(`[[${r0}, ${r1}], [${r1}, ${r0}]]`)}, p = ${minus(`[${P.p.join(', ')}]`)} and σ_d² = ${P.sd2}. Find the Wiener taps and J_min. Answers within 0.5% are accepted, and fractions such as 7/24 are fine.`;
+}
+/** The solution steps the page shows. */
+export function solutionText(P) {
+  const q = v => (v < 0 ? `(${v})` : String(v)), [[r0, r1]] = P.R, [p0, p1] = P.p.map(q), d = P.det;
+  return [minus(`det R = ${r0}² − ${q(r1)}² = ${d};  a₀ = (${r0}·${p0} − ${q(r1)}·${p1})/${d} ≈ ${fmt(P.aOpt[0])},  a₁ = (${r0}·${p1} − ${q(r1)}·${p0})/${d} ≈ ${fmt(P.aOpt[1])}`),
+    minus(`J_min = σ_d² − p₀a₀ − p₁a₁ = ${P.sd2} − ${fmt(P.sd2 - P.Jmin)} ≈ ${fmt(P.Jmin)}`)];
+}
+/** The practice answer controls, in grading order. */
+export const PRACTICE_FIELDS = [
+  {id: 'ans-a0', label: 'a₀'},
+  {id: 'ans-a1', label: 'a₁'},
+  {id: 'ans-j', label: 'J_min'},
+];
+/** One boolean per field: within 0.5% (relative, floor 1e-3); decimals or fractions. */
+export function grade(answers, raw) {
+  return [answers.a0, answers.a1, answers.Jmin].map((v, i) => {
+    const g = parseAnswer(String(raw[i] ?? ''));
+    return g != null && Math.abs(g - v) <= 0.005 * Math.max(Math.abs(v), 1e-3);
+  });
+}
+/** Raw answers that grade as fully correct. */
+export function answerKey(P) { return [P.answers.a0, P.answers.a1, P.answers.Jmin].map(String); }

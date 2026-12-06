@@ -1,5 +1,6 @@
 // Controller for the IFIR and multistage-decimation lesson. All mathematics lives in ifir-engine.js.
-import { kaiserLength, bellangerLength, designLowpass, IFIR_SPECS, maxStretch, ifir, M_CHOICES, optimize, K_FFT, practiceProblem } from './ifir-engine.js';
+import { kaiserLength, bellangerLength, designLowpass, IFIR_SPECS, maxStretch, ifir, M_CHOICES, optimize, K_FFT, practiceProblem, problemText, solutionText, grade } from './ifir-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -125,14 +126,6 @@ function updateMulti() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-export const problemText = P => `A lowpass needs ω_p = ${P.wp}π, ω_s = ${P.ws}π and ${P.A} dB in both bands. With Kaiser’s formula N = ⌈(A − 7.95)/(2.285 Δω)⌉ + 1, find N for a direct design, and for G and I of an IFIR design with M = ${P.M}.`;
-export function solutionText(P) {
-  const d = +(P.ws - P.wp).toFixed(2), g = +(P.M * d).toFixed(2), i = +(2 / P.M - P.ws - P.wp).toFixed(4);
-  return [`Direct: Δω = ${d}π, so N = ⌈${fmt(P.A - 7.95, 2)}/(2.285·${d}π)⌉ + 1 = ${P.answers.direct}.`,
-    `G is designed for the stretched edges ${P.M}ω_p and ${P.M}ω_s, so Δω = ${g}π and N_G = ${P.answers.G}.`,
-    `I passes [0, ω_p] and stops from 2π/M − ω_s = ${fmt(2 / P.M - P.ws, 2)}π, so Δω = ${i}π and N_I = ${P.answers.I}. Together ${P.answers.G + P.answers.I} multiplies against ${P.answers.direct}.`];
-}
-export function grade(answers, raw) { return ['direct', 'G', 'I'].map((k, i) => { const s = String(raw[i]).trim(); return /^\d+$/.test(s) && +s === answers[k]; }); }
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

@@ -1,5 +1,7 @@
 // Controller for the decimation lesson. All mathematics lives in decimation-engine.js.
-import {SHAPES, GRID, analyze, X, term, decimatedSpectrum, sequence, comb, practiceProblem} from './decimation-engine.js';
+import {SHAPES, GRID, analyze, X, term, decimatedSpectrum, sequence, comb, practiceProblem, fracPi, solutionText, grade, PRACTICE_FIELDS} from './decimation-engine.js';
+
+export {fracPi};
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -17,12 +19,6 @@ let practice = null, practiceN = 1;
 
 const minus = s => s.replace(/-/g, '−');
 const fmt = (v, d = 4) => (v == null || !Number.isFinite(v) ? '—' : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
-const gcd = (a, b) => (b ? gcd(b, a % b) : a);
-/** jπ/60 as a reduced fraction of π, e.g. 12 → "π/5", 40 → "2π/3". */
-export function fracPi(j, den = GRID) {
-  const g = gcd(j, den), p = j / g, q = den / g;
-  return `${p === 1 ? '' : p}π${q === 1 ? '' : '/' + q}`;
-}
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const copyColor = k => css(`--dc${k}`) || '#8be6d9';
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
@@ -162,11 +158,6 @@ function updateComb() {
 }
 
 // ---- Practice ----
-function parseAnswer(s) {
-  const t = s.trim().replace(/−/g, '-'), m = t.match(/^(-?\d+(?:\.\d*)?|-?\.\d+)\s*\/\s*(-?\d+(?:\.\d*)?)$/);
-  const v = m ? Number(m[1]) / Number(m[2]) : t === '' ? NaN : Number(t);
-  return Number.isFinite(v) ? v : null;
-}
 function newPractice() {
   practice = practiceProblem((Date.now() + practiceN * 7919) >>> 0);
   $('practice-id').textContent = `#${practiceN++}`;
@@ -179,27 +170,13 @@ function newPractice() {
 }
 function checkPractice(ev) {
   ev.preventDefault();
-  let right = 0;
-  const okAlias = $('ans-alias').value === (practice.aliased ? 'yes' : 'no');
-  $('ans-alias').setAttribute('aria-invalid', String(!okAlias)); if (okAlias) right++;
-  for (const [id, v] of [['ans-y0', practice.y0], ['ans-ypi', practice.yPi]]) {
-    const g = parseAnswer($(id).value), ok = g != null && Math.abs(g - v) <= 0.005 * Math.max(Math.abs(v), 1e-3);
-    $(id).setAttribute('aria-invalid', String(!ok)); if (ok) right++;
-  }
+  const ok = grade(practice.answers, PRACTICE_FIELDS.map(f => $(f.id).value));
+  PRACTICE_FIELDS.forEach((f, i) => $(f.id).setAttribute('aria-invalid', String(!ok[i])));
+  const right = ok.filter(Boolean).length;
   $('practice-feedback').textContent = right === 3 ? 'All three correct.' : `${right} of 3 correct. Hint: list the k for which (ω − 2πk)/M, moved into [−π, π], lies inside the band, and add those values of X.`;
 }
 function showSolution() {
-  const {M, j} = practice, w0 = fracPi(j), lines = [];
-  lines.push(`π/M = ${fracPi(GRID / M)}; ω₀ = ${w0} is ${practice.aliased ? 'greater, so the copies overlap' : 'smaller, so they do not'}.`);
-  for (const [w, lab, val] of [[0, '0', practice.y0], [PI, 'π', practice.yPi]]) {
-    const parts = [];
-    for (let k = 0; k < M; k++) {
-      const u = (w - 2 * PI * k) / M, v = u - 2 * PI * Math.round(u / (2 * PI)), x = Math.max(0, 1 - Math.abs(v) / (j * PI / GRID));
-      if (x > 1e-12) parts.push(`k = ${k}: X(${fmt(v / PI, 4)}π) = ${fmt(x, 4)}`);
-    }
-    lines.push(`Y_D(${lab}) = (1/${M})[${parts.length ? parts.join(' + ') : '0'}] = ${fmt(val, 4)}`);
-  }
-  $('practice-solution').replaceChildren(...lines.map(t => html('p', {class: 'lab-formula'}, t)));
+  $('practice-solution').replaceChildren(...solutionText(practice).map(t => html('p', {class: 'lab-formula'}, t)));
   $('practice-solution').hidden = false;
 }
 

@@ -13,6 +13,19 @@ python -m http.server 8000 -d site
 
 Open http://localhost:8000/.
 
+## Mixed review
+
+`site/review.html` draws practice problems at random from every lesson whose
+engine exports `practiceProblem(seed)`, grouped by the four topics on the index.
+Each engine also exports `problemText`, `solutionText`, `grade`,
+`PRACTICE_FIELDS` and `answerKey`. The registry is
+`site/visualizations/review-registry.js`; its entries are append-only because
+each entry's `index` is part of every problem code. `?seed=<code>` reopens a
+problem and `?topic=<id>` preselects one topic. The tally stays in memory.
+
+`node scripts/practice-equivalence.mjs [base]` checks that every lesson page
+renders, solves and grades its practice problems exactly as at a base commit.
+
 ## Deploy
 
 This repo is independently deployed with GitHub Actions. In GitHub, choose

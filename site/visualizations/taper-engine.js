@@ -266,3 +266,37 @@ export function checkNumeric(expected, given, tol = 0.005) {
   if (frac) g = Number(frac[2]) === 0 ? NaN : Number(frac[1]) / Number(frac[2]);
   return Number.isFinite(g) && Math.abs(g - expected) <= tol * Math.max(1, Math.abs(expected));
 }
+
+// ---- Practice interface ----
+// The lesson page and the review page render, solve and grade the practice problem through these functions.
+// grade(answers, raw) takes raw input/select values in PRACTICE_FIELDS order; answerKey(P) gives values that grade as correct.
+
+/** Answer controls of the practice form, in grading order. */
+export const PRACTICE_FIELDS = [
+  {id: 'ans-sum2', label: 'Σh²'},
+  {id: 'ans-mean', label: 'E P̂(f) with h as given'},
+  {id: 'ans-scale', label: 'Scale c making Σ(ch)² = N'},
+  {id: 'ans-enbw', label: 'ENBW = N·Σh²/(Σh)²'},
+];
+
+const fixedP = (v, d = 4) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d);
+
+/** The problem statement shown on the page. */
+export function problemText(P) {
+  return `White noise with variance σ² = ${P.sigma2} is tapered with h = [${P.h.join(', ')}] (N = ${P.N}, not rescaled) and P̂(f) = (1/N)|Σ h[n]x[n]e^(−j2πfn)|².`;
+}
+
+/** Worked solution, one string per displayed step. */
+export function solutionText(P) {
+  const A = P.answers, sum = P.h.reduce((a, v) => a + v, 0);
+  return [
+    `Σh² = ${P.h.map(v => `${v}²`).join(' + ')} = ${A.sum2}.`,
+    `E P̂(f) = σ²·Σh²/N = ${P.sigma2}·${A.sum2}/${P.N} = ${fixedP(A.mean)} at every f (the level is off by the factor Σh²/N = ${fixedP(A.sum2 / P.N)}).`,
+    `c = √(N/Σh²) = √(${P.N}/${A.sum2}) ≈ ${fixedP(A.scale)}.`,
+    `ENBW = N·Σh²/(Σh)² = ${P.N}·${A.sum2}/${sum}² ≈ ${fixedP(A.enbw)} bins; scaling h by c does not change it.`,
+  ];
+}
+
+export function grade(A, raw) { return [A.sum2, A.mean, A.scale, A.enbw].map((v, i) => checkNumeric(v, raw[i])); }
+
+export function answerKey(P) { const A = P.answers; return [A.sum2, A.mean, A.scale, A.enbw].map(String); }

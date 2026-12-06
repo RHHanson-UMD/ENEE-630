@@ -162,7 +162,8 @@ export function practiceProblem(seed) {
     // Positive definiteness of the 3×3 Toeplitz matrix: |r1| < r0 and det = (r0 − r2)(r0² + r0r2 − 2r1²) > 0.
     if (r1 === 0 || d <= 0 || !((r0 - r2) * (r0 * r0 + r0 * r2 - 2 * r1 * r1) > 0)) continue;
     const a1 = r1 * (r0 - r2) / d, a2 = (r0 * r2 - r1 * r1) / d;
-    return {r: [r0, r1, r2], a1, a2, sigma2: r0 - a1 * r1 - a2 * r2};
+    const sigma2 = r0 - a1 * r1 - a2 * r2;
+    return {r: [r0, r1, r2], a1, a2, sigma2, answers: {a1, a2, sigma2}};
   }
 }
 
@@ -215,3 +216,42 @@ export function selectionFrequencies({name, N, trials, seed, maxOrder = MAX_ORDE
   }
   return {counts, trials};
 }
+
+// ---- Practice interface ----
+// The lesson page and the review page render, solve and grade the practice problem through these functions.
+// grade(answers, raw) takes raw input/select values in PRACTICE_FIELDS order; answerKey(P) gives values that grade as correct.
+
+/** Answer controls of the practice form, in grading order. */
+export const PRACTICE_FIELDS = [
+  {id: 'ans-a1', label: 'â₁'},
+  {id: 'ans-a2', label: 'â₂'},
+  {id: 'ans-s2', label: 'σ̂²'},
+];
+
+const minusP = s => s.replace(/^-/, '−');
+const fmtP = (v, d = 4) => (v == null || !Number.isFinite(v) ? '—' : minusP((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+
+/** A typed answer: a decimal or a fraction such as 17/48 (a Unicode minus is accepted); null if it is not a finite number. */
+export function parseAnswer(s) {
+  const t = s.trim().replace(/−/g, '-'), m = t.match(/^(-?\d+(?:\.\d*)?|-?\.\d+)\s*\/\s*(-?\d+(?:\.\d*)?)$/);
+  const v = m ? Number(m[1]) / Number(m[2]) : t === '' ? NaN : Number(t);
+  return Number.isFinite(v) ? v : null;
+}
+
+/** The biased ACF shown in the problem statement. */
+export function problemText(P) { return `[${P.r.map(v => minusP(String(v))).join(', ')}]`; }
+
+/** Worked solution, one string per displayed step. */
+export function solutionText(P) {
+  const [r0, r1, r2] = P.r, d = r0 * r0 - r1 * r1, A = P.answers;
+  return [
+    `r₀² − r₁² = ${d};  a₁ = ${minusP(String(r1))}·${r0 - r2}/${d} ≈ ${fmtP(A.a1)};  a₂ = (${minusP(String(r0 * r2))} − ${r1 * r1})/${d} ≈ ${fmtP(A.a2)}`,
+    `σ̂² = r₀ − a₁r₁ − a₂r₂ ≈ ${fmtP(A.sigma2)}`];
+}
+
+/** Each answer is accepted within 0.5% relative error. */
+export function grade(answers, raw) {
+  return [answers.a1, answers.a2, answers.sigma2].map((v, i) => { const g = parseAnswer(String(raw[i] ?? '')); return g != null && Math.abs(g - v) <= 0.005 * Math.max(Math.abs(v), 1e-9); });
+}
+
+export function answerKey(P) { const A = P.answers; return [A.a1, A.a2, A.sigma2].map(String); }

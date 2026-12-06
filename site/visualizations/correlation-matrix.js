@@ -1,8 +1,9 @@
 // Controller for the correlation-matrix lesson. All mathematics lives in correlation-engine.js.
 import {
   model, corrMatrix, structureChecks, hermitianEig, steering, alignment, numericRank, psdRange, eigenvalueFill, partition,
-  ERGODIC, sampleMeanMse, realization, runningMean, monteCarloMse, practiceProblem,
+  ERGODIC, sampleMeanMse, realization, runningMean, monteCarloMse, practiceProblem, problemText, solutionText, grade,
 } from './correlation-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -170,16 +171,6 @@ function updateErgodic() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-export const problemText = P => `u[n] = v[n] ${P.b < 0 ? '−' : '+'} ${Math.abs(P.b)}·v[n−1], with v white, zero mean and variance ${P.s2}. Take M = 2.`;
-export function solutionText(P) {
-  const A = P.answers;
-  return [`r[0] = σ²(1 + b²) = ${P.s2}·(1 + ${fmt(P.b * P.b, 2)}) = ${fmt(A.r0, 4)}, and r[1] = σ²b = ${fmt(A.r1, 4)}.`,
-    `R = [[r[0], r[1]], [r[1], r[0]]] has eigenvectors (1, 1)/√2 and (1, −1)/√2, with eigenvalues r[0] + r[1] and r[0] − r[1].`,
-    `So the eigenvalues are ${fmt(A.lmin, 4)} and ${fmt(A.lmax, 4)}; both are ≥ 0, as they must be.`];
-}
-export function grade(answers, raw) {
-  return ['r0', 'r1', 'lmin', 'lmax'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 0.005 * Math.max(1, Math.abs(answers[k])); });
-}
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

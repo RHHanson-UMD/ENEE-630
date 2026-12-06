@@ -1,5 +1,6 @@
 // Controller for the Welch and multitaper lesson. All mathematics lives in welch-engine.js.
-import { N, BAND, PROCESSES, process, record, taper, dpss, grid, welch, welchSegments, multitaper, expectedWelch, expectedMultitaper, monteCarlo, normalizedVariance, biasDb, halfPowerWidth, welchSweep, multitaperSweep, COMPARE, compareEstimators, practiceProblem } from './welch-engine.js';
+import { N, BAND, PROCESSES, process, record, taper, dpss, grid, welch, welchSegments, multitaper, expectedWelch, expectedMultitaper, monteCarlo, normalizedVariance, biasDb, halfPowerWidth, welchSweep, multitaperSweep, COMPARE, compareEstimators, practiceProblem, problemText, solutionText, grade } from './welch-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -163,18 +164,6 @@ function updateCompare() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-export const problemText = P => `A record of n = ${P.n} samples is split into Welch segments of length L = ${P.L} with ${Math.round(P.ov * 100)}% overlap (a new segment every ${Math.round(P.L * (1 - P.ov))} samples, as many as fit). How many segments are there? For a multitaper estimate on the same record with NW = ${P.NW}, give the usual number of tapers and the full bandwidth 2W = 2NW/n in cycles/sample.`;
-export function solutionText(P) {
-  const S = Math.round(P.L * (1 - P.ov));
-  return [`Segments start at 0, ${S}, 2·${S}, …, up to the last start ≤ n − L = ${P.n - P.L}: ⌊${P.n - P.L}/${S}⌋ + 1 = ${P.answers.segments}.`,
-    `K = 2NW − 1 = ${P.answers.tapers}.`,
-    `2W = 2·${P.NW}/${P.n} = ${fmt(P.answers.bandwidth, 6)} cycles/sample.`];
-}
-export function grade(answers, raw) {
-  const num = s => { const t = String(s).trim(); if (t === '') return NaN; const m = t.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/); return m ? +m[1] / +m[2] : Number(t); };
-  const v = raw.map(num);
-  return [v[0] === answers.segments, v[1] === answers.tapers, Number.isFinite(v[2]) && Math.abs(v[2] - answers.bandwidth) <= 1e-3 * answers.bandwidth];
-}
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

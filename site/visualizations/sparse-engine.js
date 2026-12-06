@@ -258,3 +258,33 @@ export function practiceProblem(seed) {
   const lasso = z.map(v => soft(v, lambda / 2));
   return { z, lambda, k, answers: { ridge: z[k] / (1 + lambda), lasso: lasso[k], support: lasso.filter(v => v !== 0).length } };
 }
+
+// ---------------------------------------------------------------- practice: prompt, solution and grading (plain text, no DOM)
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 3) => (v == null || !Number.isFinite(v) ? '—' : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+const vec = (v, d = 2) => `(${v.map(x => fmt(x, d)).join(', ')})`;
+/** The practice prompt as the page shows it, as plain text (without the "Problem #n:" label). */
+export function problemText(p) {
+  return `X is orthonormal and z = Xᵀy = ${vec(p.z, 1)}, with λ = ${p.lambda}. Give the ridge estimate θ̂_${p.k + 1}, the ℓ1 estimate of the same coordinate, and the number of nonzeros in the ℓ1 estimate.`;
+}
+export function solutionText(p) {
+  const tau = p.lambda / 2, z = p.z[p.k];
+  return [`Ridge: θ̂ = z/(1 + λ) = ${fmt(z, 1)}/${fmt(1 + p.lambda, 1)} = ${fmt(p.answers.ridge, 4)}.`,
+    `ℓ1: the threshold is λ/2 = ${fmt(tau, 2)}. ${Math.abs(z) <= tau ? `|z| = ${fmt(Math.abs(z), 1)} ≤ ${fmt(tau, 2)}, so the estimate is 0.` : `|z| = ${fmt(Math.abs(z), 1)} > ${fmt(tau, 2)}, so θ̂ = z ${z > 0 ? '−' : '+'} ${fmt(tau, 2)} = ${fmt(p.answers.lasso, 2)}.`}`,
+    `Coordinates with |zⱼ| > ${fmt(tau, 2)} survive: ${p.answers.support} of ${p.z.length}.`];
+}
+/** The practice answer controls, in grading order. */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-ridge', label: 'Ridge coordinate' },
+  { id: 'ans-lasso', label: 'ℓ1 coordinate' },
+  { id: 'ans-nnz', label: 'Nonzeros in the ℓ1 estimate' },
+];
+/** One boolean per field: a nonempty number within 0.005 (ridge, ℓ1 coordinate) or exactly equal (nonzero count). */
+export function grade(answers, raw) {
+  return [[answers.ridge, 0.005], [answers.lasso, 0.005], [answers.support, 0]].map(([want, tol], i) => {
+    const s = String(raw[i] ?? '').trim(), v = Number(s.replace('−', '-'));
+    return s !== '' && Math.abs(v - want) <= tol;
+  });
+}
+/** Raw answers that grade as fully correct. */
+export function answerKey(p) { return [p.answers.ridge, p.answers.lasso, p.answers.support].map(String); }

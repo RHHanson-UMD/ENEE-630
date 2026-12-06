@@ -1,5 +1,6 @@
 // Controller for the M-channel filter-bank lesson. All mathematics lives in mchannel-engine.js.
-import { PRESETS, makeBank, aliasSummary, runBank, reconstruction, randomInput, analysisPolyphase, synthesisPolyphase, matMulP, prError, prototype, dtftC, dftBankPolyphase, dftCounts, allpass, practiceProblem } from './mchannel-engine.js';
+import { PRESETS, makeBank, aliasSummary, runBank, reconstruction, randomInput, analysisPolyphase, synthesisPolyphase, matMulP, prError, prototype, dtftC, dftBankPolyphase, dftCounts, allpass, practiceProblem, problemText, solutionText, grade } from './mchannel-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -109,16 +110,6 @@ function updateAllpass() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-export const problemText = P => `A uniform DFT bank has M = ${P.M} channels and a ${P.N}-tap real prototype. Counting real multiplies per block of M input samples (a complex tap on a real sample costs 2), give the cost of direct filtering that computes only the kept outputs, the cost of polyphase filtering plus a direct M-point DFT, and the centre frequency of channel k = ${P.k} in units of π.`;
-export function solutionText(P) {
-  return [`Direct: each of the M complex filters needs N taps × 2 real multiplies for each kept output, one per block: 2MN = 2·${P.M}·${P.N} = ${P.answers.kept}.`,
-    `Polyphase: the M components of the real prototype have N taps in total, on real samples: N = ${P.N}. The DFT of M real values to M complex outputs costs 2M² = ${2 * P.M * P.M}. Total ${P.answers.polyphase}.`,
-    `H_k(z) = P(zW^k) is centred at 2πk/M = ${fmt(P.answers.centre, 4)}π.`];
-}
-export function grade(answers, raw) {
-  const s = raw.map(v => String(v).trim().replace(/−/g, '-'));
-  return [/^\d+$/.test(s[0]) && +s[0] === answers.kept, /^\d+$/.test(s[1]) && +s[1] === answers.polyphase, s[2] !== '' && Number.isFinite(+s[2]) && Math.abs(+s[2] - answers.centre) <= 1e-3];
-}
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

@@ -70,6 +70,7 @@
 .topic-lesson{display:grid;gap:5px;border:1px solid var(--mint);border-radius:10px;padding:15px 17px;margin:20px 0;background:color-mix(in srgb,var(--mint) 7%,var(--surface2))}
 .topic-lesson strong{color:var(--ink);font-size:14px}
 .topic-lesson span{font-size:12px;color:var(--muted)}
+.topic-review-row{margin:14px 0 0}
 .topic-lesson:hover,.topic-lesson:focus-visible{background:var(--surface2);outline-offset:3px}
 @media(max-width:600px){.topic-group summary{padding:17px 15px;gap:12px}.topic-content{padding:16px 18px}.topic-index{font-size:12px}}
 

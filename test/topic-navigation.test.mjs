@@ -34,7 +34,7 @@ for (const page of pages) {
     const html = readFileSync(join(site,page), "utf8");
     for(const href of [...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1])) {
       if (!href.startsWith("./") || href.includes("#")) continue;
-      const location = resolve(dirname(join(site,page)),href);
+      const location = resolve(dirname(join(site,page)),href.split("?")[0]);
       const relativePath = relative(site, location);
       assert.ok(
         relativePath !== "" &&

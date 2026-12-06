@@ -135,3 +135,23 @@ export function practiceProblem(seed) {
   const d = 10 ** (-A / 20), L = dw => kaiserLength(dw * Math.PI, d, d);
   return { wp, ws, M, A, answers: { direct: L(ws - wp), G: L(M * (ws - wp)), I: L(2 / M - ws - wp) } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 3) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+export const problemText = P => `A lowpass needs ω_p = ${P.wp}π, ω_s = ${P.ws}π and ${P.A} dB in both bands. With Kaiser’s formula N = ⌈(A − 7.95)/(2.285 Δω)⌉ + 1, find N for a direct design, and for G and I of an IFIR design with M = ${P.M}.`;
+export function solutionText(P) {
+  const d = +(P.ws - P.wp).toFixed(2), g = +(P.M * d).toFixed(2), i = +(2 / P.M - P.ws - P.wp).toFixed(4);
+  return [`Direct: Δω = ${d}π, so N = ⌈${fmt(P.A - 7.95, 2)}/(2.285·${d}π)⌉ + 1 = ${P.answers.direct}.`,
+    `G is designed for the stretched edges ${P.M}ω_p and ${P.M}ω_s, so Δω = ${g}π and N_G = ${P.answers.G}.`,
+    `I passes [0, ω_p] and stops from 2π/M − ω_s = ${fmt(2 / P.M - P.ws, 2)}π, so Δω = ${i}π and N_I = ${P.answers.I}. Together ${P.answers.G + P.answers.I} multiplies against ${P.answers.direct}.`];
+}
+export function grade(answers, raw) { return ['direct', 'G', 'I'].map((k, i) => { const s = String(raw[i]).trim(); return /^\d+$/.test(s) && +s === answers[k]; }); }
+export const PRACTICE_FIELDS = [
+  { id: 'ans-direct', label: 'Direct N' },
+  { id: 'ans-G', label: 'N_G' },
+  { id: 'ans-I', label: 'N_I' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.direct), String(P.answers.G), String(P.answers.I)]; }
