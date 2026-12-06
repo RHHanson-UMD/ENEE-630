@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mixed review: practice across every topic | ENEE 630 Learning Lab</title>
+<meta name="description" content="Mixed review for ENEE 630: practice problems drawn at random from every published lesson, with answer checking, worked solutions and links back to each lesson.">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/styles.css"><link rel="stylesheet" href="./visualizations/sampling-spectra.css"><link rel="stylesheet" href="./visualizations/levinson-durbin.css"><link rel="stylesheet" href="./visualizations/review.css">
+<script src="./assets/course.js" defer></script><script type="module" src="./visualizations/review.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to review</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="./index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="./index.html#topics">Topics</a><a href="#choose">Choose</a><a href="#problem">Problem</a><a href="#tally">Tally</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">&#9790;</button></div></div></header>
+<main class="lab-shell container" id="main">
+<p class="section-label">ENEE 630 / REVIEW</p>
+<h1>Mixed review: practice across every topic</h1>
+<p>Each problem is drawn at random from the practice generator of a published lesson in the topics you select. Check your answers, open the worked solution, and follow the link back to the lesson whenever a problem needs more than practice.</p>
+
+<section class="lab-panel" id="choose" aria-labelledby="choose-title"><h2 id="choose-title">1. Choose what to practice</h2>
+<fieldset class="topic-checks"><legend>Draw problems from</legend>
+<label class="topic-check" for="tp-multirate"><input type="checkbox" id="tp-multirate" checked> Multirate signal processing</label>
+<label class="topic-check" for="tp-prediction"><input type="checkbox" id="tp-prediction" checked> Linear prediction and filtering</label>
+<label class="topic-check" for="tp-spectral"><input type="checkbox" id="tp-spectral" checked> Spectral estimation</label>
+<label class="topic-check" for="tp-sparsity"><input type="checkbox" id="tp-sparsity" checked> Sparsity-aware signal processing</label>
+</fieldset>
+<div class="lab-actions"><button type="button" id="rv-all">Select all</button><button type="button" id="rv-none">Clear all</button></div>
+</section>
+
+<section class="lab-panel" id="problem" aria-labelledby="problem-title"><h2 id="problem-title">2. <span id="rv-title">—</span></h2>
+<p class="lab-muted" id="rv-topic">—</p>
+<p id="rv-status" class="ld-verdict" role="status" aria-live="polite"></p>
+<p id="rv-prompt">—</p>
+<p id="rv-note" class="lab-muted">—</p>
+<form id="rv-form" class="ld-practice" novalidate><div id="rv-fields" class="rv-fields"></div></form>
+<div class="lab-actions"><button type="submit" form="rv-form">Check answers</button><button type="button" id="rv-show">Show solution</button><button type="button" id="rv-new">New problem</button></div>
+<p id="rv-feedback" class="ld-verdict" role="status" aria-live="polite"></p>
+<div id="rv-solution" class="ld-step" hidden></div>
+<p><a id="rv-learn" href="./index.html#topics">Learn this lesson</a></p>
+<p class="lab-muted">Problem code <a id="rv-code-link" href="?seed=0"><span id="rv-code">—</span></a>. Open this page with the same code to return to this problem and the session that follows it.</p>
+</section>
+
+<section class="lab-panel" id="tally" aria-labelledby="tally-title"><h2 id="tally-title">3. Tally by topic</h2>
+<p>A problem counts as attempted when you first check it, and as correct once every answer is right. The tally lives only in this page: it is not saved on your device or sent anywhere, and reloading clears it.</p>
+<div class="rv-table-wrap"><table class="rv-table"><thead><tr><th scope="col">Topic</th><th scope="col">Attempted</th><th scope="col">Correct</th></tr></thead><tbody id="tally-body"></tbody></table></div>
+</section>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
