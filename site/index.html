@@ -76,15 +76,14 @@
 </div></details>
 <details class="topic-group" id="spectral"><summary><span class="topic-index">03</span><span class="topic-heading"><strong>Spectral estimation</strong><small>3 subtopics · 8 interactives</small></span></summary>
 <div class="topic-content"><p>Compare the resolution, bias, variance and assumptions of finite-record power spectrum estimators.</p>
-<ul class="topic-subtopics"><li><a href="#nonparametric-spectra"><strong>Non-parametric spectral estimation</strong></a></li><li><a href="#parametric-spectra"><strong>Parametric spectral estimation</strong></a></li><li><a href="#subspace-frequency"><strong>Frequency estimation by subspace methods</strong></a></li></ul>
+<ul class="topic-subtopics"><li><a href="#nonparametric-spectra"><strong>Non-parametric spectral estimation</strong></a></li><li><a href="#parametric-spectra"><strong>Parametric spectral estimation</strong></a></li><li><a href="#time-frequency-estimation"><strong>Time-varying spectra and frequency estimation</strong></a></li></ul>
 <p class="topic-review-row"><a class="small-link" href="./review.html?topic=spectral">Review this topic &rarr;</a></p>
-<section class="subtopic" id="nonparametric-spectra" aria-labelledby="nonparametric-spectra-title"><h3 class="subtopic-title" id="nonparametric-spectra-title">Non-parametric spectral estimation</h3><p class="subtopic-line">Autocorrelation estimates, the periodogram, leakage and tapering, Bartlett/Welch averaging and multitaper estimates, and the spectrogram.</p>
+<section class="subtopic" id="nonparametric-spectra" aria-labelledby="nonparametric-spectra-title"><h3 class="subtopic-title" id="nonparametric-spectra-title">Non-parametric spectral estimation</h3><p class="subtopic-line">Autocorrelation estimates, the periodogram, leakage and tapering, and Bartlett/Welch averaging and multitaper estimates.</p>
 <a class="topic-lesson" href="./visualizations/acf-estimation.html"><strong>Try the autocorrelation estimation explorer</strong><span>Compare 1/N and 1/(N−k) estimates, Toeplitz eigenvalues and the correlogram.</span></a>
 <a class="topic-lesson" href="./visualizations/periodogram.html"><strong>Try the original periodogram explorer</strong><span>Investigate variance reduction for independent Gaussian white-noise estimates at zero frequency.</span></a>
 <a class="topic-lesson" href="./visualizations/spectral-leakage.html"><strong>Try spectral leakage and tapering</strong><span>Compare rectangular and Hann windows, on-bin/off-bin sinusoids, and Parseval energy.</span></a>
 <a class="topic-lesson" href="./visualizations/taper-bias-variance.html"><strong>Explore taper bias and periodogram variance</strong><span>AR(2) and AR(4) spectra: side-lobe leakage, main-lobe smoothing, and a variance that does not shrink.</span></a>
 <a class="topic-lesson" href="./visualizations/welch-multitaper.html"><strong>Tame periodogram variance</strong><span>Welch averaging and Slepian multitaper estimates: variance from 200 seeded records against bias and resolution.</span></a>
-<a class="topic-lesson" href="./visualizations/spectrogram.html"><strong>Read a spectrogram</strong><span>Short-time Fourier transform of a chirp, a tone burst and a noise step: window length, hop, window type and the time–frequency trade-off.</span></a>
 <p class="topic-status topic-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a> (free to read).</p>
 <p class="subtopic-review"><a class="small-link" href="./review.html?chapter=nonparametric-spectra">Review this subtopic &rarr;</a></p>
 </section>
@@ -93,10 +92,12 @@
 <p class="topic-status topic-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a> (CC BY-NC-SA).</p>
 <p class="subtopic-review"><a class="small-link" href="./review.html?chapter=parametric-spectra">Review this subtopic &rarr;</a></p>
 </section>
-<section class="subtopic" id="subspace-frequency" aria-labelledby="subspace-frequency-title"><h3 class="subtopic-title" id="subspace-frequency-title">Frequency estimation by subspace methods</h3><p class="subtopic-line">Signal and noise subspaces of the correlation matrix: Pisarenko and MUSIC.</p>
+<section class="subtopic" id="time-frequency-estimation" aria-labelledby="time-frequency-estimation-title"><span class="anchor-alias" id="subspace-frequency" aria-hidden="true"></span><h3 class="subtopic-title" id="time-frequency-estimation-title">Time-varying spectra and frequency estimation</h3><p class="subtopic-line">The short-time Fourier transform and the spectrogram; frequencies of sinusoids in noise from the signal and noise subspaces (Pisarenko and MUSIC).</p>
+<a class="topic-lesson" href="./visualizations/spectrogram.html"><strong>Read a spectrogram</strong><span>Short-time Fourier transform of a chirp, a tone burst and a noise step: window length, hop, window type and the time–frequency trade-off.</span></a>
 <a class="topic-lesson" href="./visualizations/pisarenko-music.html"><strong>Find frequencies from eigenvectors</strong><span>Split the correlation matrix into signal and noise subspaces, read frequencies from the zeros of noise eigenvectors with Pisarenko and MUSIC, and beat the periodogram&#39;s 1/N limit.</span></a>
 <p class="topic-status topic-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a> (CC BY-NC-SA).</p>
-<p class="subtopic-review"><a class="small-link" href="./review.html?chapter=subspace-frequency">Review this subtopic &rarr;</a></p>
+<p class="topic-status topic-source">Further reading: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a> (free to read).</p>
+<p class="subtopic-review"><a class="small-link" href="./review.html?chapter=time-frequency-estimation">Review this subtopic &rarr;</a></p>
 </section>
 <a class="topic-link" href="./learning-guide.html#topics">Study objectives and coverage notes</a>
 </div></details>

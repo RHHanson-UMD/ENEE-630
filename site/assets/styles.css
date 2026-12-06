@@ -85,3 +85,4 @@
 .lesson-sequence a{color:var(--mint);font-weight:700}
 .lesson-sequence a:hover{text-decoration:underline}
 .lesson-sequence span:last-child:not(:first-child){margin-left:auto;text-align:right}
+.anchor-alias{display:block;height:0;overflow:hidden}

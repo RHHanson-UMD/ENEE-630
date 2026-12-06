@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { AREAS, SUBTOPICS, SEQUENCE, ALIASES } from '../site/visualizations/course-sequence.js';
+import { AREAS, SUBTOPICS, SEQUENCE, ALIASES, SUBTOPIC_ALIASES } from '../site/visualizations/course-sequence.js';
 import { FILES, REVIEWABLE } from '../scripts/build-sequence.mjs';
 import { execFileSync } from 'node:child_process';
 import { LESSONS, TOPICS, subtopicOf, resolveChapter, drawProblem, mulberry } from '../site/visualizations/review-registry.js';
@@ -60,6 +60,12 @@ test('review links resolve: subtopic ids, area ids and earlier aliases', () => {
   // Earlier links used the area ids (#multirate, ?topic=spectral, ...): each still names its own area.
   for (const a of AREAS) { assert.equal(resolveChapter(a.id).topic, a.id); assert.deepEqual(startState(`?topic=${a.id}`).topics, [a.id]); assert.match(index, new RegExp(`id="${a.id}"`)); }
   for (const [old, area] of Object.entries(ALIASES)) { assert.equal(resolveChapter(old).topic, area); assert.deepEqual(startState(`?topic=${old}`).topics, [area]); }
+  // Earlier subtopic ids resolve to the subtopic that now holds their lessons, as ?chapter= values and as anchors.
+  for (const [old, to] of Object.entries(SUBTOPIC_ALIASES)) {
+    assert.ok(SUBTOPICS.some(s => s.id === to) && !SUBTOPICS.some(s => s.id === old), old);
+    assert.equal(resolveChapter(old).subtopic, to, old);
+    for (const [page, prefix] of [[index, ''], [guide, 'guide-'], [read('reference.html'), 'ref-']]) assert.ok(page.includes(`<span class="anchor-alias" id="${prefix}${old}" aria-hidden="true"></span>`), prefix + old);
+  }
   const links = [...index.matchAll(/href="\.\/review\.html\?chapter=([a-z0-9-]+)"/g)].map(m => m[1]);
   assert.deepEqual(links, SUBTOPICS.filter(s => REVIEWABLE.has(s.id)).map(s => s.id));
   for (const id of links) {
