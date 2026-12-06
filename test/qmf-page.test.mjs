@@ -34,9 +34,7 @@ test('polynomials render with proper signs', () => {
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /H\(−z\) has taps \(−1\)<sup>n<\/sup>h\[n\]/);
   assert.match(html, /X\(ω\) means X\(e<sup>jω<\/sup>\)/);
-  assert.match(html, /ENEE 630 Lecture 7 \(September 23, 2026\), notes pp\. 3–4:/);
-  assert.match(html, /ENEE 630 Lecture 8 \(September 28, 2026\), notes pp\. 1–2:/);
-  assert.match(html, /ENEE 630 Lecture 9 \(September 30, 2026\), notes p\. 1:/);
+  assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /Open sources:<\/strong> <a href="https:\/\/ocw\.mit\.edu\/courses\/6-341-discrete-time-signal-processing-fall-2005\/" rel="noopener noreferrer">/);
   assert.match(html, /sufficient, not necessary/);
   assert.match(html, /href="\.\/polyphase-noble\.html"/); assert.match(html, /href="\.\/decimation-aliasing\.html"/);

@@ -1,5 +1,5 @@
 /** Taming periodogram variance: the raw and tapered periodograms, Welch averaging and multitaper (DPSS) estimates,
- *  with their exact expected values and seeded Monte Carlo variances. Original models for ENEE 630 Lectures 19–20.
+ *  with their exact expected values and seeded Monte Carlo variances. Original models for ENEE 630.
  *  Pure functions, no DOM.
  *
  *  Conventions (as spectral-core.js): x[n] = Σ_k a_k x[n−k] + w[n], f in cycles/sample, X(f) = Σ_n x[n]e^{−j2πfn}.

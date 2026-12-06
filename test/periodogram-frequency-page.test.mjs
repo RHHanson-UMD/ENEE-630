@@ -48,5 +48,4 @@ test('scope and publication boundaries', () => {
   assert.doesNotMatch(html + js, /\b(gh[opsu]_|github_pat_)[A-Za-z0-9]/);
   // no overlapped-segment (Welch) averaging: that is tied to a homework problem
   assert.doesNotMatch(html + js, /welch|overlapp?ed segment|50% overlap/i);
-  assert.match(html, /no homework content/i);
 });

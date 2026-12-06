@@ -1,9 +1,9 @@
 // Controller for the mixed review page. Problems come from the lesson engines through review-registry.js.
 // The tally lives in memory only: nothing is stored on the device or sent anywhere.
-import { TOPICS, LESSONS, lessonHref, decodeCode, buildProblem, drawProblem, mulberry } from './review-registry.js';
+import { TOPICS, LESSONS, lessonHref, decodeCode, buildProblem, drawProblem, mulberry, resolveChapter } from './review-registry.js';
 
 const $ = id => document.getElementById(id);
-let rng, problem = null, attempted = false, solved = false;
+let rng, problem = null, attempted = false, solved = false, focus = null;
 const tally = Object.fromEntries(TOPICS.map(c => [c.id, { attempted: 0, correct: 0 }]));
 
 const checked = () => TOPICS.filter(c => $(`tp-${c.id}`).checked).map(c => c.id);
@@ -28,7 +28,7 @@ function show(p) {
 function next() {
   const ids = checked();
   if (!ids.length) { $('rv-status').textContent = 'Select at least one topic.'; return; }
-  $('rv-status').textContent = ''; show(drawProblem(rng, ids));
+  $('rv-status').textContent = ''; show(drawProblem(rng, ids, focus && ids.includes(focus.topic) ? focus.subtopic : null));
 }
 function check(e) {
   e.preventDefault(); if (!problem) return;
@@ -46,13 +46,17 @@ function solution() {
 }
 
 export function startState(search) {
-  const params = new URLSearchParams(search), seedParam = params.get('seed'), topic = params.get('topic');
+  const params = new URLSearchParams(search), seedParam = params.get('seed');
+  const chosen = resolveChapter(params.get('chapter')) ?? resolveChapter(params.get('topic'));
   const decoded = seedParam == null ? null : decodeCode(seedParam);
-  return { decoded, sessionSeed: decoded ? Number(seedParam) : null, topics: TOPICS.some(c => c.id === topic) ? [topic] : TOPICS.map(c => c.id), badSeed: seedParam != null && !decoded };
+  return { decoded, sessionSeed: decoded ? Number(seedParam) : null, topics: chosen ? [chosen.topic] : TOPICS.map(c => c.id), focus: chosen?.subtopic ? chosen : null, badSeed: seedParam != null && !decoded };
 }
 function init() {
   const S = startState(location.search);
   for (const c of TOPICS) $(`tp-${c.id}`).checked = S.topics.includes(c.id);
+  focus = S.focus;
+  if (focus) { $('rv-focus-label').textContent = focus.label; $('rv-focus').hidden = false; }
+  $('rv-unfocus').addEventListener('click', () => { focus = null; $('rv-focus').hidden = true; next(); });
   rng = mulberry(S.sessionSeed ?? ((Math.random() * 2 ** 32) >>> 0));
   renderTally();
   if (S.decoded) show(buildProblem(S.decoded.lesson, S.decoded.seed)); else next();

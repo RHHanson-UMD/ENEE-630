@@ -40,8 +40,7 @@ test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /Frequency f is in cycles\/sample/);
   assert.match(html, /X\(f\) = Σₙ x\[n\]e\^\{−j2πfn\}/);
   assert.match(html, /x\[n\] = Σₖ aₖx\[n−k\] \+ w\[n\]/);
-  assert.match(html, /<strong>ENEE 630 Lecture 19 \(November 11, 2026\):<\/strong>/);
-  assert.match(html, /<strong>ENEE 630 Lecture 20 \(November 16, 2026\), notes p\. 2:<\/strong> tapering/);
+  assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /<strong>Open source:<\/strong> <a href="https:\/\/ocw\.mit\.edu\/courses\/6-341-[^"]+" rel="noopener noreferrer">/);
   assert.match(html, /href="https:\/\/ccrma\.stanford\.edu\/~jos\/sasp\/" rel="noopener noreferrer"/);
   for (const page of ['periodogram', 'taper-bias-variance', 'ar-spectral-estimation']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));

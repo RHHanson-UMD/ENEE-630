@@ -34,8 +34,7 @@ test('page states agree with the engine: designs meet specs, IFIR saves, multist
 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /A = −20 log₁₀ δ/); assert.match(html, /N − 1 ≈ \(A − 7\.95\)\/\(2\.285 Δω\)/);
-  assert.match(html, /ENEE 630 Lecture 6 \(September 21, 2026\), notes p\. 4:/);
-  assert.match(html, /ENEE 630 Lecture 7 \(September 23, 2026\), notes p\. 1:/);
+  assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /href="https:\/\/ocw\.mit\.edu\/courses\/6-341-[^"]+" rel="noopener noreferrer">/);
   assert.match(html, /href="https:\/\/waveletsandsubbandcoding\.org\/" rel="noopener noreferrer">/);
   assert.match(html, /href="https:\/\/rhhanson-umd\.github\.io\/math\/fourier-transform\/"/);

@@ -1,5 +1,5 @@
 /** The correlation matrix of a WSS process: Toeplitz and Hermitian structure, eigenvalues against the PSD,
- *  the rank of a harmonic, partitioning, and mean ergodicity. Original models for ENEE 630 Lectures 10–11.
+ *  the rank of a harmonic, partitioning, and mean ergodicity. Original models for ENEE 630.
  *  Pure functions, no DOM. Complex numbers are [re, im].
  *
  *  Conventions: r[k] = E[u[n]u*[n−k]], so r[−k] = r[k]*; the tap vector is u[n] = [u[n], u[n−1], …, u[n−M+1]]ᵀ and

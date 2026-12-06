@@ -23,14 +23,19 @@ import * as arest from './ar-estimation-engine.js';
 import * as welch from './welch-engine.js';
 import * as spectrogram from './spectrogram-engine.js';
 import * as sparse from './sparse-engine.js';
+import { AREAS, SUBTOPICS, SEQUENCE, ALIASES } from './course-sequence.js';
 
-/** Topics in index order, with the ids used on the course index. */
-export const TOPICS = [
-  { id: 'multirate', label: 'Multirate signal processing' },
-  { id: 'prediction', label: 'Linear prediction and filtering' },
-  { id: 'spectral', label: 'Spectral estimation' },
-  { id: 'sparsity', label: 'Sparsity-aware signal processing' },
-];
+/** Topics (the four areas) in index order, with the ids used on the course index; see course-sequence.js. */
+export const TOPICS = AREAS.map(a => ({ id: a.id, label: a.title }));
+/** Subtopic id of a registered lesson, from the lesson page's place in course-sequence.js. */
+export const subtopicOf = L => SEQUENCE.find(x => x.page === L.page)?.subtopic ?? null;
+/** Resolve a ?chapter= or ?topic= value: an area id (or an earlier alias of one), or a subtopic with registered lessons. */
+export function resolveChapter(value) {
+  if (value == null) return null;
+  if (Object.hasOwn(ALIASES, value)) return { topic: ALIASES[value], subtopic: null };
+  const s = SUBTOPICS.find(x => x.id === value);
+  return s && LESSONS.some(L => subtopicOf(L) === s.id) ? { topic: s.area, subtopic: s.id, label: s.title } : null;
+}
 
 /** Problem codes are (seed − 1)·CODE_BASE + index, so CODE_BASE bounds the number of entries ever registered. */
 export const CODE_BASE = 64;
@@ -75,8 +80,8 @@ export function buildProblem(lesson, seed) {
 
 /** Deterministic session generator: pick a lesson uniformly among the checked topics, then a seed. */
 export function mulberry(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-export function drawProblem(rng, topicIds) {
-  const pool = LESSONS.filter(L => topicIds.includes(L.topic)); if (!pool.length) return null;
+export function drawProblem(rng, topicIds, subtopic = null) {
+  const pool = LESSONS.filter(L => topicIds.includes(L.topic) && (subtopic == null || subtopicOf(L) === subtopic)); if (!pool.length) return null;
   const lesson = pool[Math.floor(rng() * pool.length)], seed = 1 + Math.floor(rng() * MAX_SEED);
   return buildProblem(lesson, seed);
 }

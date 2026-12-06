@@ -1,6 +1,6 @@
 // Original educational engine: the Levinson–Durbin recursion for forward linear prediction.
 //
-// Conventions (ENEE 630 Lecture 16 notes; real-valued data here, so conjugates are the identity):
+// Conventions (real-valued data here, so conjugates are the identity):
 //   r[k] = E{u[n] u*[n−k]} = r[−k]*;  the predictor û[n] = Σ_{k=1}^{m} c_k* u[n−k] solves R_m c = r_m,
 //   r_m = [r[1], …, r[m]]ᵀ (the notes write r(−1), …, r(−m); equal for real data), P_m = r[0] − r_mᵀc.
 //   The prediction-error filter is a_m = [1, −c_1, …, −c_m], and R_{m+1} a_m = [P_m, 0, …, 0]ᵀ.

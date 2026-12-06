@@ -34,7 +34,7 @@ test('page states: the factorization, the error table and the estimate agree wit
 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /Real-valued, zero-mean processes, so Lᴴ = Lᵀ/);
-  assert.match(html, /<strong>ENEE 630 Lecture 17 \(November 4, 2026\), notes p\. 2:<\/strong>/);
+  assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /<a href="https:\/\/ocw\.mit\.edu\/courses\/6-011-[^"]+" rel="noopener noreferrer">MIT OCW 6\.011/);
   for (const page of ['correlation-matrix', 'levinson-durbin', 'wiener-error-surface', 'kalman-predictor']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`), page);
   assert.doesNotMatch(html, /transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|HW ?\d|recitation|\bexams?\b/i);

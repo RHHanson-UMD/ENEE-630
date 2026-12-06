@@ -1,6 +1,5 @@
 /** Two-channel filter banks: distortion and alias terms, alias cancellation, QMF, linear phase,
- *  polyphase perfect reconstruction and a first-order all-pass. Original models for ENEE 630
- *  Lectures 7–9. Pure functions, no DOM.
+ *  polyphase perfect reconstruction and a first-order all-pass. Original models for ENEE 630. Pure functions, no DOM.
  *
  *  Polynomials in z⁻¹ are arrays: p[k] is the coefficient of z^(−k).
  */

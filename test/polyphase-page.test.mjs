@@ -37,8 +37,7 @@ test('presets exist, are coprime where needed, and the identities hold or break 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /W<sub>M<\/sub> = e<sup>−j2π\/M<\/sup>/);
   assert.match(html, /X\(ω\) means X\(e<sup>jω<\/sup>\)/);
-  assert.match(html, /ENEE 630 Lecture 5 \(September 16, 2026\), notes pp\. 1–2:/);
-  assert.match(html, /ENEE 630 Lecture 6 \(September 21, 2026\), notes p\. 1:/);
+  assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /Open sources:<\/strong> <a href="https:\/\/ocw\.mit\.edu\/courses\/6-341-discrete-time-signal-processing-fall-2005\/" rel="noopener noreferrer">/);
   assert.match(html, /href="\.\/decimation-aliasing\.html"/); assert.match(html, /href="\.\/sampling-aliasing\.html"/);
   assert.match(html, /n₀L − n₁M = 1/);

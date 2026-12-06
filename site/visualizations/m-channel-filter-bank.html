@@ -74,7 +74,7 @@
 </section>
 
 <section class="lab-panel" id="allpass" aria-labelledby="ap-title"><h2 id="ap-title">4. The first-order all-pass section</h2>
-<p>A(z) = (a + z⁻¹)/(1 + a z⁻¹) with |a| &lt; 1 has its zero at −1/a, the reciprocal of its pole at −a. On the unit circle the numerator is e^{−jω} times the conjugate of the denominator, so |A(e^{jω})| = 1 at every frequency: the section changes only the phase. Its group delay (1 − a²)/(1 + 2a cos ω + a²) shifts with a. Lecture 9 uses such sections as the building blocks of two-channel IIR banks.</p>
+<p>A(z) = (a + z⁻¹)/(1 + a z⁻¹) with |a| &lt; 1 has its zero at −1/a, the reciprocal of its pole at −a. On the unit circle the numerator is e^{−jω} times the conjugate of the denominator, so |A(e^{jω})| = 1 at every frequency: the section changes only the phase. Its group delay (1 − a²)/(1 + 2a cos ω + a²) shifts with a. Such sections are the building blocks of two-channel IIR banks.</p>
 <div class="lab-controls">
 <label for="aa">Coefficient a<input id="aa" type="range" min="-0.95" max="0.95" step="0.01" value="0.5"><output id="aa-value" for="aa">0.50</output></label>
 </div>
@@ -110,9 +110,9 @@
 </section>
 
 <section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-<p><strong>Course grounding:</strong></p>
+<p><strong>Topics:</strong></p>
 <ul>
-<li><strong>ENEE 630 Lecture 9 (September 30, 2026), notes pp. 1–2:</strong> the all-pass section; <strong>p. 2:</strong> the M-channel bank; <strong>p. 3:</strong> alias-free and perfect-reconstruction conditions in matrix form; <strong>pp. 3–4:</strong> the polyphase route.</li>
+<li>the all-pass section; the M-channel bank; alias-free and perfect-reconstruction conditions in matrix form; the polyphase route.</li>
 </ul>
 <p><strong>Open source:</strong> <a href="https://waveletsandsubbandcoding.org/" rel="noopener noreferrer">Vetterli &amp; Kovačević, <em>Wavelets and Subband Coding</em></a> (free to read).</p>
 <p>The banks, the prototype, the practice generator and all graphics are original.</p>

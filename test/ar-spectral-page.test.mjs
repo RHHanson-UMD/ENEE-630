@@ -21,8 +21,8 @@ test('every element id used by the controller exists exactly once, and controls 
 test('sources, scope and publication boundaries', () => {
   assert.doesNotMatch(html + js, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_|[A-Z]:\\\\/i);
   assert.match(html, /ORIGINAL SYNTHETIC EXAMPLE/);
-  assert.match(html, /parametric spectral-estimation slides, reviewed on December 4, 2026/);
-  assert.match(html, /frames 15–21 are not used/);
+  assert.match(html, /<strong>Topics:<\/strong>/);
+  assert.match(html, /The exact maximum-likelihood fit is outside this page/);
   assert.match(html, /a<sub>p,k<\/sub> = −a<sub>k<\/sub>/);
   assert.match(html, /not an official UMD course website/);
   // Homework-adjacent results stay off the page (see #45).

@@ -1,0 +1,44 @@
+// The site carries no calendar dates and no lecture or lesson numbers: pages follow the material
+// progression instead. Citation years such as "(2009)" are fine. Text, titles, meta, alt and title
+// attributes, captions and comments are all scanned.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const site = fileURLToPath(new URL('../site/', import.meta.url));
+const SCANNED = new Set(['.html', '.js', '.mjs', '.json', '.css', '.md', '.svg', '.xml', '.webmanifest']);
+// Genuine data that happens to match a pattern would be listed here, file by file. None today.
+const EXCLUDED = new Set([]);
+const MONTH = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
+const PATTERNS = [
+  ['month and day', new RegExp(`\\b${MONTH}\\.? \\d{1,2}\\b|\\b\\d{1,2} ${MONTH}\\b`)],
+  ['numeric date', /\b20\d\d-\d\d-\d\d\b|\b\d{1,2}\/\d{1,2}\/20\d\d\b/],
+  ['lecture number', /\blectures? ?\d/i],
+  ['lesson number', /\blessons? ?\d/i],
+  ['class number', /\bclass ?\d/i],
+  ['lecture of', /\blecture of\b/i],
+  ['updated stamp', /\b(?:last )?updated:? (?:on )?\d/i],
+];
+const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
+
+test('patterns flag dates and lecture numbers but allow citation years and counts', () => {
+  const hit = s => PATTERNS.some(([, re]) => re.test(s));
+  for (const bad of ['November 16', 'Sept. 3', '3 Dec', 'Lectures 1–9', 'Lecture 20', 'lesson 4', 'Class1', 'lecture of the day', '2026-11-24', 'Last updated 12/06/2026'])
+    assert.ok(hit(bad), bad);
+  for (const good of ['Kay (1988)', 'Haykin, 4th ed. (2002)', '4 subtopics · 7 interactives', 'Mayer 2', 'Decimation', 'a class of signals', 'lecture notes of 6.341'])
+    assert.ok(!hit(good), good);
+});
+
+test('no page, script or data file carries a date or a lecture or lesson number', () => {
+  const offenders = [];
+  for (const path of walk(site)) {
+    const rel = relative(site, path);
+    if (!SCANNED.has(extname(path).toLowerCase()) || EXCLUDED.has(rel)) continue;
+    readFileSync(path, 'utf8').split('\n').forEach((line, i) => {
+      for (const [name, re] of PATTERNS) { const m = line.match(re); if (m) offenders.push(`${rel}:${i + 1}: ${name}: ${m[0]}`); }
+    });
+  }
+  assert.deepEqual(offenders, []);
+});

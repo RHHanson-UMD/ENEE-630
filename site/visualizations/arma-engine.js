@@ -1,5 +1,5 @@
 /** Shaping white noise with poles and zeros: PSDs, white noise through an LTI system, MA and AR design, Yule–Walker
- *  from the exact ACF, and ARMA(1,1) as MA(∞) or AR(∞). Original models for ENEE 630 Lectures 11–13. Pure functions, no DOM.
+ *  from the exact ACF, and ARMA(1,1) as MA(∞) or AR(∞). Original models for ENEE 630. Pure functions, no DOM.
  *
  *  Conventions: x[n] = −Σ_{k≥1} a[k]x[n−k] + Σ_k b[k]v[n−k], with a[0] = b[0] = 1 and v white with variance σ²,
  *  so H(z) = B(z)/A(z) and P_x(ω) = σ²|B(e^{jω})|²/|A(e^{jω})|². r[k] = E[x[n]x[n−k]] (real processes here).

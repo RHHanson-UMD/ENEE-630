@@ -1,4 +1,4 @@
-// Polyphase decomposition and the noble identities: original engine for ENEE 630 Lectures 5–6.
+// Polyphase decomposition and the noble identities: original engine for ENEE 630.
 // Pure functions, no DOM. Sequences are real arrays indexed from n = 0 (causal, finite support).
 // Conventions: H(z) = Σ h[n] z^(−n); Type I: H(z) = Σ_l z^(−l) E_l(z^M) with e_l[n] = h[Mn + l];
 // Type II: H(z) = Σ_k z^(−(M−1−k)) R_k(z^M) with R_k = E_(M−1−k).
