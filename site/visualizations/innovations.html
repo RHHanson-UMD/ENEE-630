@@ -14,23 +14,45 @@
 <main class="lab-shell container" id="main">
 <p class="section-label">LINEAR PREDICTION / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>Innovations: turning a correlated process into an orthogonal one</h1>
-<p>Samples of a WSS process are correlated, so each new sample repeats part of what the earlier ones said. Remove that part and what is left, α(n) = u(n) − û(n | u(0), …, u(n−1)), is the innovation: the genuinely new information in u(n). Doing this sample by sample is Gram–Schmidt on the process. It produces uncorrelated variables, the factorization R = L D Lᵀ, and a basis in which every linear MMSE estimate becomes a sum of separate one-dimensional projections.</p>
+<p>Samples of a WSS process are correlated, so each new sample repeats part of what the earlier ones said. Remove that part and what is left, α(n) = u(n) − û(n | 𝒴<sub>n−1</sub>), is the innovation: the genuinely new information in u(n). Here 𝒴<sub>n−1</sub> is the span of <em>all</em> past observations u(0), …, u(n−1), a window that grows with n rather than a fixed-length one, so α(n) is a one-step prediction error; the name follows Kalman's usage. Doing this sample by sample is Gram–Schmidt on the process. It produces mutually orthogonal variables, the factorization R = L D Lᴴ, and a basis in which every linear MMSE estimate becomes a sum of separate one-dimensional projections.</p>
 
 <section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
 <div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
 <li>compute the innovations of a WSS process recursively and explain why they are uncorrelated;</li>
-<li>read u = L α and R = L D Lᵀ, and say what the rows of L and L⁻¹ mean;</li>
+<li>state the properties of the forward prediction error and of the innovations, in that order;</li>
+<li>read u = L α and R = L D Lᴴ, and say what the rows of L and L⁻¹ mean;</li>
 <li>identify the innovations with the forward prediction errors and D with the prediction-error powers;</li>
 <li>write a linear MMSE estimate as a sum of projections onto the innovations, and update it when one more sample arrives.</li></ul></div>
 <div><h3 class="ld-h3">Before you start</h3><ul>
 <li>Autocorrelation, the correlation matrix, and the orthogonality principle.</li>
 <li>Refreshers: <a href="https://rhhanson-umd.github.io/math/covariance/">covariance</a> and <a href="https://rhhanson-umd.github.io/math/positive-semidefinite-matrices/">positive-semidefinite matrices</a>.</li>
 <li>Related lessons: <a href="./correlation-matrix.html">the correlation matrix</a>, <a href="./levinson-durbin.html">the Levinson–Durbin recursion</a>, <a href="./wiener-error-surface.html">the FIR Wiener filter</a> and <a href="./kalman-predictor.html">the Kalman predictor</a>.</li></ul></div></div>
-<p class="lab-muted"><strong>Conventions.</strong> Real-valued, zero-mean processes, so Lᴴ = Lᵀ (the complex form uses Lᴴ). The samples are u(0), …, u(N−1) and R is their N × N correlation matrix with entries r[i − j]. α(n) = u(n) − û(n | u(0), …, u(n−1)), D = diag(E[α(0)²], …, E[α(N−1)²]), and u = L α with L unit lower-triangular. The driving noise v is white with variance 1. AR(2): u[n] = c₁u[n−1] + c₂u[n−2] + v[n]. ARMA(1,1): u[n] = p·u[n−1] + v[n] + q·v[n−1].</p>
+<p class="convention-note"><strong>Conventions.</strong> Data are complex in general, with ᴴ the conjugate transpose and * the conjugate; the presets are real-valued, zero-mean processes, so Lᴴ = Lᵀ for them. Round brackets index time throughout. Some references write the AR recursion with a plus sign, u(n) = c₁u(n−1) + c₂u(n−2) + v(n), or define the autocorrelation with the conjugate on the leading sample; this page uses A(z) = 1 + a₁z⁻¹ + a₂z⁻², so the AR(2) recursion is u(n) = −a₁u(n−1) − a₂u(n−2) + v(n) with a₁ = −(p₁ + p₂) and a₂ = p₁p₂ for poles p₁, p₂, and r[k] = E[u(n)u*(n−k)], so r[−k] = r*[k]. ARMA(1,1): u(n) − p·u(n−1) = v(n) + q·v(n−1), so A(z) = 1 − p z⁻¹ with pole p. The driving noise v is white with variance 1. The vector u = [u(0), …, u(N−1)]ᵀ is in time order (oldest first), as Gram–Schmidt needs, so R = E[u uᴴ] has entries r[i − j] and first row r[0], r*[1], …, r*[N−1]. α(n) = u(n) − û(n | 𝒴<sub>n−1</sub>), D = diag(E[|α(0)|²], …, E[|α(N−1)|²]), and u = L α with L unit lower-triangular.</p>
+<p class="lab-muted">Some references index the observations from 1 upward, with 𝒴<sub>n−1</sub> = span{u(1), …, u(n−1)}; this page indexes from 0 so that the matrices and the practice problems start at row 0. Some references also stack the newest sample first; then R has first row r[0], r[1], … and the triangular factor becomes upper rather than lower triangular.</p>
 </section>
 
-<section class="lab-panel" id="basis" aria-labelledby="basis-title"><h2 id="basis-title">1. Gram–Schmidt on a process</h2>
-<p>Take the samples in time order. α(0) = u(0). Each later α(n) subtracts from u(n) its projection onto the earlier innovations: α(n) = u(n) − Σ_{k&lt;n} L[n][k] α(k) with L[n][k] = E[u(n)α(k)] / E[α(k)²]. Rearranged, u = L α, and since the α(k) are uncorrelated, R = E[u uᵀ] = L D Lᵀ. The right-hand pair of plots checks the claim on simulated realizations: the sample correlations of u fill the matrix, while those of α vanish off the diagonal.</p>
+<section class="lab-panel" id="fpe" aria-labelledby="fpe-title"><h2 id="fpe-title">1. Properties of the forward prediction error</h2>
+<p>Fix an order m and predict u(n) from the window u(n−1), …, u(n−m). The forward prediction error is f<sub>m</sub>(n) = u(n) − û(n | u(n−1), …, u(n−m)) = u(n) + Σ<sub>k=1</sub><sup>m</sup> a<sub>m,k</sub> u(n−k), with error filter [1, a<sub>m,1</sub>, …, a<sub>m,m</sub>] and forward prediction error power P<sub>m</sub> = E[|f<sub>m</sub>(n)|²]. Four properties follow from the orthogonality principle alone.</p>
+<ol>
+<li><strong>Orthogonal to the inputs it used.</strong> E[f<sub>m</sub>(n) u*(n−k)] = 0 for k = 1, …, m. These m equations are the normal equations of the predictor.</li>
+<li><strong>Its correlation with the current sample is P<sub>m</sub>.</strong> Write u(n) = f<sub>m</sub>(n) + û, where û is a combination of the inputs in property 1. Then E[f<sub>m</sub>(n) u*(n)] = E[|f<sub>m</sub>(n)|²] + 0 = P<sub>m</sub>.</li>
+<li><strong>Long against short predictors.</strong> For orders m ≥ k, f<sub>k</sub>(n) is u(n) plus a combination of u(n−1), …, u(n−k), all inside the longer window, so E[f<sub>m</sub>(n) f<sub>k</sub>*(n)] = E[f<sub>m</sub>(n) u*(n)] = P<sub>m</sub>. Errors of different orders at the same time are correlated, not orthogonal. The longer predictor can always reuse the shorter one's weights, so P<sub>m</sub> ≤ P<sub>k</sub>.</li>
+<li><strong>Errors over nested windows are orthogonal.</strong> For 1 ≤ j ≤ m, f<sub>m−j</sub>(n−j) is a combination of u(n−j), …, u(n−m), a window nested inside the one f<sub>m</sub>(n) used, so E[f<sub>m</sub>(n) f<sub>m−j</sub>*(n−j)] = 0 by property 1.</li>
+</ol>
+<p>Now let the window grow with n instead of staying fixed: predict u(n) from every past observation, 𝒴<sub>n−1</sub> = span{u(0), …, u(n−1)}. The error is the order-n forward prediction error at time n, f<sub>n</sub>(n), and that is the innovation α(n).</p>
+</section>
+
+<section class="lab-panel" id="props" aria-labelledby="props-title"><h2 id="props-title">2. The innovations and their properties</h2>
+<p>α(0) = u(0) and α(n) = u(n) − û(n | 𝒴<sub>n−1</sub>) for n ≥ 1. Three properties follow from the ones above.</p>
+<ol>
+<li><strong>Orthogonal to the past.</strong> E[α(n) u*(k)] = 0 for every k &lt; n (property 1 with m = n).</li>
+<li><strong>Mutually orthogonal.</strong> For k &lt; n, α(k) = f<sub>k</sub>(k) is built from u(0), …, u(k), a window nested inside 𝒴<sub>n−1</sub>, so E[α(n) α*(k)] = 0 (property 4 with m = n and j = n − k).</li>
+<li><strong>Same span.</strong> α(n) is u(n) plus a combination of earlier samples, and u(n) is α(n) plus a combination of earlier innovations, so span{α(0), …, α(n)} = span{u(0), …, u(n)} = 𝒴<sub>n</sub> for every n.</li>
+</ol>
+</section>
+
+<section class="lab-panel" id="basis" aria-labelledby="basis-title"><h2 id="basis-title">3. Gram–Schmidt on a process</h2>
+<p>Take the samples in time order. α(0) = u(0). Each later α(n) subtracts from u(n) its projection onto the earlier innovations: α(n) = u(n) − Σ_{k&lt;n} L[n][k] α(k) with L[n][k] = E[u(n)α*(k)] / E[|α(k)|²]. Rearranged, u = L α, and since the α(k) are mutually orthogonal, R = E[u uᴴ] = L D Lᴴ (L D Lᵀ for the real presets). With the vector in time order, L is unit lower-triangular, so det L = 1 and L is always invertible: α = L⁻¹u, which is why the two spans agree. The right-hand pair of plots checks the claim on simulated realizations: the sample correlations of u fill the matrix, while those of α vanish off the diagonal.</p>
 <div class="lab-controls">
 <label for="ipreset">Process<select id="ipreset"><option value="ar2c" selected>AR(2), poles 0.7e^{±j0.55π}</option><option value="ar2r">AR(2), real poles 0.8 and −0.5</option><option value="arma">ARMA(1,1), pole −0.5 and zero −0.8</option></select></label>
 <label for="iN">Samples N <output id="iN-value" for="iN">6</output><input id="iN" type="range" min="3" max="10" step="1" value="6"></label>
@@ -52,14 +74,14 @@
 </div>
 </section>
 
-<section class="lab-panel" id="errors" aria-labelledby="errors-title"><h2 id="errors-title">2. The innovations are the forward prediction errors</h2>
-<p>α(n) is u(n) minus its best linear prediction from all n earlier samples, so α(n) is the order-n forward prediction error, and E[α(n)²] is the order-n prediction-error power. Row n of L⁻¹ holds that predictor's error filter, read backwards. The table compares both with the error powers P_m computed by the <a href="./levinson-durbin.html">Levinson–Durbin recursion</a> for the same r[k].</p>
+<section class="lab-panel" id="errors" aria-labelledby="errors-title"><h2 id="errors-title">4. The innovations are the forward prediction errors</h2>
+<p>α(n) is u(n) minus its best linear prediction from all n earlier samples, so α(n) is the order-n forward prediction error, and E[|α(n)|²] is the order-n prediction-error power. Row n of L⁻¹ holds that predictor's error filter, read backwards. The table compares both with the error powers P_m computed by the <a href="./levinson-durbin.html">Levinson–Durbin recursion</a> for the same r[k].</p>
 <div class="ld-table-wrap"><table class="ld-table"><caption>Row m of L⁻¹ against the order-m Levinson–Durbin solution</caption><thead><tr><th scope="col">Order m</th><th scope="col">Error filter [1, a_{m,1}, …, a_{m,m}] from row m of L⁻¹</th><th scope="col">D_m</th><th scope="col">P_m (Levinson–Durbin)</th><th scope="col">Largest difference</th></tr></thead><tbody id="e-rows"></tbody></table></div>
 <p id="e-verdict" class="ld-verdict" role="status" aria-live="polite"></p>
 </section>
 
-<section class="lab-panel" id="estimate" aria-labelledby="est-title"><h2 id="est-title">3. Estimating with an orthogonal basis</h2>
-<p>Estimate d = u(T), s steps past the last sample, from u(0), …, u(n). Directly, the linear MMSE weights solve R w = p, a new (n + 1) × (n + 1) system for every n. In the innovations basis the projections separate: d̂ₙ = Σ_{k≤n} (E[d α(k)] / E[α(k)²]) α(k). When u(n) arrives, only one new term is added, d̂ₙ = d̂ₙ₋₁ + gₙ α(n), and the earlier coefficients never change. That update, old estimate plus a gain times the innovation, is the step the <a href="./kalman-predictor.html">Kalman filter</a> makes.</p>
+<section class="lab-panel" id="estimate" aria-labelledby="est-title"><h2 id="est-title">5. Estimating with an orthogonal basis</h2>
+<p>Estimate d = u(T), s steps past the last sample, from u(0), …, u(n). Directly, the linear MMSE weights solve R w = p, a new (n + 1) × (n + 1) system for every n. In the innovations basis the normal equations are diagonal, because E[α αᴴ] = D: each coefficient is a cross-correlation over an innovation power, and nothing is inverted. The projections separate: d̂ₙ = Σ_{k≤n} (E[d α*(k)] / E[|α(k)|²]) α(k). When u(n) arrives, only one new term is added, d̂ₙ = d̂ₙ₋₁ + gₙ α(n), and the earlier coefficients never change. That update, old estimate plus a gain times the innovation, is the step the <a href="./kalman-predictor.html">Kalman predictor</a> makes.</p>
 <div class="lab-controls">
 <label for="is">Steps ahead s<select id="is"><option value="1" selected>1: d = u(N)</option><option value="2">2: d = u(N + 1)</option><option value="3">3: d = u(N + 2)</option></select></label>
 <label for="in">Samples used, u(0) to u(n): n <output id="in-value" for="in">5</output><input id="in" type="range" min="0" max="5" step="1" value="5"></label>
@@ -80,10 +102,10 @@
 
 <section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
 <dl class="ld-mis">
-<dt>“The innovations are a different process with less information.”</dt><dd>u = L α with L invertible, so u(0..n) and α(0..n) span the same space. Nothing is lost; only the coordinates change.</dd>
+<dt>“The innovations are a different process with less information.”</dt><dd>u = L α with L unit triangular (det L = 1), so u(0..n) and α(0..n) span the same space. Nothing is lost; only the coordinates change.</dd>
 <dt>“Uncorrelated innovations means the process was white.”</dt><dd>The process stays correlated. The innovations are uncorrelated because each one removes everything the past already predicts.</dd>
 <dt>“Adding a sample means re-solving for every weight.”</dt><dd>In the u coordinates it does: all of w changes. In the innovations coordinates the old coefficients stay fixed and one term is added.</dd>
-<dt>“D is the same for every n.”</dt><dd>E[α(n)²] is the order-n prediction-error power, which can only fall as n grows. For an AR(p) process it settles at the driving-noise variance once n ≥ p.</dd>
+<dt>“D is the same for every n.”</dt><dd>E[|α(n)|²] is the order-n prediction-error power, which can only fall as n grows. For an AR(p) process it settles at the driving-noise variance once n ≥ p.</dd>
 </dl>
 </section>
 

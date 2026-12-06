@@ -33,7 +33,12 @@ test('page states: the factorization, the error table and the estimate agree wit
 });
 
 test('conventions, sources and scope are stated neutrally', () => {
-  assert.match(html, /Real-valued, zero-mean processes, so Lᴴ = Lᵀ/);
+  assert.match(html, /real-valued, zero-mean processes, so Lᴴ = Lᵀ/);
+  const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
+  assert.equal(notes.length, 1);
+  for (const s of ['this page uses', 'A(z) = 1 +', 'r[k] = E']) assert.ok(notes[0].includes(s), s);
+  const order = ['id="fpe"', 'id="props"', 'id="basis"', 'id="errors"', 'id="estimate"'].map(s => html.indexOf(s));
+  assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])), 'forward prediction error properties come before the innovations');
   assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /<a href="https:\/\/ocw\.mit\.edu\/courses\/6-011-[^"]+" rel="noopener noreferrer">MIT OCW 6\.011/);
   for (const page of ['correlation-matrix', 'levinson-durbin', 'wiener-error-surface', 'kalman-predictor']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`), page);

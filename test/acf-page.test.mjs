@@ -21,6 +21,11 @@ test('inputs are labelled and the page stays within publication boundaries', () 
   for (const [, id] of html.matchAll(/<(?:input|select|textarea)[^>]*id="([^"]+)"/g)) assert.match(html, new RegExp(`<label for="${id}"`), id);
   assert.doesNotMatch(html + js, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_/i);
   assert.match(html, /original supplemental material/i);
+  const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
+  assert.equal(notes.length, 1);
+  for (const s of ['this page uses', 'r[k] = E', 'cycles/sample', 'A(z) = 1 +']) assert.ok(notes[0].includes(s), s);
+  assert.match(html, /“biased”/); assert.match(html, /“unbiased”/);
+  assert.match(html, /lags \|k\| ≥ N cannot be estimated/); assert.match(html, /ergodic/);
   assert.match(html, /href="\.\.\/index\.html#spectral"/);
 });
 
