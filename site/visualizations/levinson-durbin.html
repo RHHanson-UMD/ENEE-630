@@ -22,7 +22,7 @@
 <li>derive a<sub>m</sub> = [a<sub>m−1</sub>; 0] + Γ<sub>m</sub>[0; reversed a<sub>m−1</sub>] from the Toeplitz structure of R;</li>
 <li>compute Δ<sub>m−1</sub>, Γ<sub>m</sub> and P<sub>m</sub> = (1 − Γ<sub>m</sub>²)P<sub>m−1</sub> by hand for small orders;</li>
 <li>use the recursion and the singular continuation check to assess Toeplitz validity;</li>
-<li>translate between the prediction-error sign of Γ and the partial-correlation sign used elsewhere.</li></ul></div>
+<li>translate between the prediction-error filter (PEF) sign of Γ and the partial-correlation sign used elsewhere.</li></ul></div>
 <div><h3 class="ld-h3">Before you start</h3><ul>
 <li>Forward linear prediction and the normal equations R<sub>m</sub>c = r<sub>m</sub>.</li>
 <li>The orthogonality principle: the prediction error is orthogonal to every sample used.</li>
@@ -76,7 +76,7 @@
 <section class="lab-panel" aria-labelledby="conv-title"><h2 id="conv-title">Sign conventions</h2>
 <p>Every text agrees on |Γ<sub>m</sub>| and on P<sub>m</sub> = (1 − |Γ<sub>m</sub>|²)P<sub>m−1</sub>. They differ in the sign of Γ<sub>m</sub>, so check the definition before comparing numbers. The values are for the inspected order of the current sequence.</p>
 <table class="ld-conv"><thead><tr><th scope="col">Quantity</th><th scope="col">Definition</th><th scope="col">Value</th></tr></thead><tbody>
-<tr><td>Γ<sub>m</sub> (prediction-error sign)</td><td>−Δ<sub>m−1</sub>/P<sub>m−1</sub>; equals the last tap a<sub>m</sub>[m] of the prediction-error filter</td><td id="conv-pef">—</td></tr>
+<tr><td>Γ<sub>m</sub> (PEF sign)</td><td>−Δ<sub>m−1</sub>/P<sub>m−1</sub>; equals the last tap a<sub>m</sub>[m] of the prediction-error filter</td><td id="conv-pef">—</td></tr>
 <tr><td>Last predictor coefficient c<sub>m</sub>[m]</td><td>Weight on u[n−m] in û[n] = Σ c<sub>k</sub>u[n−k]; since a = [1, −c], it is −Γ<sub>m</sub></td><td id="conv-pred">—</td></tr>
 <tr><td>Partial correlation of u[n] and u[n−m]</td><td>Correlation of the two after removing their projections on u[n−1], …, u[n−m+1]; equals −Γ<sub>m</sub> for real data (−Γ<sub>m</sub>* for complex) when the autocorrelation block is positive semidefinite and the residual variances are positive</td><td id="conv-parcor">—</td></tr>
 <tr><td>Same, computed independently</td><td>From a Schur complement of the (m+1)×(m+1) Toeplitz matrix, without the recursion</td><td id="conv-schur">—</td></tr>

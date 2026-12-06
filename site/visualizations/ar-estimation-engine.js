@@ -1,7 +1,7 @@
 // Original educational engine: parametric (AR) spectral estimation from one record.
 // Pure and deterministic; no DOM access. Issue #45.
 //
-// Convention (this page and the course AR data sets in spectral-core.js):
+// Convention (this page and the shared AR test processes in spectral-core.js):
 //   x[n] = Σ_{k=1}^{p} a_k x[n−k] + w[n],  w white Gaussian with variance σ²,  real data,
 //   P(f) = σ² / |1 − Σ_k a_k e^{−j2πfk}|²,  f in cycles/sample.
 // Another common convention writes x[n] = −Σ a_{p,k} x[n−k] + w[n], so a_{p,k} = −a_k.
@@ -28,9 +28,9 @@ const MA_THETA = 0.9;
 /** Processes: white noise and standard AR(2)/AR(4) test processes, and an MA(1) process,
  *  which no finite AR order represents exactly (an original mismatch case). σ² = 1 throughout. */
 export const PROCESSES = Object.freeze({
-  white: Object.freeze({label: 'White noise (course data set 1)', kind: 'ar', a: Object.freeze([]), sigma2: 1, order: 0}),
-  ar2: Object.freeze({label: 'AR(2), course data set 2', kind: 'ar', a: COURSE_AR2, sigma2: 1, order: 2}),
-  ar4: Object.freeze({label: 'AR(4), course data set 3', kind: 'ar', a: COURSE_AR4, sigma2: 1, order: 4}),
+  white: Object.freeze({label: 'White noise (test process A)', kind: 'ar', a: Object.freeze([]), sigma2: 1, order: 0}),
+  ar2: Object.freeze({label: 'AR(2), test process B', kind: 'ar', a: COURSE_AR2, sigma2: 1, order: 2}),
+  ar4: Object.freeze({label: 'AR(4), test process C', kind: 'ar', a: COURSE_AR4, sigma2: 1, order: 4}),
   ma1: Object.freeze({label: `MA(1), x[n] = w[n] + ${MA_THETA}w[n−1] (not AR)`, kind: 'ma', theta: MA_THETA, sigma2: 1, order: null}),
 });
 

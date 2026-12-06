@@ -76,7 +76,7 @@ export const AREAS = [
         L('spectrogram', 'Read a spectrogram', 'Short-time Fourier transform of a chirp, a tone burst and a noise step: window length, hop, window type and the time–frequency trade-off.', 'Interactive: the spectrogram', 'Original chirp, burst and noise-step signal: window length, hop and the time–frequency trade-off'),
       ] },
       { id: 'parametric-spectra', title: 'Parametric spectral estimation', line: 'AR, MA and ARMA spectral models, Yule–Walker and least-squares fits, and model order.', source: SRC.ocw6341, lessons: [
-        L('ar-spectral-estimation', 'Fit an AR spectral estimate', 'Yule–Walker and least-squares fits, pole locations, and FPE, AIC and MDL order selection on the course data sets.', 'Interactive: AR spectral estimation', 'Original Yule–Walker versus least-squares fits and model-order selection'),
+        L('ar-spectral-estimation', 'Fit an AR spectral estimate', 'Yule–Walker and least-squares fits, pole locations, and FPE, AIC and MDL order selection on three test processes.', 'Interactive: AR spectral estimation', 'Original Yule–Walker versus least-squares fits and model-order selection'),
       ] },
       { id: 'subspace-frequency', title: 'Frequency estimation by subspace methods', line: 'Signal and noise subspaces of the correlation matrix: Pisarenko and MUSIC.', source: SRC.ocw6341, lessons: [
         L('pisarenko-music', 'Find frequencies from eigenvectors', 'Split the correlation matrix into signal and noise subspaces, read frequencies from the zeros of noise eigenvectors with Pisarenko and MUSIC, and beat the periodogram&#39;s 1/N limit.', 'Interactive: Pisarenko and MUSIC', 'The eigen-split, zeros of noise eigenvectors, and resolution beyond 1/N'),

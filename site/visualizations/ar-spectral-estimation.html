@@ -32,7 +32,7 @@
 
 <section class="lab-panel" id="experiment" aria-labelledby="exp-title"><h2 id="exp-title">Experiment</h2>
 <div class="lab-controls">
-<label for="process">Process<select id="process"><option value="white">White noise (course data set 1)</option><option value="ar2">AR(2), course data set 2</option><option value="ar4">AR(4), course data set 3</option><option value="ma1">MA(1), not an AR process</option></select><small>Gaussian innovations, σ² = 1</small></label>
+<label for="process">Process<select id="process"><option value="white">White noise (test process A)</option><option value="ar2">AR(2), test process B</option><option value="ar4">AR(4), test process C</option><option value="ma1">MA(1), not an AR process</option></select><small>Gaussian innovations, σ² = 1</small></label>
 <label for="length">Record length N<select id="length"><option value="64">64</option><option value="128">128</option><option value="256">256</option><option value="512">512</option><option value="1024">1024</option></select><small>One seeded realization</small></label>
 <label for="order-p">AR order p<input id="order-p" type="range" min="1" max="12" step="1" value="2"><output id="order-p-value" for="order-p">2</output></label>
 <label for="method">Show<select id="method"><option value="both">Both fits</option><option value="yw">Yule–Walker only</option><option value="ls">Forward least squares only</option></select></label>
@@ -74,7 +74,7 @@
 </section>
 
 <section class="lab-panel" aria-labelledby="conv-title"><h2 id="conv-title">Sign convention</h2>
-<p>This page writes x[n] = a<sub>1</sub>x[n−1] + … + a<sub>p</sub>x[n−p] + w[n], so P(f) = σ²/|1 − Σ a<sub>k</sub>e<sup>−j2πfk</sup>|², as in the course data sets and the Levinson–Durbin lesson. Another common convention writes x[n] = −a<sub>p,1</sub>x[n−1] − … + w[n], so a<sub>p,k</sub> = −a<sub>k</sub> and the denominator becomes |1 + Σ a<sub>p,k</sub>e<sup>−j2πfk</sup>|². The spectrum, σ², the poles and every criterion are the same in both conventions.</p>
+<p>This page writes x[n] = a<sub>1</sub>x[n−1] + … + a<sub>p</sub>x[n−p] + w[n], so P(f) = σ²/|1 − Σ a<sub>k</sub>e<sup>−j2πfk</sup>|², as in the shared test processes and the Levinson–Durbin lesson. Another common convention writes x[n] = −a<sub>p,1</sub>x[n−1] − … + w[n], so a<sub>p,k</sub> = −a<sub>k</sub> and the denominator becomes |1 + Σ a<sub>p,k</sub>e<sup>−j2πfk</sup>|². The spectrum, σ², the poles and every criterion are the same in both conventions.</p>
 </section>
 
 <section class="lab-panel" aria-labelledby="worked-title"><h2 id="worked-title">Worked examples</h2>

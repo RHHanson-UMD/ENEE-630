@@ -8,7 +8,7 @@
 // Tapers: symmetric over n = 0..N−1 with peak value 1 before scaling (L = N − 1). Each engine keeps its
 // own validation and its own list of allowed tapers; this module only evaluates the shapes.
 
-/** AR coefficient vectors of the course data sets, shared so the lessons cannot drift apart. */
+/** AR coefficient vectors of the shared test processes, shared so the lessons cannot drift apart. */
 export const COURSE_AR2 = Object.freeze([0.75, -0.5]);
 export const COURSE_AR4 = Object.freeze([2.7607, -3.8106, 2.6535, -0.9238]);
 
