@@ -1,0 +1,5 @@
+/* IFIR and multistage lesson. Shared lab styles come from sampling-spectra.css and levinson-durbin.css. */
+:root{--ifr0:#eef3fb}[data-theme="light"]{--ifr0:#1b2430}
+.ifir-wide{margin:18px 0 0}
+.ifir-wide svg{display:block;width:100%;height:auto}
+.ld-table tr.ifir-best th,.ld-table tr.ifir-best td{color:var(--mint);font-weight:600}
