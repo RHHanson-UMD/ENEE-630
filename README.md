@@ -26,6 +26,13 @@ problem and `?topic=<id>` preselects one topic. The tally stays in memory.
 `node scripts/practice-equivalence.mjs [base]` checks that every lesson page
 renders, solves and grades its practice problems exactly as at a base commit.
 
+## Reference sheet
+
+`site/reference.html` lists definitions, conventions and key results restated
+from the published lessons, by topic, each with the lecture and notes pages (or
+course slides) its lesson cites and a link to the lesson. It prints on Letter
+paper; links print with their short names.
+
 ## Deploy
 
 This repo is independently deployed with GitHub Actions. In GitHub, choose

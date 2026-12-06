@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference sheet: definitions, conventions and key results | ENEE 630 Learning Lab</title>
+<meta name="description" content="Reference sheet for ENEE 630: definitions, conventions and key results from the published lessons, each with its lecture citation and a link to the lesson.">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/styles.css"><link rel="stylesheet" href="./visualizations/sampling-spectra.css"><link rel="stylesheet" href="./visualizations/levinson-durbin.css"><link rel="stylesheet" href="./visualizations/reference.css">
+<script src="./assets/course.js" defer></script><script type="module" src="./visualizations/reference.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to reference</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="./index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="./index.html#topics">Topics</a><a href="./review.html">Mixed review</a><a href="#conventions">Conventions</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">&#9790;</button></div></div></header>
+<main class="lab-shell container ref" id="main">
+<p class="section-label">ENEE 630 / REFERENCE</p>
+<h1>Reference sheet: definitions, conventions and key results</h1>
+<p class="ref-lead">One line per definition or result, restated from the published lessons, with the lecture and notes pages (or course slides) each lesson cites and a link to the lesson. Statements only: the lessons carry the reasoning, examples and practice.</p>
+<div class="ref-controls lab-actions"><button id="ref-print" type="button">Print this sheet</button></div>
+<section class="ref-conventions" id="conventions" aria-labelledby="conventions-title">
+<h2 id="conventions-title">Conventions</h2>
+<p class="ref-note">Each convention is the one its lesson defines. Where lessons differ, both forms are listed with the lessons that use them.</p>
+<ul>
+<li data-from="decimation-aliasing; z-transform-roc; polyphase-noble; ifir-multistage; qmf-perfect-reconstruction; m-channel-filter-bank; acf-estimation; periodogram; spectral-leakage; taper-bias-variance; pisarenko-music; ar-spectral-estimation; welch-multitaper; spectrogram; correlation-matrix; arma-shaping"><strong>Frequency units:</strong> ω is in rad/sample in <a class="ref-lesson" href="./visualizations/z-transform-roc.html" data-short="z-transform-roc">Poles and the ROC</a>, <a class="ref-lesson" href="./visualizations/decimation-aliasing.html" data-short="decimation-aliasing">Decimation</a>, <a class="ref-lesson" href="./visualizations/polyphase-noble.html" data-short="polyphase-noble">Polyphase</a>, <a class="ref-lesson" href="./visualizations/ifir-multistage.html" data-short="ifir-multistage">IFIR and multistage</a>, <a class="ref-lesson" href="./visualizations/qmf-perfect-reconstruction.html" data-short="qmf-perfect-reconstruction">Two-channel banks</a> and <a class="ref-lesson" href="./visualizations/m-channel-filter-bank.html" data-short="m-channel-filter-bank">M-channel banks</a>, where X(ω) means X(e^{jω}); <a class="ref-lesson" href="./visualizations/decimation-aliasing.html" data-short="decimation-aliasing">Decimation</a> works in ω as the lecture notes do, with f = ω/2π, so π/M is f = 1/(2M). <a class="ref-lesson" href="./visualizations/acf-estimation.html" data-short="acf-estimation">Autocorrelation estimation</a>, <a class="ref-lesson" href="./visualizations/periodogram.html" data-short="periodogram">Periodogram</a>, <a class="ref-lesson" href="./visualizations/spectral-leakage.html" data-short="spectral-leakage">Spectral leakage</a>, <a class="ref-lesson" href="./visualizations/taper-bias-variance.html" data-short="taper-bias-variance">Tapers</a>, <a class="ref-lesson" href="./visualizations/pisarenko-music.html" data-short="pisarenko-music">Pisarenko and MUSIC</a>, <a class="ref-lesson" href="./visualizations/ar-spectral-estimation.html" data-short="ar-spectral-estimation">AR spectral estimation</a>, <a class="ref-lesson" href="./visualizations/welch-multitaper.html" data-short="welch-multitaper">Welch and multitaper</a> and <a class="ref-lesson" href="./visualizations/spectrogram.html" data-short="spectrogram">Spectrogram</a> use f in cycles/sample; <a class="ref-lesson" href="./visualizations/correlation-matrix.html" data-short="correlation-matrix">Correlation matrix</a> and <a class="ref-lesson" href="./visualizations/arma-shaping.html" data-short="arma-shaping">Shaping white noise</a> give both.</li>
+<li data-from="z-transform-roc"><strong>z-transform and ROC:</strong> H(z) = Σₙ h[n]z⁻ⁿ, written Π_k(1 − z_k z⁻¹)/Π_i(1 − p_i z⁻¹) with gain 1. Each ring of the z-plane between consecutive pole radii is one valid ROC. On the unit circle z = e^{jω}, the DTFT is H(e^{jω}) = Σₙ h[n]e^{−jωn}. (<a class="ref-lesson" href="./visualizations/z-transform-roc.html" data-short="z-transform-roc">Poles and the ROC</a>)</li>
+<li data-from="polyphase-noble"><strong>Rate changers:</strong> ↓M keeps x[Mn]; ↑L gives x[n/L] when L divides n and 0 otherwise. W_M = e^{−j2π/M}. (<a class="ref-lesson" href="./visualizations/polyphase-noble.html" data-short="polyphase-noble">Polyphase</a>)</li>
+<li data-from="acf-estimation; ar-spectral-estimation; taper-bias-variance; welch-multitaper; spectrogram"><strong>Periodogram and taper scaling:</strong> The <a class="ref-lesson" href="./visualizations/periodogram.html" data-short="periodogram">Periodogram</a> is |Σ x[n]e^{−j2πfn}|²/N. A taper is scaled so that Σh² = N for a full record, or Σh[n]² = L for a segment of length L with estimate |Σ h[n]x[n]e^{−j2πfn}|²/L. A Slepian taper has Σv_k[n]² = 1 and eigenspectrum |Σ v_k[n]x[n]e^{−j2πfn}|². The <a class="ref-lesson" href="./visualizations/spectrogram.html" data-short="spectrogram">Spectrogram</a> is |X_m(f)|²/Σw² in dB, with Σw[i]² = H.</li>
+<li data-from="correlation-matrix; arma-shaping; ar-spectral-estimation; welch-multitaper; levinson-durbin; wiener-error-surface"><strong>AR sign conventions:</strong> <a class="ref-lesson" href="./visualizations/correlation-matrix.html" data-short="correlation-matrix">Correlation matrix</a> and <a class="ref-lesson" href="./visualizations/arma-shaping.html" data-short="arma-shaping">Shaping white noise</a> write x[n] = −Σ a[k]x[n−k] + v[n] with A(z) = 1 + a[1]z⁻¹ + …. <a class="ref-lesson" href="./visualizations/ar-spectral-estimation.html" data-short="ar-spectral-estimation">AR spectral estimation</a>, <a class="ref-lesson" href="./visualizations/welch-multitaper.html" data-short="welch-multitaper">Welch and multitaper</a>, <a class="ref-lesson" href="./visualizations/levinson-durbin.html" data-short="levinson-durbin">Levinson–Durbin</a> and <a class="ref-lesson" href="./visualizations/wiener-error-surface.html" data-short="wiener-error-surface">Wiener filter</a> write a plus sign, x[n] = Σ a_k x[n−k] + w[n], so P(f) = σ²/|1 − Σ a_k e^{−j2πfk}|²; the parametric slides write the minus sign, a_{p,k} = −a_k. The spectrum, σ² and poles are the same in both.</li>
+<li data-from="levinson-durbin"><strong>Reflection-coefficient sign:</strong> <a class="ref-lesson" href="./visualizations/levinson-durbin.html" data-short="levinson-durbin">Levinson–Durbin</a> uses the lecture sign Γ_m = −Δ_{m−1}/P_{m−1}, equal to the last tap a_m[m] of the prediction-error filter. Texts that name the partial correlation the reflection coefficient, or write the predictor with a plus sign, flip the sign of every Γ but not the magnitudes.</li>
+</ul>
+</section>
+<nav class="ref-toc" aria-label="Topics"><ul><li><a href="#ref-multirate">Multirate signal processing</a></li><li><a href="#ref-prediction">Linear prediction and filtering</a></li><li><a href="#ref-spectral">Spectral estimation</a></li><li><a href="#ref-sparsity">Sparsity-aware signal processing</a></li></ul></nav>
+<section class="ref-topic" id="ref-multirate" aria-labelledby="ref-multirate-title">
+<h2 id="ref-multirate-title">Multirate signal processing</h2>
+<article class="ref-entry" id="ref-z-transform-roc-1" data-lesson="z-transform-roc">
+<p class="ref-statement"><strong>ROC and the sequence.</strong> A rational H(z) names a sequence only together with its ROC. For each pole p_i the term A_i/(1 − p_i z⁻¹) is A_i p_iⁿ for n ≥ 0 if the ROC lies outside |p_i|, and −A_i p_iⁿ for n ≤ −1 if inside.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 1 (August 31, 2026), notes p. 2</span>; <span class="ref-cite">Lecture 2 (September 2, 2026), notes p. 1</span> · <a class="ref-lesson" href="./visualizations/z-transform-roc.html" data-short="z-transform-roc">Poles, Zeros and the Region of Convergence</a></p>
+</article>
+<article class="ref-entry" id="ref-z-transform-roc-2" data-lesson="z-transform-roc">
+<p class="ref-statement"><strong>Causality and BIBO stability.</strong> The system is causal when the ROC is the outside of the outermost pole, and BIBO stable, Σₙ|h[n]| &lt; ∞, exactly when the ROC contains the unit circle |z| = 1.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 2 (September 2, 2026), notes p. 4 and pp. 5–6</span> · <a class="ref-lesson" href="./visualizations/z-transform-roc.html" data-short="z-transform-roc">Poles, Zeros and the Region of Convergence</a></p>
+</article>
+<article class="ref-entry" id="ref-z-transform-roc-3" data-lesson="z-transform-roc">
+<p class="ref-statement"><strong>DTFT and Parseval.</strong> When the ROC contains the unit circle, H(e^{jω}) = Σₙ h[n]e^{−jωn} is the DTFT, and Parseval&#x27;s relation Σₙ|h[n]|² = (1/2π)∫_{−π}^{π}|H(e^{jω})|²dω holds.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 1 (August 31, 2026), notes p. 3</span>; <span class="ref-cite">Lecture 2 (September 2, 2026), notes pp. 1–2</span> · <a class="ref-lesson" href="./visualizations/z-transform-roc.html" data-short="z-transform-roc">Poles, Zeros and the Region of Convergence</a></p>
+</article>
+<article class="ref-entry" id="ref-decimation-aliasing-1" data-lesson="decimation-aliasing">
+<p class="ref-statement"><strong>Decimator spectrum.</strong> The M-fold decimator keeps yD[n] = x[Mn]. Its spectrum is the average of M stretched, shifted copies: YD(ω) = (1/M) Σ_{k=0}^{M−1} X((ω − 2πk)/M), or YD(z) = (1/M) Σ_{k=0}^{M−1} X(W_M^k z^{1/M}) with W_M = e^{−j2π/M}.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 4 (September 14, 2026), notes pp. 1–3</span> · <a class="ref-lesson" href="./visualizations/decimation-aliasing.html" data-short="decimation-aliasing">Decimation: Stretched Copies and Aliasing</a></p>
+</article>
+<article class="ref-entry" id="ref-decimation-aliasing-2" data-lesson="decimation-aliasing">
+<p class="ref-statement"><strong>The comb.</strong> Keeping every M-th sample is multiplying by the comb c_M[n] = (1/M) Σ_{k=0}^{M−1} e^{j2πkn/M}, which is 1 when M divides n and 0 otherwise.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 4 (September 14, 2026), notes pp. 1–3</span> · <a class="ref-lesson" href="./visualizations/decimation-aliasing.html" data-short="decimation-aliasing">Decimation: Stretched Copies and Aliasing</a></p>
+</article>
+<article class="ref-entry" id="ref-decimation-aliasing-3" data-lesson="decimation-aliasing">
+<p class="ref-statement"><strong>Aliasing condition.</strong> ↓M aliases a band [−ω₀, ω₀] exactly when ω₀ &gt; π/M. At ω₀ = π/M the copies meet only at ω = π, so nothing overlaps; an ideal anti-alias low-pass filter with cutoff π/M before ↓M removes the content above π/M.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 4 (September 14, 2026), notes pp. 1–3</span> · <a class="ref-lesson" href="./visualizations/decimation-aliasing.html" data-short="decimation-aliasing">Decimation: Stretched Copies and Aliasing</a></p>
+</article>
+<article class="ref-entry" id="ref-polyphase-noble-1" data-lesson="polyphase-noble">
+<p class="ref-statement"><strong>Noble identities.</strong> Noble I: G(z^M) followed by ↓M equals ↓M followed by G(z). Noble II: G(z) followed by ↑L equals ↑L followed by G(z^L).</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 5 (September 16, 2026), notes pp. 1–2</span> · <a class="ref-lesson" href="./visualizations/polyphase-noble.html" data-short="polyphase-noble">Polyphase and the Noble Identities</a></p>
+</article>
+<article class="ref-entry" id="ref-polyphase-noble-2" data-lesson="polyphase-noble">
+<p class="ref-statement"><strong>Polyphase components.</strong> Type I: H(z) = Σ_l z^{−l}E_l(z^M) with e_l[n] = h[Mn + l]. Type II: H(z) = Σ_k z^{−(M−1−k)}R_k(z^M) with R_k = E_{M−1−k}.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 5 (September 16, 2026), notes pp. 2–4</span>; <span class="ref-cite">Lecture 6 (September 21, 2026), notes p. 1</span> · <a class="ref-lesson" href="./visualizations/polyphase-noble.html" data-short="polyphase-noble">Polyphase and the Noble Identities</a></p>
+</article>
+<article class="ref-entry" id="ref-polyphase-noble-3" data-lesson="polyphase-noble">
+<p class="ref-statement"><strong>Efficient decimators and interpolators.</strong> For a decimator, split H into Type I components and use Noble I, so each E_l(z) runs at the low rate. For an interpolator, use Type II components and Noble II, so each R_k(z) runs at the input rate.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 5 (September 16, 2026), notes pp. 5–6</span>; <span class="ref-cite">Lecture 6 (September 21, 2026), notes p. 1</span> · <a class="ref-lesson" href="./visualizations/polyphase-noble.html" data-short="polyphase-noble">Polyphase and the Noble Identities</a></p>
+</article>
+<article class="ref-entry" id="ref-polyphase-noble-4" data-lesson="polyphase-noble">
+<p class="ref-statement"><strong>Fractional rate L/M.</strong> With L and M coprime, ↑L and ↓M commute, and Bezout&#x27;s identity gives integers n₀, n₁ with n₀L − n₁M = 1. Then z⁻¹ = z^{−n₀L}z^{n₁M}, and after both noble moves every filter runs at the lowest rate.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 6 (September 21, 2026), notes pp. 2–4</span> · <a class="ref-lesson" href="./visualizations/polyphase-noble.html" data-short="polyphase-noble">Polyphase and the Noble Identities</a></p>
+</article>
+<article class="ref-entry" id="ref-ifir-multistage-1" data-lesson="ifir-multistage">
+<p class="ref-statement"><strong>FIR length.</strong> An FIR lowpass needs a number of taps roughly proportional to 1/Δω, where Δω = ω_s − ω_p is its transition width; the ripples δ_p and δ_s enter only through a logarithm.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 6 (September 21, 2026), notes p. 4</span> · <a class="ref-lesson" href="./visualizations/ifir-multistage.html" data-short="ifir-multistage">Cheaper Filters: IFIR and Multistage Decimation</a></p>
+</article>
+<article class="ref-entry" id="ref-ifir-multistage-2" data-lesson="ifir-multistage">
+<p class="ref-statement"><strong>Interpolated FIR.</strong> An IFIR filter H(z) = G(z^M)I(z) designs G for the stretched spec Mω_p, Mω_s. G(e^{jMω}) repeats every 2π/M, so I(z) must pass [0, ω_p] and stop everything from 2π/M − ω_s up.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 6 (September 21, 2026), notes pp. 5–6</span>; <span class="ref-cite">Lecture 7 (September 23, 2026), notes p. 1</span> · <a class="ref-lesson" href="./visualizations/ifir-multistage.html" data-short="ifir-multistage">Cheaper Filters: IFIR and Multistage Decimation</a></p>
+</article>
+<article class="ref-entry" id="ref-ifir-multistage-3" data-lesson="ifir-multistage">
+<p class="ref-statement"><strong>Multistage decimation.</strong> Split M into factors. A stage that leaves the rate at F_i only has to remove content that would alias into the final band [0, f_s], so its stopband can start at F_i − f_s: early stages have wide transitions and short filters.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 7 (September 23, 2026), notes pp. 1–2</span> · <a class="ref-lesson" href="./visualizations/ifir-multistage.html" data-short="ifir-multistage">Cheaper Filters: IFIR and Multistage Decimation</a></p>
+</article>
+<article class="ref-entry" id="ref-qmf-perfect-reconstruction-1" data-lesson="qmf-perfect-reconstruction">
+<p class="ref-statement"><strong>Distortion and alias terms.</strong> A two-channel bank gives X̂(z) = T(z)X(z) + A(z)X(−z), with T(z) = ½[F0(z)H0(z) + F1(z)H1(z)] and A(z) = ½[F0(z)H0(−z) + F1(z)H1(−z)].</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 7 (September 23, 2026), notes pp. 3–4</span> · <a class="ref-lesson" href="./visualizations/qmf-perfect-reconstruction.html" data-short="qmf-perfect-reconstruction">Two-Channel Filter Banks and Perfect Reconstruction</a></p>
+</article>
+<article class="ref-entry" id="ref-qmf-perfect-reconstruction-2" data-lesson="qmf-perfect-reconstruction">
+<p class="ref-statement"><strong>Alias cancellation.</strong> F0(z) = H1(−z), F1(z) = −H0(−z) gives A(z) = 0 for any analysis pair; it is sufficient, not necessary. Then T(z) = ½[W(z) − W(−z)] with W(z) = H0(z)H1(−z), so T keeps only odd powers of z⁻¹.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 8 (September 28, 2026), notes pp. 1–2</span> · <a class="ref-lesson" href="./visualizations/qmf-perfect-reconstruction.html" data-short="qmf-perfect-reconstruction">Two-Channel Filter Banks and Perfect Reconstruction</a></p>
+</article>
+<article class="ref-entry" id="ref-qmf-perfect-reconstruction-3" data-lesson="qmf-perfect-reconstruction">
+<p class="ref-statement"><strong>The QMF choice.</strong> The quadrature-mirror choice H1(z) = H0(−z) mirrors the lowpass about π/2, and with alias-cancelling synthesis T(z) = ½[H0²(z) − H0²(−z)]. Under QMF with FIR filters, perfect reconstruction forces H0 to have just two nonzero taps.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 8 (September 28, 2026), notes pp. 2–3 and pp. 3–5</span> · <a class="ref-lesson" href="./visualizations/qmf-perfect-reconstruction.html" data-short="qmf-perfect-reconstruction">Two-Channel Filter Banks and Perfect Reconstruction</a></p>
+</article>
+<article class="ref-entry" id="ref-qmf-perfect-reconstruction-4" data-lesson="qmf-perfect-reconstruction">
+<p class="ref-statement"><strong>Polyphase condition.</strong> In polyphase form, with P(z) = R(z)E(z) between ↓2 and ↑2, P(z) = c·z^{−m}I gives the output x̂[n] = c·x[n − (2m + 1)].</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 9 (September 30, 2026), notes pp. 3–4</span> · <a class="ref-lesson" href="./visualizations/qmf-perfect-reconstruction.html" data-short="qmf-perfect-reconstruction">Two-Channel Filter Banks and Perfect Reconstruction</a></p>
+</article>
+<article class="ref-entry" id="ref-m-channel-filter-bank-1" data-lesson="m-channel-filter-bank">
+<p class="ref-statement"><strong>Alias components.</strong> The output is Y(z) = Σ_{l=0}^{M−1} A_l(z)X(zW^l), with A_l(z) = (1/M) Σ_k H_k(zW^l)F_k(z) and A₀ = T(z). The bank is alias-free when A_l ≡ 0 for every l ≥ 1, and PR when in addition T(z) = c z^{−d}.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 9 (September 30, 2026), notes p. 2 and p. 3</span> · <a class="ref-lesson" href="./visualizations/m-channel-filter-bank.html" data-short="m-channel-filter-bank">M-Channel Maximally Decimated Filter Banks</a></p>
+</article>
+<article class="ref-entry" id="ref-m-channel-filter-bank-2" data-lesson="m-channel-filter-bank">
+<p class="ref-statement"><strong>Polyphase PR test.</strong> The bank is perfectly reconstructing when R(z)E(z) = c z^{−m₀} I; the whole bank is then c times a delay of Mm₀ + M − 1 samples.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 9 (September 30, 2026), notes pp. 3–4</span> · <a class="ref-lesson" href="./visualizations/m-channel-filter-bank.html" data-short="m-channel-filter-bank">M-Channel Maximally Decimated Filter Banks</a></p>
+</article>
+<article class="ref-entry" id="ref-m-channel-filter-bank-3" data-lesson="m-channel-filter-bank">
+<p class="ref-statement"><strong>First-order all-pass.</strong> A(z) = (a + z⁻¹)/(1 + a z⁻¹) with |a| &lt; 1 has its pole at −a and its zero at −1/a, and |A(e^{jω})| = 1 at every frequency: it changes only the phase, with group delay (1 − a²)/(1 + 2a cos ω + a²).</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 9 (September 30, 2026), notes pp. 1–2</span> · <a class="ref-lesson" href="./visualizations/m-channel-filter-bank.html" data-short="m-channel-filter-bank">M-Channel Maximally Decimated Filter Banks</a></p>
+</article>
+</section>
+<section class="ref-topic" id="ref-prediction" aria-labelledby="ref-prediction-title">
+<h2 id="ref-prediction-title">Linear prediction and filtering</h2>
+<article class="ref-entry" id="ref-correlation-matrix-1" data-lesson="correlation-matrix">
+<p class="ref-statement"><strong>Toeplitz and Hermitian.</strong> For M consecutive samples of a WSS process, R = E[u[n]u[n]ᴴ] has entry r[j − i] in row i, column j. Every diagonal is constant, so R is Toeplitz; since r[−k] = r[k]*, R is Hermitian.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 10 (October 5, 2026), notes pp. 3–4</span>; <span class="ref-cite">Lecture 11 (October 7, 2026), notes p. 1</span> · <a class="ref-lesson" href="./visualizations/correlation-matrix.html" data-short="correlation-matrix">The Correlation Matrix: Toeplitz, Hermitian, Nonnegative</a></p>
+</article>
+<article class="ref-entry" id="ref-correlation-matrix-2" data-lesson="correlation-matrix">
+<p class="ref-statement"><strong>Nonnegative definite.</strong> For any vector w, wᴴRw = E|wᴴu[n]|² ≥ 0, so R is nonnegative definite and its eigenvalues are real and ≥ 0.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 11 (October 7, 2026), notes p. 1</span> · <a class="ref-lesson" href="./visualizations/correlation-matrix.html" data-short="correlation-matrix">The Correlation Matrix: Toeplitz, Hermitian, Nonnegative</a></p>
+</article>
+<article class="ref-entry" id="ref-correlation-matrix-3" data-lesson="correlation-matrix">
+<p class="ref-statement"><strong>Eigenvalues and the PSD.</strong> Every eigenvalue of R lies between the smallest and largest values of the power spectral density P(ω), whatever M is; the lesson checks this numerically.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 11 (October 7, 2026), notes p. 3</span> · <a class="ref-lesson" href="./visualizations/correlation-matrix.html" data-short="correlation-matrix">The Correlation Matrix: Toeplitz, Hermitian, Nonnegative</a></p>
+</article>
+<article class="ref-entry" id="ref-correlation-matrix-4" data-lesson="correlation-matrix">
+<p class="ref-statement"><strong>Mean ergodicity.</strong> The sample mean (1/N)Σ u[n] is unbiased for a WSS process, with mean-squared error (1/N) Σ_{|k|&lt;N} (1 − |k|/N) c[k]. It goes to 0, and the process is mean ergodic, when the autocovariance c[k] decays.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 10 (October 5, 2026), notes pp. 2–3</span> · <a class="ref-lesson" href="./visualizations/correlation-matrix.html" data-short="correlation-matrix">The Correlation Matrix: Toeplitz, Hermitian, Nonnegative</a></p>
+</article>
+<article class="ref-entry" id="ref-prediction-1" data-lesson="prediction">
+<p class="ref-statement"><strong>Orthogonal prediction error.</strong> For the optimal one-sided linear predictor X̂[0] = Σ_{j=1}^{M} a_j X[±j], the error e = X[0] − X̂[0] is orthogonal to the observed samples: Cov(e, X[±j]) = 0.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 15 (October 28, 2026), notes pp. 4–6</span>; <span class="ref-cite">Lecture 16 (November 2, 2026), notes pp. 1–5</span> · <a class="ref-lesson" href="./visualizations/prediction.html" data-short="prediction">Linear Prediction Explorer</a></p>
+</article>
+<article class="ref-entry" id="ref-arma-shaping-1" data-lesson="arma-shaping">
+<p class="ref-statement"><strong>Shaped spectrum.</strong> White noise of variance σ² through H(z) = B(z)/A(z) gives P_x(ω) = σ²|B(e^{jω})|²/|A(e^{jω})|². Poles near the unit circle raise sharp peaks, and zeros near it carve notches.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 12 (October 14, 2026), notes pp. 1–2</span> · <a class="ref-lesson" href="./visualizations/arma-shaping.html" data-short="arma-shaping">Shaping White Noise: Poles Make Peaks, Zeros Make Notches</a></p>
+</article>
+<article class="ref-entry" id="ref-arma-shaping-2" data-lesson="arma-shaping">
+<p class="ref-statement"><strong>Output autocorrelation.</strong> For a white input with r_v[k] = σ²δ[k], the output autocorrelation is r_x[k] = σ² Σ_n h[n]h[n+k]; in frequency, P_x = |H|²P_v = σ²|H|².</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 11 (October 7, 2026), notes pp. 3–4</span>; <span class="ref-cite">Lecture 12 (October 14, 2026), notes p. 1</span> · <a class="ref-lesson" href="./visualizations/arma-shaping.html" data-short="arma-shaping">Shaping White Noise: Poles Make Peaks, Zeros Make Notches</a></p>
+</article>
+<article class="ref-entry" id="ref-arma-shaping-3" data-lesson="arma-shaping">
+<p class="ref-statement"><strong>Yule–Walker equations.</strong> For AR(p), r[ℓ] + Σ_k a[k]r[ℓ−k] = 0 for ℓ = 1, …, p, that is R a = −r, and σ² = r[0] + Σ_k a[k]r*[k]. For ARMA(p, q) the equations are linear in a for ℓ &gt; q, but nonlinear in b.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 13 (October 19, 2026), notes pp. 1–2</span> · <a class="ref-lesson" href="./visualizations/arma-shaping.html" data-short="arma-shaping">Shaping White Noise: Poles Make Peaks, Zeros Make Notches</a></p>
+</article>
+<article class="ref-entry" id="ref-levinson-durbin-1" data-lesson="levinson-durbin">
+<p class="ref-statement"><strong>Order update.</strong> a_m = [a_{m−1}; 0] + Γ_m[0; a^{B*}_{m−1}], with Δ_{m−1} = r^{BT}_m a_{m−1}, Γ_m = −Δ_{m−1}/P_{m−1} and P_m = (1 − |Γ_m|²)P_{m−1}, starting from P₀ = r[0].</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 16 (November 2, 2026), notes pp. 1–5 and 8</span> · <a class="ref-lesson" href="./visualizations/levinson-durbin.html" data-short="levinson-durbin">Levinson–Durbin Recursion: Reflection Coefficients and Valid Autocorrelations</a></p>
+</article>
+<article class="ref-entry" id="ref-levinson-durbin-2" data-lesson="levinson-durbin">
+<p class="ref-statement"><strong>Normal equations and cost.</strong> The forward predictor solves R_M c = r, with error power P_M = r[0] − rᴴc and augmented system R_{M+1}a_M = [P_M; 0], a_M = [1; −c]. The recursion costs O(M²) against O(M³) for a direct solve.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 16 (November 2, 2026), notes pp. 1–5 and 8</span> · <a class="ref-lesson" href="./visualizations/levinson-durbin.html" data-short="levinson-durbin">Levinson–Durbin Recursion: Reflection Coefficients and Valid Autocorrelations</a></p>
+</article>
+<article class="ref-entry" id="ref-levinson-durbin-3" data-lesson="levinson-durbin">
+<p class="ref-statement"><strong>Sign of Γ.</strong> In the lecture sign, Γ_m equals the last tap a_m[m] of the prediction-error filter; the last predictor coefficient c_m[m] is −Γ_m. Texts agree on |Γ_m| and on P_m but may differ in the sign of Γ_m.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 16 (November 2, 2026), notes pp. 1–5 and 8</span>; <span class="ref-cite">Lecture 17 (November 4, 2026), notes p. 2</span> · <a class="ref-lesson" href="./visualizations/levinson-durbin.html" data-short="levinson-durbin">Levinson–Durbin Recursion: Reflection Coefficients and Valid Autocorrelations</a></p>
+</article>
+<article class="ref-entry" id="ref-wiener-error-surface-1" data-lesson="wiener-error-surface">
+<p class="ref-statement"><strong>Error bowl.</strong> For d̂[n] = a₀x[n] + a₁x[n−1], J(a) = σ_d² − 2pᵀa + aᵀRa, and completing the square gives J(a) = J_min + (a − a_o)ᵀR(a − a_o): a bowl with one bottom.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 14 (October 26, 2026), notes pp. 1–7</span> · <a class="ref-lesson" href="./visualizations/wiener-error-surface.html" data-short="wiener-error-surface">FIR Wiener Filter: Error Surface and Orthogonality</a></p>
+</article>
+<article class="ref-entry" id="ref-wiener-error-surface-2" data-lesson="wiener-error-surface">
+<p class="ref-statement"><strong>Wiener–Hopf equations.</strong> For real data the Wiener filter solves R a_o = p, with J_min = σ_d² − pᵀa_o; at the optimum the desired power splits as σ_d² = J_min + Var(d̂_opt).</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 14 (October 26, 2026), notes pp. 1–7</span>; <span class="ref-cite">Lecture 15 (October 28, 2026), notes pp. 1–4</span> · <a class="ref-lesson" href="./visualizations/wiener-error-surface.html" data-short="wiener-error-surface">FIR Wiener Filter: Error Surface and Orthogonality</a></p>
+</article>
+<article class="ref-entry" id="ref-wiener-error-surface-3" data-lesson="wiener-error-surface">
+<p class="ref-statement"><strong>Orthogonality and the gradient.</strong> The gradient is ∇J = −2(p − Ra), and p − Ra is the vector of correlations E{e[n]x[n−k]}. Setting the gradient to zero and requiring E{e[n]x[n−k]} = 0, k = 0, 1, are the same equations.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 14 (October 26, 2026), notes pp. 1–7</span> · <a class="ref-lesson" href="./visualizations/wiener-error-surface.html" data-short="wiener-error-surface">FIR Wiener Filter: Error Surface and Orthogonality</a></p>
+</article>
+<article class="ref-entry" id="ref-innovations-1" data-lesson="innovations">
+<p class="ref-statement"><strong>Innovations.</strong> α(n) = u(n) − û(n | u(0), …, u(n−1)) is the new information in u(n). Computing it sample by sample is Gram–Schmidt on the process; α(n) is the order-n forward prediction error, and the α(n) are uncorrelated.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 17 (November 4, 2026), notes p. 2</span> · <a class="ref-lesson" href="./visualizations/innovations.html" data-short="innovations">Innovations: Turning a Correlated Process into an Orthogonal One</a></p>
+</article>
+<article class="ref-entry" id="ref-innovations-2" data-lesson="innovations">
+<p class="ref-statement"><strong>Triangular factorization.</strong> u = L α with L unit lower-triangular, so R = L D Lᴴ (L D Lᵀ for real data), where D = diag(E[α(0)²], …) holds the prediction-error powers.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 17 (November 4, 2026), notes p. 2</span> · <a class="ref-lesson" href="./visualizations/innovations.html" data-short="innovations">Innovations: Turning a Correlated Process into an Orthogonal One</a></p>
+</article>
+<article class="ref-entry" id="ref-innovations-3" data-lesson="innovations">
+<p class="ref-statement"><strong>Estimation in an orthogonal basis.</strong> A linear MMSE estimate is a sum of separate projections, d̂ₙ = Σ_{k≤n} (E[d α(k)]/E[α(k)²]) α(k). A new sample adds one term, d̂ₙ = d̂ₙ₋₁ + gₙ α(n); earlier coefficients never change.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 17 (November 4, 2026), notes p. 2</span> · <a class="ref-lesson" href="./visualizations/innovations.html" data-short="innovations">Innovations: Turning a Correlated Process into an Orthogonal One</a></p>
+</article>
+<article class="ref-entry" id="ref-kalman-predictor-1" data-lesson="kalman-predictor">
+<p class="ref-statement"><strong>State-space model.</strong> x(n+1) = F x(n) + v₁(n), y(n) = C x(n) + v₂(n), with noise covariances Q₁ and Q₂. K(n,n−1) is the covariance of the predicted state error x(n) − x̂(n|𝒴_{n−1}).</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 18 (November 9, 2026), notes pp. 1–4</span> · <a class="ref-lesson" href="./visualizations/kalman-predictor.html" data-short="kalman-predictor">Kalman One-Step Predictor, Step by Step</a></p>
+</article>
+<article class="ref-entry" id="ref-kalman-predictor-2" data-lesson="kalman-predictor">
+<p class="ref-statement"><strong>Gain, innovation and state update.</strong> G(n) = F K(n,n−1)Cᵀ[C K(n,n−1)Cᵀ + Q₂]⁻¹, α(n) = y(n) − C x̂(n|𝒴_{n−1}), and x̂(n+1|𝒴_n) = F x̂(n|𝒴_{n−1}) + G(n)α(n).</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 18 (November 9, 2026), notes pp. 1–4</span> · <a class="ref-lesson" href="./visualizations/kalman-predictor.html" data-short="kalman-predictor">Kalman One-Step Predictor, Step by Step</a></p>
+</article>
+<article class="ref-entry" id="ref-kalman-predictor-3" data-lesson="kalman-predictor">
+<p class="ref-statement"><strong>Riccati recursion.</strong> The Riccati recursion, with the gain G(n), maps the predicted state-error covariance K(n,n−1) to K(n+1,n) using F, C, Q₁ and Q₂ only, without touching the data.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 18 (November 9, 2026), notes pp. 1–4</span> · <a class="ref-lesson" href="./visualizations/kalman-predictor.html" data-short="kalman-predictor">Kalman One-Step Predictor, Step by Step</a></p>
+</article>
+<article class="ref-entry" id="ref-kalman-predictor-4" data-lesson="kalman-predictor">
+<p class="ref-statement"><strong>Innovation variance.</strong> α(n) = C ε(n,n−1) + v₂(n) has variance C K(n,n−1)Cᵀ + Q₂. The only matrix inverted is this one, whose size is the number of sensors, not the size of the state.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 18 (November 9, 2026), notes pp. 1–4</span> · <a class="ref-lesson" href="./visualizations/kalman-predictor.html" data-short="kalman-predictor">Kalman One-Step Predictor, Step by Step</a></p>
+</article>
+</section>
+<section class="ref-topic" id="ref-spectral" aria-labelledby="ref-spectral-title">
+<h2 id="ref-spectral-title">Spectral estimation</h2>
+<article class="ref-entry" id="ref-acf-estimation-1" data-lesson="acf-estimation">
+<p class="ref-statement"><strong>Autocorrelation and PSD.</strong> r_x[k] = E{x[n+k]x*[n]}, and the PSD is its DTFT (Wiener–Khinchin), with frequency f in cycles/sample.</p>
+<p class="ref-meta"><span class="ref-cite">Nonparametric spectral-estimation slides 7–8</span> · <a class="ref-lesson" href="./visualizations/acf-estimation.html" data-short="acf-estimation">Autocorrelation Estimation: 1/N versus 1/(N−k)</a></p>
+</article>
+<article class="ref-entry" id="ref-acf-estimation-2" data-lesson="acf-estimation">
+<p class="ref-statement"><strong>The 1/N estimator.</strong> The 1/N estimator r̂[k], for k = 0, ±1, …, ±(N−1), adds the N − |k| products x[n+k]x[n] and divides by N. Its mean has the triangular bias E r̂[k] = (1 − |k|/N) r[k].</p>
+<p class="ref-meta"><span class="ref-cite">Nonparametric spectral-estimation slides 7–8</span> · <a class="ref-lesson" href="./visualizations/acf-estimation.html" data-short="acf-estimation">Autocorrelation Estimation: 1/N versus 1/(N−k)</a></p>
+</article>
+<article class="ref-entry" id="ref-periodogram-1" data-lesson="periodogram">
+<p class="ref-statement"><strong>Averaging segments.</strong> For 0 &lt; f &lt; ½ the periodogram is asymptotically unbiased, with variance ≈ P(f)² that does not shrink with N. Averaging K roughly independent segment periodograms cuts the variance by about K, at the cost of resolution.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 19 (November 11, 2026)</span> · <a class="ref-lesson" href="./visualizations/periodogram.html" data-short="periodogram">Periodogram Explorer</a></p>
+</article>
+<article class="ref-entry" id="ref-periodogram-2" data-lesson="periodogram">
+<p class="ref-statement"><strong>Mean: a smoothed spectrum.</strong> E P̂(f) = (1/N)∫|H(f − f′)|²P(f′)df′. The kernel’s main lobe blurs peaks (local bias); its side lobes carry power from strong to weak regions (leakage).</p>
+<p class="ref-meta"><span class="ref-cite">Nonparametric spectral-estimation slides 12–14</span> · <a class="ref-lesson" href="./visualizations/periodogram.html" data-short="periodogram">Periodogram Explorer</a></p>
+</article>
+<article class="ref-entry" id="ref-periodogram-3" data-lesson="periodogram">
+<p class="ref-statement"><strong>Asymptotic variance.</strong> For a continuous PSD and 0 &lt; f &lt; ½, Var P̂(f) ≈ P²(f) as N → ∞. The variance does not shrink as N grows: the periodogram is not consistent.</p>
+<p class="ref-meta"><span class="ref-cite">Nonparametric spectral-estimation slides 22</span> · <a class="ref-lesson" href="./visualizations/periodogram.html" data-short="periodogram">Periodogram Explorer</a></p>
+</article>
+<article class="ref-entry" id="ref-spectral-leakage-1" data-lesson="spectral-leakage">
+<p class="ref-statement"><strong>Windowing a finite record.</strong> Multiplying samples by the window, y[n] = w[n]x[n], corresponds to periodic convolution in frequency; the DFT is Y[k] = Σ y[n]e^{−j2πkn/N} at f_k = k/N.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 20 (November 16, 2026), notes pp. 1–2</span> · <a class="ref-lesson" href="./visualizations/spectral-leakage.html" data-short="spectral-leakage">Spectral Leakage and Windows</a></p>
+</article>
+<article class="ref-entry" id="ref-spectral-leakage-2" data-lesson="spectral-leakage">
+<p class="ref-statement"><strong>Leakage and the Hann window.</strong> Under a rectangular window, a cosine at an integer bin other than DC or Nyquist aligns with the DFT bins; off-bin, its sidelobes spread across frequencies. A Hann window suppresses far sidelobes but broadens the main lobe.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 20 (November 16, 2026), notes pp. 1–2</span> · <a class="ref-lesson" href="./visualizations/spectral-leakage.html" data-short="spectral-leakage">Spectral Leakage and Windows</a></p>
+</article>
+<article class="ref-entry" id="ref-taper-bias-variance-1" data-lesson="taper-bias-variance">
+<p class="ref-statement"><strong>Tapered periodogram mean.</strong> The mean of a tapered periodogram is the true spectrum smeared by the taper kernel |H(f)|²: E P̂(f) = (1/N)∫|H(f − f′)|²P(f′)df′, with the taper scaled so that Σh² = N.</p>
+<p class="ref-meta"><span class="ref-cite">Nonparametric spectral-estimation slides 13–22</span> · <a class="ref-lesson" href="./visualizations/taper-bias-variance.html" data-short="taper-bias-variance">Tapers: Leakage Bias and Periodogram Variance</a></p>
+</article>
+<article class="ref-entry" id="ref-taper-bias-variance-2" data-lesson="taper-bias-variance">
+<p class="ref-statement"><strong>Local and global bias.</strong> The main lobe blurs peaks (local bias, set by main-lobe width); the side lobes leak power into weak regions (global bias, set by side-lobe level).</p>
+<p class="ref-meta"><span class="ref-cite">Nonparametric spectral-estimation slides 13–22</span> · <a class="ref-lesson" href="./visualizations/taper-bias-variance.html" data-short="taper-bias-variance">Tapers: Leakage Bias and Periodogram Variance</a></p>
+</article>
+<article class="ref-entry" id="ref-taper-bias-variance-3" data-lesson="taper-bias-variance">
+<p class="ref-statement"><strong>Variance does not shrink.</strong> The variance stays near (E P̂(f))² however long the record; for a Gaussian process with a continuous spectrum, away from f = 0 and ½, it tends to P²(f), not to zero. Tapering does not reduce it.</p>
+<p class="ref-meta"><span class="ref-cite">Nonparametric spectral-estimation slides 13–22</span> · <a class="ref-lesson" href="./visualizations/taper-bias-variance.html" data-short="taper-bias-variance">Tapers: Leakage Bias and Periodogram Variance</a></p>
+</article>
+<article class="ref-entry" id="ref-pisarenko-music-1" data-lesson="pisarenko-music">
+<p class="ref-statement"><strong>Eigen-split.</strong> For p complex harmonics in white noise, R_x = S D Sᴴ + σ²I. The M − p smallest eigenvalues all equal σ², and the p largest exceed it.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 21 (November 18, 2026), notes pp. 1–3</span> · <a class="ref-lesson" href="./visualizations/pisarenko-music.html" data-short="pisarenko-music">Frequencies from Eigenvectors: Pisarenko and MUSIC</a></p>
+</article>
+<article class="ref-entry" id="ref-pisarenko-music-2" data-lesson="pisarenko-music">
+<p class="ref-statement"><strong>Noise subspace.</strong> Every noise eigenvector is orthogonal to every steering vector e(f_i), so the frequencies are where the noise eigenvectors&#x27; polynomials V(z) = Σₖ v[k]z⁻ᵏ vanish on the unit circle.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 21 (November 18, 2026), notes pp. 1–3</span> · <a class="ref-lesson" href="./visualizations/pisarenko-music.html" data-short="pisarenko-music">Frequencies from Eigenvectors: Pisarenko and MUSIC</a></p>
+</article>
+<article class="ref-entry" id="ref-pisarenko-music-3" data-lesson="pisarenko-music">
+<p class="ref-statement"><strong>Pisarenko.</strong> With M = p + 1 the noise subspace is spanned by the minimum eigenvector v_min, and λ_min = σ². The p zeros of V_min are exactly e^{−j2πf_i}; Pisarenko&#x27;s estimate reads the frequencies from them.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 21 (November 18, 2026), notes pp. 3–4</span>; <span class="ref-cite">Lecture 22 (November 23, 2026), notes pp. 1–2</span> · <a class="ref-lesson" href="./visualizations/pisarenko-music.html" data-short="pisarenko-music">Frequencies from Eigenvectors: Pisarenko and MUSIC</a></p>
+</article>
+<article class="ref-entry" id="ref-pisarenko-music-4" data-lesson="pisarenko-music">
+<p class="ref-statement"><strong>MUSIC.</strong> With M &gt; p + 1, MUSIC sums over the M − p noise eigenvectors, P̂_MUSIC(f) = 1/Σ_{noise}|e(f)ᴴv_k|², so only their common zeros survive as peaks.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 22 (November 23, 2026), notes pp. 2–3</span> · <a class="ref-lesson" href="./visualizations/pisarenko-music.html" data-short="pisarenko-music">Frequencies from Eigenvectors: Pisarenko and MUSIC</a></p>
+</article>
+<article class="ref-entry" id="ref-ar-spectral-estimation-1" data-lesson="ar-spectral-estimation">
+<p class="ref-statement"><strong>AR spectrum.</strong> A parametric estimate fits the coefficients â₁, …, â_p and innovation variance σ̂² of an autoregressive model and reports its spectrum σ̂²/|1 − Σ â_k e^{−j2πfk}|².</p>
+<p class="ref-meta"><span class="ref-cite">Parametric spectral-estimation slides, frames 2–4</span> · <a class="ref-lesson" href="./visualizations/ar-spectral-estimation.html" data-short="ar-spectral-estimation">Parametric (AR) Spectral Estimation: Fits and Model Order</a></p>
+</article>
+<article class="ref-entry" id="ref-ar-spectral-estimation-2" data-lesson="ar-spectral-estimation">
+<p class="ref-statement"><strong>Yule–Walker fit.</strong> The Yule–Walker fit solves the equations with the biased ACF r̂[k] = (1/N)Σ x[n+k]x[n], directly or by the Levinson–Durbin recursion; its model is always stable.</p>
+<p class="ref-meta"><span class="ref-cite">Parametric spectral-estimation slides, frame 7</span> · <a class="ref-lesson" href="./visualizations/ar-spectral-estimation.html" data-short="ar-spectral-estimation">Parametric (AR) Spectral Estimation: Fits and Model Order</a></p>
+</article>
+<article class="ref-entry" id="ref-ar-spectral-estimation-3" data-lesson="ar-spectral-estimation">
+<p class="ref-statement"><strong>Forward least squares.</strong> Forward least squares fits the coefficients to the record directly, with innovation variance σ̂²(p) = ‖residual‖²/(N − p).</p>
+<p class="ref-meta"><span class="ref-cite">Parametric spectral-estimation slides, frame 8</span> · <a class="ref-lesson" href="./visualizations/ar-spectral-estimation.html" data-short="ar-spectral-estimation">Parametric (AR) Spectral Estimation: Fits and Model Order</a></p>
+</article>
+<article class="ref-entry" id="ref-ar-spectral-estimation-4" data-lesson="ar-spectral-estimation">
+<p class="ref-statement"><strong>Order selection.</strong> FPE(p) = N/(N − 2p)·σ̂²(p), AIC(p) ≈ N ln σ̂²(p) + 2p and MDL(p) ≈ N ln σ̂²(p) + p ln N each add a penalty that grows with p, because extra coefficients always lower σ̂².</p>
+<p class="ref-meta"><span class="ref-cite">Parametric spectral-estimation slides, frames 13–14</span> · <a class="ref-lesson" href="./visualizations/ar-spectral-estimation.html" data-short="ar-spectral-estimation">Parametric (AR) Spectral Estimation: Fits and Model Order</a></p>
+</article>
+<article class="ref-entry" id="ref-welch-multitaper-1" data-lesson="welch-multitaper">
+<p class="ref-statement"><strong>Welch&#x27;s method.</strong> Segments of length L start every L(1 − overlap) samples; each is tapered, and their periodograms are averaged. More segments mean a smaller variance; a shorter L means a wider main lobe.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 20 (November 16, 2026)</span> · <a class="ref-lesson" href="./visualizations/welch-multitaper.html" data-short="welch-multitaper">Taming Periodogram Variance: Welch Averaging and Multitaper</a></p>
+</article>
+<article class="ref-entry" id="ref-welch-multitaper-2" data-lesson="welch-multitaper">
+<p class="ref-statement"><strong>Slepian tapers.</strong> The Slepian sequences of length N and half-bandwidth W are the unit-energy tapers whose spectra are most concentrated in |f| ≤ W. They are orthogonal, and the first 2NW − 1 or so have concentration λ_k close to 1.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 20 (November 16, 2026)</span> · <a class="ref-lesson" href="./visualizations/welch-multitaper.html" data-short="welch-multitaper">Taming Periodogram Variance: Welch Averaging and Multitaper</a></p>
+</article>
+<article class="ref-entry" id="ref-welch-multitaper-3" data-lesson="welch-multitaper">
+<p class="ref-statement"><strong>Multitaper estimate.</strong> Multitaper averages the K eigenspectra |Σₙ v_k[n]x[n]e^{−j2πfn}|² of the whole record. On a nearly flat stretch they are nearly uncorrelated, so averaging divides the variance by about K.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 20 (November 16, 2026)</span> · <a class="ref-lesson" href="./visualizations/welch-multitaper.html" data-short="welch-multitaper">Taming Periodogram Variance: Welch Averaging and Multitaper</a></p>
+</article>
+<article class="ref-entry" id="ref-spectrogram-1" data-lesson="spectrogram">
+<p class="ref-statement"><strong>Short-time Fourier transform.</strong> Slide a window along the signal and take a spectrum of each windowed piece: the short-time Fourier transform. Its squared magnitude, the spectrogram, shows how the spectrum evolves.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 21 (November 18, 2026)</span> · <a class="ref-lesson" href="./visualizations/spectrogram.html" data-short="spectrogram">The Spectrogram: Trading Time for Frequency Resolution</a></p>
+</article>
+<article class="ref-entry" id="ref-spectrogram-2" data-lesson="spectrogram">
+<p class="ref-statement"><strong>Time–frequency trade-off.</strong> Lengthening the window stretches Δt and shrinks Δf by the same factor, so Δt·Δf depends only on the window&#x27;s shape. The hop H only sets how densely cells are laid along time.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 21 (November 18, 2026)</span> · <a class="ref-lesson" href="./visualizations/spectrogram.html" data-short="spectrogram">The Spectrogram: Trading Time for Frequency Resolution</a></p>
+</article>
+</section>
+<section class="ref-topic" id="ref-sparsity" aria-labelledby="ref-sparsity-title">
+<h2 id="ref-sparsity-title">Sparsity-aware signal processing</h2>
+<article class="ref-entry" id="ref-sparse-recovery-1" data-lesson="sparse-recovery">
+<p class="ref-statement"><strong>Shrink against threshold.</strong> When XᵀX = I, with z = Xᵀy, ridge gives θ̂ = z/(1 + λ) and the ℓ1 estimator gives the soft threshold θ̂ⱼ = sign(zⱼ)·max(|zⱼ| − λ/2, 0); only ℓ1 sets coefficients exactly to zero.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 23 (November 30, 2026), notes pp. 2–3 and pp. 4–5</span> · <a class="ref-lesson" href="./visualizations/sparse-recovery.html" data-short="sparse-recovery">Sparse Recovery: Shrink, Threshold and ℓ1</a></p>
+</article>
+<article class="ref-entry" id="ref-sparse-recovery-2" data-lesson="sparse-recovery">
+<p class="ref-statement"><strong>Fat systems and ℓ1.</strong> When ℓ &gt; N, Xθ = y has the affine solution set θ₀ + null(X). ℓ1 picks a sparse one, and minimizing ‖θ‖₁ is a linear program.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 24 (December 2, 2026), notes pp. 1–2 and pp. 2–3</span> · <a class="ref-lesson" href="./visualizations/sparse-recovery.html" data-short="sparse-recovery">Sparse Recovery: Shrink, Threshold and ℓ1</a></p>
+</article>
+<article class="ref-entry" id="ref-sparse-recovery-3" data-lesson="sparse-recovery">
+<p class="ref-statement"><strong>Spark.</strong> The spark of X is the smallest number of linearly dependent columns. A solution with ‖θ‖₀ &lt; spark(X)/2 is the unique sparsest solution.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 24 (December 2, 2026), notes p. 3</span> · <a class="ref-lesson" href="./visualizations/sparse-recovery.html" data-short="sparse-recovery">Sparse Recovery: Shrink, Threshold and ℓ1</a></p>
+</article>
+<article class="ref-entry" id="ref-sparse-recovery-4" data-lesson="sparse-recovery">
+<p class="ref-statement"><strong>Coherence.</strong> μ(X) = max_{i≠j} |xᵢᵀxⱼ|/(‖xᵢ‖‖xⱼ‖) gives spark(X) ≥ 1 + 1/μ, so ‖θ‖₀ &lt; ½(1 + 1/μ) guarantees uniqueness, and basis pursuit then recovers θ exactly.</p>
+<p class="ref-meta"><span class="ref-cite">Lecture 24 (December 2, 2026), notes p. 4</span> · <a class="ref-lesson" href="./visualizations/sparse-recovery.html" data-short="sparse-recovery">Sparse Recovery: Shrink, Threshold and ℓ1</a></p>
+</article>
+</section>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
