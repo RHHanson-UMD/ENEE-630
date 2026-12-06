@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Correlation Matrix: Toeplitz, Hermitian, Nonnegative | ENEE 630 Learning Lab</title>
+<meta name="description" content="Original interactive lesson: build the correlation matrix of a WSS process, check that it is Hermitian, Toeplitz and nonnegative definite, compare its eigenvalues with the PSD, see the rank of a harmonic, partition it, and test mean ergodicity.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./correlation-matrix.css">
+<script src="../assets/course.js" defer></script><script type="module" src="./correlation-matrix.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lesson</a>
+<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#prediction">Prediction topics</a><a href="#builder">Build R</a><a href="#rank">Rank</a><a href="#ergodic">Ergodicity</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">&#9790;</button></div></div></header>
+<main class="lab-shell container" id="main">
+<p class="section-label">LINEAR PREDICTION / ORIGINAL SYNTHETIC EXAMPLE</p>
+<h1>The correlation matrix: Toeplitz, Hermitian, nonnegative, and what its eigenvalues say</h1>
+<p>Every linear predictor and Wiener filter in this course solves an equation with the same matrix: the correlation matrix R of M consecutive samples of a wide-sense stationary process. Its structure comes straight from stationarity, its eigenvalues are pinned between the smallest and largest values of the power spectral density, and a sinusoid leaves a rank-one fingerprint in it. This lesson builds R for five original models and checks each property numerically.</p>
+
+<section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
+<div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
+<li>build R from r[k] and explain why it is Toeplitz and Hermitian;</li>
+<li>explain why R is nonnegative definite, so its eigenvalues are real and ≥ 0;</li>
+<li>relate the eigenvalues of R to the range of the PSD;</li>
+<li>find the eigenstructure of R for a single complex harmonic, with and without white noise;</li>
+<li>partition R_{M+1} around R_M, and say when the sample mean converges to the ensemble mean.</li></ul></div>
+<div><h3 class="ld-h3">Before you start</h3><ul>
+<li>Autocorrelation and the PSD (refreshers: <a href="https://rhhanson-umd.github.io/math/autocorrelation/">autocorrelation</a>, <a href="https://rhhanson-umd.github.io/math/power-spectral-density/">power spectral density</a>).</li>
+<li>Eigenvalues and nonnegative definite matrices (refreshers: <a href="https://rhhanson-umd.github.io/math/eigenvalues-eigenvectors/">eigenvalues and eigenvectors</a>, <a href="https://rhhanson-umd.github.io/math/positive-semidefinite-matrices/">positive semidefinite matrices</a>).</li>
+<li>Related lessons: <a href="./acf-estimation.html">estimating the autocorrelation</a> and <a href="./levinson-durbin.html">the Levinson–Durbin recursion</a>, which both work with R.</li></ul></div></div>
+<p class="lab-muted"><strong>Conventions.</strong> r[k] = E[u[n]u*[n−k]], so r[−k] = r[k]*. The tap vector is u[n] = [u[n], u[n−1], …, u[n−M+1]]ᵀ and R = E[u[n]u[n]ᴴ], so the entry in row i, column j is r[j − i]. Frequency is ω in radians/sample or f = ω/2π in cycles/sample, and P(ω) = Σ_k r[k]e^{−jωk}. A(z) = 1 + a[1]z⁻¹ + … with x[n] = −Σ a[k]x[n−k] + v[n]. The steering vector is e(f) = [1, e^{−j2πf}, …, e^{−j2πf(M−1)}]ᵀ.</p>
+</section>
+
+<section class="lab-panel" id="builder" aria-labelledby="builder-title"><h2 id="builder-title">1. Build R and check its structure</h2>
+<p>Stationarity makes E[u[n−i]u*[n−j]] depend only on j − i, so every diagonal of R is constant: R is <strong>Toeplitz</strong>. Since r[−k] = r[k]*, R equals its own conjugate transpose: R is <strong>Hermitian</strong>, so its eigenvalues are real. And for any vector w, wᴴRw = E|wᴴu[n]|² ≥ 0, so R is <strong>nonnegative definite</strong> and every eigenvalue is ≥ 0.</p>
+<div class="lab-controls">
+<label for="model">Model<select id="model"><option value="whiteMean">White noise with a nonzero mean</option><option value="ar1" selected>First-order AR</option><option value="ma1">MA(1)</option><option value="harmonic">One complex harmonic, random amplitude</option><option value="harmonicNoise">One harmonic plus white noise</option></select></label>
+<label for="mmu" data-model="whiteMean">Mean μ<input id="mmu" type="range" min="-2" max="2" step="0.1" value="0.8"><output id="mmu-value" for="mmu">0.8</output></label>
+<label for="mp" data-model="ar1">Pole p (A(z) = 1 − p z⁻¹)<input id="mp" type="range" min="-0.95" max="0.95" step="0.05" value="0.65"><output id="mp-value" for="mp">0.65</output></label>
+<label for="mb" data-model="ma1">MA coefficient b (u[n] = v[n] + b v[n−1])<input id="mb" type="range" min="-1.5" max="1.5" step="0.05" value="0.7"><output id="mb-value" for="mb">0.7</output></label>
+<label for="mf0" data-model="harmonic harmonicNoise">Frequency f₀ (cycles/sample)<input id="mf0" type="range" min="-0.5" max="0.5" step="0.01" value="0.15"><output id="mf0-value" for="mf0">0.15</output></label>
+<label for="mB" data-model="harmonic harmonicNoise">Power B = E|A|²<input id="mB" type="range" min="0.1" max="4" step="0.1" value="2"><output id="mB-value" for="mB">2</output></label>
+<label for="ms2" data-model="whiteMean ar1 ma1 harmonicNoise">Noise variance σ²<input id="ms2" type="range" min="0.1" max="3" step="0.1" value="1"><output id="ms2-value" for="ms2">1</output></label>
+<label for="mM">Size M<input id="mM" type="range" min="1" max="32" step="1" value="8"><output id="mM-value" for="mM">8</output></label>
+</div>
+<p id="merror" class="lab-error" role="status" aria-live="polite"></p>
+<p id="mmodel" class="lab-muted"></p>
+<div class="lab-output">
+<div><small>Hermitian: max |R − Rᴴ|</small><strong id="m-herm">—</strong></div>
+<div><small>Toeplitz: max diagonal mismatch</small><strong id="m-toep">—</strong></div>
+<div><small>Smallest and largest eigenvalue</small><strong id="m-eig">—</strong></div>
+<div><small>Numerical rank</small><strong id="m-rank">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>R as a heat map</strong><span id="heat-cap">Color: Re R[i][j]. Each diagonal is one value of r[k].</span></figcaption><svg id="plot-heat" viewBox="0 0 400 400" role="img" aria-labelledby="plot-heat-t"><title id="plot-heat-t">Heat map of the correlation matrix</title></svg></figure>
+<figure><figcaption><strong>Eigenvalues of R</strong><span>Stems, sorted. All are real and ≥ 0.</span></figcaption><svg id="plot-eig" viewBox="0 0 520 400" role="img" aria-labelledby="plot-eig-t"><title id="plot-eig-t">Eigenvalues of the correlation matrix</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" id="psd" aria-labelledby="psd-title"><h2 id="psd-title">2. Eigenvalues against the PSD</h2>
+<aside class="cm-beyond" aria-labelledby="beyond-title"><h3 id="beyond-title" class="ld-h3">Beyond the lecture: eigenvalues fill the range of the PSD</h3>
+<p>Every eigenvalue of R lies in [min P, max P], whatever M is. As M grows, the smallest and largest eigenvalues move toward those two ends, and the eigenvalues spread across the whole interval. This is a Szegő-type result; the page checks it numerically and does not prove it.</p></aside>
+<p id="psdstatus" class="ld-verdict" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>min P and max P</small><strong id="p-range">—</strong></div>
+<div><small>Eigenvalue range at size M</small><strong id="p-eig">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>The PSD P(ω)</strong><span>Solid: the continuous part. Arrows: spectral lines (impulses). Dashed: min P and max P.</span></figcaption><svg id="plot-psd" viewBox="0 0 520 360" role="img" aria-labelledby="plot-psd-t"><title id="plot-psd-t">Power spectral density with its minimum and maximum</title></svg></figure>
+<figure><figcaption><strong>Eigenvalues for every size from 1 to 32</strong><span>Each column is one M. Dashed: min P and max P. The ring column is the current M.</span></figcaption><svg id="plot-fill" viewBox="0 0 520 360" role="img" aria-labelledby="plot-fill-t"><title id="plot-fill-t">Eigenvalues of the correlation matrix against its size</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" id="rank" aria-labelledby="rank-title"><h2 id="rank-title">3. The rank picture: one harmonic</h2>
+<p>Let u[n] = A e^{j2πf₀n} with a random complex amplitude A, E[A] = 0 and E|A|² = B, and a fixed frequency f₀. Then r[k] = B e^{j2πf₀k} and R = B e(f₀)e(f₀)ᴴ: rank 1, with the single nonzero eigenvalue MB and eigenvector proportional to e(f₀). Adding white noise of variance σ² adds σ²I. Every eigenvalue rises by σ², so R becomes full rank, with σ² repeated M − 1 times and one eigenvalue σ² + MB that stands out, still with eigenvector proportional to e(f₀). Separating that one direction from the rest is the idea behind subspace frequency estimation.</p>
+<div class="lab-controls">
+<label for="hf0">Frequency f₀<input id="hf0" type="range" min="-0.5" max="0.5" step="0.01" value="0.22"><output id="hf0-value" for="hf0">0.22</output></label>
+<label for="hB">Power B<input id="hB" type="range" min="0.1" max="4" step="0.1" value="1.5"><output id="hB-value" for="hB">1.5</output></label>
+<label for="hs2">Noise variance σ² (0 = no noise)<input id="hs2" type="range" min="0" max="2" step="0.05" value="0.4"><output id="hs2-value" for="hs2">0.4</output></label>
+<label for="hM">Size M<input id="hM" type="range" min="2" max="24" step="1" value="10"><output id="hM-value" for="hM">10</output></label>
+</div>
+<div class="lab-output">
+<div><small>Numerical rank</small><strong id="h-rank">—</strong></div>
+<div><small>Largest eigenvalue; σ² + MB</small><strong id="h-top">—</strong></div>
+<div><small>Other eigenvalues</small><strong id="h-rest">—</strong></div>
+<div><small>Alignment |qᴴe(f₀)|/(‖q‖‖e(f₀)‖)</small><strong id="h-align">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>Eigenvalues</strong><span>Sorted stems. The dashed line is σ².</span></figcaption><svg id="plot-heig" viewBox="0 0 520 340" role="img" aria-labelledby="plot-heig-t"><title id="plot-heig-t">Eigenvalues for a harmonic with noise</title></svg></figure>
+<figure><figcaption><strong>The top eigenvector against e(f₀)</strong><span>Dots: the phase of q[m] relative to q[0]. Line: the phase −2πf₀m of e(f₀), wrapped to (−π, π].</span></figcaption><svg id="plot-hvec" viewBox="0 0 520 340" role="img" aria-labelledby="plot-hvec-t"><title id="plot-hvec-t">Phase of the top eigenvector against the steering vector</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" id="partition" aria-labelledby="part-title"><h2 id="part-title">4. Partitioning R_{M+1}</h2>
+<p>Grow the tap vector by one sample. Appending the older sample u[n−M] at the end keeps R_M in the top-left block; putting the newer sample first keeps R_M in the bottom-right block. Each new border is a vector of r[k] values and the corner is r[0]. Reversing the order of the taps, to [u[n−M+1], …, u[n]]ᵀ, gives correlation matrix Rᵀ = R*. These are the partitions that forward and backward prediction use. The tables use the model chosen in section 1.</p>
+<div class="lab-controls"><label for="pM">Size M of the inner block<input id="pM" type="range" min="1" max="4" step="1" value="3"><output id="pM-value" for="pM">3</output></label></div>
+<div class="cm-tables">
+<div class="ld-table-wrap"><table class="ld-table cm-table"><caption>R_{M+1}, older sample appended: R_M top-left</caption><tbody id="pt-old"></tbody></table></div>
+<div class="ld-table-wrap"><table class="ld-table cm-table"><caption>R_{M+1}, newer sample first: R_M bottom-right</caption><tbody id="pt-new"></tbody></table></div>
+<div class="ld-table-wrap"><table class="ld-table cm-table"><caption>Backward-ordered taps: Rᵀ</caption><tbody id="pt-back"></tbody></table></div>
+</div>
+<p id="pstatus" class="ld-verdict" role="status" aria-live="polite"></p>
+</section>
+
+<section class="lab-panel" id="ergodic" aria-labelledby="erg-title"><h2 id="erg-title">5. Mean ergodicity</h2>
+<p>The sample mean m̂_N = (1/N)Σ u[n] is unbiased for a WSS process, and its mean-squared error is (1/N) Σ_{|k|&lt;N} (1 − |k|/N) c[k], with c[k] the autocovariance. It goes to 0, and the process is mean ergodic, when c[k] decays. Two original real processes, both with mean 1, show the difference:</p>
+<ul>
+<li><strong>Decaying:</strong> u[n] = 1 + z[n], with z a stationary AR(1) with pole 0.8 and unit variance, so c[k] = 0.8^|k|.</li>
+<li><strong>Random level:</strong> u[n] = 1 + L + z[n], with L ~ N(0, 0.25) drawn once per realization, so c[k] = 0.25 + 0.8^|k| never decays. Each realization's sample mean converges to its own 1 + L, not to 1.</li>
+</ul>
+<div class="lab-controls">
+<label for="eN">Path length N<input id="eN" type="range" min="20" max="2000" step="10" value="600"><output id="eN-value" for="eN">600</output></label>
+<label for="eseed">Random seed<input id="eseed" type="number" min="0" max="4294967295" step="1" value="4" inputmode="numeric"></label>
+</div>
+<p id="eerror" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>MSE at N: decaying, random level</small><strong id="e-mse">—</strong></div>
+<div><small>Monte-Carlo MSE at N (300 paths)</small><strong id="e-mc">—</strong></div>
+</div>
+<div class="ld-plots">
+<figure><figcaption><strong>MSE of the sample mean against N</strong><span>Log–log. Solid: decaying. Dashed: random level, which levels off at 0.25. Dots: Monte-Carlo estimates.</span></figcaption><svg id="plot-mse" viewBox="0 0 520 360" role="img" aria-labelledby="plot-mse-t"><title id="plot-mse-t">Mean-squared error of the sample mean against path length</title></svg></figure>
+<figure><figcaption><strong>Running sample means of five seeded paths</strong><span>Solid: decaying process. Dashed: random level. The horizontal line is the ensemble mean 1.</span></figcaption><svg id="plot-paths" viewBox="0 0 520 360" role="img" aria-labelledby="plot-paths-t"><title id="plot-paths-t">Running sample means for the two processes</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
+<dl class="ld-mis">
+<dt>“Any symmetric matrix with r[0] on the diagonal is a valid correlation matrix.”</dt><dd>It must also be nonnegative definite. A Toeplitz matrix with r[1] larger than r[0] has a negative eigenvalue, so no process has that r[k].</dd>
+<dt>“Toeplitz is enough to make R Hermitian.”</dt><dd>Hermitian symmetry comes from r[−k] = r[k]*. For a complex process R is generally not symmetric: try the harmonic preset and compare R with Rᵀ.</dd>
+<dt>“A full-rank R means there is no sinusoid in the data.”</dt><dd>White noise makes R full rank whatever else is present. The harmonic shows up as one eigenvalue that stands far above the rest.</dd>
+<dt>“The eigenvalues of R are samples of the PSD.”</dt><dd>They lie between min P and max P and spread across that range as M grows, but they are not the values of P at particular frequencies.</dd>
+<dt>“Stationary implies mean ergodic.”</dt><dd>The random-level process is stationary, but its sample mean converges to a random limit.</dd>
+</dl>
+</section>
+
+<section class="lab-panel" id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Practice</h2>
+<p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Give r[0], r[1] and the two eigenvalues of the 2 × 2 correlation matrix.</p>
+<form id="practice-form" class="ld-practice" novalidate>
+<label for="ans-r0">r[0]<input id="ans-r0" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-r1">r[1]<input id="ans-r1" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-lmin">Smaller eigenvalue<input id="ans-lmin" inputmode="decimal" autocomplete="off"></label>
+<label for="ans-lmax">Larger eigenvalue<input id="ans-lmax" inputmode="decimal" autocomplete="off"></label>
+</form>
+<div class="lab-actions"><button type="submit" form="practice-form">Check answers</button><button type="button" id="practice-show">Show solution</button><button type="button" id="practice-new">New problem</button></div>
+<p id="practice-feedback" class="ld-verdict" role="status" aria-live="polite"></p>
+<div id="practice-solution" class="ld-step" hidden></div>
+</section>
+
+<section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+<p><strong>Course grounding:</strong></p>
+<ul>
+<li><strong>ENEE 630 Lecture 10 (October 5, 2026), notes pp. 1–2:</strong> wide-sense stationarity; <strong>pp. 2–3:</strong> mean ergodicity; <strong>pp. 3–4:</strong> the correlation matrix.</li>
+<li><strong>ENEE 630 Lecture 11 (October 7, 2026), notes p. 1:</strong> the properties of R and its partitioning; <strong>pp. 2–3:</strong> the white-noise and harmonic examples; <strong>p. 3:</strong> the power spectral density.</li>
+</ul>
+<p><strong>Open sources:</strong> <a href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OCW 6.432, <em>Stochastic Processes, Detection, and Estimation</em></a> (CC BY-NC-SA); <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control, and Signal Processing</em></a> (CC BY-NC-SA), the units on random processes and power spectral density.</p>
+<p>The models, parameters, the two ergodicity processes, the practice generator and all graphics are original.</p>
+</section>
+</main>
+<footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
