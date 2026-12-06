@@ -47,7 +47,7 @@ test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /ENEE 630 Lecture 13 \(October 19, 2026\), notes pp\. 1–2:/);
   assert.match(html, /Open source:<\/strong> <a href="https:\/\/ocw\.mit\.edu\/courses\/6-341-[^"]+" rel="noopener noreferrer">/);
   for (const slug of ['z-transform', 'autocorrelation', 'power-spectral-density']) assert.match(html, new RegExp(`href="https://rhhanson-umd\\.github\\.io/math/${slug}/"`));
-  for (const page of ['ar-spectral-estimation', 'levinson-durbin', 'prediction']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));
+  for (const page of ['ar-spectral-estimation', 'levinson-durbin', 'prediction', 'correlation-matrix']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));
   assert.doesNotMatch(html, /transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|HW ?\d|recitation|\bexams?\b/i);
   assert.doesNotMatch(html + js, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_/i);
 });

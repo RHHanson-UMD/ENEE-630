@@ -26,7 +26,7 @@
 <div><h3 class="ld-h3">Before you start</h3><ul>
 <li>The z-transform and frequency response (refresher: <a href="https://rhhanson-umd.github.io/math/z-transform/">z-transform</a>).</li>
 <li>Autocorrelation and the PSD (refreshers: <a href="https://rhhanson-umd.github.io/math/autocorrelation/">autocorrelation</a>, <a href="https://rhhanson-umd.github.io/math/power-spectral-density/">power spectral density</a>).</li>
-<li>Related lessons: <a href="./levinson-durbin.html">the Levinson–Durbin recursion</a>, <a href="./prediction.html">forward and backward prediction</a>, and <a href="./ar-spectral-estimation.html">AR spectral estimation</a>, which estimates an AR spectrum from data where this lesson builds spectra from models.</li></ul></div></div>
+<li>Related lessons: <a href="./correlation-matrix.html">the correlation matrix</a>, <a href="./levinson-durbin.html">the Levinson–Durbin recursion</a>, <a href="./prediction.html">forward and backward prediction</a>, and <a href="./ar-spectral-estimation.html">AR spectral estimation</a>, which estimates an AR spectrum from data where this lesson builds spectra from models.</li></ul></div></div>
 <p class="lab-muted"><strong>Conventions.</strong> x[n] = −Σ_{k≥1} a[k]x[n−k] + Σ_{k≥0} b[k]v[n−k], with a[0] = b[0] = 1 and v white with zero mean and variance σ². So H(z) = B(z)/A(z), A(z) = 1 + a[1]z⁻¹ + …, and P_x(ω) = σ²|B(e^{jω})|²/|A(e^{jω})|². r[k] = E[x[n]x*[n−k]], and every process here is real. Frequency ω is in radians/sample; f = ω/2π is in cycles/sample.</p>
 </section>
 
