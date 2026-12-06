@@ -132,7 +132,7 @@ function updateLinear() {
   lines($('plot-lin'), a.w, [{ ys: a.mag, color: C().mint }, { ys: b.mag, color: C().warm, dash: true }], { W: width(), H: 280 });
 }
 
-// ---------------------------------------------------------------- section 5: polyphase PR
+// ---------------------------------------------------------------- section 6: polyphase PR
 
 let factors = FACTOR_PRESETS.lifted.factors.map(f => ({ ...f }));
 const factorText = f => (f.type === 'delay' ? 'delay diag(1, z⁻¹)' : f.type === 'butterfly' ? 'butterfly [[1, 1], [1, −1]]' : `${f.type} shear, a(z) = ${polyText(f.c)}`);
@@ -180,7 +180,7 @@ function updateRandom() {
     + `E⁻¹ = adj E / det E has ${roots.length} pole${roots.length === 1 ? '' : 's'} at ${roots.map(([re, im]) => `${fmt(re, 3)}${im >= 0 ? ' + ' : ' − '}${fmt(Math.abs(im), 3)}j`).join(', ')} (|z| = ${mags.map(m => fmt(m, 3)).join(', ')}), so a perfect-reconstruction R would be IIR${mags.some(m => m >= 1) ? ', and here even unstable' : ''}.`;
 }
 
-// ---------------------------------------------------------------- all-pass
+// ---------------------------------------------------------------- section 5: all-pass
 
 function updateAllpass() {
   const a = Number($('apa').value); $('apa-value').textContent = fmt(a, 2);

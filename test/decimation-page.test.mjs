@@ -43,7 +43,7 @@ test('sources, conventions and publication boundaries', () => {
   assert.match(html, /\[PPV\] Ch\. 4/);
   assert.match(html, /href="https:\/\/ocw\.mit\.edu\/courses\/6-341-discrete-time-signal-processing-fall-2005\/resources\/lec05\/"/);
   assert.match(html, /href="https:\/\/ccrma\.stanford\.edu\/~jos\/resample\/"/);
-  assert.match(html, /departs from the cycles\/sample default/);
+  assert.match(html, /<p class="convention-note"><strong>Conventions:<\/strong> some references[^<]*cycles\/sample; this page uses ω in rad\/sample/);
   assert.match(html, /W<sub>M<\/sub> = e<sup>−j2π\/M<\/sup>/);
   assert.match(html, /X\(ω\) means X\(e<sup>jω<\/sup>\)/);
   assert.match(html, /Beyond the core material/);
@@ -73,4 +73,11 @@ test('numbers printed in the worked examples match the engine', () => {
   // Misconception: M = 6, ω₀ = π makes every copy positive almost everywhere on [−π, π].
   const D = E.analyze({shape: 'triangle', M: 6, j: 60}), sup = E.termSupports(D.spec, 6);
   for (const s of sup) assert.ok(s.reduce((t, [a, b]) => t + b - a, 0) > 2 * Math.PI - 1e-9);
+});
+
+test('exactly one convention note states the frequency convention', () => {
+  const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
+  assert.equal(notes.length, 1);
+  assert.match(notes[0], /this page uses/);
+  assert.match(notes[0], /rad\/sample/);
 });

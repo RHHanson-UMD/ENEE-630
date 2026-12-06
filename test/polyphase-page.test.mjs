@@ -58,3 +58,10 @@ test('the lesson is linked from the course pages', () => {
   assert.match(read('index.html'), /href="\.\/visualizations\/polyphase-noble\.html"/);
   assert.match(read('learning-guide.html'), /href="\.\/visualizations\/polyphase-noble\.html"/);
 });
+
+test('exactly one convention note states the frequency convention', () => {
+  const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
+  assert.equal(notes.length, 1);
+  assert.match(notes[0], /this page uses/);
+  assert.match(notes[0], /rad\/sample/);
+});

@@ -73,3 +73,10 @@ test("original user-uploaded course cover is a valid PNG asset in the published 
  assert.ok(bytes.readUInt32BE(16)>=500);
  assert.ok(bytes.readUInt32BE(20)>=500);
 });
+test("the sampling page states its frequency convention in exactly one convention note",()=>{
+ const html=readFileSync("site/visualizations/sampling-aliasing.html","utf8");
+ const notes=html.match(/<p class="convention-note">[\s\S]*?<\/p>/g)??[];
+ assert.equal(notes.length,1);
+ assert.match(notes[0],/this page uses/);
+ assert.match(notes[0],/rad\/sample/);
+});

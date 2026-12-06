@@ -31,6 +31,12 @@
 <li>The z-transform, and the sum of the M-th roots of unity (refresher: <a href="https://rhhanson-umd.github.io/math/z-transform/">z-transform</a> and <a href="https://rhhanson-umd.github.io/math/roots-of-unity/">roots of unity</a>).</li></ul></div></div>
 </section>
 
+<section class="lab-panel" aria-labelledby="blocks-title"><h2 id="blocks-title">The two rate changers</h2>
+<p>The M-fold decimator keeps every M-th sample, y<sub>D</sub>[n] = x[Mn]. Its companion, the L-fold expander, inserts L − 1 zeros between samples: y<sub>E</sub>[n] = x[n/L] when L divides n, and 0 otherwise. The expander is the simpler of the two in the frequency domain. Its transform is</p>
+<p class="lab-formula">Y<sub>E</sub>(z) = X(z<sup>L</sup>),   Y<sub>E</sub>(ω) = X(Lω)</p>
+<p>so the spectrum is compressed by L, and L − 1 extra copies of the band, the images, appear in [−π, π]. Nothing is lost and nothing overlaps, but the images have to be filtered out. The decimator is the harder case, and the rest of this page is about it: its spectrum is an average of M stretched copies, which can overlap.</p>
+</section>
+
 <section class="lab-panel" id="experiment" aria-labelledby="exp-title"><h2 id="exp-title">Experiment</h2>
 <div class="lab-controls">
 <label for="factor">Decimation factor M<input id="factor" type="range" min="2" max="6" step="1" value="4"><output id="factor-value" for="factor">4</output></label>
@@ -61,17 +67,24 @@
 <p>For a band [−ω₀, ω₀], the k = 0 term occupies |ω| &lt; Mω₀ and the k = 1 term starts at 2π − Mω₀. They miss each other exactly when Mω₀ ≤ 2π − Mω₀, that is when</p>
 <p class="lab-formula">ω₀ ≤ π/M  (no aliasing)      ω₀ &gt; π/M  (aliasing)</p>
 <p>The inequality is strict. At ω₀ = π/M the copies meet at the single frequency ω = π, where both are zero, so nothing overlaps; try the "Copies just touch" preset. The two-band shape has a gap around ω = 0, but the gap is too narrow for another copy to fit into, so the same condition is exact for it too. The page’s tests check all three shapes at every M and every ω₀ on the slider.</p>
+<h3 class="ld-h3">The lowpass filters around the rate changers</h3>
+<ul>
+<li><strong>Before ↓M:</strong> an anti-aliasing lowpass with cutoff π/M and gain 1, so that the band edge entering the decimator is at most π/M.</li>
+<li><strong>After ↑L:</strong> an interpolation lowpass with cutoff π/L and gain L. It removes the images, and the gain L restores the height: the sequence that interpolates x at the L-times higher rate has a spectrum L times taller than X(Lω).</li>
+<li><strong>A rational change of rate</strong>, up by L and down by M: expand first and decimate last, so that nothing is discarded before it is filtered. The two lowpass filters then sit next to each other at the same rate and merge into one, with cutoff min(π/L, π/M) and gain L.</li>
+</ul>
+<p>The ideal filters are written with the normalized sinc, sinc(x) = sin(πx)/(πx): the anti-aliasing filter has impulse response h[n] = (1/M) sinc(n/M), and the interpolation filter h[n] = sinc(n/L). Some references write the unnormalized sinc, sin(x)/x; this page uses the normalized one.</p>
 </section>
 
 <section class="lab-panel" id="comb" aria-labelledby="comb-title"><h2 id="comb-title">Why the formula has M terms: the comb</h2>
-<p>Keeping every M-th sample is the same as multiplying by the comb c<sub>M</sub>[n], which is 1 when M divides n and 0 otherwise. The comb is a sum of M rotating phasors:</p>
+<p>Split ↓M into two steps. First multiply x by the comb c<sub>M</sub>[n], which is 1 when M divides n and 0 otherwise; this zeroes every sample except n = 0, ±M, ±2M, …. Then drop the zeros, so that sample m of the product becomes sample m/M of y<sub>D</sub>. The comb is the average of M complex exponentials, M rotating phasors:</p>
 <p class="lab-formula">c<sub>M</sub>[n] = (1/M) Σ<sub>k=0</sub><sup>M−1</sup> e<sup>j2πkn/M</sup></p>
 <div class="lab-controls"><label for="comb-n">Sample index n<input id="comb-n" type="range" min="-12" max="12" step="1" value="1"><output id="comb-n-value" for="comb-n">1</output><small>M comes from the experiment above</small></label></div>
 <div class="ld-plots">
 <figure><figcaption><strong>The M phasors e<sup>j2πkn/M</sup></strong><span>Thin arrows: the phasors, one colour per k. Thick arrow: their sum.</span></figcaption><svg id="plot-comb" viewBox="0 0 520 300" role="img" aria-labelledby="plot-comb-t plot-comb-d"><title id="plot-comb-t">Phasors of the comb</title><desc id="plot-comb-d">Updated after each change.</desc></svg></figure>
 <div class="dc-derive">
 <p id="comb-readout" class="ld-verdict" role="status" aria-live="polite"></p>
-<p>The phasors cancel unless all of them point along the real axis, which happens exactly when M divides n; then they add to M. Substituting the comb into the z-transform of y<sub>D</sub>:</p>
+<p>The phasors cancel unless all of them point along the real axis, which happens exactly when M divides n; then they add to M. Substituting the comb into the z-transform of y<sub>D</sub> and swapping the two sums:</p>
 <p class="lab-formula">Y<sub>D</sub>(z) = Σ<sub>m</sub> c<sub>M</sub>[m] x[m] z<sup>−m/M</sup> = (1/M) Σ<sub>k</sub> Σ<sub>m</sub> x[m] (W<sub>M</sub><sup>k</sup> z<sup>1/M</sup>)<sup>−m</sup> = (1/M) Σ<sub>k=0</sub><sup>M−1</sup> X(W<sub>M</sub><sup>k</sup> z<sup>1/M</sup>)</p>
 <p>with W<sub>M</sub> = e<sup>−j2π/M</sup>. On the unit circle, z = e<sup>jω</sup> and W<sub>M</sub><sup>k</sup>e<sup>jω/M</sup> = e<sup>j(ω − 2πk)/M</sup>, which gives the formula at the top of the page: each phasor of the comb becomes one shifted copy.</p>
 </div></div>
@@ -119,7 +132,8 @@
 <li>J. O. Smith, <a href="https://ccrma.stanford.edu/~jos/resample/">Digital Audio Resampling Home Page</a>, CCRMA, Stanford University.</li>
 </ul>
 <p>The spectra, presets, worked examples, practice generator and all graphics are original. The page uses a single decimator only.</p>
-<p><strong>Conventions:</strong> ω is in radians/sample, the convention used here, and X(ω) means X(e<sup>jω</sup>). This departs from the cycles/sample default of the other ENEE 630 lessons because the derivation works in ω; in those units f = ω/2π, so the limit π/M is f = 1/(2M). W<sub>M</sub> = e<sup>−j2π/M</sup>. The decimator keeps samples n = 0, ±M, ±2M, …, so y<sub>D</sub>[0] = x[0].</p>
+<p class="convention-note"><strong>Conventions:</strong> some references, and the spectral-estimation lessons of this site, write frequency as f in cycles/sample; this page uses ω in rad/sample, because the derivation works in ω, and X(ω) means X(e<sup>jω</sup>). In cycles/sample f = ω/2π, so the limit π/M is f = 1/(2M). W<sub>M</sub> = e<sup>−j2π/M</sup>. The decimator keeps samples n = 0, ±M, ±2M, …, so y<sub>D</sub>[0] = x[0].</p>
+<p>Some references define W<sub>M</sub> with a positive exponent, e<sup>+j2π/M</sup>; this page uses the negative exponent, W<sub>M</sub> = e<sup>−j2π/M</sup>, everywhere.</p>
 </section>
 <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./sampling-aliasing.html" rel="prev">Try sampling and aliasing</a></span><span>Next: <a href="./polyphase-noble.html" rel="next">Run every filter at the low rate</a></span></nav><!-- /lesson-sequence -->
 </main>

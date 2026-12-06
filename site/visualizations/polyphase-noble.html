@@ -27,11 +27,13 @@
 <li>The decimator y[n] = x[Mn] and the expander, which inserts L − 1 zeros between samples.</li>
 <li>FIR filtering as convolution, and the z-transform (refresher: <a href="https://rhhanson-umd.github.io/math/z-transform/">z-transform</a>).</li>
 <li>The decimator spectrum: <a href="./decimation-aliasing.html">decimation and aliasing</a>.</li></ul></div></div>
-<p class="lab-muted"><strong>Conventions.</strong> H(z) = Σ h[n] z<sup>−n</sup>, with real, causal taps h[0], h[1], …. ↓M keeps x[Mn]; ↑L gives x[n/L] when L divides n and 0 otherwise. W<sub>M</sub> = e<sup>−j2π/M</sup>, and X(ω) means X(e<sup>jω</sup>). Type I: H(z) = Σ<sub>l</sub> z<sup>−l</sup> E<sub>l</sub>(z<sup>M</sup>) with e<sub>l</sub>[n] = h[Mn + l]. Type II: H(z) = Σ<sub>k</sub> z<sup>−(M−1−k)</sup> R<sub>k</sub>(z<sup>M</sup>) with R<sub>k</sub> = E<sub>M−1−k</sub>.</p>
+<p class="convention-note"><strong>Conventions.</strong> H(z) = Σ h[n] z<sup>−n</sup>, with real, causal taps h[0], h[1], …. ↓M keeps x[Mn]; ↑L gives x[n/L] when L divides n and 0 otherwise. W<sub>M</sub> = e<sup>−j2π/M</sup>, and X(ω) means X(e<sup>jω</sup>). Some references write frequency as f in cycles/sample; this page uses ω in rad/sample. Type I: H(z) = Σ<sub>l</sub> z<sup>−l</sup> E<sub>l</sub>(z<sup>M</sup>) with e<sub>l</sub>[n] = h[Mn + l]. Type II: H(z) = Σ<sub>l</sub> z<sup>−(M−1−l)</sup> R<sub>l</sub>(z<sup>M</sup>) with R<sub>l</sub> = E<sub>M−1−l</sub>. Costs are in MPU and APU, multiplications and additions per unit time, with the input sample period as the unit of time.</p>
+<p class="lab-muted">Some references name or index the Type II components differently; this page uses the form above, R<sub>l</sub> = E<sub>M−1−l</sub>.</p>
 </section>
 
 <section class="lab-panel" id="noble" aria-labelledby="noble-title"><h2 id="noble-title">1. The noble identities, sample by sample</h2>
-<p><strong>Noble I:</strong> G(z<sup>M</sup>) followed by ↓M equals ↓M followed by G(z). <strong>Noble II:</strong> G(z) followed by ↑L equals ↑L followed by G(z<sup>L</sup>). G(z<sup>M</sup>) is G with M − 1 zeros inserted between its taps, so on the high-rate side it only ever combines samples M apart: exactly the samples the rate changer keeps.</p>
+<p><strong>Noble I:</strong> ↓M followed by G(z) equals G(z<sup>M</sup>) followed by ↓M. <strong>Noble II:</strong> G(z) followed by ↑L equals ↑L followed by G(z<sup>L</sup>). G(z<sup>M</sup>) is the expanded filter: G with M − 1 zeros inserted between its taps, so on the high-rate side it only ever combines samples M apart, exactly the samples the rate changer keeps.</p>
+<p><strong>Proof of Noble I in the z-domain.</strong> Let V(z) = G(z<sup>M</sup>)X(z) be the output of the expanded filter. The decimator formula gives ↓M of it as (1/M) Σ<sub>k</sub> V(W<sub>M</sub><sup>k</sup>z<sup>1/M</sup>) = (1/M) Σ<sub>k</sub> G(W<sub>M</sub><sup>kM</sup>z) X(W<sub>M</sub><sup>k</sup>z<sup>1/M</sup>). Since W<sub>M</sub><sup>kM</sup> = e<sup>−j2πk</sup> = 1, the factor G(z) is the same in every term and leaves the sum: the result is G(z)·(1/M) Σ<sub>k</sub> X(W<sub>M</sub><sup>k</sup>z<sup>1/M</sup>), which is ↓M followed by G(z). Noble II follows from the expander formula Y<sub>E</sub>(z) = X(z<sup>L</sup>): expanding G(z)X(z) gives G(z<sup>L</sup>)X(z<sup>L</sup>).</p>
 <div class="lab-controls">
 <label for="nkind">Identity<select id="nkind"><option value="dec">Noble I: decimator</option><option value="int">Noble II: expander</option></select></label>
 <label for="nf">Factor M or L<select id="nf"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
@@ -55,12 +57,12 @@
 </section>
 
 <section class="lab-panel" id="split" aria-labelledby="split-title"><h2 id="split-title">2. Polyphase components</h2>
-<p>Group the taps of h by their index modulo M. Tap h[n] belongs to phase l = n mod M, and component l keeps every M-th tap starting at l: e<sub>l</sub>[n] = h[Mn + l]. Putting each component back at its own phase rebuilds the filter: H(z) = Σ<sub>l</sub> z<sup>−l</sup> E<sub>l</sub>(z<sup>M</sup>).</p>
+<p>Group the taps of h by their index modulo M. Tap h[n] belongs to phase l = n mod M, and component l keeps every M-th tap starting at l: e<sub>l</sub>[n] = h[Mn + l]. Putting each component back at its own phase rebuilds the filter: H(z) = Σ<sub>l</sub> z<sup>−l</sup> E<sub>l</sub>(z<sup>M</sup>). The split applies to IIR filters too; their components are then IIR, as the IIR example shows.</p>
 <div class="lab-controls">
 <label for="ssrc">Filter<select id="ssrc"><option value="fir">FIR taps below</option><option value="iir">IIR example (1 + 0.5z<sup>−1</sup>)/(1 − 0.7z<sup>−1</sup>)</option></select></label>
 <label for="htaps">FIR taps h[n]<input id="htaps" type="text" value="0.9, -0.3, 0.55, 0.2, -0.45, 0.7, 0.1, -0.25, 0.35, 0.05, -0.15" autocomplete="off" spellcheck="false"><small>Also used in sections 3 and 4</small></label>
 <label for="sm">Number of phases M<select id="sm"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
-<label for="stype">Component type<select id="stype"><option value="I">Type I: E_l</option><option value="II">Type II: R_k = E_(M−1−k)</option></select></label>
+<label for="stype">Component type<select id="stype"><option value="I">Type I: E_l</option><option value="II">Type II: R_l = E_(M−1−l)</option></select></label>
 </div>
 <p id="serror" class="lab-error" role="status" aria-live="polite"></p>
 <div class="lab-output">
@@ -77,7 +79,7 @@
 </section>
 
 <section class="lab-panel" id="efficient" aria-labelledby="eff-title"><h2 id="eff-title">3. Efficient decimators and interpolators</h2>
-<p>For a decimator, split H with Type I components, then use Noble I on each branch: ↓M moves in front of E<sub>l</sub>(z<sup>M</sup>), which becomes E<sub>l</sub>(z) running at the low rate. For an interpolator, use Type II components and Noble II: ↑L moves behind R<sub>k</sub>(z<sup>L</sup>), which becomes R<sub>k</sub>(z) running at the input rate. Step through the three stages, then watch the commutator that feeds or collects the branches.</p>
+<p>For a decimator, split H with Type I components, then use Noble I on each branch: ↓M moves in front of E<sub>l</sub>(z<sup>M</sup>), which becomes E<sub>l</sub>(z) running at the low rate. For an interpolator, use Type II components and Noble II: ↑L moves behind R<sub>l</sub>(z<sup>L</sup>), which becomes R<sub>l</sub>(z) running at the input rate. The rule of thumb: move decimators toward the input and expanders toward the output, so that the filters sit on the low-rate side; decimation pairs Type I with Noble I, and interpolation pairs Type II with Noble II. In the commutator view, ↓M deals the input samples to the branches with a counter-clockwise switch, and ↑L interleaves the branch outputs with a clockwise switch. Step through the three stages, then watch the commutator that feeds or collects the branches.</p>
 <div class="lab-controls">
 <label for="emode">Structure<select id="emode"><option value="dec">Decimator, ↓M</option><option value="int">Interpolator, ↑L</option></select></label>
 <label for="ef">Factor<select id="ef"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
@@ -85,7 +87,7 @@
 <div class="lab-actions" role="group" aria-label="Structure stage"><span class="ld-preset-label">Stage:</span><button type="button" data-stage="0">1. Direct form</button><button type="button" data-stage="1">2. Polyphase split</button><button type="button" data-stage="2">3. Rate changer moved</button></div>
 <p id="eerror" class="lab-error" role="status" aria-live="polite"></p>
 <figure class="pn-figure"><figcaption><strong id="struct-title">Structure</strong><span id="struct-note">Rates are labelled on the wires; F is the input rate.</span></figcaption><svg id="plot-struct" viewBox="0 0 1040 300" role="img" aria-labelledby="struct-title"></svg></figure>
-<div class="ld-table-wrap"><table class="ld-table"><caption>Operations per input sample, steady state, for the N-tap filter of section 2</caption>
+<div class="ld-table-wrap"><table class="ld-table"><caption>Cost in MPU and APU (operations per input sample period), steady state, for the N-tap filter of section 2</caption>
 <thead><tr><th scope="col">Structure</th><th scope="col">Multiplications (formula)</th><th scope="col">Additions (formula)</th><th scope="col">Multiplications counted</th><th scope="col">Additions counted</th></tr></thead>
 <tbody><tr><th scope="row">Direct</th><td id="op-d-m">—</td><td id="op-d-a">—</td><td id="ms-d-m">—</td><td id="ms-d-a">—</td></tr>
 <tr><th scope="row">Polyphase</th><td id="op-p-m">—</td><td id="op-p-a">—</td><td id="ms-p-m">—</td><td id="ms-p-a">—</td></tr></tbody></table></div>
@@ -99,7 +101,8 @@
 </section>
 
 <section class="lab-panel" id="fractional" aria-labelledby="frac-title"><h2 id="frac-title">4. Fractional rate L/M</h2>
-<p>To change the rate by L/M, expand by L, filter, then decimate by M. With L and M coprime, ↑L and ↓M commute, and Bezout's identity gives integers n₀ and n₁ with n₀L − n₁M = 1. This page uses that sign convention, with 1 ≤ n₀ ≤ M. Then z<sup>−1</sup> = z<sup>−n₀L</sup> z<sup>n₁M</sup>, so each unit delay can be split into a part that slides through ↑L and a part that slides through ↓M. After both noble moves every filter runs at the lowest rate.</p>
+<p>To change the rate by L/M, first reduce L/M to lowest terms. Then expand by L, filter, and decimate by M: expand first, decimate last. The interpolation and anti-aliasing lowpass filters sit side by side at the high rate and merge into one H(z) with cutoff min(π/L, π/M). With L and M coprime, ↑L and ↓M commute, and Bezout's identity gives integers n₀ and n₁ with n₀L − n₁M = 1. This page uses that sign arrangement, with 1 ≤ n₀ ≤ M. Then z<sup>−1</sup> = z<sup>−n₀L</sup> z<sup>n₁M</sup>, so each unit delay splits into a delay z<sup>−n₀L</sup> on the expander side, which passes through ↑L as z<sup>−n₀</sup> (Noble II), and an advance z<sup>n₁M</sup> on the decimator side, which passes through ↓M as z<sup>n₁</sup> (Noble I). Apply both noble identities, bring ↑L and ↓M together, and every filter runs at the lowest rate.</p>
+<p class="lab-muted">Some references arrange the signs the other way round, with an advance on the expander side and a delay on the decimator side; this page uses n₀L − n₁M = 1.</p>
 <div class="lab-controls">
 <label for="fl">Expansion L<select id="fl"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
 <label for="fm">Decimation M<select id="fm"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
@@ -129,7 +132,7 @@
 <dt>“A filter can move across ↓M unchanged.”</dt><dd>Only as G(z<sup>M</sup>) on the high-rate side. Turn on “Break it” in section 1: with G(z) before ↓M, the left path mixes neighbouring samples that the right path never sees.</dd>
 <dt>“The polyphase decimator approximates the direct one.”</dt><dd>It computes exactly the same outputs: it only skips the products whose results ↓M would discard. Section 3 compares them sample by sample.</dd>
 <dt>“Polyphase saves additions but not multiplications.”</dt><dd>It saves both, by the same factor: each output still needs N products, but only one output in M is computed (decimator), or the products with inserted zeros are skipped (interpolator).</dd>
-<dt>“Type I and Type II are different filters.”</dt><dd>They are the same M components in reverse order, R<sub>k</sub> = E<sub>M−1−k</sub>. The choice only decides how the delays line up with the commutator.</dd>
+<dt>“Type I and Type II are different filters.”</dt><dd>They are the same M components in reverse order, R<sub>l</sub> = E<sub>M−1−l</sub>. The choice only decides how the delays line up with the commutator.</dd>
 <dt>“For L/M, order does not matter, so ↓M can go first.”</dt><dd>↑L and ↓M commute only when L and M are coprime. The filter cannot simply be moved in front of ↓M either: that is what the polyphase split is for.</dd>
 </dl>
 </section>

@@ -27,12 +27,13 @@
 <li>↓2 and ↑2, and the spectrum of ↓2: <a href="./decimation-aliasing.html">decimation and aliasing</a>.</li>
 <li>Type I polyphase components and the noble identities: <a href="./polyphase-noble.html">polyphase and the noble identities</a>.</li>
 <li>The z-transform (refresher: <a href="https://rhhanson-umd.github.io/math/z-transform/">z-transform</a>).</li></ul></div></div>
-<p class="lab-muted"><strong>Conventions.</strong> Filters are causal FIR with real taps, written H(z) = Σ h[n] z<sup>−n</sup>. H(−z) has taps (−1)<sup>n</sup>h[n], and on the unit circle it is H(e<sup>j(ω−π)</sup>): the response mirrored about π/2. Analysis filters H<sub>0</sub>, H<sub>1</sub>; synthesis filters F<sub>0</sub>, F<sub>1</sub>. N is the order of H<sub>0</sub>, so H<sub>0</sub> has N + 1 taps. X(ω) means X(e<sup>jω</sup>).</p>
+<p class="convention-note"><strong>Conventions.</strong> Filters are causal FIR with real taps, written H(z) = Σ h[n] z<sup>−n</sup>, except the all-pass sections of section 5. H(−z) has taps (−1)<sup>n</sup>h[n], and on the unit circle it is H(e<sup>j(ω−π)</sup>): the response mirrored about π/2. Analysis filters H<sub>0</sub>, H<sub>1</sub>; synthesis filters F<sub>0</sub>, F<sub>1</sub>. N is the order of H<sub>0</sub>, so H<sub>0</sub> has N + 1 taps. Some references write frequency as f in cycles/sample; this page uses ω in rad/sample, and X(ω) means X(e<sup>jω</sup>).</p>
 </section>
 
 <section class="lab-panel" id="bank" aria-labelledby="bank-title"><h2 id="bank-title">1. The bank: distortion and alias</h2>
 <p>Each branch filters, keeps the even samples, puts zeros back, and filters again. Since ↑2↓2 of a signal V(z) gives ½[V(z) + V(−z)], the output is X̂(z) = T(z)X(z) + A(z)X(−z) with</p>
 <p class="lab-formula">T(z) = ½[F<sub>0</sub>(z)H<sub>0</sub>(z) + F<sub>1</sub>(z)H<sub>1</sub>(z)],   A(z) = ½[F<sub>0</sub>(z)H<sub>0</sub>(−z) + F<sub>1</sub>(z)H<sub>1</sub>(−z)].</p>
+<p>T(z) is the distortion function and A(z) the alias component. Perfect reconstruction (PR) means A(z) = 0 and T(z) = c·z<sup>−n₀</sup> with c ≠ 0: the output is a scaled, delayed copy of the input. It does not require T(z) = 1.</p>
 <div class="lab-controls">
 <label for="preset">Analysis prototype H<sub>0</sub><select id="preset"><option value="haar">Haar pair: 1, 1</option><option value="short">Short symmetric, N = 2</option><option value="wl8" selected>Windowed lowpass, 8 taps (N = 7)</option><option value="wl9">Windowed lowpass, 9 taps (N = 8)</option><option value="wl12">Windowed lowpass, 12 taps (N = 11)</option><option value="custom">My own taps</option></select></label>
 <label for="h0taps">Taps of H<sub>0</sub><input id="h0taps" type="text" value="" autocomplete="off" spellcheck="false"><small>Up to 64 numbers; editing switches to “My own taps”</small></label>
@@ -67,7 +68,7 @@
 </section>
 
 <section class="lab-panel" id="qmf" aria-labelledby="qmf-title"><h2 id="qmf-title">3. The QMF choice and the five requirements</h2>
-<p>The quadrature-mirror choice H<sub>1</sub>(z) = H<sub>0</sub>(−z) mirrors the lowpass about π/2 to make the highpass. With alias-cancelling synthesis the whole bank follows from H<sub>0</sub>: F<sub>0</sub> = H<sub>0</sub>, F<sub>1</sub> = −H<sub>1</sub>, and T(z) = ½[H<sub>0</sub>²(z) − H<sub>0</sub>²(−z)]. The checklist grades the bank selected in section 1.</p>
+<p>The quadrature-mirror (QMF) choice H<sub>1</sub>(z) = H<sub>0</sub>(−z) builds the bank from one mother filter H<sub>0</sub>, mirrored about π/2 to make the highpass. The motivation is cost. With Type I components H<sub>0</sub>(z) = E<sub>0</sub>(z²) + z<sup>−1</sup>E<sub>1</sub>(z²), the mirror is H<sub>1</sub>(z) = E<sub>0</sub>(z²) − z<sup>−1</sup>E<sub>1</sub>(z²). After the noble moves, the analysis bank is the two components E<sub>0</sub>(z) and E<sub>1</sub>(z) at the low rate, followed by the 2×2 butterfly [[1, 1], [1, −1]]. With alias-cancelling synthesis the whole bank follows from H<sub>0</sub>: F<sub>0</sub> = H<sub>0</sub>, F<sub>1</sub> = −H<sub>1</sub>, and T(z) = ½[H<sub>0</sub>²(z) − H<sub>0</sub>²(−z)]. The checklist grades the bank selected in section 1 against the five requirements, in order:</p>
 <ul class="qm-checks" id="checks" aria-label="Requirements for the current bank">
 <li><input type="checkbox" id="ck-alias" disabled><label for="ck-alias"><strong>Alias-free:</strong> every coefficient of A(z) is zero.</label></li>
 <li><input type="checkbox" id="ck-amp" disabled><label for="ck-amp"><strong>Amplitude:</strong> |T(ω)| is flat (ripple below 10<sup>−6</sup> dB).</label></li>
@@ -75,25 +76,37 @@
 <li><input type="checkbox" id="ck-sub" disabled><label for="ck-sub"><strong>Subband:</strong> H<sub>0</sub> passes [0, 0.35π] and stops [0.65π, π] by at least 12 dB, and H<sub>1</sub> mirrors it.</label></li>
 <li><input type="checkbox" id="ck-eff" disabled><label for="ck-eff"><strong>Efficient:</strong> the bank follows from one prototype (QMF), so its polyphase form needs only the two components of H<sub>0</sub>.</label></li>
 </ul>
+<p>The second and third requirements together are perfect reconstruction. A useful way to read the list: a two-channel design can usually keep four of the five requirements by giving up one, and the strategies below differ in which one they give up.</p>
 <p id="qstatus" class="ld-verdict" role="status" aria-live="polite"></p>
 <div class="ld-plots">
 <figure class="qm-wide"><figcaption><strong>|H<sub>0</sub>(ω)| and |H<sub>1</sub>(ω)|</strong><span>Shaded: the stopbands of the subband test. Solid: H<sub>0</sub>. Dashed: H<sub>1</sub>.</span></figcaption><svg id="plot-h" viewBox="0 0 1040 280" role="img" aria-labelledby="plot-h-t"><title id="plot-h-t">Analysis filter magnitudes</title></svg></figure>
 </div>
-<p>Try the presets. The Haar pair passes every test except the subband one and is perfectly reconstructing, T(z) = 2z<sup>−1</sup>, but it barely separates the bands. The longer windowed designs separate the bands well but leave a small ripple in |T|. Under the QMF choice with FIR filters, perfect reconstruction forces H<sub>0</sub> to have just two nonzero taps, so a good subband split and perfect reconstruction cannot both be had. That trade-off motivates other design strategies.</p>
+<p>Try the presets. The Haar pair passes every test except the subband one and is perfectly reconstructing, T(z) = 2z<sup>−1</sup>, but it barely separates the bands. The longer windowed designs separate the bands well but leave a small ripple in |T|. Under the QMF choice with FIR filters, perfect reconstruction forces each polyphase component of H<sub>0</sub> to be a single delayed impulse, so H<sub>0</sub> has just two nonzero taps, and a good subband split and perfect reconstruction cannot both be had. That trade-off motivates other design strategies.</p>
 </section>
 
 <section class="lab-panel" id="linear" aria-labelledby="lin-title"><h2 id="lin-title">4. Linear-phase prototypes: odd N against even N</h2>
-<p>If H<sub>0</sub> has symmetric taps, so does T, and the phase requirement holds automatically. The order N then matters at the crossover ω = π/2. The table and plot show it numerically for the presets.</p>
+<p>The first strategy keeps the phase exact. A linear-phase H<sub>0</sub> of order N, with N + 1 taps, is symmetric: h[n] = h[N − n]. Then T is symmetric too, and the phase requirement holds automatically; |T| is made nearly flat, but once H<sub>0</sub> has more than two nonzero taps it is never exactly flat. The order N matters at the crossover ω = π/2. The table and plot show it numerically for the presets.</p>
 <div class="ld-table-wrap"><table class="ld-table"><caption>Symmetric presets under QMF with alias-cancelling synthesis</caption>
 <thead><tr><th scope="col">Prototype</th><th scope="col">Taps</th><th scope="col">Order N</th><th scope="col">|T(e<sup>jπ/2</sup>)|</th><th scope="col">|T(0)|</th><th scope="col">Ripple of |T|</th></tr></thead>
 <tbody id="lin-rows"></tbody></table></div>
 <div class="ld-plots">
 <figure class="qm-wide"><figcaption><strong>|T(ω)| for an odd-N and an even-N prototype</strong><span>Solid: 8 taps (N = 7). Dashed: 9 taps (N = 8). Both are lowpass designs of similar width.</span></figcaption><svg id="plot-lin" viewBox="0 0 1040 280" role="img" aria-labelledby="plot-lin-t"><title id="plot-lin-t">T magnitude for odd and even order prototypes</title></svg></figure>
 </div>
-<p class="lab-muted">With odd N, |T| ripples around π/2 but stays away from zero. With even N, T(e<sup>jπ/2</sup>) is exactly zero, so the bank wipes out the crossover frequency. A symmetric even-N prototype is therefore a poor QMF prototype.</p>
+<p class="lab-muted">With odd N, |T| ripples around π/2 but stays away from zero. With even N, the table shows T(e<sup>jπ/2</sup>) = 0 to rounding, so the bank wipes out the crossover frequency. A symmetric even-N prototype is therefore a poor QMF prototype.</p>
 </section>
 
-<section class="lab-panel" id="pr" aria-labelledby="pr-title"><h2 id="pr-title">5. Perfect reconstruction from the polyphase matrix</h2>
+<section class="lab-panel" id="allpass" aria-labelledby="ap-title"><h2 id="ap-title">5. The second strategy: all-pass polyphase components</h2>
+<p>The linear-phase strategy keeps the phase exact and lets |T| ripple. The second strategy swaps the roles: it makes |T| exactly flat and accepts a phase that is not linear. Take the two polyphase components of the mother filter to be all-pass filters A<sub>0</sub> and A<sub>1</sub> (not to be confused with the alias component A(z)): H<sub>0</sub>(z) = ½[A<sub>0</sub>(z²) + z<sup>−1</sup>A<sub>1</sub>(z²)], so that H<sub>1</sub>(z) = H<sub>0</sub>(−z) = ½[A<sub>0</sub>(z²) − z<sup>−1</sup>A<sub>1</sub>(z²)]. With F<sub>0</sub> = H<sub>0</sub> and F<sub>1</sub> = −H<sub>1</sub> as in section 3,</p>
+<p class="lab-formula">T(z) = ½[H<sub>0</sub>²(z) − H<sub>1</sub>²(z)] = ½[H<sub>0</sub>(z) − H<sub>1</sub>(z)][H<sub>0</sub>(z) + H<sub>1</sub>(z)] = ½z<sup>−1</sup>A<sub>0</sub>(z²)A<sub>1</sub>(z²),</p>
+<p>whose magnitude is exactly ½ at every frequency, while its phase is that of the all-pass product. The filters are now IIR. The basic building block is the first-order all-pass section (a* + z<sup>−1</sup>)/(1 + a z<sup>−1</sup>), with |a| &lt; 1 and its pole at z = −a; here a is real, so a* = a. Its magnitude is 1 at every frequency, while its group delay (1 − a²)/(1 + 2a cos ω + a²) bends with a. This section shows the building block only; it does not design a bank.</p>
+<p class="lab-muted">Some references write the first-order all-pass as (z<sup>−1</sup> − a*)/(1 − a z<sup>−1</sup>), with the pole at z = +a; this page uses (a* + z<sup>−1</sup>)/(1 + a z<sup>−1</sup>), with the pole at z = −a.</p>
+<div class="lab-controls"><label for="apa">Coefficient a<input id="apa" type="range" min="-0.9" max="0.9" step="0.05" value="0.5"><output id="apa-value" for="apa">0.5</output></label></div>
+<div class="ld-plots">
+<figure class="qm-wide"><figcaption><strong>All-pass magnitude and group delay</strong><span>Solid: group delay in samples. Dashed: the all-pass magnitude, always 1.</span></figcaption><svg id="plot-ap" viewBox="0 0 1040 260" role="img" aria-labelledby="plot-ap-t"><title id="plot-ap-t">All-pass magnitude and group delay</title></svg></figure>
+</div>
+</section>
+
+<section class="lab-panel" id="pr" aria-labelledby="pr-title"><h2 id="pr-title">6. Perfect reconstruction from the polyphase matrix</h2>
 <p>Write the analysis filters with Type I components, H<sub>k</sub>(z) = E<sub>k0</sub>(z²) + z<sup>−1</sup>E<sub>k1</sub>(z²), and collect them in the 2×2 matrix E(z). Write the synthesis filters as F<sub>k</sub>(z) = z<sup>−1</sup>R<sub>0k</sub>(z²) + R<sub>1k</sub>(z²), collected in R(z). After the noble moves the bank is a delay chain, ↓2, then P(z) = R(z)E(z), then ↑2. If P(z) = c·z<sup>−m</sup>I, the output is x̂[n] = c·x[n − (2m + 1)].</p>
 <p>To make R FIR, build E from factors whose inverses are FIR. Shears [[1, 0], [a(z), 1]] and [[1, a(z)], [0, 1]] have determinant 1, the delay diag(1, z<sup>−1</sup>) has determinant z<sup>−1</sup>, and the butterfly [[1, 1], [1, −1]] has determinant −2. Then det E = c·z<sup>−m</sup>, and R = adj E is FIR with R(z)E(z) = c·z<sup>−m</sup>I.</p>
 <div class="lab-controls">
@@ -124,21 +137,15 @@
 <p id="rstatus" class="ld-verdict" role="status" aria-live="polite"></p>
 </section>
 
-<section class="lab-panel" id="allpass" aria-labelledby="ap-title"><h2 id="ap-title">Beyond the core material: a first-order all-pass</h2>
-<p>Another route keeps |T| exactly flat and accepts a phase that is not linear. The basic building block is the all-pass A(z) = (a + z<sup>−1</sup>)/(1 + a z<sup>−1</sup>), with |a| &lt; 1. Its magnitude is 1 at every frequency, while its group delay (1 − a²)/(1 + 2a cos ω + a²) bends with a. This box only shows the building block; it does not design a bank.</p>
-<div class="lab-controls"><label for="apa">Coefficient a<input id="apa" type="range" min="-0.9" max="0.9" step="0.05" value="0.5"><output id="apa-value" for="apa">0.5</output></label></div>
-<div class="ld-plots">
-<figure class="qm-wide"><figcaption><strong>|A(ω)| and group delay</strong><span>Solid: group delay in samples. Dashed: |A(ω)|, always 1.</span></figcaption><svg id="plot-ap" viewBox="0 0 1040 260" role="img" aria-labelledby="plot-ap-t"><title id="plot-ap-t">All-pass magnitude and group delay</title></svg></figure>
-</div>
-</section>
 
 <section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
 <dl class="ld-mis">
+<dt>“Perfect reconstruction means T(z) = 1.”</dt><dd>Any T(z) = c·z<sup>−n₀</sup> with c ≠ 0 is perfect reconstruction: a scaled, delayed copy of the input is as good as the input. The Haar pair gives T(z) = 2z<sup>−1</sup>.</dd>
 <dt>“Alias cancellation means the bank reconstructs perfectly.”</dt><dd>No. It removes A(z), but T(z) can still bend the magnitude or the phase. Section 1 shows alias-free banks with a rippling |T|.</dd>
 <dt>“Good filters make the aliasing small, so cancellation is optional.”</dt><dd>Every practical H<sub>0</sub> overlaps its mirror near π/2, so each branch aliases. Switch section 1 to the naive synthesis and watch |A| grow there.</dd>
 <dt>“Only one synthesis pair cancels the alias.”</dt><dd>F<sub>0</sub> = H<sub>1</sub>(−z), F<sub>1</sub> = −H<sub>0</sub>(−z) is sufficient, not necessary.</dd>
 <dt>“A longer QMF prototype eventually reconstructs perfectly.”</dt><dd>With FIR filters, perfect reconstruction under QMF needs H<sub>0</sub> with only two nonzero taps. Longer prototypes shrink the ripple; they never remove it.</dd>
-<dt>“Any FIR E(z) has an FIR inverse.”</dt><dd>Only when det E is a monomial c·z<sup>−m</sup>. Section 5's random E shows the poles that appear otherwise.</dd>
+<dt>“Any FIR E(z) has an FIR inverse.”</dt><dd>Only when det E is a monomial c·z<sup>−m</sup>. Section 6's random E shows the poles that appear otherwise.</dd>
 </dl>
 </section>
 
