@@ -7,7 +7,6 @@ function init() {
   const save = () => { if (!store) return; try { store.setItem(STORAGE_KEY, serializeTicks(new Set(boxes.filter(b => b.checked).map(b => b.dataset.mastery)))); } catch { /* storage full or blocked */ } };
   for (const b of boxes) { b.checked = ticks.has(b.dataset.mastery); b.addEventListener('change', () => { save(); count(); }); }
   $('mastery-clear').addEventListener('click', () => { for (const b of boxes) b.checked = false; if (store) try { store.removeItem(STORAGE_KEY); } catch { /* ignore */ } count(); });
-  $('ref-print').addEventListener('click', () => window.print());
   count();
 }
 if (typeof document !== 'undefined') init();
