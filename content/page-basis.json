@@ -1,0 +1,4 @@
+{
+  "description": "Pages built from the syllabus topic list and open sources, ahead of a course-material pass. Each listed page carries data-basis on its <main> element with the same value; test/page-basis keeps the two in step.",
+  "pages": []
+}
