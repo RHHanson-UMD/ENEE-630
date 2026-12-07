@@ -85,15 +85,17 @@ function render(st, ms) {
 
 function axes(svg, box, xr, yr, yTicks, yLabel) {
   const {L, R, T, B} = box, sx = v => L + (v - xr[0]) / (xr[1] - xr[0]) * (R - L), sy = v => B - (v - yr[0]) / (yr[1] - yr[0]) * (B - T);
+  // Narrow screens: x tick labels drop 5 px so the lowest y tick label and the first x tick label do not touch.
+  const xt = narrow() ? 22 : 17, xl = narrow() ? 40 : 36;
   for (let i = 0; i <= 5; i++) {
     const v = i * 0.1; svg.append(el('line', {x1: sx(v), y1: T, x2: sx(v), y2: B, stroke: 'var(--line)'}));
-    svg.append(el('text', {x: sx(v), y: B + 17, 'text-anchor': 'middle', fill: 'var(--faint)', 'font-size': 12}, v.toFixed(1)));
+    svg.append(el('text', {x: sx(v), y: B + xt, 'text-anchor': 'middle', fill: 'var(--faint)', 'font-size': 12}, v.toFixed(1)));
   }
   for (const v of yTicks) {
     svg.append(el('line', {x1: L, y1: sy(v), x2: R, y2: sy(v), stroke: 'var(--line)'}));
     svg.append(el('text', {x: L - 7, y: sy(v) + 4, 'text-anchor': 'end', fill: 'var(--faint)', 'font-size': 12}, String(+v.toFixed(2))));
   }
-  svg.append(el('text', {x: (L + R) / 2, y: B + 36, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 12}, 'Frequency f (cycles/sample)'));
+  svg.append(el('text', {x: (L + R) / 2, y: B + xl, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 12}, 'Frequency f (cycles/sample)'));
   svg.append(el('text', {x: 14, y: (T + B) / 2, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 12, transform: `rotate(-90 14 ${(T + B) / 2})`}, yLabel));
   const id = `${svg.id}-clip`, cp = el('clipPath', {id}), defs = el('defs');
   cp.append(el('rect', {x: L, y: T, width: R - L, height: B - T})); defs.append(cp); svg.append(defs);

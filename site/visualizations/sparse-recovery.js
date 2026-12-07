@@ -38,10 +38,11 @@ function marker(g, kind, x, y, color, r = 5) {
 }
 function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, l = 54 }) {
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 14, t = 14, b = 36, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), c = C(), g = el('g', { 'aria-hidden': 'true' });
+  // Narrow screens: x tick labels sit 4 px lower, clear of the lowest y tick label at the corner.
+  const nw = narrow(), r = 14, t = 14, b = nw ? 40 : 36, xt = nw ? 20 : 16, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), c = C(), g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: py(Math.max(y0, Math.min(0, y1))), y2: py(Math.max(y0, Math.min(0, y1))), stroke: c.line, 'stroke-width': 1.2 }));
   if (x0 <= 0 && x1 >= 0) g.append(el('line', { x1: px(0), x2: px(0), y1: t, y2: H - b, stroke: c.line, 'stroke-width': 1.2 }));
-  for (const v of xticks ?? [x0, (x0 + x1) / 2, x1]) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, fmt(v, Number.isInteger(v) ? 0 : 1)));
+  for (const v of xticks ?? [x0, (x0 + x1) / 2, x1]) g.append(el('text', { x: px(v), y: H - b + xt * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, fmt(v, Number.isInteger(v) ? 0 : 1)));
   for (const v of yticks ?? [y0, (y0 + y1) / 2, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, fmt(v, Number.isInteger(v) ? 0 : 1)));
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, xlabel));
   if (ylabel) g.append(el('text', { x: l + 6, y: t + 12 * fs(), 'font-size': 12 * fs(), fill: c.ink }, ylabel));
