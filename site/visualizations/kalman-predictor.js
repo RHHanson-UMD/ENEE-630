@@ -44,17 +44,18 @@ const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
 /** On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
 const width = svg => Math.max(200, Math.round(svg.getBoundingClientRect().width) || 320);
-function frame(svg, xr, yr, {W = 520, H = 240, xlabel = 'n', ylabel = '', yticks, ytext = v => minus(String(+v.toPrecision(3)))} = {}) {
+/** corner: both axes start at the same value, so the x tick row drops 4 px (and the frame grows 4 px) to clear the lowest y tick label. */
+function frame(svg, xr, yr, {W = 520, H = 240, xlabel = 'n', ylabel = '', yticks, ytext = v => minus(String(+v.toPrecision(3))), corner = false} = {}) {
   clear(svg);
   const nw = narrow();
   if (nw) W = width(svg);
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const l = 54, r = 14, t = 12, b = nw ? 44 : 34;
+  const l = 54, r = 14, t = 12, b = (nw ? 44 : 34) + (corner ? 4 : 0), xt = corner ? 19 : 15;
   const px = v => l + (v - xr[0]) / (xr[1] - xr[0] || 1) * (W - l - r), py = v => t + (yr[1] - v) / (yr[1] - yr[0] || 1) * (H - t - b);
   const ink = css('--muted'), line = css('--line'), g = el('g', {'aria-hidden': 'true'});
   for (const yv of yticks ?? niceTicks(yr)) { g.append(el('line', {x1: l, x2: W - r, y1: py(yv), y2: py(yv), stroke: line, 'stroke-width': Math.abs(yv) < 1e-12 ? 1.4 : 0.6})); g.append(el('text', {x: l - 6, y: py(yv) + 4, 'text-anchor': 'end', 'font-size': 11, fill: ink}, ytext(yv))); }
   const XT = tickLabels(xr);
-  XT.ticks.forEach((xv, i) => g.append(el('text', {x: px(xv), y: H - b + 15, 'text-anchor': 'middle', 'font-size': 11, fill: ink}, XT.labels[i])));
+  XT.ticks.forEach((xv, i) => g.append(el('text', {x: px(xv), y: H - b + xt, 'text-anchor': 'middle', 'font-size': 11, fill: ink}, XT.labels[i])));
   g.append(el('text', {x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12, fill: ink}, xlabel));
   if (ylabel && nw) g.append(el('text', {x: l + 6, y: t + 12, 'font-size': 12, fill: ink}, ylabel));
   else if (ylabel) g.append(el('text', {x: 13, y: H / 2, 'text-anchor': 'middle', 'font-size': 12, fill: ink, transform: `rotate(-90 13 ${H / 2})`}, ylabel));
@@ -169,7 +170,7 @@ function drawCov() {
 function drawCobweb() {
   const {q, r, k0} = params(), kstar = scalarFixedPoint(1, q, r);
   const top = cobwebTop(q, r, k0), T = tickLabels([0, top]);
-  const F = frame($('plot-cobweb'), [0, top], [0, top], {H: 360, xlabel: 'K(n,n−1)', ylabel: 'K(n+1,n)', yticks: T.ticks, ytext: v => T.labels[T.ticks.indexOf(v)]});
+  const F = frame($('plot-cobweb'), [0, top], [0, top], {H: 364, corner: true, xlabel: 'K(n,n−1)', ylabel: 'K(n+1,n)', yticks: T.ticks, ytext: v => T.labels[T.ticks.indexOf(v)]});
   F.body.append(el('path', {d: path([[0, 0], [top, top]], F), stroke: css('--faint'), 'stroke-width': 1.2, fill: 'none'}));
   F.body.append(el('path', {d: path(Array.from({length: 201}, (_, i) => { const k = top * i / 200; return [k, scalarMap(1, q, r, k)]; }), F), stroke: css('--violet'), 'stroke-width': 2.2, fill: 'none'}));
   let k = k0; const pts = [[k, 0]];
