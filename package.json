@@ -3,7 +3,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.mjs && python3 -m unittest discover -s test -p \"test_*.py\"",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "verify:live": "node scripts/verify-live.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

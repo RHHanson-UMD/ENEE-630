@@ -63,13 +63,14 @@ Each check also runs on the deliberately broken mini-site in
 reports exactly the planted defects.
 
 These checks cannot establish contrast, layout at small widths, focus order or
-real keyboard behaviour. Check those by hand in a browser. Pattern scanning in
+real keyboard behaviour; the browser smoke tests below cover part of that, and the
+rest needs checking by hand in a browser. Pattern scanning in
 the publication gate is a safeguard, not a guarantee.
 
-Green pull-request checks do not mean the site is live. After a merge, confirm
-that the Deploy GitHub Pages run on `main` succeeded, then open the changed page
-at https://rhhanson-umd.github.io/ENEE-630/ and check that it returns 200 and
-shows the change.
+Green pull-request checks do not mean the site is live. After a merge, three results
+are reported separately: the pull-request checks (math, static and browser tests), the
+Deploy GitHub Pages run on `main`, and the Live site verification run that follows
+it and checks https://rhhanson-umd.github.io/ENEE-630/ itself (see below).
 
 ### Browser smoke tests
 
@@ -106,6 +107,22 @@ pull request and on `main`, apart from the math tests. Its "Summarize results"
 step lists every failed test with its first error lines. On failure, the
 `playwright-report` artifact holds the HTML report, traces and screenshots.
 Automated checks don't replace a human accessibility review.
+
+### Live site verification
+
+A green deploy does not prove the public site is current, so `.github/workflows/live.yml` checks the site
+itself after every successful "Deploy GitHub Pages" run on `main`, and on manual dispatch. `scripts/verify-live.mjs`
+requests every page in `site/` under the course's base path and requires HTTP 200 and a byte-for-byte match with
+the deployed commit's copy. It retries for about five minutes while the Pages CDN catches up. If `main` has moved
+on, a later run checks the newer deploy, so a mismatch there is reported as a notice rather than a failure. It uses
+Node built-ins and curl only. To check from your own machine:
+
+```sh
+npm run verify:live
+```
+
+`test/live.test.*` exercises it offline against a local stand-in server: a faithful copy passes, while a stale
+page, a missing page and a site served at the wrong base path each fail.
 
 ## Figure provenance
 
