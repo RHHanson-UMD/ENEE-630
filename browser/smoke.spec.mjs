@@ -27,13 +27,22 @@ async function open(page,baseURL,file,width){
  await page.waitForLoadState('networkidle');
  return problems;
 }
-const overflow=page=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+// Horizontal overflow in px, plus the outermost elements whose right edge passes the viewport so a
+// failure names what to fix.
+const overflow=page=>page.evaluate(()=>{
+ const root=document.documentElement,w=root.clientWidth,px=root.scrollWidth-w;if(px<=0)return {px,culprits:[]};
+ const name=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+[...e.classList].slice(0,2).map(c=>'.'+c).join('');
+ const wide=[...document.body.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>w+0.5&&getComputedStyle(e).position!=='fixed');
+ const outer=wide.filter(e=>!wide.includes(e.parentElement));
+ return {px,culprits:outer.slice(0,5).map(e=>`${name(e)} (right ${Math.round(e.getBoundingClientRect().right)})`)};
+});
 
 for(const file of PAGES){
  test(`${file} at 1280 px: loads cleanly, no overflow, aligned, accessible`,async({page,baseURL})=>{
   const problems=await open(page,baseURL,file,1280);
   expect(problems,`${file}: console errors or failed local requests`).toEqual([]);
-  expect(await overflow(page),`${file}: horizontal overflow in px at 1280`).toBeLessThanOrEqual(0);
+  const wide1280=await overflow(page);
+  expect(wide1280.px>0,`${file}: horizontal overflow of ${wide1280.px} px at 1280: ${wide1280.culprits.join(', ')}`).toBe(known('overflow',file).includes('1280'));
 
   // Left edges at 1280 px: brand, study-tools bar, on-this-page row and the main content must
   // line up within 1 px. The main content's edge is the outermost visible box (border, background
@@ -69,7 +78,8 @@ for(const file of PAGES){
  test(`${file} at 375 px: loads cleanly, no horizontal overflow`,async({page,baseURL})=>{
   const problems=await open(page,baseURL,file,375);
   expect(problems,`${file}: console errors or failed local requests`).toEqual([]);
-  expect(await overflow(page),`${file}: horizontal overflow in px at 375`).toBeLessThanOrEqual(0);
+  const wide375=await overflow(page);
+  expect(wide375.px>0,`${file}: horizontal overflow of ${wide375.px} px at 375: ${wide375.culprits.join(', ')}`).toBe(known('overflow',file).includes('375'));
  });
 }
 

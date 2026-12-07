@@ -45,7 +45,7 @@
 <div class="data-row"><span>Full-record empirical variance: <strong id="empirical-single">—</strong></span><span>Averaged empirical variance: <strong id="empirical-average">—</strong></span></div></div>
 <div class="panel"><div class="panel-heading"><div><span class="mini-label">03 / ONE RECORD, STEP BY STEP</span><h2>Inspect the arithmetic</h2></div><button type="button" class="secondary-action" id="next-step">Next reasoning step →</button></div>
 <p id="step-explanation" class="step-text" aria-live="polite"></p>
-<div class="table-wrap"><table><caption>Each block sum and its periodogram at f = 0, from the current realization</caption><thead><tr><th scope="col">Block m</th><th scope="col">Sum Sₘ</th><th scope="col">Iₘ(0) = Sₘ²/L</th></tr></thead><tbody id="block-rows"></tbody></table></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Block sums table"><table><caption>Each block sum and its periodogram at f = 0, from the current realization</caption><thead><tr><th scope="col">Block m</th><th scope="col">Sum Sₘ</th><th scope="col">Iₘ(0) = Sₘ²/L</th></tr></thead><tbody id="block-rows"></tbody></table></div>
 <p class="fine" id="table-note"></p></div></section>
 <section id="reasoning" class="container lesson-theory"><span class="mini-label">04 / REASONING &amp; ASSUMPTIONS</span><h2>What the estimates mean</h2>
 <div class="theory-grid"><article><h3>Single periodogram</h3><p>From N independent samples, the zero-frequency transform is simply their sum.</p><div class="formula">I<sub>N</sub>(0) = (1/N) [Σ<sub>n=0</sub><sup>N−1</sup> x[n]]²</div><p>Its variance does not fall as N grows: the full-record readouts in sections 01–02 stay near the same value when L changes.</p></article>
@@ -110,7 +110,7 @@
 <label for="norm-bin">Frequency of the sinusoid<select id="norm-bin"><option value="0">On a DFT bin (f₀ = k/N)</option><option value="0.5">Halfway between bins</option></select></label>
 <label for="norm-k">DFT bin k <output id="norm-k-value" for="norm-k">10</output><input id="norm-k" type="range" min="2" max="30" step="1" value="10"></label>
 </form>
-<div class="table-wrap"><table><caption id="norm-caption">Expected values</caption><thead><tr><th scope="col">Quantity</th><th scope="col">Energy: Σh² = N</th><th scope="col">Coherent gain: Σh = N</th></tr></thead><tbody id="norm-rows"></tbody></table></div>
+<div class="table-wrap" tabindex="0" role="region" aria-labelledby="norm-caption"><table><caption id="norm-caption">Expected values</caption><thead><tr><th scope="col">Quantity</th><th scope="col">Energy: Σh² = N</th><th scope="col">Coherent gain: Σh = N</th></tr></thead><tbody id="norm-rows"></tbody></table></div>
 <p class="fine" id="norm-note"></p>
 <div class="theory-grid pf-norm-grid"><article><h3>Energy (Σh² = N)</h3><p>E P̂(f) = σ² for white noise whatever the taper, so noise <em>PSD levels</em> are correct. A sinusoid’s peak is reduced by the factor ENBW, so reading amplitudes from it underestimates them.</p></article>
 <article><h3>Coherent gain (Σh = N)</h3><p>A bin-centred sinusoid gives the same expected peak N·A²/4 above the floor as the untapered periodogram, apart from the small leakage from its −f₀ image, so amplitudes read correctly: Â = 2√((peak − floor)/N). The noise floor is inflated to σ²·ENBW, so PSD levels are biased by the equivalent noise bandwidth.</p></article></div></div></section>
