@@ -1,1 +1,12 @@
-{"private":true,"type":"module","scripts":{"test":"node --test test/*.test.mjs && python3 -m unittest discover -s test -p \"test_*.py\""}}
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs && python3 -m unittest discover -s test -p \"test_*.py\"",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2"
+  }
+}
