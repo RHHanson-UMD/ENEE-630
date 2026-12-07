@@ -32,9 +32,20 @@ async function open(page,baseURL,file,width){
 const overflow=page=>page.evaluate(()=>{
  const root=document.documentElement,w=root.clientWidth,px=root.scrollWidth-w;if(px<=0)return {px,culprits:[]};
  const name=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+[...e.classList].slice(0,2).map(c=>'.'+c).join('');
- const wide=[...document.body.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>w+0.5&&getComputedStyle(e).position!=='fixed');
+ // Content inside a box that scrolls or clips horizontally cannot widen the page, so it is never a culprit. Any
+ // overshoot counts, even half a pixel: scrollWidth rounds it up to a whole pixel of overflow.
+ const clipped=e=>{for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement)if(/^(auto|scroll|hidden|clip)$/.test(getComputedStyle(a).overflowX))return true;return false;};
+ const wide=[...document.body.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>w+0.01&&getComputedStyle(e).position!=='fixed'&&!clipped(e));
  const outer=wide.filter(e=>!wide.includes(e.parentElement));
  return {px,culprits:outer.slice(0,5).map(e=>`${name(e)} (right ${Math.round(e.getBoundingClientRect().right)})`)};
+});
+
+test('overflow helper names what widens the page, not content inside a scroll box',async({page})=>{
+ await page.setViewportSize({width:375,height:600});
+ await page.setContent('<!doctype html><html><body style="margin:0"><div style="overflow-x:auto;width:300px"><table id="scrolled" style="width:900px"><tr><td>wide</td></tr></table></div><p id="edge" style="width:375.5px;margin:0">half a pixel too wide</p></body></html>');
+ const result=await overflow(page);
+ expect(result.px,'page overflow').toBe(1);
+ expect(result.culprits,'culprits').toEqual(['p#edge (right 376)']);
 });
 
 for(const file of PAGES){
