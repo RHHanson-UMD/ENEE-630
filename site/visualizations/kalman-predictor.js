@@ -21,12 +21,25 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(c => { if (c.nodeName !== 'title' && c.nodeName !== 'desc') c.remove(); }); }
 
-function niceTicks([lo, hi]) {
+function niceStep([lo, hi]) {
   const raw = (hi - lo) / 4 || 1, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p;
-  const st = (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p, out = [];
+  return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+}
+function niceTicks([lo, hi]) {
+  const st = niceStep([lo, hi]), out = [];
   for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9 * st; v += st) out.push(Math.abs(v) < 1e-12 * st ? 0 : v);
   return out;
 }
+/** Ticks over [lo, hi] with labels written to the decimals the step needs, so binary noise such as
+ *  0.30000000000000004 never reaches a label and every label parses back to its tick within step/2. */
+export function tickLabels([lo, hi]) {
+  const step = niceStep([lo, hi]), ticks = niceTicks([lo, hi]);
+  let d = Math.max(0, -Math.floor(Math.log10(step)));
+  while (d < 10 && Math.abs(Math.round(step * 10 ** d) - step * 10 ** d) > 1e-6) d++;
+  return {step, ticks, labels: ticks.map(v => minus((Math.abs(v) < 1e-9 * step ? 0 : v).toFixed(d)))};
+}
+/** Upper end of both cobweb axes: 15 % above the start, the fixed point and the first iterate. */
+export const cobwebTop = (q, r, k0) => Math.max(k0, scalarFixedPoint(1, q, r), scalarMap(1, q, r, k0)) * 1.15;
 const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
 /** On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
@@ -40,8 +53,8 @@ function frame(svg, xr, yr, {W = 520, H = 240, xlabel = 'n', ylabel = '', yticks
   const px = v => l + (v - xr[0]) / (xr[1] - xr[0] || 1) * (W - l - r), py = v => t + (yr[1] - v) / (yr[1] - yr[0] || 1) * (H - t - b);
   const ink = css('--muted'), line = css('--line'), g = el('g', {'aria-hidden': 'true'});
   for (const yv of yticks ?? niceTicks(yr)) { g.append(el('line', {x1: l, x2: W - r, y1: py(yv), y2: py(yv), stroke: line, 'stroke-width': Math.abs(yv) < 1e-12 ? 1.4 : 0.6})); g.append(el('text', {x: l - 6, y: py(yv) + 4, 'text-anchor': 'end', 'font-size': 11, fill: ink}, ytext(yv))); }
-  // Narrow screens round the tick value to 12 significant digits, so binary noise such as 0.30000000000000004 does not widen the label.
-  for (const xv of niceTicks(xr)) g.append(el('text', {x: px(xv), y: H - b + 15, 'text-anchor': 'middle', 'font-size': 11, fill: ink}, minus(String(nw ? +xv.toPrecision(12) : xv))));
+  const XT = tickLabels(xr);
+  XT.ticks.forEach((xv, i) => g.append(el('text', {x: px(xv), y: H - b + 15, 'text-anchor': 'middle', 'font-size': 11, fill: ink}, XT.labels[i])));
   g.append(el('text', {x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12, fill: ink}, xlabel));
   if (ylabel && nw) g.append(el('text', {x: l + 6, y: t + 12, 'font-size': 12, fill: ink}, ylabel));
   else if (ylabel) g.append(el('text', {x: 13, y: H / 2, 'text-anchor': 'middle', 'font-size': 12, fill: ink, transform: `rotate(-90 13 ${H / 2})`}, ylabel));
@@ -155,8 +168,8 @@ function drawCov() {
 
 function drawCobweb() {
   const {q, r, k0} = params(), kstar = scalarFixedPoint(1, q, r);
-  const top = Math.max(k0, kstar, scalarMap(1, q, r, k0)) * 1.15;
-  const F = frame($('plot-cobweb'), [0, top], [0, top], {H: 360, xlabel: 'K(n,n−1)', ylabel: 'K(n+1,n)'});
+  const top = cobwebTop(q, r, k0), T = tickLabels([0, top]);
+  const F = frame($('plot-cobweb'), [0, top], [0, top], {H: 360, xlabel: 'K(n,n−1)', ylabel: 'K(n+1,n)', yticks: T.ticks, ytext: v => T.labels[T.ticks.indexOf(v)]});
   F.body.append(el('path', {d: path([[0, 0], [top, top]], F), stroke: css('--faint'), 'stroke-width': 1.2, fill: 'none'}));
   F.body.append(el('path', {d: path(Array.from({length: 201}, (_, i) => { const k = top * i / 200; return [k, scalarMap(1, q, r, k)]; }), F), stroke: css('--violet'), 'stroke-width': 2.2, fill: 'none'}));
   let k = k0; const pts = [[k, 0]];
