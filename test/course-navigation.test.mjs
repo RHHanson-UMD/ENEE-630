@@ -5,7 +5,7 @@ test('every page has the same generated primary navigation and study tools, with
  let expected;
  for(const file of htmlFiles()){
   const page=relative(root,file),html=readFileSync(file,'utf8');const blocks=[...html.matchAll(/<!-- site-nav -->([\s\S]*?)<!-- \/site-nav -->/g)];assert.equal(blocks.length,1,page);assert.equal(applyHeader(html,page),html,page);
-  const primary=blocks[0][1].match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];assert.deepEqual([...primary.matchAll(/<a[^>]*>([^<]+)<\/a>/g)].map(m=>m[1]),['Topics','Study guide','Resources','Search']);assert.doesNotMatch(primary,/href="#/);
+  const primary=blocks[0][1].match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];assert.deepEqual([...primary.matchAll(/<a[^>]*>([^<]+)<\/a>/g)].map(m=>m[1]),['Topics','Study guide','Resources','Search','All courses']);assert.doesNotMatch(primary,/href="#/);
   const tools=blocks[0][1].match(/<nav class="study-tools[^\"]*"[^>]*>([\s\S]*?)<\/nav>/)[1];assert.deepEqual([...tools.matchAll(/<a[^>]*>([^<]+)<\/a>/g)].map(m=>m[1]),['Mixed review','Reference sheet','Mastery checks']);
   const normalized=blocks[0][1].replace(/ aria-current="page"/g,'').replace(/href="([^"]+)"/g,(_,href)=>{if(/^https?:/.test(href))return `href="${href}"`;const u=new URL(href,'https://local/'+page);return `href="${u.pathname}${u.hash}"`;});if(!expected)expected=normalized;assert.equal(normalized,expected,page);
   assert.doesNotMatch(html,/Learning path|href="#path"|id="path"/i);assert.doesNotMatch(html,/https:\/\/rhhanson-umd.github.io\/(?:resources.html|#resources)/);
