@@ -116,12 +116,16 @@ for(const file of PAGES){
  });
 }
 
-// TEMPORARY report for the pull request: overlapping pairs per page at 1280 px.
+// TEMPORARY report for the pull request: overlapping pairs per page at 1280 px, one line per figure and pair.
 test('desktop sweep report: overlaps per page',async({page})=>{
  test.setTimeout(840_000);
  const lines=[];
- for(const file of PAGES){const r=await sweep(page,file);lines.push(`${file} states=${r.states.length} overlaps=${r.problems.length}`);for(const p of [...new Set(r.problems.map(p=>p.replace(`${file} `,'')))].slice(0,12))lines.push(`  ${p.slice(0,150)}`);}
- const msg=lines.join('\n');
- console.log(`::warning title=desktop report::${msg.replace(/%/g,'%25').replace(/\n/g,'%0A')}`);
- expect(msg,`REPORT\n${msg}`).toBe('');
+ for(const file of PAGES){const r=await sweep(page,file);const pairs=new Map();
+  for(const p of r.problems){const m=p.match(/\[(.*)\] overlap (.*)$/);if(!m)continue;const o=pairs.get(m[2])??{n:0,s:m[1]};o.n++;pairs.set(m[2],o);}
+  lines.push(`${file.replace('visualizations/','')} states=${r.states.length} overlaps=${r.problems.length}`);
+  for(const [k,o] of pairs)lines.push(`  ${k.slice(0,70)} ×${o.n} e.g. [${o.s.slice(0,30)}]`);}
+ const esc=t=>t.replace(/%/g,'%25').replace(/\n/g,'%0A');
+ let cur='';const chunks=[];for(const l of lines){if((cur+l).length>3800){chunks.push(cur);cur='';}cur+=l+'\n';}if(cur)chunks.push(cur);
+ chunks.slice(0,9).forEach((c,i)=>console.log(`::warning title=desktop report ${i+1}/${chunks.length}::${esc(c)}`));
+ expect(lines.join('\n'),'REPORT').toBe('');
 });
