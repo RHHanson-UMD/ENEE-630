@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Live site verification: after a Pages deploy, every page in site/ must return HTTP 200 under the course's
 // base path and be byte-identical to the committed copy, which shows the live site serves this commit and not
-// an older one. Node built-ins and curl only. Run by .github/workflows/live.yml; locally: npm run verify:live.
+// an older one. Node built-ins and curl only. Run by the verify-live job in .github/workflows/deploy.yml; locally: npm run verify:live.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { createHash } from 'node:crypto';

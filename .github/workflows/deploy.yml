@@ -29,3 +29,21 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5 (Node 24)
+  verify-live:
+    # A green deploy does not prove the public site is current: check the site itself. See scripts/verify-live.mjs.
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Verify the live site serves this commit
+        run: node scripts/verify-live.mjs
+        env:
+          DEPLOYED_SHA: ${{ github.sha }}
