@@ -1,0 +1,10 @@
+{
+ "https://outside.example/gone": {"HEAD": {"status":404}},
+ "https://outside.example/ok": {"HEAD": {"status":200}},
+ "https://outside.example/forbidden": {"HEAD":{"status":403}, "GET":{"status":403}},
+ "https://outside.example/head-rejected": {"HEAD":{"status":405}, "GET":{"status":200}},
+ "https://outside.example/moved": {"HEAD":{"status":301,"location":"/new-path"}},
+ "https://outside.example/new-path": {"HEAD":{"status":200}},
+ "https://outside.example/slow": {"HEAD":{"error":"timeout","detail":"Timed out"}},
+ "https://outside.example/dns": {"HEAD":{"error":"dns","detail":"DNS lookup failed"}}
+}

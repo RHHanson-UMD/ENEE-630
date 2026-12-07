@@ -1,0 +1,1 @@
+# Optional exact URLs or URL prefixes to skip, one per line.
