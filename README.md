@@ -193,3 +193,14 @@ reference URLs and licence text in `content/open-sources.json`; use “See sourc
 when the licence is undetermined. Resources groups those references by page.
 Search defaults to this site. All courses loads the three same-origin course
 indexes on the public host; local previews search only their local index.
+
+## Weekly link check
+
+The Monday 09:00 UTC scheduled workflow (or manual dispatch after merge) checks
+outside links with a polite standard-library client and maintains one
+`link-check` issue for broken links. It never runs on PRs or pushes and never
+blocks deployment. Unverified and redirected URLs are reported separately.
+Run `python3 scripts/check_external_links.py --report report.md --json result.json`
+for a network report, or add `--offline-fixtures test/fixtures/link_check` for a
+fully offline dry run. Normal runs exit zero; `--strict` fails on broken links.
+The header-only `scripts/link_check_ignore.txt` accepts explicit URL prefixes.

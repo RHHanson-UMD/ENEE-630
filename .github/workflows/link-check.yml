@@ -1,0 +1,50 @@
+name: Weekly link check
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: weekly-link-check
+  cancel-in-progress: false
+jobs:
+  link-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Node 24)
+      - name: Check outside links
+        run: python3 scripts/check_external_links.py --report report.md --json result.json
+      - name: Publish report summary
+        run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Maintain one tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$(gh label list --limit 1000 --json name --jq '[.[] | select(.name == "link-check")] | length')" = 0 ]; then
+            gh label create link-check --color 1D76DB --description 'Weekly outside-link report'
+          fi
+          issue=$(gh issue list --state open --label link-check --limit 100 --json number,title --jq '[.[] | select(.title == "Weekly link check: broken outside links")][0].number // empty')
+          broken=$(python3 -c 'import json; print(json.load(open("result.json"))["counts"]["broken"])')
+          if [ "$broken" -gt 0 ]; then
+            python3 - <<'PY'
+          from datetime import datetime, timezone
+          import os
+          from pathlib import Path
+          Path('issue-body.md').write_text(Path('report.md').read_text() + '\nRun: ' + os.environ['RUN_URL'] + '\nDate: ' + datetime.now(timezone.utc).isoformat() + '\n', encoding='utf-8')
+          PY
+            if [ -n "$issue" ]; then
+              gh issue edit "$issue" --body-file issue-body.md
+            else
+              gh issue create --title 'Weekly link check: broken outside links' --label link-check --body-file issue-body.md
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "All outside links resolved in run $RUN_URL"
+            gh issue close "$issue"
+          fi
