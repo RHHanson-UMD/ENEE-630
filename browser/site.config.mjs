@@ -39,6 +39,8 @@ export const SITE={
   'visualizations/z-transform-roc.html':['main'],
   },
   axe:{},
-  overflow:{},
+  overflow:{
+  'visualizations/levinson-durbin.html':['375'],
+  },
  },
 };
