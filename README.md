@@ -141,6 +141,14 @@ The `browser` job always reports, so it can be a required check. It installs Chr
 change touches `site/`, `browser/`, the Playwright config, the package files or the workflow itself; see
 `browser/relevant.mjs`. A newer push to the same pull request cancels the older run.
 
+### Page layout
+Every page uses one column, the header's 1180 px container: lesson and study pages start on the same left edge as the
+brand, the study-tools bar and the on-this-page row, and figures, tables and widgets may use the full width.
+Paragraph and list lines are capped at 75ch. The rule is at the end of `site/assets/styles.css`; its `main#main`
+selector outranks per-page widths, so a new page needs no layout CSS of its own (a page with a new main class goes
+into that selector). `browser/layout.spec.mjs` checks the home page, the study guide and every lesson: left edges
+within 1 px and a full-width column at 1280 px, prose near 75 characters, and no horizontal overflow at 375 px.
+
 ## Figure provenance
 
 This repository follows the Learning Lab figure provenance standard
