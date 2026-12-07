@@ -1,0 +1,384 @@
+{
+  "checks": [
+    {
+      "anchor": "ref-z-transform-roc-1",
+      "lesson": "z-transform-roc",
+      "label": "<label class=\"ref-can\" for=\"can-z-transform-roc-1\"><input type=\"checkbox\" id=\"can-z-transform-roc-1\" data-mastery=\"z-transform-roc-1\"> I can find h[n] for each possible ROC of a rational H(z) by partial fractions.</label>"
+    },
+    {
+      "anchor": "ref-z-transform-roc-2",
+      "lesson": "z-transform-roc",
+      "label": "<label class=\"ref-can\" for=\"can-z-transform-roc-2\"><input type=\"checkbox\" id=\"can-z-transform-roc-2\" data-mastery=\"z-transform-roc-2\"> I can decide causality and BIBO stability from the ROC.</label>"
+    },
+    {
+      "anchor": "ref-z-transform-roc-3",
+      "lesson": "z-transform-roc",
+      "label": "<label class=\"ref-can\" for=\"can-z-transform-roc-3\"><input type=\"checkbox\" id=\"can-z-transform-roc-3\" data-mastery=\"z-transform-roc-3\"> I can read the DTFT as H(z) on the unit circle and apply Parseval&#x27;s relation.</label>"
+    },
+    {
+      "anchor": "ref-decimation-aliasing-1",
+      "lesson": "decimation-aliasing",
+      "label": "<label class=\"ref-can\" for=\"can-decimation-aliasing-1\"><input type=\"checkbox\" id=\"can-decimation-aliasing-1\" data-mastery=\"decimation-aliasing-1\"> I can write Y_D(ω) and Y_D(z) as the average of M stretched, shifted copies.</label>"
+    },
+    {
+      "anchor": "ref-decimation-aliasing-2",
+      "lesson": "decimation-aliasing",
+      "label": "<label class=\"ref-can\" for=\"can-decimation-aliasing-2\"><input type=\"checkbox\" id=\"can-decimation-aliasing-2\" data-mastery=\"decimation-aliasing-2\"> I can explain decimation as multiplying by a comb.</label>"
+    },
+    {
+      "anchor": "ref-decimation-aliasing-3",
+      "lesson": "decimation-aliasing",
+      "label": "<label class=\"ref-can\" for=\"can-decimation-aliasing-3\"><input type=\"checkbox\" id=\"can-decimation-aliasing-3\" data-mastery=\"decimation-aliasing-3\"> I can state when ↓M aliases a band and what an anti-alias filter with cutoff π/M does.</label>"
+    },
+    {
+      "anchor": "ref-polyphase-noble-1",
+      "lesson": "polyphase-noble",
+      "label": "<label class=\"ref-can\" for=\"can-polyphase-noble-1\"><input type=\"checkbox\" id=\"can-polyphase-noble-1\" data-mastery=\"polyphase-noble-1\"> I can state both noble identities.</label>"
+    },
+    {
+      "anchor": "ref-polyphase-noble-2",
+      "lesson": "polyphase-noble",
+      "label": "<label class=\"ref-can\" for=\"can-polyphase-noble-2\"><input type=\"checkbox\" id=\"can-polyphase-noble-2\" data-mastery=\"polyphase-noble-2\"> I can write the Type I and Type II polyphase components of a filter.</label>"
+    },
+    {
+      "anchor": "ref-polyphase-noble-3",
+      "lesson": "polyphase-noble",
+      "label": "<label class=\"ref-can\" for=\"can-polyphase-noble-3\"><input type=\"checkbox\" id=\"can-polyphase-noble-3\" data-mastery=\"polyphase-noble-3\"> I can turn a direct decimator or interpolator into its polyphase form.</label>"
+    },
+    {
+      "anchor": "ref-polyphase-noble-4",
+      "lesson": "polyphase-noble",
+      "label": "<label class=\"ref-can\" for=\"can-polyphase-noble-4\"><input type=\"checkbox\" id=\"can-polyphase-noble-4\" data-mastery=\"polyphase-noble-4\"> I can use a Bezout pair to run every filter of an L/M converter at the lowest rate.</label>"
+    },
+    {
+      "anchor": "ref-ifir-multistage-1",
+      "lesson": "ifir-multistage",
+      "label": "<label class=\"ref-can\" for=\"can-ifir-multistage-1\"><input type=\"checkbox\" id=\"can-ifir-multistage-1\" data-mastery=\"ifir-multistage-1\"> I can explain why FIR length grows like 1/Δω.</label>"
+    },
+    {
+      "anchor": "ref-ifir-multistage-2",
+      "lesson": "ifir-multistage",
+      "label": "<label class=\"ref-can\" for=\"can-ifir-multistage-2\"><input type=\"checkbox\" id=\"can-ifir-multistage-2\" data-mastery=\"ifir-multistage-2\"> I can set the specs of G and I in an interpolated FIR design.</label>"
+    },
+    {
+      "anchor": "ref-ifir-multistage-3",
+      "lesson": "ifir-multistage",
+      "label": "<label class=\"ref-can\" for=\"can-ifir-multistage-3\"><input type=\"checkbox\" id=\"can-ifir-multistage-3\" data-mastery=\"ifir-multistage-3\"> I can give each stage of a multistage decimator its relaxed stopband.</label>"
+    },
+    {
+      "anchor": "ref-qmf-perfect-reconstruction-1",
+      "lesson": "qmf-perfect-reconstruction",
+      "label": "<label class=\"ref-can\" for=\"can-qmf-perfect-reconstruction-1\"><input type=\"checkbox\" id=\"can-qmf-perfect-reconstruction-1\" data-mastery=\"qmf-perfect-reconstruction-1\"> I can write the distortion and alias terms of a two-channel bank.</label>"
+    },
+    {
+      "anchor": "ref-qmf-perfect-reconstruction-2",
+      "lesson": "qmf-perfect-reconstruction",
+      "label": "<label class=\"ref-can\" for=\"can-qmf-perfect-reconstruction-2\"><input type=\"checkbox\" id=\"can-qmf-perfect-reconstruction-2\" data-mastery=\"qmf-perfect-reconstruction-2\"> I can choose synthesis filters that cancel aliasing, and say why T then has only odd powers of z⁻¹.</label>"
+    },
+    {
+      "anchor": "ref-qmf-perfect-reconstruction-3",
+      "lesson": "qmf-perfect-reconstruction",
+      "label": "<label class=\"ref-can\" for=\"can-qmf-perfect-reconstruction-3\"><input type=\"checkbox\" id=\"can-qmf-perfect-reconstruction-3\" data-mastery=\"qmf-perfect-reconstruction-3\"> I can say what the QMF choice gives and what it gives up.</label>"
+    },
+    {
+      "anchor": "ref-qmf-perfect-reconstruction-4",
+      "lesson": "qmf-perfect-reconstruction",
+      "label": "<label class=\"ref-can\" for=\"can-qmf-perfect-reconstruction-4\"><input type=\"checkbox\" id=\"can-qmf-perfect-reconstruction-4\" data-mastery=\"qmf-perfect-reconstruction-4\"> I can test perfect reconstruction with the polyphase condition.</label>"
+    },
+    {
+      "anchor": "ref-m-channel-filter-bank-1",
+      "lesson": "m-channel-filter-bank",
+      "label": "<label class=\"ref-can\" for=\"can-m-channel-filter-bank-1\"><input type=\"checkbox\" id=\"can-m-channel-filter-bank-1\" data-mastery=\"m-channel-filter-bank-1\"> I can write the output of an M-channel bank as a sum of alias components.</label>"
+    },
+    {
+      "anchor": "ref-m-channel-filter-bank-2",
+      "lesson": "m-channel-filter-bank",
+      "label": "<label class=\"ref-can\" for=\"can-m-channel-filter-bank-2\"><input type=\"checkbox\" id=\"can-m-channel-filter-bank-2\" data-mastery=\"m-channel-filter-bank-2\"> I can test perfect reconstruction with R(z)E(z) = c z^{−m₀} I.</label>"
+    },
+    {
+      "anchor": "ref-m-channel-filter-bank-3",
+      "lesson": "m-channel-filter-bank",
+      "label": "<label class=\"ref-can\" for=\"can-m-channel-filter-bank-3\"><input type=\"checkbox\" id=\"can-m-channel-filter-bank-3\" data-mastery=\"m-channel-filter-bank-3\"> I can explain why a first-order all-pass section has a flat magnitude.</label>"
+    },
+    {
+      "anchor": "ref-correlation-matrix-1",
+      "lesson": "correlation-matrix",
+      "label": "<label class=\"ref-can\" for=\"can-correlation-matrix-1\"><input type=\"checkbox\" id=\"can-correlation-matrix-1\" data-mastery=\"correlation-matrix-1\"> I can build R from r[k] and explain why it is Toeplitz and Hermitian.</label>"
+    },
+    {
+      "anchor": "ref-correlation-matrix-2",
+      "lesson": "correlation-matrix",
+      "label": "<label class=\"ref-can\" for=\"can-correlation-matrix-2\"><input type=\"checkbox\" id=\"can-correlation-matrix-2\" data-mastery=\"correlation-matrix-2\"> I can explain why R is nonnegative definite.</label>"
+    },
+    {
+      "anchor": "ref-correlation-matrix-3",
+      "lesson": "correlation-matrix",
+      "label": "<label class=\"ref-can\" for=\"can-correlation-matrix-3\"><input type=\"checkbox\" id=\"can-correlation-matrix-3\" data-mastery=\"correlation-matrix-3\"> I can relate the eigenvalues of R to the range of the PSD.</label>"
+    },
+    {
+      "anchor": "ref-correlation-matrix-4",
+      "lesson": "correlation-matrix",
+      "label": "<label class=\"ref-can\" for=\"can-correlation-matrix-4\"><input type=\"checkbox\" id=\"can-correlation-matrix-4\" data-mastery=\"correlation-matrix-4\"> I can say when the sample mean converges to the ensemble mean.</label>"
+    },
+    {
+      "anchor": "ref-arma-shaping-1",
+      "lesson": "arma-shaping",
+      "label": "<label class=\"ref-can\" for=\"can-arma-shaping-1\"><input type=\"checkbox\" id=\"can-arma-shaping-1\" data-mastery=\"arma-shaping-1\"> I can predict the shape of P_x(ω) from poles and zeros.</label>"
+    },
+    {
+      "anchor": "ref-arma-shaping-2",
+      "lesson": "arma-shaping",
+      "label": "<label class=\"ref-can\" for=\"can-arma-shaping-2\"><input type=\"checkbox\" id=\"can-arma-shaping-2\" data-mastery=\"arma-shaping-2\"> I can compute the autocorrelation of filtered white noise in time and in frequency.</label>"
+    },
+    {
+      "anchor": "ref-arma-shaping-3",
+      "lesson": "arma-shaping",
+      "label": "<label class=\"ref-can\" for=\"can-arma-shaping-3\"><input type=\"checkbox\" id=\"can-arma-shaping-3\" data-mastery=\"arma-shaping-3\"> I can solve the Yule–Walker equations for an AR(p) model.</label>"
+    },
+    {
+      "anchor": "ref-wiener-error-surface-1",
+      "lesson": "wiener-error-surface",
+      "label": "<label class=\"ref-can\" for=\"can-wiener-error-surface-1\"><input type=\"checkbox\" id=\"can-wiener-error-surface-1\" data-mastery=\"wiener-error-surface-1\"> I can write J(a) and explain why it is a bowl with one bottom.</label>"
+    },
+    {
+      "anchor": "ref-wiener-error-surface-2",
+      "lesson": "wiener-error-surface",
+      "label": "<label class=\"ref-can\" for=\"can-wiener-error-surface-2\"><input type=\"checkbox\" id=\"can-wiener-error-surface-2\" data-mastery=\"wiener-error-surface-2\"> I can solve the Wiener–Hopf equations and evaluate J_min.</label>"
+    },
+    {
+      "anchor": "ref-wiener-error-surface-3",
+      "lesson": "wiener-error-surface",
+      "label": "<label class=\"ref-can\" for=\"can-wiener-error-surface-3\"><input type=\"checkbox\" id=\"can-wiener-error-surface-3\" data-mastery=\"wiener-error-surface-3\"> I can read the orthogonality conditions as the gradient of the bowl.</label>"
+    },
+    {
+      "anchor": "ref-prediction-1",
+      "lesson": "prediction",
+      "label": "<label class=\"ref-can\" for=\"can-prediction-1\"><input type=\"checkbox\" id=\"can-prediction-1\" data-mastery=\"prediction-1\"> I can use the orthogonality of the prediction error to the observed samples.</label>"
+    },
+    {
+      "anchor": "ref-levinson-durbin-1",
+      "lesson": "levinson-durbin",
+      "label": "<label class=\"ref-can\" for=\"can-levinson-durbin-1\"><input type=\"checkbox\" id=\"can-levinson-durbin-1\" data-mastery=\"levinson-durbin-1\"> I can run the Levinson–Durbin order update by hand for small orders.</label>"
+    },
+    {
+      "anchor": "ref-levinson-durbin-2",
+      "lesson": "levinson-durbin",
+      "label": "<label class=\"ref-can\" for=\"can-levinson-durbin-2\"><input type=\"checkbox\" id=\"can-levinson-durbin-2\" data-mastery=\"levinson-durbin-2\"> I can write the normal equations and the augmented system, and compare the costs.</label>"
+    },
+    {
+      "anchor": "ref-levinson-durbin-3",
+      "lesson": "levinson-durbin",
+      "label": "<label class=\"ref-can\" for=\"can-levinson-durbin-3\"><input type=\"checkbox\" id=\"can-levinson-durbin-3\" data-mastery=\"levinson-durbin-3\"> I can translate between the prediction-error sign of Γ and other sign conventions.</label>"
+    },
+    {
+      "anchor": "ref-innovations-1",
+      "lesson": "innovations",
+      "label": "<label class=\"ref-can\" for=\"can-innovations-1\"><input type=\"checkbox\" id=\"can-innovations-1\" data-mastery=\"innovations-1\"> I can compute innovations recursively and explain why they are uncorrelated.</label>"
+    },
+    {
+      "anchor": "ref-innovations-2",
+      "lesson": "innovations",
+      "label": "<label class=\"ref-can\" for=\"can-innovations-2\"><input type=\"checkbox\" id=\"can-innovations-2\" data-mastery=\"innovations-2\"> I can read u = L α and R = L D Lᵀ.</label>"
+    },
+    {
+      "anchor": "ref-innovations-3",
+      "lesson": "innovations",
+      "label": "<label class=\"ref-can\" for=\"can-innovations-3\"><input type=\"checkbox\" id=\"can-innovations-3\" data-mastery=\"innovations-3\"> I can update a linear MMSE estimate when one more sample arrives.</label>"
+    },
+    {
+      "anchor": "ref-kalman-predictor-1",
+      "lesson": "kalman-predictor",
+      "label": "<label class=\"ref-can\" for=\"can-kalman-predictor-1\"><input type=\"checkbox\" id=\"can-kalman-predictor-1\" data-mastery=\"kalman-predictor-1\"> I can write the state-space model of the one-step predictor.</label>"
+    },
+    {
+      "anchor": "ref-kalman-predictor-2",
+      "lesson": "kalman-predictor",
+      "label": "<label class=\"ref-can\" for=\"can-kalman-predictor-2\"><input type=\"checkbox\" id=\"can-kalman-predictor-2\" data-mastery=\"kalman-predictor-2\"> I can compute the gain, the innovation and the state update for one sample.</label>"
+    },
+    {
+      "anchor": "ref-kalman-predictor-3",
+      "lesson": "kalman-predictor",
+      "label": "<label class=\"ref-can\" for=\"can-kalman-predictor-3\"><input type=\"checkbox\" id=\"can-kalman-predictor-3\" data-mastery=\"kalman-predictor-3\"> I can say what the Riccati recursion maps, and why it needs no data.</label>"
+    },
+    {
+      "anchor": "ref-kalman-predictor-4",
+      "lesson": "kalman-predictor",
+      "label": "<label class=\"ref-can\" for=\"can-kalman-predictor-4\"><input type=\"checkbox\" id=\"can-kalman-predictor-4\" data-mastery=\"kalman-predictor-4\"> I can check that a running filter&#x27;s innovations have the predicted variance.</label>"
+    },
+    {
+      "anchor": "ref-acf-estimation-1",
+      "lesson": "acf-estimation",
+      "label": "<label class=\"ref-can\" for=\"can-acf-estimation-1\"><input type=\"checkbox\" id=\"can-acf-estimation-1\" data-mastery=\"acf-estimation-1\"> I can relate the autocorrelation to the PSD.</label>"
+    },
+    {
+      "anchor": "ref-acf-estimation-2",
+      "lesson": "acf-estimation",
+      "label": "<label class=\"ref-can\" for=\"can-acf-estimation-2\"><input type=\"checkbox\" id=\"can-acf-estimation-2\" data-mastery=\"acf-estimation-2\"> I can compute the 1/N estimator and state its triangular bias.</label>"
+    },
+    {
+      "anchor": "ref-periodogram-1",
+      "lesson": "periodogram",
+      "label": "<label class=\"ref-can\" for=\"can-periodogram-1\"><input type=\"checkbox\" id=\"can-periodogram-1\" data-mastery=\"periodogram-1\"> I can explain what averaging segments does to variance and resolution.</label>"
+    },
+    {
+      "anchor": "ref-periodogram-2",
+      "lesson": "periodogram",
+      "label": "<label class=\"ref-can\" for=\"can-periodogram-2\"><input type=\"checkbox\" id=\"can-periodogram-2\" data-mastery=\"periodogram-2\"> I can read the periodogram mean as a kernel-smoothed spectrum.</label>"
+    },
+    {
+      "anchor": "ref-periodogram-3",
+      "lesson": "periodogram",
+      "label": "<label class=\"ref-can\" for=\"can-periodogram-3\"><input type=\"checkbox\" id=\"can-periodogram-3\" data-mastery=\"periodogram-3\"> I can explain why the periodogram is not consistent.</label>"
+    },
+    {
+      "anchor": "ref-spectral-leakage-1",
+      "lesson": "spectral-leakage",
+      "label": "<label class=\"ref-can\" for=\"can-spectral-leakage-1\"><input type=\"checkbox\" id=\"can-spectral-leakage-1\" data-mastery=\"spectral-leakage-1\"> I can relate windowing in time to convolution in frequency.</label>"
+    },
+    {
+      "anchor": "ref-spectral-leakage-2",
+      "lesson": "spectral-leakage",
+      "label": "<label class=\"ref-can\" for=\"can-spectral-leakage-2\"><input type=\"checkbox\" id=\"can-spectral-leakage-2\" data-mastery=\"spectral-leakage-2\"> I can explain leakage and what a Hann window trades.</label>"
+    },
+    {
+      "anchor": "ref-taper-bias-variance-1",
+      "lesson": "taper-bias-variance",
+      "label": "<label class=\"ref-can\" for=\"can-taper-bias-variance-1\"><input type=\"checkbox\" id=\"can-taper-bias-variance-1\" data-mastery=\"taper-bias-variance-1\"> I can write the mean of a tapered periodogram with the Σh² = N scaling.</label>"
+    },
+    {
+      "anchor": "ref-taper-bias-variance-2",
+      "lesson": "taper-bias-variance",
+      "label": "<label class=\"ref-can\" for=\"can-taper-bias-variance-2\"><input type=\"checkbox\" id=\"can-taper-bias-variance-2\" data-mastery=\"taper-bias-variance-2\"> I can separate local bias from global bias.</label>"
+    },
+    {
+      "anchor": "ref-taper-bias-variance-3",
+      "lesson": "taper-bias-variance",
+      "label": "<label class=\"ref-can\" for=\"can-taper-bias-variance-3\"><input type=\"checkbox\" id=\"can-taper-bias-variance-3\" data-mastery=\"taper-bias-variance-3\"> I can explain why tapering does not reduce the variance.</label>"
+    },
+    {
+      "anchor": "ref-welch-multitaper-1",
+      "lesson": "welch-multitaper",
+      "label": "<label class=\"ref-can\" for=\"can-welch-multitaper-1\"><input type=\"checkbox\" id=\"can-welch-multitaper-1\" data-mastery=\"welch-multitaper-1\"> I can count Welch segments and predict the variance and resolution trade-off.</label>"
+    },
+    {
+      "anchor": "ref-welch-multitaper-2",
+      "lesson": "welch-multitaper",
+      "label": "<label class=\"ref-can\" for=\"can-welch-multitaper-2\"><input type=\"checkbox\" id=\"can-welch-multitaper-2\" data-mastery=\"welch-multitaper-2\"> I can describe the Slepian tapers and why about 2NW − 1 are used.</label>"
+    },
+    {
+      "anchor": "ref-welch-multitaper-3",
+      "lesson": "welch-multitaper",
+      "label": "<label class=\"ref-can\" for=\"can-welch-multitaper-3\"><input type=\"checkbox\" id=\"can-welch-multitaper-3\" data-mastery=\"welch-multitaper-3\"> I can explain how multitaper averaging reduces variance.</label>"
+    },
+    {
+      "anchor": "ref-ar-spectral-estimation-1",
+      "lesson": "ar-spectral-estimation",
+      "label": "<label class=\"ref-can\" for=\"can-ar-spectral-estimation-1\"><input type=\"checkbox\" id=\"can-ar-spectral-estimation-1\" data-mastery=\"ar-spectral-estimation-1\"> I can write the AR(p) spectrum from the coefficients and the innovation variance.</label>"
+    },
+    {
+      "anchor": "ref-ar-spectral-estimation-2",
+      "lesson": "ar-spectral-estimation",
+      "label": "<label class=\"ref-can\" for=\"can-ar-spectral-estimation-2\"><input type=\"checkbox\" id=\"can-ar-spectral-estimation-2\" data-mastery=\"ar-spectral-estimation-2\"> I can fit an AR model by Yule–Walker with the biased ACF, and say why it is stable.</label>"
+    },
+    {
+      "anchor": "ref-ar-spectral-estimation-3",
+      "lesson": "ar-spectral-estimation",
+      "label": "<label class=\"ref-can\" for=\"can-ar-spectral-estimation-3\"><input type=\"checkbox\" id=\"can-ar-spectral-estimation-3\" data-mastery=\"ar-spectral-estimation-3\"> I can fit an AR model by forward least squares.</label>"
+    },
+    {
+      "anchor": "ref-ar-spectral-estimation-4",
+      "lesson": "ar-spectral-estimation",
+      "label": "<label class=\"ref-can\" for=\"can-ar-spectral-estimation-4\"><input type=\"checkbox\" id=\"can-ar-spectral-estimation-4\" data-mastery=\"ar-spectral-estimation-4\"> I can use FPE, AIC and MDL to choose an order.</label>"
+    },
+    {
+      "anchor": "ref-spectrogram-1",
+      "lesson": "spectrogram",
+      "label": "<label class=\"ref-can\" for=\"can-spectrogram-1\"><input type=\"checkbox\" id=\"can-spectrogram-1\" data-mastery=\"spectrogram-1\"> I can compute a short-time Fourier transform with a chosen window and hop.</label>"
+    },
+    {
+      "anchor": "ref-spectrogram-2",
+      "lesson": "spectrogram",
+      "label": "<label class=\"ref-can\" for=\"can-spectrogram-2\"><input type=\"checkbox\" id=\"can-spectrogram-2\" data-mastery=\"spectrogram-2\"> I can explain the time–frequency trade-off.</label>"
+    },
+    {
+      "anchor": "ref-pisarenko-music-1",
+      "lesson": "pisarenko-music",
+      "label": "<label class=\"ref-can\" for=\"can-pisarenko-music-1\"><input type=\"checkbox\" id=\"can-pisarenko-music-1\" data-mastery=\"pisarenko-music-1\"> I can predict the eigenvalues of R_x for harmonics in white noise.</label>"
+    },
+    {
+      "anchor": "ref-pisarenko-music-2",
+      "lesson": "pisarenko-music",
+      "label": "<label class=\"ref-can\" for=\"can-pisarenko-music-2\"><input type=\"checkbox\" id=\"can-pisarenko-music-2\" data-mastery=\"pisarenko-music-2\"> I can explain why noise eigenvectors are orthogonal to the steering vectors.</label>"
+    },
+    {
+      "anchor": "ref-pisarenko-music-3",
+      "lesson": "pisarenko-music",
+      "label": "<label class=\"ref-can\" for=\"can-pisarenko-music-3\"><input type=\"checkbox\" id=\"can-pisarenko-music-3\" data-mastery=\"pisarenko-music-3\"> I can read frequencies from the zeros of the minimum eigenvector.</label>"
+    },
+    {
+      "anchor": "ref-pisarenko-music-4",
+      "lesson": "pisarenko-music",
+      "label": "<label class=\"ref-can\" for=\"can-pisarenko-music-4\"><input type=\"checkbox\" id=\"can-pisarenko-music-4\" data-mastery=\"pisarenko-music-4\"> I can form the MUSIC pseudo-spectrum.</label>"
+    },
+    {
+      "anchor": "ref-sparse-recovery-1",
+      "lesson": "sparse-recovery",
+      "label": "<label class=\"ref-can\" for=\"can-sparse-recovery-1\"><input type=\"checkbox\" id=\"can-sparse-recovery-1\" data-mastery=\"sparse-recovery-1\"> I can compute ridge and ℓ1 estimates for an orthonormal design.</label>"
+    },
+    {
+      "anchor": "ref-sparse-recovery-2",
+      "lesson": "sparse-recovery",
+      "label": "<label class=\"ref-can\" for=\"can-sparse-recovery-2\"><input type=\"checkbox\" id=\"can-sparse-recovery-2\" data-mastery=\"sparse-recovery-2\"> I can explain why ℓ1 picks a sparse solution of a fat system.</label>"
+    },
+    {
+      "anchor": "ref-sparse-recovery-3",
+      "lesson": "sparse-recovery",
+      "label": "<label class=\"ref-can\" for=\"can-sparse-recovery-3\"><input type=\"checkbox\" id=\"can-sparse-recovery-3\" data-mastery=\"sparse-recovery-3\"> I can compute the spark of a small matrix and use it for uniqueness.</label>"
+    },
+    {
+      "anchor": "ref-sparse-recovery-4",
+      "lesson": "sparse-recovery",
+      "label": "<label class=\"ref-can\" for=\"can-sparse-recovery-4\"><input type=\"checkbox\" id=\"can-sparse-recovery-4\" data-mastery=\"sparse-recovery-4\"> I can compute the coherence and apply the coherence condition.</label>"
+    },
+    {
+      "topic": "multirate-basics",
+      "anchor": "guide-check-1",
+      "label": "<label class=\"ref-can\"><input type=\"checkbox\" id=\"guide-check-1\" data-mastery=\"guide-check-1\"> <strong>Sampling and dimensions:</strong> Can you convert between physical frequency in Hz and normalized frequency in cycles/sample? Can you identify what aliases after decimation?</label>"
+    },
+    {
+      "topic": "random-processes-arma",
+      "anchor": "guide-check-2",
+      "label": "<label class=\"ref-can\"><input type=\"checkbox\" id=\"guide-check-2\" data-mastery=\"guide-check-2\"> <strong>Stochastic processes:</strong> Can you state what wide-sense stationarity implies for mean, autocorrelation and power spectral density? How does a finite realization differ from an ensemble?</label>"
+    },
+    {
+      "topic": "wiener-filtering",
+      "anchor": "guide-check-3",
+      "label": "<label class=\"ref-can\"><input type=\"checkbox\" id=\"guide-check-3\" data-mastery=\"guide-check-3\"> <strong>Linear estimation:</strong> Can you demonstrate the error-orthogonality condition for a linear-MMSE estimate, and explain what changes when its covariance matrix is singular?</label>"
+    },
+    {
+      "topic": "linear-prediction",
+      "anchor": "guide-check-4",
+      "label": "<label class=\"ref-can\"><input type=\"checkbox\" id=\"guide-check-4\" data-mastery=\"guide-check-4\"> <strong>Prediction:</strong> Can you distinguish forward and backward sample indexing and verify a low-order Toeplitz solve against an independently calculated covariance system?</label>"
+    },
+    {
+      "topic": "nonparametric-spectra",
+      "anchor": "guide-check-5",
+      "label": "<label class=\"ref-can\"><input type=\"checkbox\" id=\"guide-check-5\" data-mastery=\"guide-check-5\"> <strong>Finite-record spectra:</strong> Can you derive the periodogram's frequency normalization and explain spectral leakage without treating a single estimate as the true PSD?</label>"
+    },
+    {
+      "topic": "nonparametric-spectra",
+      "anchor": "guide-check-6",
+      "label": "<label class=\"ref-can\"><input type=\"checkbox\" id=\"guide-check-6\" data-mastery=\"guide-check-6\"> <strong>Bias/variance:</strong> Can you distinguish increasing record length from averaging independent estimates? How do window length and number of segments trade frequency resolution against variance?</label>"
+    },
+    {
+      "topic": "parametric-spectra",
+      "anchor": "guide-check-7",
+      "label": "<label class=\"ref-can\"><input type=\"checkbox\" id=\"guide-check-7\" data-mastery=\"guide-check-7\"> <strong>Model choice:</strong> Can you identify the stationarity and AR-order assumptions behind parametric spectral estimation and explain what model mismatch does to the estimate?</label>"
+    },
+    {
+      "topic": "time-frequency-estimation",
+      "anchor": "guide-check-8",
+      "label": "<label class=\"ref-can\"><input type=\"checkbox\" id=\"guide-check-8\" data-mastery=\"guide-check-8\"> <strong>Evidence quality:</strong> Can you state which conclusion is mathematical, which is synthetic simulation evidence and which depends on the observed course example?</label>"
+    }
+  ]
+}

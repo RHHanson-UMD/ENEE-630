@@ -5,7 +5,7 @@ import { TOPICS, LESSONS, CODE_BASE, MAX_SEED, encodeCode, decodeCode, buildProb
 import { startState } from '../site/visualizations/review.js';
 
 const read = p => readFileSync(new URL(`../site/${p}`, import.meta.url), 'utf8');
-const index = read('index.html'), guide = read('learning-guide.html'), html = read('review.html'), js = read('visualizations/review.js');
+const index = read('index.html'), guide = read('study-guide.html'), html = read('review.html'), js = read('visualizations/review.js');
 const decode = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"');
 const plain = s => decode(s.replace(/<sub>([^<])<\/sub>/g, '_$1').replace(/<sub>([^<]+)<\/sub>/g, '_{$1}').replace(/<sup>([^<]+)<\/sup>/g, '^{$1}').replace(/<\/?(?:strong|em|span)[^>]*>/g, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
 const topicOf = {};

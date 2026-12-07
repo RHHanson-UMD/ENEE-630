@@ -23,7 +23,7 @@ test('presets and load buttons exist, controls are labelled, and nothing points 
   assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /not an official UMD course website/);
   assert.match(read('index.html'), /href="\.\/visualizations\/levinson-durbin\.html"/);
-  assert.match(read('learning-guide.html'), /href="\.\/visualizations\/levinson-durbin\.html"/);
+  assert.match(read('study-guide.html'), /href="\.\/visualizations\/levinson-durbin\.html"/);
 });
 
 test('worked-example and misconception numbers printed on the page match the engine', () => {

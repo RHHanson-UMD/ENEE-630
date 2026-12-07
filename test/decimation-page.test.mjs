@@ -54,7 +54,7 @@ test('sources, conventions and publication boundaries', () => {
   assert.doesNotMatch(text, /↑\s*\d|↓\s*2\s*[–-]|L\/M|4\/3 rate|3\/5|survives|cascade|noble|polyphase/i);
   assert.doesNotMatch(text, /homework|\bHW\s*\d|recitation|\bexams?\b/i);
   assert.match(read('index.html'), /href="\.\/visualizations\/decimation-aliasing\.html"/);
-  assert.match(read('learning-guide.html'), /href="\.\/visualizations\/decimation-aliasing\.html"/);
+  assert.match(read('study-guide.html'), /href="\.\/visualizations\/decimation-aliasing\.html"/);
 });
 
 test('numbers printed in the worked examples match the engine', () => {

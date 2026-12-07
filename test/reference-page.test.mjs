@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = p => readFileSync(new URL(`../site/${p}`, import.meta.url), 'utf8');
-const html = read('reference.html'), css = read('visualizations/reference.css'), index = read('index.html'), guide = read('learning-guide.html');
+const html = read('reference.html'), css = read('visualizations/reference.css'), index = read('index.html'), guide = read('study-guide.html'), mastery = read('mastery.html');
 const decode = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&');
 const text = s => decode(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
 const entries = [...html.matchAll(/<article class="ref-entry" id="([^"]+)" data-lesson="([a-z-]+)">([\s\S]*?)<\/article>/g)].map(([, id, slug, body]) => ({ id, slug, body }));
@@ -58,21 +58,22 @@ test('print styles, links and wording', () => {
   assert.match(print, /\.site-header[^{]*\.ref-controls[^{]*\{display:none!important\}/); assert.match(print, /\.ref-entry\{break-inside:avoid/);
   assert.match(print, /a\[data-short\]::after\{content:" \[" attr\(data-short\) "\]"\}/); assert.match(print, /@page\{size:letter/);
   assert.match(index, /<a class="text-link" href="\.\/reference\.html">Reference sheet &rarr;<\/a>/);
-  assert.match(guide, /<nav class="site-nav"[^>]*>[\s\S]*?<a href="\.\/reference\.html">Reference sheet<\/a>[\s\S]*?<\/nav>/);
+  assert.match(guide, /<nav class="study-tools[^"]*"[^>]*>[\s\S]*?<a href="\.\/reference\.html">Reference sheet<\/a>[\s\S]*?<\/nav>/);
   assert.doesNotMatch(html, /\bexams?\b|likely|homework|recitation|transcript|recording|\bnotes say\b|\bbut the notes\b/i);
 });
 
 test('mastery checklist: one “I can” line per entry, stored on this device under one key', async () => {
   const { STORAGE_KEY, parseTicks, serializeTicks } = await import('../site/visualizations/reference.js');
-  const js = read('visualizations/reference.js');
+  const js = read('visualizations/mastery.js');
   assert.equal(STORAGE_KEY, 'enee630-mastery-v1');
   for (const E of entries) {
     const id = E.id.replace(/^ref-/, '');
-    assert.match(E.body, new RegExp(`<label class="ref-can" for="can-${id}"><input type="checkbox" id="can-${id}" data-mastery="${id}"> I can [^<]+\\.</label>`), E.id);
+    assert.match(mastery, new RegExp(`<label class="ref-can" for="can-${id}"><input type="checkbox" id="can-${id}" data-mastery="${id}"> I can [^<]+\\.</label>`), E.id);
   }
-  assert.equal((html.match(/data-mastery="/g) ?? []).length, entries.length);
-  assert.match(html, /saved only in this browser on this device, under the key <code>enee630-mastery-v1<\/code>; nothing is sent anywhere/);
-  assert.match(html, /<button id="mastery-clear" type="button"[^>]*>Clear<\/button>/);
+  assert.equal((mastery.match(/data-mastery="/g) ?? []).length, entries.length + 8);
+  assert.doesNotMatch(html, /data-mastery="/);
+  assert.match(mastery, /saved only in this browser on this device, under the key <code>enee630-mastery-v1<\/code>; nothing is sent anywhere/);
+  assert.match(mastery, /<button id="mastery-clear" type="button"[^>]*>Clear<\/button>/);
   assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon|document\.cookie|sessionStorage/);
   assert.deepEqual([...parseTicks(serializeTicks(new Set(['b-2', 'a-1'])))], ['a-1', 'b-2']);
   for (const bad of [null, '', 'x', '{"a":1}', '[1,2]', '42']) assert.equal(parseTicks(bad).size, 0, String(bad));

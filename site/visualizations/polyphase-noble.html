@@ -10,8 +10,12 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to lesson</a>
-<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#multirate">Multirate topics</a><a href="#noble">Noble identities</a><a href="#efficient">Efficient structures</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">&#9790;</button></div></div></header>
+<!-- site-nav -->
+<header class="site-header"><div class="container nav-row"><a class="brand" href="./../index.html">ENEE 630 / Learning Lab</a><nav class="site-nav" aria-label="Primary"><a href="./../index.html#topics">Topics</a><a href="./../study-guide.html">Study guide</a><a href="./../resources.html">Resources</a><a href="./../search.html">Search</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">&#9790;</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-630" rel="noopener noreferrer">Source ↗</a></div></div></header>
+<nav class="study-tools container" aria-label="Study tools"><a href="./../review.html">Mixed review</a><a href="./../reference.html">Reference sheet</a><a href="./../mastery.html">Mastery checks</a></nav>
+<!-- /site-nav -->
 <main class="lab-shell container" id="main">
+<nav class="on-this-page" aria-label="On this page"><a href="#noble">Noble identities</a><a href="#efficient">Efficient structures</a><a href="#practice">Practice</a></nav>
 <p class="section-label">MULTIRATE / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>Polyphase and the noble identities: run every filter at the low rate</h1>
 <p>A decimator that filters first and then throws away M − 1 of every M outputs wastes almost all of its multiplications. An interpolator that inserts zeros and then filters spends most of its work multiplying by zero. Two tools fix both: the <strong>noble identities</strong>, which move a filter across a rate changer, and the <strong>polyphase decomposition</strong>, which splits a filter into M pieces that each fit one side of a rate changer. Together they make every filter run at the low rate.</p>

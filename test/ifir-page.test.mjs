@@ -54,7 +54,7 @@ test('practice text, solutions and grading agree with the answers', () => {
 });
 
 test('the index and learning guide list the lesson in the multirate topic', () => {
-  for (const page of ['index.html', 'learning-guide.html']) {
+  for (const page of ['index.html', 'study-guide.html']) {
     const s = read(page), block = s.match(/id="(?:guide-)?multirate"[\s\S]*?<\/details>/)[0];
     assert.match(block, /href="\.\/visualizations\/ifir-multistage\.html"/, page);
     assert.match(block, /· 7 interactives/, page);

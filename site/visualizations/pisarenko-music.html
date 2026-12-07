@@ -10,8 +10,12 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to lesson</a>
-<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#spectral">Spectral topics</a><a href="#model">Model</a><a href="#pisarenko">Pisarenko</a><a href="#music">MUSIC</a><a href="#finite">Finite data</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">&#9790;</button></div></div></header>
+<!-- site-nav -->
+<header class="site-header"><div class="container nav-row"><a class="brand" href="./../index.html">ENEE 630 / Learning Lab</a><nav class="site-nav" aria-label="Primary"><a href="./../index.html#topics">Topics</a><a href="./../study-guide.html">Study guide</a><a href="./../resources.html">Resources</a><a href="./../search.html">Search</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">&#9790;</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-630" rel="noopener noreferrer">Source ↗</a></div></div></header>
+<nav class="study-tools container" aria-label="Study tools"><a href="./../review.html">Mixed review</a><a href="./../reference.html">Reference sheet</a><a href="./../mastery.html">Mastery checks</a></nav>
+<!-- /site-nav -->
 <main class="lab-shell container" id="main">
+<nav class="on-this-page" aria-label="On this page"><a href="#model">Model</a><a href="#pisarenko">Pisarenko</a><a href="#music">MUSIC</a><a href="#finite">Finite data</a><a href="#practice">Practice</a></nav>
 <p class="section-label">SPECTRAL ESTIMATION / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>Frequencies from eigenvectors: Pisarenko and MUSIC</h1>
 <p>When a signal is a few complex harmonics in white noise, its correlation matrix has a rigid structure: a low-rank part spanned by the harmonics' steering vectors, plus σ² times the identity. The eigenvectors split into a signal subspace and a noise subspace, and every noise eigenvector is orthogonal to every steering vector. So the frequencies are where the noise eigenvectors' polynomials vanish on the unit circle. Pisarenko uses the one smallest eigenvector; MUSIC averages over all of them. Both can separate frequencies closer than the periodogram's 1/N limit.</p>

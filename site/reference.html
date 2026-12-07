@@ -10,8 +10,12 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to reference</a>
-<header class="site-header"><div class="container nav-row"><a class="brand" href="./index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="./index.html#topics">Topics</a><a href="./review.html">Mixed review</a><a href="#conventions">Conventions</a><a href="#mastery">Checklist</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">&#9790;</button></div></div></header>
+<!-- site-nav -->
+<header class="site-header"><div class="container nav-row"><a class="brand" href="./index.html">ENEE 630 / Learning Lab</a><nav class="site-nav" aria-label="Primary"><a href="./index.html#topics">Topics</a><a href="./study-guide.html">Study guide</a><a href="./resources.html">Resources</a><a href="./search.html">Search</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">&#9790;</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-630" rel="noopener noreferrer">Source ↗</a></div></div></header>
+<nav class="study-tools container" aria-label="Study tools"><a href="./review.html">Mixed review</a><a href="./reference.html" aria-current="page">Reference sheet</a><a href="./mastery.html">Mastery checks</a></nav>
+<!-- /site-nav -->
 <main class="lab-shell container ref" id="main">
+<nav class="on-this-page" aria-label="On this page"><a href="#conventions">Conventions</a><a href="#mastery">Checklist</a></nav>
 <p class="section-label">ENEE 630 / REFERENCE</p>
 <h1>Reference sheet: definitions, conventions and key results</h1>
 <p class="ref-lead">One line per definition or result, restated from the published lessons, grouped by subtopic, each with a link to its lesson and an open source. Statements only: the lessons carry the reasoning, examples and practice.</p>
@@ -28,116 +32,92 @@
 <li data-from="levinson-durbin"><strong>Reflection-coefficient sign:</strong> <a class="ref-lesson" href="./visualizations/levinson-durbin.html" data-short="levinson-durbin">Levinson–Durbin</a> uses the prediction-error sign Γ_m = −Δ_{m−1}/P_{m−1}, equal to the last tap a_m[m] of the prediction-error filter. Texts that name the partial correlation the reflection coefficient, or write the predictor with a plus sign, flip the sign of every Γ but not the magnitudes.</li>
 </ul>
 </section>
-<section class="ref-mastery" id="mastery" aria-labelledby="mastery-title">
-<h2 id="mastery-title">Mastery checklist</h2>
-<p>Each entry has an “I can …” line. Tick the ones you are confident about. Your ticks are saved only in this browser on this device, under the key <code>enee630-mastery-v1</code>; nothing is sent anywhere. <strong>Clear</strong> removes them.</p>
-<div class="ref-mastery-row lab-actions"><span id="mastery-count" role="status" aria-live="polite">0 of 0 ticked</span><button id="mastery-clear" type="button">Clear</button></div>
-</section>
+<p id="mastery"><a href="./mastery.html">Mastery checks have moved to their own page</a>.</p>
 <nav class="ref-toc" aria-label="Topics"><ul><li><a href="#ref-multirate">Multirate signal processing</a></li><li><a href="#ref-prediction">Linear prediction and filtering</a></li><li><a href="#ref-spectral">Spectral estimation</a></li><li><a href="#ref-sparsity">Sparsity-aware signal processing</a></li></ul></nav>
 <section class="ref-topic" id="ref-multirate" aria-labelledby="ref-multirate-title">
 <h2 id="ref-multirate-title">Multirate signal processing</h2>
 <h3 class="ref-subtopic" id="ref-multirate-basics">DSP review and multirate basics</h3>
 <article class="ref-entry" id="ref-z-transform-roc-1" data-lesson="z-transform-roc">
 <p class="ref-statement"><strong>ROC and the sequence.</strong> A rational H(z) names a sequence only together with its ROC. For each pole p_i the term A_i/(1 − p_i z⁻¹) is A_i p_iⁿ for n ≥ 0 if the ROC lies outside |p_i|, and −A_i p_iⁿ for n ≤ −1 if inside.</p>
-<label class="ref-can" for="can-z-transform-roc-1"><input type="checkbox" id="can-z-transform-roc-1" data-mastery="z-transform-roc-1"> I can find h[n] for each possible ROC of a rational H(z) by partial fractions.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/z-transform-roc.html" data-short="z-transform-roc">Poles, Zeros and the Region of Convergence</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-z-transform-roc-2" data-lesson="z-transform-roc">
 <p class="ref-statement"><strong>Causality and BIBO stability.</strong> The system is causal when the ROC is the outside of the outermost pole, and BIBO stable, Σₙ|h[n]| &lt; ∞, exactly when the ROC contains the unit circle |z| = 1.</p>
-<label class="ref-can" for="can-z-transform-roc-2"><input type="checkbox" id="can-z-transform-roc-2" data-mastery="z-transform-roc-2"> I can decide causality and BIBO stability from the ROC.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/z-transform-roc.html" data-short="z-transform-roc">Poles, Zeros and the Region of Convergence</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-z-transform-roc-3" data-lesson="z-transform-roc">
 <p class="ref-statement"><strong>DTFT and Parseval.</strong> When the ROC contains the unit circle, H(e^{jω}) = Σₙ h[n]e^{−jωn} is the DTFT, and Parseval&#x27;s relation Σₙ|h[n]|² = (1/2π)∫_{−π}^{π}|H(e^{jω})|²dω holds.</p>
-<label class="ref-can" for="can-z-transform-roc-3"><input type="checkbox" id="can-z-transform-roc-3" data-mastery="z-transform-roc-3"> I can read the DTFT as H(z) on the unit circle and apply Parseval&#x27;s relation.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/z-transform-roc.html" data-short="z-transform-roc">Poles, Zeros and the Region of Convergence</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-decimation-aliasing-1" data-lesson="decimation-aliasing">
 <p class="ref-statement"><strong>Decimator spectrum.</strong> The M-fold decimator keeps yD[n] = x[Mn]. Its spectrum is the average of M stretched, shifted copies: YD(ω) = (1/M) Σ_{k=0}^{M−1} X((ω − 2πk)/M), or YD(z) = (1/M) Σ_{k=0}^{M−1} X(W_M^k z^{1/M}) with W_M = e^{−j2π/M}.</p>
-<label class="ref-can" for="can-decimation-aliasing-1"><input type="checkbox" id="can-decimation-aliasing-1" data-mastery="decimation-aliasing-1"> I can write Y_D(ω) and Y_D(z) as the average of M stretched, shifted copies.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/decimation-aliasing.html" data-short="decimation-aliasing">Decimation: Stretched Copies and Aliasing</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-decimation-aliasing-2" data-lesson="decimation-aliasing">
 <p class="ref-statement"><strong>The comb.</strong> Keeping every M-th sample is multiplying by the comb c_M[n] = (1/M) Σ_{k=0}^{M−1} e^{j2πkn/M}, which is 1 when M divides n and 0 otherwise.</p>
-<label class="ref-can" for="can-decimation-aliasing-2"><input type="checkbox" id="can-decimation-aliasing-2" data-mastery="decimation-aliasing-2"> I can explain decimation as multiplying by a comb.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/decimation-aliasing.html" data-short="decimation-aliasing">Decimation: Stretched Copies and Aliasing</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-decimation-aliasing-3" data-lesson="decimation-aliasing">
 <p class="ref-statement"><strong>Aliasing condition.</strong> ↓M aliases a band [−ω₀, ω₀] exactly when ω₀ &gt; π/M. At ω₀ = π/M the copies meet only at ω = π, so nothing overlaps; an ideal anti-alias low-pass filter with cutoff π/M before ↓M removes the content above π/M.</p>
-<label class="ref-can" for="can-decimation-aliasing-3"><input type="checkbox" id="can-decimation-aliasing-3" data-mastery="decimation-aliasing-3"> I can state when ↓M aliases a band and what an anti-alias filter with cutoff π/M does.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/decimation-aliasing.html" data-short="decimation-aliasing">Decimation: Stretched Copies and Aliasing</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <h3 class="ref-subtopic" id="ref-polyphase-multistage">Polyphase structures and multistage design</h3>
 <article class="ref-entry" id="ref-polyphase-noble-1" data-lesson="polyphase-noble">
 <p class="ref-statement"><strong>Noble identities.</strong> Noble I: G(z^M) followed by ↓M equals ↓M followed by G(z). Noble II: G(z) followed by ↑L equals ↑L followed by G(z^L).</p>
-<label class="ref-can" for="can-polyphase-noble-1"><input type="checkbox" id="can-polyphase-noble-1" data-mastery="polyphase-noble-1"> I can state both noble identities.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/polyphase-noble.html" data-short="polyphase-noble">Polyphase and the Noble Identities</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-polyphase-noble-2" data-lesson="polyphase-noble">
 <p class="ref-statement"><strong>Polyphase components.</strong> Type I: H(z) = Σ_l z^{−l}E_l(z^M) with e_l[n] = h[Mn + l]. Type II: H(z) = Σ_k z^{−(M−1−k)}R_k(z^M) with R_k = E_{M−1−k}.</p>
-<label class="ref-can" for="can-polyphase-noble-2"><input type="checkbox" id="can-polyphase-noble-2" data-mastery="polyphase-noble-2"> I can write the Type I and Type II polyphase components of a filter.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/polyphase-noble.html" data-short="polyphase-noble">Polyphase and the Noble Identities</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-polyphase-noble-3" data-lesson="polyphase-noble">
 <p class="ref-statement"><strong>Efficient decimators and interpolators.</strong> For a decimator, split H into Type I components and use Noble I, so each E_l(z) runs at the low rate. For an interpolator, use Type II components and Noble II, so each R_k(z) runs at the input rate.</p>
-<label class="ref-can" for="can-polyphase-noble-3"><input type="checkbox" id="can-polyphase-noble-3" data-mastery="polyphase-noble-3"> I can turn a direct decimator or interpolator into its polyphase form.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/polyphase-noble.html" data-short="polyphase-noble">Polyphase and the Noble Identities</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-polyphase-noble-4" data-lesson="polyphase-noble">
 <p class="ref-statement"><strong>Fractional rate L/M.</strong> With L and M coprime, ↑L and ↓M commute, and Bezout&#x27;s identity gives integers n₀, n₁ with n₀L − n₁M = 1. Then z⁻¹ = z^{−n₀L}z^{n₁M}, and after both noble moves every filter runs at the lowest rate.</p>
-<label class="ref-can" for="can-polyphase-noble-4"><input type="checkbox" id="can-polyphase-noble-4" data-mastery="polyphase-noble-4"> I can use a Bezout pair to run every filter of an L/M converter at the lowest rate.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/polyphase-noble.html" data-short="polyphase-noble">Polyphase and the Noble Identities</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-ifir-multistage-1" data-lesson="ifir-multistage">
 <p class="ref-statement"><strong>FIR length.</strong> An FIR lowpass needs a number of taps roughly proportional to 1/Δω, where Δω = ω_s − ω_p is its transition width; the ripples δ_p and δ_s enter only through a logarithm.</p>
-<label class="ref-can" for="can-ifir-multistage-1"><input type="checkbox" id="can-ifir-multistage-1" data-mastery="ifir-multistage-1"> I can explain why FIR length grows like 1/Δω.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/ifir-multistage.html" data-short="ifir-multistage">Cheaper Filters: IFIR and Multistage Decimation</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-ifir-multistage-2" data-lesson="ifir-multistage">
 <p class="ref-statement"><strong>Interpolated FIR.</strong> An IFIR filter H(z) = G(z^M)I(z) designs G for the stretched spec Mω_p, Mω_s. G(e^{jMω}) repeats every 2π/M, so I(z) must pass [0, ω_p] and stop everything from 2π/M − ω_s up.</p>
-<label class="ref-can" for="can-ifir-multistage-2"><input type="checkbox" id="can-ifir-multistage-2" data-mastery="ifir-multistage-2"> I can set the specs of G and I in an interpolated FIR design.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/ifir-multistage.html" data-short="ifir-multistage">Cheaper Filters: IFIR and Multistage Decimation</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-ifir-multistage-3" data-lesson="ifir-multistage">
 <p class="ref-statement"><strong>Multistage decimation.</strong> Split M into factors. A stage that leaves the rate at F_i only has to remove content that would alias into the final band [0, f_s], so its stopband can start at F_i − f_s: early stages have wide transitions and short filters.</p>
-<label class="ref-can" for="can-ifir-multistage-3"><input type="checkbox" id="can-ifir-multistage-3" data-mastery="ifir-multistage-3"> I can give each stage of a multistage decimator its relaxed stopband.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/ifir-multistage.html" data-short="ifir-multistage">Cheaper Filters: IFIR and Multistage Decimation</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <h3 class="ref-subtopic" id="ref-two-channel-banks">Two-channel filter banks</h3>
 <article class="ref-entry" id="ref-qmf-perfect-reconstruction-1" data-lesson="qmf-perfect-reconstruction">
 <p class="ref-statement"><strong>Distortion and alias terms.</strong> A two-channel bank gives X̂(z) = T(z)X(z) + A(z)X(−z), with T(z) = ½[F0(z)H0(z) + F1(z)H1(z)] and A(z) = ½[F0(z)H0(−z) + F1(z)H1(−z)].</p>
-<label class="ref-can" for="can-qmf-perfect-reconstruction-1"><input type="checkbox" id="can-qmf-perfect-reconstruction-1" data-mastery="qmf-perfect-reconstruction-1"> I can write the distortion and alias terms of a two-channel bank.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/qmf-perfect-reconstruction.html" data-short="qmf-perfect-reconstruction">Two-Channel Filter Banks and Perfect Reconstruction</a> · <span class="ref-source">Open source: <a href="https://waveletsandsubbandcoding.org/" rel="noopener noreferrer">Vetterli &amp; Kovačević, <em>Wavelets and Subband Coding</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-qmf-perfect-reconstruction-2" data-lesson="qmf-perfect-reconstruction">
 <p class="ref-statement"><strong>Alias cancellation.</strong> F0(z) = H1(−z), F1(z) = −H0(−z) gives A(z) = 0 for any analysis pair; it is sufficient, not necessary. Then T(z) = ½[W(z) − W(−z)] with W(z) = H0(z)H1(−z), so T keeps only odd powers of z⁻¹.</p>
-<label class="ref-can" for="can-qmf-perfect-reconstruction-2"><input type="checkbox" id="can-qmf-perfect-reconstruction-2" data-mastery="qmf-perfect-reconstruction-2"> I can choose synthesis filters that cancel aliasing, and say why T then has only odd powers of z⁻¹.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/qmf-perfect-reconstruction.html" data-short="qmf-perfect-reconstruction">Two-Channel Filter Banks and Perfect Reconstruction</a> · <span class="ref-source">Open source: <a href="https://waveletsandsubbandcoding.org/" rel="noopener noreferrer">Vetterli &amp; Kovačević, <em>Wavelets and Subband Coding</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-qmf-perfect-reconstruction-3" data-lesson="qmf-perfect-reconstruction">
 <p class="ref-statement"><strong>The QMF choice.</strong> The quadrature-mirror choice H1(z) = H0(−z) mirrors the lowpass about π/2, and with alias-cancelling synthesis T(z) = ½[H0²(z) − H0²(−z)]. Under QMF with FIR filters, perfect reconstruction forces H0 to have just two nonzero taps.</p>
-<label class="ref-can" for="can-qmf-perfect-reconstruction-3"><input type="checkbox" id="can-qmf-perfect-reconstruction-3" data-mastery="qmf-perfect-reconstruction-3"> I can say what the QMF choice gives and what it gives up.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/qmf-perfect-reconstruction.html" data-short="qmf-perfect-reconstruction">Two-Channel Filter Banks and Perfect Reconstruction</a> · <span class="ref-source">Open source: <a href="https://waveletsandsubbandcoding.org/" rel="noopener noreferrer">Vetterli &amp; Kovačević, <em>Wavelets and Subband Coding</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-qmf-perfect-reconstruction-4" data-lesson="qmf-perfect-reconstruction">
 <p class="ref-statement"><strong>Polyphase condition.</strong> In polyphase form, with P(z) = R(z)E(z) between ↓2 and ↑2, P(z) = c·z^{−m}I gives the output x̂[n] = c·x[n − (2m + 1)].</p>
-<label class="ref-can" for="can-qmf-perfect-reconstruction-4"><input type="checkbox" id="can-qmf-perfect-reconstruction-4" data-mastery="qmf-perfect-reconstruction-4"> I can test perfect reconstruction with the polyphase condition.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/qmf-perfect-reconstruction.html" data-short="qmf-perfect-reconstruction">Two-Channel Filter Banks and Perfect Reconstruction</a> · <span class="ref-source">Open source: <a href="https://waveletsandsubbandcoding.org/" rel="noopener noreferrer">Vetterli &amp; Kovačević, <em>Wavelets and Subband Coding</em></a></span></p>
 </article>
 <h3 class="ref-subtopic" id="ref-m-channel-banks">M-channel filter banks and subband coding</h3>
 <article class="ref-entry" id="ref-m-channel-filter-bank-1" data-lesson="m-channel-filter-bank">
 <p class="ref-statement"><strong>Alias components.</strong> The output is Y(z) = Σ_{l=0}^{M−1} A_l(z)X(zW^l), with A_l(z) = (1/M) Σ_k H_k(zW^l)F_k(z) and A₀ = T(z). The bank is alias-free when A_l ≡ 0 for every l ≥ 1, and PR when in addition T(z) = c z^{−d}.</p>
-<label class="ref-can" for="can-m-channel-filter-bank-1"><input type="checkbox" id="can-m-channel-filter-bank-1" data-mastery="m-channel-filter-bank-1"> I can write the output of an M-channel bank as a sum of alias components.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/m-channel-filter-bank.html" data-short="m-channel-filter-bank">M-Channel Maximally Decimated Filter Banks</a> · <span class="ref-source">Open source: <a href="https://waveletsandsubbandcoding.org/" rel="noopener noreferrer">Vetterli &amp; Kovačević, <em>Wavelets and Subband Coding</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-m-channel-filter-bank-2" data-lesson="m-channel-filter-bank">
 <p class="ref-statement"><strong>Polyphase PR test.</strong> The bank is perfectly reconstructing when R(z)E(z) = c z^{−m₀} I; the whole bank is then c times a delay of Mm₀ + M − 1 samples.</p>
-<label class="ref-can" for="can-m-channel-filter-bank-2"><input type="checkbox" id="can-m-channel-filter-bank-2" data-mastery="m-channel-filter-bank-2"> I can test perfect reconstruction with R(z)E(z) = c z^{−m₀} I.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/m-channel-filter-bank.html" data-short="m-channel-filter-bank">M-Channel Maximally Decimated Filter Banks</a> · <span class="ref-source">Open source: <a href="https://waveletsandsubbandcoding.org/" rel="noopener noreferrer">Vetterli &amp; Kovačević, <em>Wavelets and Subband Coding</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-m-channel-filter-bank-3" data-lesson="m-channel-filter-bank">
 <p class="ref-statement"><strong>First-order all-pass.</strong> A(z) = (a + z⁻¹)/(1 + a z⁻¹) with |a| &lt; 1 has its pole at −a and its zero at −1/a, and |A(e^{jω})| = 1 at every frequency: it changes only the phase, with group delay (1 − a²)/(1 + 2a cos ω + a²).</p>
-<label class="ref-can" for="can-m-channel-filter-bank-3"><input type="checkbox" id="can-m-channel-filter-bank-3" data-mastery="m-channel-filter-bank-3"> I can explain why a first-order all-pass section has a flat magnitude.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/m-channel-filter-bank.html" data-short="m-channel-filter-bank">M-Channel Maximally Decimated Filter Banks</a> · <span class="ref-source">Open source: <a href="https://waveletsandsubbandcoding.org/" rel="noopener noreferrer">Vetterli &amp; Kovačević, <em>Wavelets and Subband Coding</em></a></span></p>
 </article>
 </section>
@@ -146,110 +126,89 @@
 <h3 class="ref-subtopic" id="ref-random-processes-arma">Discrete-time random processes and ARMA models</h3>
 <article class="ref-entry" id="ref-correlation-matrix-1" data-lesson="correlation-matrix">
 <p class="ref-statement"><strong>Toeplitz and Hermitian.</strong> For M consecutive samples of a WSS process, R = E[u[n]u[n]ᴴ] has entry r[j − i] in row i, column j. Every diagonal is constant, so R is Toeplitz; since r[−k] = r[k]*, R is Hermitian.</p>
-<label class="ref-can" for="can-correlation-matrix-1"><input type="checkbox" id="can-correlation-matrix-1" data-mastery="correlation-matrix-1"> I can build R from r[k] and explain why it is Toeplitz and Hermitian.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/correlation-matrix.html" data-short="correlation-matrix">The Correlation Matrix: Toeplitz, Hermitian, Nonnegative</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-correlation-matrix-2" data-lesson="correlation-matrix">
 <p class="ref-statement"><strong>Nonnegative definite.</strong> For any vector w, wᴴRw = E|wᴴu[n]|² ≥ 0, so R is nonnegative definite and its eigenvalues are real and ≥ 0.</p>
-<label class="ref-can" for="can-correlation-matrix-2"><input type="checkbox" id="can-correlation-matrix-2" data-mastery="correlation-matrix-2"> I can explain why R is nonnegative definite.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/correlation-matrix.html" data-short="correlation-matrix">The Correlation Matrix: Toeplitz, Hermitian, Nonnegative</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-correlation-matrix-3" data-lesson="correlation-matrix">
 <p class="ref-statement"><strong>Eigenvalues and the PSD.</strong> Every eigenvalue of R lies between the smallest and largest values of the power spectral density P(ω), whatever M is; the lesson checks this numerically.</p>
-<label class="ref-can" for="can-correlation-matrix-3"><input type="checkbox" id="can-correlation-matrix-3" data-mastery="correlation-matrix-3"> I can relate the eigenvalues of R to the range of the PSD.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/correlation-matrix.html" data-short="correlation-matrix">The Correlation Matrix: Toeplitz, Hermitian, Nonnegative</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-correlation-matrix-4" data-lesson="correlation-matrix">
 <p class="ref-statement"><strong>Mean ergodicity.</strong> The sample mean (1/N)Σ u[n] is unbiased for a WSS process, with mean-squared error (1/N) Σ_{|k|&lt;N} (1 − |k|/N) c[k]. It goes to 0, and the process is mean ergodic, when the autocovariance c[k] decays.</p>
-<label class="ref-can" for="can-correlation-matrix-4"><input type="checkbox" id="can-correlation-matrix-4" data-mastery="correlation-matrix-4"> I can say when the sample mean converges to the ensemble mean.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/correlation-matrix.html" data-short="correlation-matrix">The Correlation Matrix: Toeplitz, Hermitian, Nonnegative</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-arma-shaping-1" data-lesson="arma-shaping">
 <p class="ref-statement"><strong>Shaped spectrum.</strong> White noise of variance σ² through H(z) = B(z)/A(z) gives P_x(ω) = σ²|B(e^{jω})|²/|A(e^{jω})|². Poles near the unit circle raise sharp peaks, and zeros near it carve notches.</p>
-<label class="ref-can" for="can-arma-shaping-1"><input type="checkbox" id="can-arma-shaping-1" data-mastery="arma-shaping-1"> I can predict the shape of P_x(ω) from poles and zeros.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/arma-shaping.html" data-short="arma-shaping">Shaping White Noise: Poles Make Peaks, Zeros Make Notches</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-arma-shaping-2" data-lesson="arma-shaping">
 <p class="ref-statement"><strong>Output autocorrelation.</strong> For a white input with r_v[k] = σ²δ[k], the output autocorrelation is r_x[k] = σ² Σ_n h[n]h[n+k]; in frequency, P_x = |H|²P_v = σ²|H|².</p>
-<label class="ref-can" for="can-arma-shaping-2"><input type="checkbox" id="can-arma-shaping-2" data-mastery="arma-shaping-2"> I can compute the autocorrelation of filtered white noise in time and in frequency.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/arma-shaping.html" data-short="arma-shaping">Shaping White Noise: Poles Make Peaks, Zeros Make Notches</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-arma-shaping-3" data-lesson="arma-shaping">
 <p class="ref-statement"><strong>Yule–Walker equations.</strong> For AR(p), r[ℓ] + Σ_k a[k]r[ℓ−k] = 0 for ℓ = 1, …, p, that is R a = −r, and σ² = r[0] + Σ_k a[k]r*[k]. For ARMA(p, q) the equations are linear in a for ℓ &gt; q, but nonlinear in b.</p>
-<label class="ref-can" for="can-arma-shaping-3"><input type="checkbox" id="can-arma-shaping-3" data-mastery="arma-shaping-3"> I can solve the Yule–Walker equations for an AR(p) model.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/arma-shaping.html" data-short="arma-shaping">Shaping White Noise: Poles Make Peaks, Zeros Make Notches</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <h3 class="ref-subtopic" id="ref-wiener-filtering">Wiener filtering</h3>
 <article class="ref-entry" id="ref-wiener-error-surface-1" data-lesson="wiener-error-surface">
 <p class="ref-statement"><strong>Error bowl.</strong> For d̂[n] = a₀x[n] + a₁x[n−1], J(a) = σ_d² − 2pᵀa + aᵀRa, and completing the square gives J(a) = J_min + (a − a_o)ᵀR(a − a_o): a bowl with one bottom.</p>
-<label class="ref-can" for="can-wiener-error-surface-1"><input type="checkbox" id="can-wiener-error-surface-1" data-mastery="wiener-error-surface-1"> I can write J(a) and explain why it is a bowl with one bottom.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/wiener-error-surface.html" data-short="wiener-error-surface">FIR Wiener Filter: Error Surface and Orthogonality</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-wiener-error-surface-2" data-lesson="wiener-error-surface">
 <p class="ref-statement"><strong>Wiener–Hopf equations.</strong> For real data the Wiener filter solves R a_o = p, with J_min = σ_d² − pᵀa_o; at the optimum the desired power splits as σ_d² = J_min + Var(d̂_opt).</p>
-<label class="ref-can" for="can-wiener-error-surface-2"><input type="checkbox" id="can-wiener-error-surface-2" data-mastery="wiener-error-surface-2"> I can solve the Wiener–Hopf equations and evaluate J_min.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/wiener-error-surface.html" data-short="wiener-error-surface">FIR Wiener Filter: Error Surface and Orthogonality</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-wiener-error-surface-3" data-lesson="wiener-error-surface">
 <p class="ref-statement"><strong>Orthogonality and the gradient.</strong> The gradient is ∇J = −2(p − Ra), and p − Ra is the vector of correlations E{e[n]x[n−k]}. Setting the gradient to zero and requiring E{e[n]x[n−k]} = 0, k = 0, 1, are the same equations.</p>
-<label class="ref-can" for="can-wiener-error-surface-3"><input type="checkbox" id="can-wiener-error-surface-3" data-mastery="wiener-error-surface-3"> I can read the orthogonality conditions as the gradient of the bowl.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/wiener-error-surface.html" data-short="wiener-error-surface">FIR Wiener Filter: Error Surface and Orthogonality</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <h3 class="ref-subtopic" id="ref-linear-prediction">Linear prediction</h3>
 <article class="ref-entry" id="ref-prediction-1" data-lesson="prediction">
 <p class="ref-statement"><strong>Orthogonal prediction error.</strong> For the optimal one-sided linear predictor X̂[0] = Σ_{j=1}^{M} a_j X[±j], the error e = X[0] − X̂[0] is orthogonal to the observed samples: Cov(e, X[±j]) = 0.</p>
-<label class="ref-can" for="can-prediction-1"><input type="checkbox" id="can-prediction-1" data-mastery="prediction-1"> I can use the orthogonality of the prediction error to the observed samples.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/prediction.html" data-short="prediction">Linear Prediction Explorer</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-levinson-durbin-1" data-lesson="levinson-durbin">
 <p class="ref-statement"><strong>Order update.</strong> a_m = [a_{m−1}; 0] + Γ_m[0; a^{B*}_{m−1}], with Δ_{m−1} = r^{BT}_m a_{m−1}, Γ_m = −Δ_{m−1}/P_{m−1} and P_m = (1 − |Γ_m|²)P_{m−1}, starting from P₀ = r[0].</p>
-<label class="ref-can" for="can-levinson-durbin-1"><input type="checkbox" id="can-levinson-durbin-1" data-mastery="levinson-durbin-1"> I can run the Levinson–Durbin order update by hand for small orders.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/levinson-durbin.html" data-short="levinson-durbin">Levinson–Durbin Recursion: Reflection Coefficients and Valid Autocorrelations</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-levinson-durbin-2" data-lesson="levinson-durbin">
 <p class="ref-statement"><strong>Normal equations and cost.</strong> The forward predictor solves R_M c = r, with error power P_M = r[0] − rᴴc and augmented system R_{M+1}a_M = [P_M; 0], a_M = [1; −c]. The recursion costs O(M²) against O(M³) for a direct solve.</p>
-<label class="ref-can" for="can-levinson-durbin-2"><input type="checkbox" id="can-levinson-durbin-2" data-mastery="levinson-durbin-2"> I can write the normal equations and the augmented system, and compare the costs.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/levinson-durbin.html" data-short="levinson-durbin">Levinson–Durbin Recursion: Reflection Coefficients and Valid Autocorrelations</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-levinson-durbin-3" data-lesson="levinson-durbin">
 <p class="ref-statement"><strong>Sign of Γ.</strong> In the prediction-error sign used here, Γ_m equals the last tap a_m[m] of the prediction-error filter; the last predictor coefficient c_m[m] is −Γ_m. Texts agree on |Γ_m| and on P_m but may differ in the sign of Γ_m.</p>
-<label class="ref-can" for="can-levinson-durbin-3"><input type="checkbox" id="can-levinson-durbin-3" data-mastery="levinson-durbin-3"> I can translate between the prediction-error sign of Γ and other sign conventions.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/levinson-durbin.html" data-short="levinson-durbin">Levinson–Durbin Recursion: Reflection Coefficients and Valid Autocorrelations</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-innovations-1" data-lesson="innovations">
 <p class="ref-statement"><strong>Innovations.</strong> α(n) = u(n) − û(n | u(0), …, u(n−1)) is the new information in u(n). Computing it sample by sample is Gram–Schmidt on the process; α(n) is the order-n forward prediction error, and the α(n) are uncorrelated.</p>
-<label class="ref-can" for="can-innovations-1"><input type="checkbox" id="can-innovations-1" data-mastery="innovations-1"> I can compute innovations recursively and explain why they are uncorrelated.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/innovations.html" data-short="innovations">Innovations: Turning a Correlated Process into an Orthogonal One</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-innovations-2" data-lesson="innovations">
 <p class="ref-statement"><strong>Triangular factorization.</strong> u = L α with L unit lower-triangular, so R = L D Lᴴ (L D Lᵀ for real data), where D = diag(E[α(0)²], …) holds the prediction-error powers.</p>
-<label class="ref-can" for="can-innovations-2"><input type="checkbox" id="can-innovations-2" data-mastery="innovations-2"> I can read u = L α and R = L D Lᵀ.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/innovations.html" data-short="innovations">Innovations: Turning a Correlated Process into an Orthogonal One</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-innovations-3" data-lesson="innovations">
 <p class="ref-statement"><strong>Estimation in an orthogonal basis.</strong> A linear MMSE estimate is a sum of separate projections, d̂ₙ = Σ_{k≤n} (E[d α(k)]/E[α(k)²]) α(k). A new sample adds one term, d̂ₙ = d̂ₙ₋₁ + gₙ α(n); earlier coefficients never change.</p>
-<label class="ref-can" for="can-innovations-3"><input type="checkbox" id="can-innovations-3" data-mastery="innovations-3"> I can update a linear MMSE estimate when one more sample arrives.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/innovations.html" data-short="innovations">Innovations: Turning a Correlated Process into an Orthogonal One</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/" rel="noopener noreferrer">MIT OCW 6.011, <em>Introduction to Communication, Control and Signal Processing</em></a></span></p>
 </article>
 <h3 class="ref-subtopic" id="ref-kalman-filtering">Kalman filtering and smoothing</h3>
 <article class="ref-entry" id="ref-kalman-predictor-1" data-lesson="kalman-predictor">
 <p class="ref-statement"><strong>State-space model.</strong> x(n+1) = F x(n) + v₁(n), y(n) = C x(n) + v₂(n), with noise covariances Q₁ and Q₂. K(n,n−1) is the covariance of the predicted state error x(n) − x̂(n|𝒴_{n−1}).</p>
-<label class="ref-can" for="can-kalman-predictor-1"><input type="checkbox" id="can-kalman-predictor-1" data-mastery="kalman-predictor-1"> I can write the state-space model of the one-step predictor.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/kalman-predictor.html" data-short="kalman-predictor">Kalman One-Step Predictor, Step by Step</a> · <span class="ref-source">Open source: <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python" rel="noopener noreferrer">Labbe, <em>Kalman and Bayesian Filters in Python</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-kalman-predictor-2" data-lesson="kalman-predictor">
 <p class="ref-statement"><strong>Gain, innovation and state update.</strong> G(n) = F K(n,n−1)Cᵀ[C K(n,n−1)Cᵀ + Q₂]⁻¹, α(n) = y(n) − C x̂(n|𝒴_{n−1}), and x̂(n+1|𝒴_n) = F x̂(n|𝒴_{n−1}) + G(n)α(n).</p>
-<label class="ref-can" for="can-kalman-predictor-2"><input type="checkbox" id="can-kalman-predictor-2" data-mastery="kalman-predictor-2"> I can compute the gain, the innovation and the state update for one sample.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/kalman-predictor.html" data-short="kalman-predictor">Kalman One-Step Predictor, Step by Step</a> · <span class="ref-source">Open source: <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python" rel="noopener noreferrer">Labbe, <em>Kalman and Bayesian Filters in Python</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-kalman-predictor-3" data-lesson="kalman-predictor">
 <p class="ref-statement"><strong>Riccati recursion.</strong> The Riccati recursion, with the gain G(n), maps the predicted state-error covariance K(n,n−1) to K(n+1,n) using F, C, Q₁ and Q₂ only, without touching the data.</p>
-<label class="ref-can" for="can-kalman-predictor-3"><input type="checkbox" id="can-kalman-predictor-3" data-mastery="kalman-predictor-3"> I can say what the Riccati recursion maps, and why it needs no data.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/kalman-predictor.html" data-short="kalman-predictor">Kalman One-Step Predictor, Step by Step</a> · <span class="ref-source">Open source: <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python" rel="noopener noreferrer">Labbe, <em>Kalman and Bayesian Filters in Python</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-kalman-predictor-4" data-lesson="kalman-predictor">
 <p class="ref-statement"><strong>Innovation variance.</strong> α(n) = C ε(n,n−1) + v₂(n) has variance C K(n,n−1)Cᵀ + Q₂. The only matrix inverted is this one, whose size is the number of sensors, not the size of the state.</p>
-<label class="ref-can" for="can-kalman-predictor-4"><input type="checkbox" id="can-kalman-predictor-4" data-mastery="kalman-predictor-4"> I can check that a running filter&#x27;s innovations have the predicted variance.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/kalman-predictor.html" data-short="kalman-predictor">Kalman One-Step Predictor, Step by Step</a> · <span class="ref-source">Open source: <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python" rel="noopener noreferrer">Labbe, <em>Kalman and Bayesian Filters in Python</em></a></span></p>
 </article>
 </section>
@@ -258,119 +217,96 @@
 <h3 class="ref-subtopic" id="ref-nonparametric-spectra">Non-parametric spectral estimation</h3>
 <article class="ref-entry" id="ref-acf-estimation-1" data-lesson="acf-estimation">
 <p class="ref-statement"><strong>Autocorrelation and PSD.</strong> r_x[k] = E{x[n+k]x*[n]}, and the PSD is its DTFT (Wiener–Khinchin), with frequency f in cycles/sample.</p>
-<label class="ref-can" for="can-acf-estimation-1"><input type="checkbox" id="can-acf-estimation-1" data-mastery="acf-estimation-1"> I can relate the autocorrelation to the PSD.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/acf-estimation.html" data-short="acf-estimation">Autocorrelation Estimation: 1/N versus 1/(N−k)</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-acf-estimation-2" data-lesson="acf-estimation">
 <p class="ref-statement"><strong>The 1/N estimator.</strong> The 1/N estimator r̂[k], for k = 0, ±1, …, ±(N−1), adds the N − |k| products x[n+k]x[n] and divides by N. Its mean has the triangular bias E r̂[k] = (1 − |k|/N) r[k].</p>
-<label class="ref-can" for="can-acf-estimation-2"><input type="checkbox" id="can-acf-estimation-2" data-mastery="acf-estimation-2"> I can compute the 1/N estimator and state its triangular bias.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/acf-estimation.html" data-short="acf-estimation">Autocorrelation Estimation: 1/N versus 1/(N−k)</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-periodogram-1" data-lesson="periodogram">
 <p class="ref-statement"><strong>Averaging segments.</strong> For 0 &lt; f &lt; ½ the periodogram is asymptotically unbiased, with variance ≈ P(f)² that does not shrink with N. Averaging K roughly independent segment periodograms cuts the variance by about K, at the cost of resolution.</p>
-<label class="ref-can" for="can-periodogram-1"><input type="checkbox" id="can-periodogram-1" data-mastery="periodogram-1"> I can explain what averaging segments does to variance and resolution.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/periodogram.html" data-short="periodogram">Periodogram Explorer</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-periodogram-2" data-lesson="periodogram">
 <p class="ref-statement"><strong>Mean: a smoothed spectrum.</strong> E P̂(f) = (1/N)∫|H(f − f′)|²P(f′)df′. The kernel’s main lobe blurs peaks (local bias); its side lobes carry power from strong to weak regions (leakage).</p>
-<label class="ref-can" for="can-periodogram-2"><input type="checkbox" id="can-periodogram-2" data-mastery="periodogram-2"> I can read the periodogram mean as a kernel-smoothed spectrum.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/periodogram.html" data-short="periodogram">Periodogram Explorer</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-periodogram-3" data-lesson="periodogram">
 <p class="ref-statement"><strong>Asymptotic variance.</strong> For a continuous PSD and 0 &lt; f &lt; ½, Var P̂(f) ≈ P²(f) as N → ∞. The variance does not shrink as N grows: the periodogram is not consistent.</p>
-<label class="ref-can" for="can-periodogram-3"><input type="checkbox" id="can-periodogram-3" data-mastery="periodogram-3"> I can explain why the periodogram is not consistent.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/periodogram.html" data-short="periodogram">Periodogram Explorer</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-spectral-leakage-1" data-lesson="spectral-leakage">
 <p class="ref-statement"><strong>Windowing a finite record.</strong> Multiplying samples by the window, y[n] = w[n]x[n], corresponds to periodic convolution in frequency; the DFT is Y[k] = Σ y[n]e^{−j2πkn/N} at f_k = k/N.</p>
-<label class="ref-can" for="can-spectral-leakage-1"><input type="checkbox" id="can-spectral-leakage-1" data-mastery="spectral-leakage-1"> I can relate windowing in time to convolution in frequency.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/spectral-leakage.html" data-short="spectral-leakage">Spectral Leakage and Windows</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-spectral-leakage-2" data-lesson="spectral-leakage">
 <p class="ref-statement"><strong>Leakage and the Hann window.</strong> Under a rectangular window, a cosine at an integer bin other than DC or Nyquist aligns with the DFT bins; off-bin, its sidelobes spread across frequencies. A Hann window suppresses far sidelobes but broadens the main lobe.</p>
-<label class="ref-can" for="can-spectral-leakage-2"><input type="checkbox" id="can-spectral-leakage-2" data-mastery="spectral-leakage-2"> I can explain leakage and what a Hann window trades.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/spectral-leakage.html" data-short="spectral-leakage">Spectral Leakage and Windows</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-taper-bias-variance-1" data-lesson="taper-bias-variance">
 <p class="ref-statement"><strong>Tapered periodogram mean.</strong> The mean of a tapered periodogram is the true spectrum smeared by the taper kernel |H(f)|²: E P̂(f) = (1/N)∫|H(f − f′)|²P(f′)df′, with the taper scaled so that Σh² = N.</p>
-<label class="ref-can" for="can-taper-bias-variance-1"><input type="checkbox" id="can-taper-bias-variance-1" data-mastery="taper-bias-variance-1"> I can write the mean of a tapered periodogram with the Σh² = N scaling.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/taper-bias-variance.html" data-short="taper-bias-variance">Tapers: Leakage Bias and Periodogram Variance</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-taper-bias-variance-2" data-lesson="taper-bias-variance">
 <p class="ref-statement"><strong>Local and global bias.</strong> The main lobe blurs peaks (local bias, set by main-lobe width); the side lobes leak power into weak regions (global bias, set by side-lobe level).</p>
-<label class="ref-can" for="can-taper-bias-variance-2"><input type="checkbox" id="can-taper-bias-variance-2" data-mastery="taper-bias-variance-2"> I can separate local bias from global bias.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/taper-bias-variance.html" data-short="taper-bias-variance">Tapers: Leakage Bias and Periodogram Variance</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-taper-bias-variance-3" data-lesson="taper-bias-variance">
 <p class="ref-statement"><strong>Variance does not shrink.</strong> The variance stays near (E P̂(f))² however long the record; for a Gaussian process with a continuous spectrum, away from f = 0 and ½, it tends to P²(f), not to zero. Tapering does not reduce it.</p>
-<label class="ref-can" for="can-taper-bias-variance-3"><input type="checkbox" id="can-taper-bias-variance-3" data-mastery="taper-bias-variance-3"> I can explain why tapering does not reduce the variance.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/taper-bias-variance.html" data-short="taper-bias-variance">Tapers: Leakage Bias and Periodogram Variance</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-welch-multitaper-1" data-lesson="welch-multitaper">
 <p class="ref-statement"><strong>Welch&#x27;s method.</strong> Segments of length L start every L(1 − overlap) samples; each is tapered, and their periodograms are averaged. More segments mean a smaller variance; a shorter L means a wider main lobe.</p>
-<label class="ref-can" for="can-welch-multitaper-1"><input type="checkbox" id="can-welch-multitaper-1" data-mastery="welch-multitaper-1"> I can count Welch segments and predict the variance and resolution trade-off.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/welch-multitaper.html" data-short="welch-multitaper">Taming Periodogram Variance: Welch Averaging and Multitaper</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-welch-multitaper-2" data-lesson="welch-multitaper">
 <p class="ref-statement"><strong>Slepian tapers.</strong> The Slepian sequences of length N and half-bandwidth W are the unit-energy tapers whose spectra are most concentrated in |f| ≤ W. They are orthogonal, and the first 2NW − 1 or so have concentration λ_k close to 1.</p>
-<label class="ref-can" for="can-welch-multitaper-2"><input type="checkbox" id="can-welch-multitaper-2" data-mastery="welch-multitaper-2"> I can describe the Slepian tapers and why about 2NW − 1 are used.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/welch-multitaper.html" data-short="welch-multitaper">Taming Periodogram Variance: Welch Averaging and Multitaper</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-welch-multitaper-3" data-lesson="welch-multitaper">
 <p class="ref-statement"><strong>Multitaper estimate.</strong> Multitaper averages the K eigenspectra |Σₙ v_k[n]x[n]e^{−j2πfn}|² of the whole record. On a nearly flat stretch they are nearly uncorrelated, so averaging divides the variance by about K.</p>
-<label class="ref-can" for="can-welch-multitaper-3"><input type="checkbox" id="can-welch-multitaper-3" data-mastery="welch-multitaper-3"> I can explain how multitaper averaging reduces variance.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/welch-multitaper.html" data-short="welch-multitaper">Taming Periodogram Variance: Welch Averaging and Multitaper</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <h3 class="ref-subtopic" id="ref-parametric-spectra">Parametric spectral estimation</h3>
 <article class="ref-entry" id="ref-ar-spectral-estimation-1" data-lesson="ar-spectral-estimation">
 <p class="ref-statement"><strong>AR spectrum.</strong> A parametric estimate fits the coefficients â₁, …, â_p and innovation variance σ̂² of an autoregressive model and reports its spectrum σ̂²/|1 − Σ â_k e^{−j2πfk}|².</p>
-<label class="ref-can" for="can-ar-spectral-estimation-1"><input type="checkbox" id="can-ar-spectral-estimation-1" data-mastery="ar-spectral-estimation-1"> I can write the AR(p) spectrum from the coefficients and the innovation variance.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/ar-spectral-estimation.html" data-short="ar-spectral-estimation">Parametric (AR) Spectral Estimation: Fits and Model Order</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-ar-spectral-estimation-2" data-lesson="ar-spectral-estimation">
 <p class="ref-statement"><strong>Yule–Walker fit.</strong> The Yule–Walker fit solves the equations with the biased ACF r̂[k] = (1/N)Σ x[n+k]x[n], directly or by the Levinson–Durbin recursion; its model is always stable.</p>
-<label class="ref-can" for="can-ar-spectral-estimation-2"><input type="checkbox" id="can-ar-spectral-estimation-2" data-mastery="ar-spectral-estimation-2"> I can fit an AR model by Yule–Walker with the biased ACF, and say why it is stable.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/ar-spectral-estimation.html" data-short="ar-spectral-estimation">Parametric (AR) Spectral Estimation: Fits and Model Order</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-ar-spectral-estimation-3" data-lesson="ar-spectral-estimation">
 <p class="ref-statement"><strong>Forward least squares.</strong> Forward least squares fits the coefficients to the record directly, with innovation variance σ̂²(p) = ‖residual‖²/(N − p).</p>
-<label class="ref-can" for="can-ar-spectral-estimation-3"><input type="checkbox" id="can-ar-spectral-estimation-3" data-mastery="ar-spectral-estimation-3"> I can fit an AR model by forward least squares.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/ar-spectral-estimation.html" data-short="ar-spectral-estimation">Parametric (AR) Spectral Estimation: Fits and Model Order</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-ar-spectral-estimation-4" data-lesson="ar-spectral-estimation">
 <p class="ref-statement"><strong>Order selection.</strong> FPE(p) = N/(N − 2p)·σ̂²(p), AIC(p) ≈ N ln σ̂²(p) + 2p and MDL(p) ≈ N ln σ̂²(p) + p ln N each add a penalty that grows with p, because extra coefficients always lower σ̂².</p>
-<label class="ref-can" for="can-ar-spectral-estimation-4"><input type="checkbox" id="can-ar-spectral-estimation-4" data-mastery="ar-spectral-estimation-4"> I can use FPE, AIC and MDL to choose an order.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/ar-spectral-estimation.html" data-short="ar-spectral-estimation">Parametric (AR) Spectral Estimation: Fits and Model Order</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <span class="anchor-alias" id="ref-subspace-frequency" aria-hidden="true"></span><h3 class="ref-subtopic" id="ref-time-frequency-estimation">Time-varying spectra and frequency estimation</h3>
 <article class="ref-entry" id="ref-spectrogram-1" data-lesson="spectrogram">
 <p class="ref-statement"><strong>Short-time Fourier transform.</strong> Slide a window along the signal and take a spectrum of each windowed piece: the short-time Fourier transform. Its squared magnitude, the spectrogram, shows how the spectrum evolves.</p>
-<label class="ref-can" for="can-spectrogram-1"><input type="checkbox" id="can-spectrogram-1" data-mastery="spectrogram-1"> I can compute a short-time Fourier transform with a chosen window and hop.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/spectrogram.html" data-short="spectrogram">The Spectrogram: Trading Time for Frequency Resolution</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-spectrogram-2" data-lesson="spectrogram">
 <p class="ref-statement"><strong>Time–frequency trade-off.</strong> Lengthening the window stretches Δt and shrinks Δf by the same factor, so Δt·Δf depends only on the window&#x27;s shape. The hop H only sets how densely cells are laid along time.</p>
-<label class="ref-can" for="can-spectrogram-2"><input type="checkbox" id="can-spectrogram-2" data-mastery="spectrogram-2"> I can explain the time–frequency trade-off.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/spectrogram.html" data-short="spectrogram">The Spectrogram: Trading Time for Frequency Resolution</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-pisarenko-music-1" data-lesson="pisarenko-music">
 <p class="ref-statement"><strong>Eigen-split.</strong> For p complex harmonics in white noise, R_x = S D Sᴴ + σ²I. The M − p smallest eigenvalues all equal σ², and the p largest exceed it.</p>
-<label class="ref-can" for="can-pisarenko-music-1"><input type="checkbox" id="can-pisarenko-music-1" data-mastery="pisarenko-music-1"> I can predict the eigenvalues of R_x for harmonics in white noise.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/pisarenko-music.html" data-short="pisarenko-music">Frequencies from Eigenvectors: Pisarenko and MUSIC</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-pisarenko-music-2" data-lesson="pisarenko-music">
 <p class="ref-statement"><strong>Noise subspace.</strong> Every noise eigenvector is orthogonal to every steering vector e(f_i), so the frequencies are where the noise eigenvectors&#x27; polynomials V(z) = Σₖ v[k]z⁻ᵏ vanish on the unit circle.</p>
-<label class="ref-can" for="can-pisarenko-music-2"><input type="checkbox" id="can-pisarenko-music-2" data-mastery="pisarenko-music-2"> I can explain why noise eigenvectors are orthogonal to the steering vectors.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/pisarenko-music.html" data-short="pisarenko-music">Frequencies from Eigenvectors: Pisarenko and MUSIC</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-pisarenko-music-3" data-lesson="pisarenko-music">
 <p class="ref-statement"><strong>Pisarenko.</strong> With M = p + 1 the noise subspace is spanned by the minimum eigenvector v_min, and λ_min = σ². The p zeros of V_min are exactly e^{−j2πf_i}; Pisarenko&#x27;s estimate reads the frequencies from them.</p>
-<label class="ref-can" for="can-pisarenko-music-3"><input type="checkbox" id="can-pisarenko-music-3" data-mastery="pisarenko-music-3"> I can read frequencies from the zeros of the minimum eigenvector.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/pisarenko-music.html" data-short="pisarenko-music">Frequencies from Eigenvectors: Pisarenko and MUSIC</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-pisarenko-music-4" data-lesson="pisarenko-music">
 <p class="ref-statement"><strong>MUSIC.</strong> With M &gt; p + 1, MUSIC sums over the M − p noise eigenvectors, P̂_MUSIC(f) = 1/Σ_{noise}|e(f)ᴴv_k|², so only their common zeros survive as peaks.</p>
-<label class="ref-can" for="can-pisarenko-music-4"><input type="checkbox" id="can-pisarenko-music-4" data-mastery="pisarenko-music-4"> I can form the MUSIC pseudo-spectrum.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/pisarenko-music.html" data-short="pisarenko-music">Frequencies from Eigenvectors: Pisarenko and MUSIC</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 </section>
@@ -379,26 +315,22 @@
 <h3 class="ref-subtopic" id="ref-sparse-models-l1">Sparse models and ℓ1 minimization</h3>
 <article class="ref-entry" id="ref-sparse-recovery-1" data-lesson="sparse-recovery">
 <p class="ref-statement"><strong>Shrink against threshold.</strong> When XᵀX = I, with z = Xᵀy, ridge gives θ̂ = z/(1 + λ) and the ℓ1 estimator gives the soft threshold θ̂ⱼ = sign(zⱼ)·max(|zⱼ| − λ/2, 0); only ℓ1 sets coefficients exactly to zero.</p>
-<label class="ref-can" for="can-sparse-recovery-1"><input type="checkbox" id="can-sparse-recovery-1" data-mastery="sparse-recovery-1"> I can compute ridge and ℓ1 estimates for an orthonormal design.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/sparse-recovery.html" data-short="sparse-recovery">Sparse Recovery: Shrink, Threshold and ℓ1</a> · <span class="ref-source">Open source: <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">Hastie, Tibshirani &amp; Wainwright, <em>Statistical Learning with Sparsity</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-sparse-recovery-2" data-lesson="sparse-recovery">
 <p class="ref-statement"><strong>Fat systems and ℓ1.</strong> When ℓ &gt; N, Xθ = y has the affine solution set θ₀ + null(X). ℓ1 picks a sparse one, and minimizing ‖θ‖₁ is a linear program.</p>
-<label class="ref-can" for="can-sparse-recovery-2"><input type="checkbox" id="can-sparse-recovery-2" data-mastery="sparse-recovery-2"> I can explain why ℓ1 picks a sparse solution of a fat system.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/sparse-recovery.html" data-short="sparse-recovery">Sparse Recovery: Shrink, Threshold and ℓ1</a> · <span class="ref-source">Open source: <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">Hastie, Tibshirani &amp; Wainwright, <em>Statistical Learning with Sparsity</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-sparse-recovery-3" data-lesson="sparse-recovery">
 <p class="ref-statement"><strong>Spark.</strong> The spark of X is the smallest number of linearly dependent columns. A solution with ‖θ‖₀ &lt; spark(X)/2 is the unique sparsest solution.</p>
-<label class="ref-can" for="can-sparse-recovery-3"><input type="checkbox" id="can-sparse-recovery-3" data-mastery="sparse-recovery-3"> I can compute the spark of a small matrix and use it for uniqueness.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/sparse-recovery.html" data-short="sparse-recovery">Sparse Recovery: Shrink, Threshold and ℓ1</a> · <span class="ref-source">Open source: <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">Hastie, Tibshirani &amp; Wainwright, <em>Statistical Learning with Sparsity</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-sparse-recovery-4" data-lesson="sparse-recovery">
 <p class="ref-statement"><strong>Coherence.</strong> μ(X) = max_{i≠j} |xᵢᵀxⱼ|/(‖xᵢ‖‖xⱼ‖) gives spark(X) ≥ 1 + 1/μ, so ‖θ‖₀ &lt; ½(1 + 1/μ) guarantees uniqueness, and basis pursuit then recovers θ exactly.</p>
-<label class="ref-can" for="can-sparse-recovery-4"><input type="checkbox" id="can-sparse-recovery-4" data-mastery="sparse-recovery-4"> I can compute the coherence and apply the coherence condition.</label>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/sparse-recovery.html" data-short="sparse-recovery">Sparse Recovery: Shrink, Threshold and ℓ1</a> · <span class="ref-source">Open source: <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">Hastie, Tibshirani &amp; Wainwright, <em>Statistical Learning with Sparsity</em></a></span></p>
 </article>
 </section>
-</main>
+<span hidden id="can-z-transform-roc-1"></span><span hidden id="can-z-transform-roc-2"></span><span hidden id="can-z-transform-roc-3"></span><span hidden id="can-decimation-aliasing-1"></span><span hidden id="can-decimation-aliasing-2"></span><span hidden id="can-decimation-aliasing-3"></span><span hidden id="can-polyphase-noble-1"></span><span hidden id="can-polyphase-noble-2"></span><span hidden id="can-polyphase-noble-3"></span><span hidden id="can-polyphase-noble-4"></span><span hidden id="can-ifir-multistage-1"></span><span hidden id="can-ifir-multistage-2"></span><span hidden id="can-ifir-multistage-3"></span><span hidden id="can-qmf-perfect-reconstruction-1"></span><span hidden id="can-qmf-perfect-reconstruction-2"></span><span hidden id="can-qmf-perfect-reconstruction-3"></span><span hidden id="can-qmf-perfect-reconstruction-4"></span><span hidden id="can-m-channel-filter-bank-1"></span><span hidden id="can-m-channel-filter-bank-2"></span><span hidden id="can-m-channel-filter-bank-3"></span><span hidden id="can-correlation-matrix-1"></span><span hidden id="can-correlation-matrix-2"></span><span hidden id="can-correlation-matrix-3"></span><span hidden id="can-correlation-matrix-4"></span><span hidden id="can-arma-shaping-1"></span><span hidden id="can-arma-shaping-2"></span><span hidden id="can-arma-shaping-3"></span><span hidden id="can-wiener-error-surface-1"></span><span hidden id="can-wiener-error-surface-2"></span><span hidden id="can-wiener-error-surface-3"></span><span hidden id="can-prediction-1"></span><span hidden id="can-levinson-durbin-1"></span><span hidden id="can-levinson-durbin-2"></span><span hidden id="can-levinson-durbin-3"></span><span hidden id="can-innovations-1"></span><span hidden id="can-innovations-2"></span><span hidden id="can-innovations-3"></span><span hidden id="can-kalman-predictor-1"></span><span hidden id="can-kalman-predictor-2"></span><span hidden id="can-kalman-predictor-3"></span><span hidden id="can-kalman-predictor-4"></span><span hidden id="can-acf-estimation-1"></span><span hidden id="can-acf-estimation-2"></span><span hidden id="can-periodogram-1"></span><span hidden id="can-periodogram-2"></span><span hidden id="can-periodogram-3"></span><span hidden id="can-spectral-leakage-1"></span><span hidden id="can-spectral-leakage-2"></span><span hidden id="can-taper-bias-variance-1"></span><span hidden id="can-taper-bias-variance-2"></span><span hidden id="can-taper-bias-variance-3"></span><span hidden id="can-welch-multitaper-1"></span><span hidden id="can-welch-multitaper-2"></span><span hidden id="can-welch-multitaper-3"></span><span hidden id="can-ar-spectral-estimation-1"></span><span hidden id="can-ar-spectral-estimation-2"></span><span hidden id="can-ar-spectral-estimation-3"></span><span hidden id="can-ar-spectral-estimation-4"></span><span hidden id="can-spectrogram-1"></span><span hidden id="can-spectrogram-2"></span><span hidden id="can-pisarenko-music-1"></span><span hidden id="can-pisarenko-music-2"></span><span hidden id="can-pisarenko-music-3"></span><span hidden id="can-pisarenko-music-4"></span><span hidden id="can-sparse-recovery-1"></span><span hidden id="can-sparse-recovery-2"></span><span hidden id="can-sparse-recovery-3"></span><span hidden id="can-sparse-recovery-4"></span></main>
 <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
-</body>
+<script>if(location.hash.startsWith('#can-'))location.replace('./mastery.html'+location.hash);</script></body>
 </html>

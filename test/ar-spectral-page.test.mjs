@@ -29,7 +29,7 @@ test('sources, scope and publication boundaries', () => {
   // navigation, not lesson content, so its link to the next lesson is left out of this check.
   assert.doesNotMatch(html.replace(/<!-- lesson-sequence -->.*?<!-- \/lesson-sequence -->/s, ''), /zero-pad(?:ded|ding) (?:data|record)|maximum[- ]entropy|MUSIC|min-norm|Welch|correlogram/i);
   assert.match(read('index.html'), /href="\.\/visualizations\/ar-spectral-estimation\.html"/);
-  assert.match(read('learning-guide.html'), /href="\.\/visualizations\/ar-spectral-estimation\.html"/);
+  assert.match(read('study-guide.html'), /href="\.\/visualizations\/ar-spectral-estimation\.html"/);
 });
 
 test('numbers printed in the worked examples match the engine', () => {

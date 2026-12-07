@@ -22,7 +22,7 @@ test('presets exist, controls are labelled, and nothing points at private storag
   assert.doesNotMatch(html, /slide 22|discrepanc|not corrected|flagged/i);
   assert.match(html, /one degree of freedom, so Var = 2\(E P̂\)²/);
   assert.match(read('index.html'), /href="\.\/visualizations\/taper-bias-variance\.html"/);
-  assert.match(read('learning-guide.html'), /href="\.\/visualizations\/taper-bias-variance\.html"/);
+  assert.match(read('study-guide.html'), /href="\.\/visualizations\/taper-bias-variance\.html"/);
 });
 
 test('worked-example numbers printed on the page match the engine', () => {

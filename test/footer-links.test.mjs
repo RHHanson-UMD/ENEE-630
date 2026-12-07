@@ -25,10 +25,10 @@ test('every page with a footer has the rights link exactly once, inside its foot
   assert.ok(footers >= 2, 'footers found');
 });
 
-test('footer References links go to the portal resources page', () => {
+test('footer References links go to the local course resources page', () => {
   for (const page of pages) {
     const html = readFileSync(page, 'utf8'), footer = (html.match(/<footer>[\s\S]*?<\/footer>/) ?? [''])[0];
     assert.ok(!html.includes('https://rhhanson-umd.github.io/#resources'), page);
-    for (const [, href] of footer.matchAll(/<a href="([^"]+)"[^>]*>References<\/a>/g)) assert.equal(href, 'https://rhhanson-umd.github.io/resources.html', page);
+    for (const [, href] of footer.matchAll(/<a href="([^"]+)"[^>]*>References<\/a>/g)) assert.equal(href, page.includes('/visualizations/') ? '../resources.html' : './resources.html', page);
   }
 });

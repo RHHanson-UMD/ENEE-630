@@ -49,7 +49,7 @@ test('sources, conventions and publication boundaries', () => {
   assert.doesNotMatch(text, /prove that K\(n\)|proof that K\(n\)|show that K\(n\) is/i);
   assert.doesNotMatch(text, /homework|\bHW\s*\d|recitation|\bexams?\b|project|course staff|discrepanc/i);
   assert.match(read('index.html'), /href="\.\/visualizations\/kalman-predictor\.html"/);
-  assert.match(read('learning-guide.html'), /href="\.\/visualizations\/kalman-predictor\.html"/);
+  assert.match(read('study-guide.html'), /href="\.\/visualizations\/kalman-predictor\.html"/);
 });
 
 test('numbers printed in the worked examples match the engine', () => {

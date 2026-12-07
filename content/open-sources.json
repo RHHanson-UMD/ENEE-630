@@ -1,0 +1,169 @@
+{
+  "sources": [
+    {
+      "url": "https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/",
+      "title": "MIT OCW 6.341, Discrete-Time Signal Processing",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "url": "https://waveletsandsubbandcoding.org/",
+      "title": "Vetterli &amp; Kovačević, Wavelets and Subband Coding",
+      "license": "See source"
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/",
+      "title": "MIT OCW 6.011, Introduction to Communication, Control and Signal Processing",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "url": "https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python",
+      "title": "Labbe, Kalman and Bayesian Filters in Python",
+      "license": "CC BY (see source for terms)"
+    },
+    {
+      "url": "https://ccrma.stanford.edu/~jos/sasp/",
+      "title": "J. O. Smith III, Spectral Audio Signal Processing",
+      "license": "See source"
+    },
+    {
+      "url": "https://hastie.su.domains/StatLearnSparsity/",
+      "title": "Hastie, Tibshirani &amp; Wainwright, Statistical Learning with Sparsity",
+      "license": "See source"
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/",
+      "title": "MIT OCW 18.065, Matrix Methods in Data Analysis, Signal Processing, and Machine Learning",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "url": "https://app.testudo.umd.edu/soc/202608/ENEE/ENEE630",
+      "title": "UMD course listing",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/autocorrelation/",
+      "title": "autocorrelation",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/power-spectral-density/",
+      "title": "power spectral density",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/least-squares/",
+      "title": "least squares",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/z-transform/",
+      "title": "z-transform",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/eigenvalues-eigenvectors/",
+      "title": "eigenvalues and eigenvectors",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/positive-semidefinite-matrices/",
+      "title": "positive semidefinite matrices",
+      "license": "See source"
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/",
+      "title": "MIT OCW 6.432, Stochastic Processes, Detection, and Estimation",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/fourier-transform/",
+      "title": "Fourier transforms",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/roots-of-unity/",
+      "title": "roots of unity",
+      "license": "See source"
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/resources/lec05/",
+      "title": "“Sampling Rate Conversion”",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/pages/lecture-notes/",
+      "title": "6.341 Discrete-Time Signal Processing",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "url": "https://ccrma.stanford.edu/~jos/resample/",
+      "title": "Digital Audio Resampling Home Page",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/covariance/",
+      "title": "covariance",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/determinants-inverses/",
+      "title": "determinants",
+      "license": "See source"
+    },
+    {
+      "url": "https://ccrma.stanford.edu/~jos/",
+      "title": "J. O. Smith III, online books",
+      "license": "See source"
+    },
+    {
+      "url": "https://ccrma.stanford.edu/~jos/filters/",
+      "title": "J. O. Smith III, Introduction to Digital Filters",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/convexity/",
+      "title": "convexity",
+      "license": "See source"
+    },
+    {
+      "url": "https://web.stanford.edu/~boyd/cvxbook/",
+      "title": "S. Boyd and L. Vandenberghe, Convex Optimization",
+      "license": "See source"
+    },
+    {
+      "url": "https://doi.org/10.1073/pnas.0437847100",
+      "title": "D. L. Donoho and M. Elad, “Optimally sparse representation in general (nonorthogonal) dictionaries via ℓ1 minimization,” PNAS, 2003",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/stft-spectrogram/",
+      "title": "the short-time Fourier transform and spectrogram",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/periodogram-welch/",
+      "title": "periodogram, Bartlett and Welch estimation",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/ENEE-620/visualizations/mmse-orthogonality.html",
+      "title": "MMSE estimation and the orthogonality principle",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/quadratic-forms/",
+      "title": "quadratic forms",
+      "license": "See source"
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/resources/mit6_011s10_chap11/",
+      "title": "Chapter 11, “Wiener filtering”",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/pages/readings/",
+      "title": "readings",
+      "license": "CC BY-NC-SA 4.0"
+    }
+  ]
+}

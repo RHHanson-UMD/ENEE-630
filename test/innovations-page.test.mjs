@@ -52,7 +52,7 @@ test('practice text, solutions and grading agree with the answers', () => {
 });
 
 test('the index and learning guide list the lesson in the prediction chapter', () => {
-  for (const page of ['index.html', 'learning-guide.html']) {
+  for (const page of ['index.html', 'study-guide.html']) {
     const s = read(page), i = s.indexOf('./visualizations/innovations.html');
     assert.ok(i > s.indexOf('./visualizations/wiener-error-surface.html') && i < s.indexOf('./visualizations/kalman-predictor.html'), page);
   }
