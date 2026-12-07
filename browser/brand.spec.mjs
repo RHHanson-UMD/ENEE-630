@@ -20,7 +20,7 @@ for(const file of PAGES){
   await expect(mark,`${file}: one header mark`).toHaveCount(1);
   expect((await mark.innerText()).replace(/\s+/g,''),`${file}: mark text`).toBe('RHH.');
   await expect(mark,`${file}: mark target`).toHaveAttribute('href',HOME);
-  await expect(mark,`${file}: mark name`).toHaveAttribute('aria-label','Learning Lab home: all courses');
+  await expect(mark,`${file}: mark name`).toHaveAttribute('aria-label','RHH. Learning Lab home: all courses');
   const label=page.locator('.site-header .brand-label');
   const target=new URL(await label.getAttribute('href'),page.url()).pathname;
   expect([SITE.base,SITE.base+'index.html'],`${file}: course label target`).toContain(target);
