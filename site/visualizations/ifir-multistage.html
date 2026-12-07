@@ -6,7 +6,7 @@
 <meta name="description" content="Original interactive lesson: FIR length against transition width and ripple, interpolated FIR filters G(z^M)I(z), and multistage decimation with an optimizer over factorizations.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./ifir-multistage.css">
-<script src="../assets/course.js" defer></script><script type="module" src="./ifir-multistage.js"></script>
+<script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./ifir-multistage.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to lesson</a>
@@ -40,7 +40,7 @@
 <label for="ldw">Transition width Δω/π<input id="ldw" type="range" min="0.01" max="0.3" step="0.005" value="0.05"><output id="ldw-value" for="ldw">0.050</output></label>
 <label for="lA">Stopband attenuation A_s (dB)<input id="lA" type="range" min="30" max="90" step="1" value="65"><output id="lA-value" for="lA">65</output></label>
 <label for="ldp">Passband ripple δ_p<select id="ldp"><option value="0.001">0.001</option><option value="0.008" selected>0.008</option><option value="0.05">0.05</option></select></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="lab-output">
 <div><small>Kaiser estimate N</small><strong id="l-kaiser">—</strong></div>
 <div><small>Bellanger estimate N (equiripple)</small><strong id="l-bell">—</strong></div>
@@ -58,7 +58,7 @@
 <div class="lab-controls">
 <label for="ispec">Specification<select id="ispec"><option value="narrow" selected>Narrow lowpass: ω_p = 0.05π, ω_s = 0.065π, δ_p = 0.008, δ_s = 0.0005 (66 dB)</option><option value="wider">Wider lowpass: ω_p = 0.12π, ω_s = 0.15π, δ_p = 0.02, δ_s = 0.003 (50.5 dB)</option><option value="deep">Deep stopband: ω_p = 0.04π, ω_s = 0.055π, δ_p = 0.005, δ_s = 0.0001 (80 dB)</option></select></label>
 <label for="iM">Stretch M<input id="iM" type="range" min="1" max="15" step="1" value="4"><output id="iM-value" for="iM">4</output></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="lab-output">
 <div><small>Direct design N</small><strong id="i-direct">—</strong></div>
 <div><small>N_G + N_I</small><strong id="i-parts">—</strong></div>
@@ -81,7 +81,7 @@
 <label for="mrho">Passband edge f_p as a fraction of 1/(2M)<input id="mrho" type="range" min="0.5" max="0.95" step="0.01" value="0.8"><output id="mrho-value" for="mrho">0.80</output></label>
 <label for="mA">Stopband attenuation A_s (dB)<input id="mA" type="range" min="40" max="90" step="1" value="65"><output id="mA-value" for="mA">65</output></label>
 <label for="mdp">Passband ripple δ_p (total)<select id="mdp"><option value="0.001">0.001</option><option value="0.008" selected>0.008</option><option value="0.05">0.05</option></select></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="lab-output">
 <div><small>Single stage: N and multiplies per input sample</small><strong id="m-single">—</strong></div>
 <div><small>Best factorization</small><strong id="m-best">—</strong></div>

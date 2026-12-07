@@ -6,7 +6,7 @@
 <meta name="description" content="Original interactive lesson: reduce the variance of a spectral estimate by averaging tapered segments (Welch) or orthogonal Slepian tapers (multitaper), and measure what each costs in bias and resolution.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./welch-multitaper.css">
-<script src="../assets/course.js" defer></script><script type="module" src="./welch-multitaper.js"></script>
+<script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./welch-multitaper.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to lesson</a>
@@ -41,7 +41,7 @@
 <label for="wov">Overlap<input id="wov" type="range" min="0" max="0.75" step="0.25" value="0.5"><output id="wov-value" for="wov">50%</output></label>
 <label for="wtaper">Taper<select id="wtaper"><option value="rectangular">Rectangular</option><option value="hann" selected>Hann</option><option value="hamming">Hamming</option></select></label>
 <label for="wseed">Record seed<input id="wseed" type="number" min="0" max="4294967295" step="1" value="20"></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <p id="w-error" class="lab-error" role="status" aria-live="polite"></p>
 <div class="lab-output">
 <div><small>Segments averaged</small><strong id="w-seg">—</strong></div>
@@ -62,7 +62,7 @@
 <div class="lab-controls">
 <label for="mNW">Time-bandwidth α = NW<select id="mNW"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option></select></label>
 <label for="mK">Tapers K<input id="mK" type="range" min="1" max="8" step="1" value="7"><output id="mK-value" for="mK">7</output></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="lab-output">
 <div><small>Full bandwidth 2W = 2α/N</small><strong id="m-bw">—</strong></div>
 <div><small>Concentrations λ₀ … λ_{K−1}</small><strong id="m-lambda">—</strong></div>
@@ -82,7 +82,7 @@
 <p>The same seeded record from section 1, four ways. Bias is computed exactly from the model; variance is measured on 200 records; resolution is the half-power width of the estimator's kernel (for multitaper, the full bandwidth 2W).</p>
 <div class="lab-controls">
 <label for="cshow">Estimate drawn<select id="cshow"><option value="raw">Raw periodogram</option><option value="hann">Hann-tapered periodogram</option><option value="welch">Welch: L = 64, 50% overlap, Hann</option><option value="mt" selected>Multitaper: NW = 4, K = 7</option></select></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="ld-table-wrap"><table class="ld-table"><caption>Estimators on records of N = 512 samples</caption><thead><tr><th scope="col">Estimator</th><th scope="col">Resolution</th><th scope="col">Mean |bias|, dB</th><th scope="col">Var P̂ / (E P̂)²</th></tr></thead><tbody id="c-rows"></tbody></table></div>
 <div class="ld-plots">
 <figure><figcaption><strong>One record, in dB</strong><span>Dashed: true P(f). Warm: the chosen estimator's exact mean. Mint: its estimate from the record.</span></figcaption><svg id="plot-compare" viewBox="0 0 520 320" role="img" aria-labelledby="plot-compare-t"><title id="plot-compare-t">One estimate against the truth</title></svg></figure>

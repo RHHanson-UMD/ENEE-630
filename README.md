@@ -133,6 +133,14 @@ exactly the display shown on first load. Each page in `site/visualizations/` mus
 `NO_CONTROLS`. Pages with no reset control are listed in `NO_RESET`, so their reset is visibly untested. A failure
 prints the selector and the text actually displayed.
 
+Lesson widgets reset with `<button type="button" data-reset>Reset</button>` inside their `<section>`, handled by
+`site/assets/reset.js`: it puts the section's controls back to their values when the page finished loading and fires
+`input` and `change`, so the lesson redraws through its own listeners.
+
+The `browser` job always reports, so it can be a required check. It installs Chromium and runs the suite only when a
+change touches `site/`, `browser/`, the Playwright config, the package files or the workflow itself; see
+`browser/relevant.mjs`. A newer push to the same pull request cancels the older run.
+
 ## Figure provenance
 
 This repository follows the Learning Lab figure provenance standard

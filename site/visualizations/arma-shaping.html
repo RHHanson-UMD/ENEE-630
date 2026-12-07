@@ -6,7 +6,7 @@
 <meta name="description" content="Original interactive lesson: place poles and zeros to shape the PSD of filtered white noise, check three routes to the output autocorrelation, design a notch and a boost, solve Yule–Walker from the exact ACF, and expand an ARMA(1,1) model.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./arma-shaping.css">
-<script src="../assets/course.js" defer></script><script type="module" src="./arma-shaping.js"></script>
+<script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./arma-shaping.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to lesson</a>
@@ -50,7 +50,7 @@
 <label for="z2t">Zero pair 2: angle (degrees)<input id="z2t" type="range" min="0" max="180" step="1" value="30"><output id="z2t-value" for="z2t">30</output></label>
 <label for="s2">Input variance σ²<input id="s2" type="range" min="0.1" max="3" step="0.1" value="1"><output id="s2-value" for="s2">1</output></label>
 <label for="xseed">Realization seed<input id="xseed" type="number" min="0" max="4294967295" step="1" value="12" inputmode="numeric"></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <p id="eerror" class="lab-error" role="status" aria-live="polite"></p>
 <div class="lab-output">
 <div><small>A(z) coefficients</small><strong id="e-a">—</strong></div>
@@ -96,7 +96,7 @@
 <div class="lab-controls">
 <label for="bf">Band centre f_b (cycles/sample)<input id="bf" type="range" min="0.02" max="0.48" step="0.01" value="0.31"><output id="bf-value" for="bf">0.31</output></label>
 <label for="br">Pole radius ρ<input id="br" type="range" min="0.5" max="0.98" step="0.02" value="0.9"><output id="br-value" for="br">0.9</output></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="lab-output"><div><small>A(z) taps</small><strong id="b-a">—</strong></div><div><small>Peak P_x and where (f)</small><strong id="b-peak">—</strong></div></div>
 <svg id="plot-boost" viewBox="0 0 520 280" role="img" aria-labelledby="plot-boost-t"><title id="plot-boost-t">Band-boost filter PSD</title></svg></div>
 </div>
@@ -104,7 +104,7 @@
 
 <section class="lab-panel" id="yw" aria-labelledby="yw-title"><h2 id="yw-title">4. Yule–Walker from the true ACF</h2>
 <p>Multiply the AR(p) recursion x[n] + Σ a[k]x[n−k] = v[n] by x*[n−ℓ] and take expectations. For ℓ = 1, …, p the right side vanishes, because v[n] is uncorrelated with past x: r[ℓ] + Σ_k a[k]r[ℓ−k] = 0. With a = [a[1], …, a[p]]ᵀ, r = [r[1], …, r[p]]ᵀ and R_p the p × p correlation matrix (first row r[0], r[1], …, r[p−1]), the term Σ_k a[k]r[ℓ−k] is row ℓ of R_pᵀa, so the p linear equations read −R_pᵀa = r (for a real process R_pᵀ = R_p). At ℓ = 0 it gives the noise power σ² = r[0] + Σ_k a[k]r*[k] = r[0] + aᵀr*. Only the first p lags enter, which is what makes the method practical: an estimate of r[k] from N samples averages only N − |k| products, so high lags are estimated poorly. The table computes the exact r[0..p] of an original AR(p) by long impulse-response sums, solves the equations, and compares the result with the model.</p>
-<div class="lab-controls"><label for="arp">AR model<select id="arp"><option value="ar2" selected>AR(2): poles 0.85e^{±j0.4π}</option><option value="ar3">AR(3): poles −0.6 and 0.8e^{±j0.15π}</option><option value="ar4">AR(4): poles 0.9e^{±j0.7π} and 0.55e^{±j0.25π}</option></select></label></div>
+<div class="lab-controls"><label for="arp">AR model<select id="arp"><option value="ar2" selected>AR(2): poles 0.85e^{±j0.4π}</option><option value="ar3">AR(3): poles −0.6 and 0.8e^{±j0.15π}</option><option value="ar4">AR(4): poles 0.9e^{±j0.7π} and 0.55e^{±j0.25π}</option></select></label></div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="ld-table-wrap"><table class="ld-table"><caption>Exact autocorrelation, and the model recovered by Yule–Walker</caption><thead><tr><th scope="col">k</th><th scope="col">r[k]</th><th scope="col">a[k], model</th><th scope="col">a[k], Yule–Walker</th></tr></thead><tbody id="yw-rows"></tbody></table></div>
 <div class="lab-output"><div><small>σ²: model, Yule–Walker</small><strong id="yw-s2">—</strong></div><div><small>Largest coefficient error</small><strong id="yw-err">—</strong></div></div>
 <aside class="ar-note" aria-labelledby="ywnote-title"><h3 id="ywnote-title" class="ld-h3">Why there is no closed form for b</h3>
@@ -117,7 +117,7 @@
 <label for="ip">Pole p<input id="ip" type="range" min="-0.95" max="0.95" step="0.05" value="0.7"><output id="ip-value" for="ip">0.7</output></label>
 <label for="iq">Zero coefficient q<input id="iq" type="range" min="-0.95" max="0.95" step="0.05" value="0.4"><output id="iq-value" for="iq">0.4</output></label>
 <label for="iN">AR truncation order N<input id="iN" type="range" min="1" max="32" step="1" value="3"><output id="iN-value" for="iN">3</output></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="lab-output">
 <div><small>c[1], c[2], c[3]</small><strong id="i-c">—</strong></div>
 <div><small>Largest PSD error of AR(N), dB</small><strong id="i-err">—</strong></div>

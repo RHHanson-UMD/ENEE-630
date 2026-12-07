@@ -6,7 +6,7 @@
 <meta name="description" content="Original interactive lesson: split the correlation matrix of complex harmonics in noise into signal and noise subspaces, read frequencies from the zeros of noise eigenvectors with Pisarenko and MUSIC, and compare MUSIC with the periodogram on finite data.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./pisarenko-music.css">
-<script src="../assets/course.js" defer></script><script type="module" src="./pisarenko-music.js"></script>
+<script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./pisarenko-music.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to lesson</a>
@@ -41,7 +41,7 @@
 <div class="lab-controls">
 <label for="mpreset">Model<select id="mpreset"><option value="two" selected>Two harmonics: f = 0.12 and 0.31, amplitudes 1 and 0.7, σ_w² = 0.1</option><option value="three">Three harmonics: f = −0.21, 0.08 and 0.27, amplitudes 1, 0.8 and 0.5, σ_w² = 0.2</option><option value="close">Two close harmonics: f = 0.2 and 0.235, equal amplitudes 1, σ_w² = 0.05</option></select></label>
 <label for="mM">Matrix size M<input id="mM" type="range" min="3" max="12" step="1" value="6"><output id="mM-value" for="mM">6</output></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <p id="merror" class="lab-error" role="status" aria-live="polite"></p>
 <div class="lab-output">
 <div><small>Sum of eigenvalues</small><strong id="m-sum">—</strong></div>
@@ -74,7 +74,7 @@
 <div class="lab-controls">
 <label for="msingle" class="pm-check"><input id="msingle" type="checkbox">Show one eigenvector instead</label>
 <label for="mk">Which noise eigenvector (1 = v_M, the smallest)<input id="mk" type="range" min="1" max="4" step="1" value="1"><output id="mk-value" for="mk">1</output></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="lab-output">
 <div><small>Noise eigenvectors</small><strong id="u-count">—</strong></div>
 <div><small>MUSIC peak frequencies</small><strong id="u-peaks">—</strong></div>
@@ -108,7 +108,7 @@
 </div>
 <aside class="pm-note" aria-labelledby="order-title"><h3 id="order-title" class="ld-h3">Model order: what if p is guessed wrong?</h3>
 <p>MUSIC needs p, the number of harmonics. Guess too small and a signal eigenvector is counted as noise: its frequency's peak disappears. Guess too large and a noise eigenvector is counted as signal, which removes some protection against spurious peaks. The usual guide is the eigenvalue gap: the p largest eigenvalues of R̂ stand clearly above a cluster near σ_w². The plot and readout use the record above.</p>
-<div class="lab-controls"><label for="op">Assumed order p<input id="op" type="range" min="1" max="4" step="1" value="2"><output id="op-value" for="op">2</output></label></div>
+<div class="lab-controls"><label for="op">Assumed order p<input id="op" type="range" min="1" max="4" step="1" value="2"><output id="op-value" for="op">2</output></label></div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="lab-output"><div><small>Largest eigenvalue ratio λ_{k+1}/λ_k, and where</small><strong id="o-gap">—</strong></div><div><small>Peaks found with this p</small><strong id="o-peaks">—</strong></div></div>
 <svg id="plot-o" viewBox="0 0 1040 260" role="img" aria-labelledby="plot-o-t"><title id="plot-o-t">MUSIC with an assumed order</title></svg>
 </aside>

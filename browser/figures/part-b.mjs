@@ -349,7 +349,7 @@ export const FIGURES_B = {
       readouts: ['#s-frames', '#t-dt', '#t-df', '#t-prod', '#t-sweep', '#t-verdict'],
       input: [{ range: '#sL', value: 7 }, { select: '#shop', value: '4' }, { select: '#swin', value: 'rectangular' }],
       expect: { '#s-frames': SPEC.frames, '#t-dt': SPEC.dt, '#t-df': near(SPEC.df, 6e-6), '#t-prod': near(SPEC.prod, 6e-4), '#t-sweep': near(SPEC.sweep, 6e-6), '#t-verdict': SPEC.verdict },
-      reset: null,
+      reset: [{ click: 'section:has(#sL) [data-reset]' }],
     },
   ],
   'visualizations/taper-bias-variance.html': [
@@ -367,7 +367,7 @@ export const FIGURES_B = {
       readouts: ['#w-seg', '#w-res', '#m-bw', '#mK-value'],
       input: [{ range: '#wL', value: 7 }, { range: '#wov', value: 0.75 }, { select: '#mNW', value: '3' }],
       expect: { '#w-seg': WELCH.seg, '#w-res': t => / cycles\/sample$/.test(t) && Math.abs(numIn(t) - WELCH.res) <= 6e-5, '#m-bw': WELCH.bw, '#mK-value': WELCH.K },
-      reset: null,
+      reset: [{ click: 'section:has(#wL) [data-reset]' }, { click: 'section:has(#mNW) [data-reset]' }],
     },
   ],
   'visualizations/wiener-error-surface.html': [

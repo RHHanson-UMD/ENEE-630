@@ -9,16 +9,7 @@ for(const part of [FIGURES_A,FIGURES_B])for(const [page,checks] of Object.entrie
 
 /** Pages whose checks cannot test a reset, because the page has no reset, restore or preset control. Adding one
  *  to a page means removing it here and giving its checks a reset. */
-export const NO_RESET=[
- 'visualizations/arma-shaping.html',
- 'visualizations/correlation-matrix.html',
- 'visualizations/ifir-multistage.html',
- 'visualizations/innovations.html',
- 'visualizations/m-channel-filter-bank.html',
- 'visualizations/pisarenko-music.html',
- 'visualizations/spectrogram.html',
- 'visualizations/welch-multitaper.html',
-];
+export const NO_RESET=[];
 
 /** Pages with nothing to operate, and why. */
 export const NO_CONTROLS={};

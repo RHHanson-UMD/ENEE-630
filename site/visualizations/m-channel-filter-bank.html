@@ -6,7 +6,7 @@
 <meta name="description" content="Original interactive lesson: the M alias components of an M-channel filter bank, perfect reconstruction through the polyphase condition R(z)E(z) = c z^(−m0) I, a uniform DFT bank built from polyphase filters and a DFT, and the first-order all-pass section.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./m-channel-filter-bank.css">
-<script src="../assets/course.js" defer></script><script type="module" src="./m-channel-filter-bank.js"></script>
+<script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./m-channel-filter-bank.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to lesson</a>
@@ -42,7 +42,7 @@
 <div class="lab-controls">
 <label for="bpreset">Bank<select id="bpreset"><option value="pu3">Paraunitary, M = 3, one delay stage</option><option value="pu4" selected>Paraunitary, M = 4, two delay stages</option><option value="pu6q">Paraunitary, M = 6, synthesis rounded to two decimals</option><option value="dft5">DFT bank, M = 5, Kaiser prototype with 20 taps (not PR)</option></select></label>
 <label for="btheta">Rotation angle θ (degrees)<input id="btheta" type="range" min="0" max="180" step="1" value="25"><output id="btheta-value" for="btheta">25</output></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="lab-output">
 <div><small>M and filter length</small><strong id="b-size">—</strong></div>
 <div><small>Alias energy Σ_{ℓ≥1} mean |A_ℓ|²</small><strong id="b-alias">—</strong></div>
@@ -71,7 +71,7 @@
 <div class="lab-controls">
 <label for="dM">Channels M<input id="dM" type="range" min="3" max="8" step="1" value="5"><output id="dM-value" for="dM">5</output></label>
 <label for="dN">Prototype taps N<input id="dN" type="range" min="12" max="64" step="1" value="30"><output id="dN-value" for="dN">30</output></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="lab-output">
 <div><small>Polyphase + DFT against direct, max difference</small><strong id="d-diff">—</strong></div>
 <div><small>Multiplies per block: every filter at full rate</small><strong id="d-full">—</strong></div>
@@ -85,7 +85,7 @@
 <p>A(z) = (a + z⁻¹)/(1 + a z⁻¹) with |a| &lt; 1 has its zero at −1/a, the reciprocal of its pole at −a. On the unit circle the numerator is e^{−jω} times the conjugate of the denominator, so |A(e^{jω})| = 1 at every frequency: the section changes only the phase. Its group delay (1 − a²)/(1 + 2a cos ω + a²) shifts with a. Such sections are the building blocks of two-channel IIR banks.</p>
 <div class="lab-controls">
 <label for="aa">Coefficient a<input id="aa" type="range" min="-0.95" max="0.95" step="0.01" value="0.5"><output id="aa-value" for="aa">0.50</output></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="lab-output">
 <div><small>max ||A(e^{jω})| − 1|</small><strong id="a-mag">—</strong></div>
 <div><small>Group delay at ω = 0 and ω = π</small><strong id="a-delay">—</strong></div>

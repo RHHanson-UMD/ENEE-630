@@ -6,7 +6,7 @@
 <meta name="description" content="Original interactive lesson: the short-time Fourier transform of a chirp, a tone burst and a step in noise level, with window length, hop and window type, the time-frequency tiling and the resolution trade-off.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./spectrogram.css">
-<script src="../assets/course.js" defer></script><script type="module" src="./spectrogram.js"></script>
+<script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./spectrogram.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to lesson</a>
@@ -44,7 +44,7 @@
 <label for="swin">Window<select id="swin"><option value="rectangular">Rectangular</option><option value="hann" selected>Hann</option><option value="hamming">Hamming</option></select></label>
 <label for="sseed">Noise seed<input id="sseed" type="number" min="0" max="4294967295" step="1" value="11"></label>
 <label for="st">Slice at time n<input id="st" type="range" min="0" max="2047" step="1" value="1416"><output id="st-value" for="st">1416</output></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <p id="s-error" class="lab-error" role="status" aria-live="polite"></p>
 <div class="lab-output">
 <div><small>Frames (hop H)</small><strong id="s-frames">—</strong></div>
