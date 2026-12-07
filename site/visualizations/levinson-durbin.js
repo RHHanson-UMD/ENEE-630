@@ -4,6 +4,10 @@ import {MAX_ORDER, SINGULAR_TOL, makeSequence, analyze, signConventions, partial
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
+const NARROW = '(max-width: 650px)';
+const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
+/** On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
+const screenW = svg => Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320);
 const DEFAULTS = {source: 'ar1', order: 6, rho1: 0.8, ar2rho: 0.9, ar2f: 0.15, f0: 0.1, noise: 0, record: '1, 3, 4, 2, 1, -1', estimator: 'biased', custom: '1, 0.9, 0.1', inspect: 1, convention: 'pef'};
 const PRESETS = {
   ar1: {source: 'ar1', rho1: 0.8, order: 6, inspect: 2},
@@ -34,7 +38,8 @@ function niceTicks([lo, hi]) {
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 function axes(svg, xr, yr, xlabel, ylabel, xticks) {
   clear(svg);
-  const W = 520, H = 280, l = 54, r = 14, t = 14, b = 40;
+  const nar = narrow(), W = nar ? screenW(svg) : 520, H = nar ? 260 : 280, l = 54, r = 14, t = nar ? 26 : 14, b = 40;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const px = v => l + (v - xr[0]) / (xr[1] - xr[0] || 1) * (W - l - r);
   const py = v => t + (yr[1] - v) / (yr[1] - yr[0] || 1) * (H - t - b);
   const ink = css('--muted') || '#aab', line = css('--line') || '#333';
@@ -43,9 +48,11 @@ function axes(svg, xr, yr, xlabel, ylabel, xticks) {
     g.append(el('line', {x1: l, x2: W - r, y1: py(yv), y2: py(yv), stroke: line, 'stroke-width': yv === 0 ? 1.4 : 0.8}));
     g.append(el('text', {x: l - 6, y: py(yv) + 4, 'text-anchor': 'end', 'font-size': 11, fill: ink}, minus(String(+yv.toPrecision(4)))));
   }
-  for (const xv of xticks) g.append(el('text', {x: px(xv), y: H - b + 15, 'text-anchor': 'middle', 'font-size': 11, fill: ink}, xv));
-  g.append(el('text', {x: (l + W - r) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12, fill: ink}, xlabel));
-  g.append(el('text', {x: 13, y: H / 2, 'text-anchor': 'middle', 'font-size': 12, fill: ink, transform: `rotate(-90 13 ${H / 2})`}, ylabel));
+  for (const xv of xticks) g.append(el('text', {x: px(xv), y: H - b + (nar ? 17 : 15), 'text-anchor': 'middle', 'font-size': 11, fill: ink}, xv));
+  g.append(el('text', {x: (l + W - r) / 2, y: H - (nar ? 4 : 6), 'text-anchor': 'middle', 'font-size': 12, fill: ink}, xlabel));
+  // Narrow screens: the y-axis title sits above the plot, clear of the tick labels.
+  g.append(nar ? el('text', {x: l, y: 15, 'font-size': 12, fill: ink}, ylabel)
+    : el('text', {x: 13, y: H / 2, 'text-anchor': 'middle', 'font-size': 12, fill: ink, transform: `rotate(-90 13 ${H / 2})`}, ylabel));
   svg.append(g);
   const body = el('g', {'aria-hidden': 'true'});
   svg.append(body);
@@ -214,7 +221,10 @@ function plotPower(A, m) {
 
 function plotMatrix(A, m) {
   const svg = $('plot-matrix'); clear(svg);
-  const n = Math.min(A.M + 1, A.r.length), size = 250, cs = size / n, x0 = (520 - size) / 2, y0 = 15;
+  // Narrow screens: drawn at the on-screen width, with the key on two lines below the matrix.
+  const nar = narrow(), W = nar ? screenW(svg) : 520, H = nar ? 306 : 280;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const n = Math.min(A.M + 1, A.r.length), size = nar ? Math.min(250, W - 20) : 250, cs = size / n, x0 = (W - size) / 2, y0 = 15;
   const scale = Math.max(...A.r.slice(0, n).map(Math.abs)) || 1, g = el('g', {'aria-hidden': 'true'});
   const pos = css('--mint'), neg = css('--warm'), ink = css('--ink'), line = css('--line');
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
@@ -224,14 +234,20 @@ function plotMatrix(A, m) {
   }
   const k = Math.min(m + 1, n);
   g.append(el('rect', {x: x0, y: y0, width: k * cs, height: k * cs, fill: 'none', stroke: css('--violet'), 'stroke-width': 3}));
-  g.append(el('text', {x: 260, y: 278, 'text-anchor': 'middle', 'font-size': 12, fill: css('--muted')}, `R${sub(n)}: entry (i, j) = r[|i − j|]; green ≥ 0, orange < 0; outline = R${sub(k)}`));
+  if (nar) {
+    g.append(el('text', {x: W / 2, y: 283, 'text-anchor': 'middle', 'font-size': 12, fill: css('--muted')}, `R${sub(n)}: entry (i, j) = r[|i − j|];`));
+    g.append(el('text', {x: W / 2, y: 299, 'text-anchor': 'middle', 'font-size': 12, fill: css('--muted')}, `green ≥ 0, orange < 0; outline = R${sub(k)}`));
+  } else g.append(el('text', {x: 260, y: 278, 'text-anchor': 'middle', 'font-size': 12, fill: css('--muted')}, `R${sub(n)}: entry (i, j) = r[|i − j|]; green ≥ 0, orange < 0; outline = R${sub(k)}`));
   svg.append(g);
   $('plot-matrix-d').textContent = `${n} by ${n} Toeplitz matrix with first row ${A.r.slice(0, n).map(v => fmt(v)).join(', ')}. Smallest eigenvalue ${fmt(A.minEig)}.`;
 }
 
 function plotZeros(A) {
   const svg = $('plot-zeros'); clear(svg);
-  const zs = A.zeros, R = Math.max(1.25, ...zs.map(z => z.mag * 1.12)), half = 120, cx = 260, cy = 135, k = half / R;
+  // Narrow screens: drawn at the on-screen width; the axes shrink so 'Re z' still fits on the right.
+  const nar = narrow(), W = nar ? screenW(svg) : 520;
+  svg.setAttribute('viewBox', `0 0 ${W} 280`);
+  const zs = A.zeros, R = Math.max(1.25, ...zs.map(z => z.mag * 1.12)), half = nar ? Math.min(120, W / 2 - 40) : 120, cx = W / 2, cy = 135, k = half / R;
   const g = el('g', {'aria-hidden': 'true'}), muted = css('--muted'), line = css('--line');
   g.append(el('line', {x1: cx - half, x2: cx + half, y1: cy, y2: cy, stroke: line}));
   g.append(el('line', {x1: cx, x2: cx, y1: cy - half, y2: cy + half, stroke: line}));
@@ -328,6 +344,9 @@ function bind() {
 }
 
 bind();
+if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', () => current && render());
+{ let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(() => current && render(), 150); }); }
 setValues(DEFAULTS);
 problem = showProblem();
 update();

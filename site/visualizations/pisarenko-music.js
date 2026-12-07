@@ -16,18 +16,34 @@ const C = () => ({ ink: css('--muted') || '#aab', line: css('--line') || '#333',
 const PALETTE = ['#8be6d9', '#f2c18c', '#b6a5fa', '#f59ab4', '#9fd36b', '#7fb2f0', '#e8d36b', '#d79bf0', '#6bd3c2', '#f0a77f', '#a3b4c8'];
 const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.4 : 1);
+const fs = () => 1;
+/** On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so font sizes are pixels. */
+const screenW = svg => Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320);
+/** Narrow drawing height: the wide height scaled with the width, at least 200. */
+const screenH = (W0, H0, W) => Math.max(200, Math.round(H0 * Math.min(1, W / Math.min(W0, 520))));
+/** Rough label width in pixels: about 0.66 em per character plus a small gap. */
+const tw = (s, size = 11) => String(s).length * size * 0.66 + 4;
+/** Narrow screens: keep the ticks whose labels do not collide, the zero tick first, then the two ends, then the rest. */
+function thin(ticks, at, ext, text) {
+  const last = ticks.length - 1, kept = [];
+  ticks.map((v, i) => ({ v, i, r: text(v) === '0' ? 0 : i === 0 || i === last ? 1 : 2, a: at(v), e: ext(v) })).sort((p, q) => p.r - q.r || p.i - q.i)
+    .forEach(o => { if (Number.isFinite(o.a) && kept.every(k => Math.abs(k.a - o.a) >= (k.e + o.e) / 2)) kept.push(o); });
+  return kept.sort((p, q) => p.i - q.i).map(o => o.v);
+}
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
-function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, l = 52 }) {
+function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, l: l0 = 52 }) {
+  const n = narrow(), W = n ? screenW(svg) : W0, H = n ? screenH(W0, H0, W) : H0;
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 12, t = 12, b = 34, c = C(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
-  g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: c.line, 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: c.line, 'stroke-width': 1.2 }));
   const lab = v => (typeof v === 'string' ? v : fmt(v, Number.isInteger(v) ? 0 : Math.abs(v) < 1 ? 2 : 1));
-  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, lab(v)));
-  for (const v of yticks ?? [y0, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, lab(v)));
-  if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, xlabel));
+  const yt = yticks ?? [y0, y1], l = n ? Math.max(l0, Math.ceil(10 + Math.max(...yt.map(v => tw(lab(v)))))) : l0;
+  const r = n ? 18 : 12, t = 12, b = n ? 44 : 34, c = C(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+  g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: c.line, 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: c.line, 'stroke-width': 1.2 }));
+  const xt = xticks ?? [x0, x1];
+  for (const v of n ? thin(xt, px, v => tw(lab(v)), lab) : xt) g.append(el('text', { x: px(v), y: H - b + (n ? 18 : 16 * fs()), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, lab(v)));
+  for (const v of n ? thin(yt, py, () => 14, lab) : yt) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, lab(v)));
+  if (xlabel) g.append(el('text', { x: W - r, y: n ? H - 5 : H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, xlabel));
   if (ylabel) g.append(el('text', { x: l + 6, y: t + 12 * fs(), 'font-size': 12 * fs(), fill: c.ink }, ylabel));
   svg.append(g); return { g, px, py, c, x0, x1, y0, y1 };
 }
@@ -69,13 +85,14 @@ function updateModel() {
   $('m-sum').textContent = fmt(E.values.reduce((s, v) => s + v, 0), 4); $('m-trace').textContent = fmt(S.tr, 4);
   $('m-noise').textContent = list(E.values.slice(0, M - p), 4); $('m-signal').textContent = list(E.values.slice(M - p), 3);
   const top = Math.max(...E.values) * 1.1, F = frame($('plot-eig'), 520, 320, { x0: 0.3, x1: M + 0.7, y0: 0, y1: top, xlabel: 'k', xticks: Array.from({ length: M }, (_, i) => i + 1), yticks: [0, +(top / 2).toFixed(2), +top.toFixed(2)] });
-  E.values.forEach((v, k) => F.g.append(el('rect', { x: F.px(k + 1) - 12, y: F.py(v), width: 24, height: Math.max(1, F.py(0) - F.py(v)), fill: k < M - p ? F.c.b : F.c.a })));
+  const bw = narrow() ? Math.min(24, 0.7 * (F.px(2) - F.px(1))) : 24;
+  E.values.forEach((v, k) => F.g.append(el('rect', { x: F.px(k + 1) - bw / 2, y: F.py(v), width: bw, height: Math.max(1, F.py(0) - F.py(v)), fill: k < M - p ? F.c.b : F.c.a })));
   F.g.append(el('line', { x1: F.px(0.3), x2: F.px(M + 0.7), y1: F.py(m.s2), y2: F.py(m.s2), stroke: F.c.b, 'stroke-dasharray': '6 4' }));
   // orthogonality bars
   const vals = E.vectors.map(v => m.f.map(f => Math.hypot(...project(f, v)))), vmax = Math.max(...vals.flat()) * 1.1 || 1;
   const G = frame($('plot-orth'), 520, 320, { x0: 0.3, x1: M + 0.7, y0: 0, y1: vmax, xlabel: 'k', xticks: Array.from({ length: M }, (_, i) => i + 1), yticks: [0, +vmax.toFixed(2)] });
-  const w = 30 / p;
-  vals.forEach((row, k) => row.forEach((v, i) => G.g.append(el('rect', { x: G.px(k + 1) - 15 + i * w, y: G.py(v), width: w - 1, height: Math.max(0.5, G.py(0) - G.py(v)), fill: PALETTE[i] }))));
+  const gw = narrow() ? Math.min(30, 0.8 * (G.px(2) - G.px(1))) : 30, w = gw / p;
+  vals.forEach((row, k) => row.forEach((v, i) => G.g.append(el('rect', { x: G.px(k + 1) - gw / 2 + i * w, y: G.py(v), width: w - 1, height: Math.max(0.5, G.py(0) - G.py(v)), fill: PALETTE[i] }))));
   G.g.append(el('line', { x1: G.px(M - p + 0.5), x2: G.px(M - p + 0.5), y1: G.py(0), y2: G.py(vmax), stroke: G.c.ink, 'stroke-dasharray': '4 4' }));
   updatePisarenko(); updateMusic();
 }
@@ -158,6 +175,8 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(redrawAll, 150); });
   redrawAll();
 }
 if (typeof document !== 'undefined') init();

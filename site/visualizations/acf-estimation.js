@@ -14,6 +14,10 @@ const PRESETS = {
 };
 const FIELDS = ['model', 'N', 'a', 'sigma2', 'amp', 'f0', 'M', 'trials', 'seed', 'custom'];
 const NS = 'http://www.w3.org/2000/svg';
+const NARROW = '(max-width: 650px)';
+const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
+/** On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
+const screenW = svg => Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320);
 let step = 0, current = null;
 const fmt = (v, d = 4) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -56,7 +60,8 @@ function syncVisibility() {
 /** Generic SVG axes. xs: [min,max], ys: [min,max]. Returns mapping functions and a group to draw into. */
 function axes(svg, xr, yr, xlabel, ylabel) {
   [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title') n.remove(); });
-  const W = 520, H = 260, l = 54, r = 14, t = 14, b = 40;
+  const nar = narrow(), W = nar ? screenW(svg) : 520, H = nar ? 240 : 260, l = 54, r = 14, t = nar ? 26 : 14, b = 40;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const px = v => l + (v - xr[0]) / (xr[1] - xr[0] || 1) * (W - l - r);
   const py = v => t + (yr[1] - v) / (yr[1] - yr[0] || 1) * (H - t - b);
   const ink = css('--muted') || '#aab', line = css('--line') || '#333';
@@ -65,18 +70,20 @@ function axes(svg, xr, yr, xlabel, ylabel) {
     g.append(el('line', {x1: l, x2: W - r, y1: py(yv), y2: py(yv), stroke: line, 'stroke-width': 0.8}));
     g.append(el('text', {x: l - 6, y: py(yv) + 4, 'text-anchor': 'end', 'font-size': 11, fill: ink}, +yv.toPrecision(4)));
   }
-  for (const xv of niceTicks(xr)) g.append(el('text', {x: px(xv), y: H - b + 15, 'text-anchor': 'middle', 'font-size': 11, fill: ink}, +xv.toPrecision(4)));
+  for (const xv of niceTicks(xr, nar ? 3 : 5)) g.append(el('text', {x: px(xv), y: H - b + (nar ? 17 : 15), 'text-anchor': 'middle', 'font-size': 11, fill: ink}, +xv.toPrecision(4)));
   if (yr[0] < 0 && yr[1] > 0) g.append(el('line', {x1: l, x2: W - r, y1: py(0), y2: py(0), stroke: ink, 'stroke-width': 1.4}));
-  g.append(el('text', {x: (l + W - r) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12, fill: ink}, xlabel));
-  g.append(el('text', {x: 13, y: H / 2, 'text-anchor': 'middle', 'font-size': 12, fill: ink, transform: `rotate(-90 13 ${H / 2})`}, ylabel));
+  g.append(el('text', {x: (l + W - r) / 2, y: H - (nar ? 4 : 6), 'text-anchor': 'middle', 'font-size': 12, fill: ink}, xlabel));
+  // Narrow screens: the y-axis title sits above the plot, clear of the tick labels.
+  g.append(nar ? el('text', {x: l, y: 15, 'font-size': 12, fill: ink}, ylabel)
+    : el('text', {x: 13, y: H / 2, 'text-anchor': 'middle', 'font-size': 12, fill: ink, transform: `rotate(-90 13 ${H / 2})`}, ylabel));
   svg.append(g);
   const body = el('g', {'aria-hidden': 'true'});
   svg.append(body);
   return {px, py, body};
 }
 /** Tick values at multiples of 1, 2 or 5 × 10^n, about five across the range. */
-function niceTicks([lo, hi]) {
-  const raw = (hi - lo) / 5, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p;
+function niceTicks([lo, hi], n = 5) {
+  const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p;
   const step = (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p, out = [];
   for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9 * step; v += step) out.push(Math.abs(v) < 1e-12 * step ? 0 : v);
   return out;
@@ -209,6 +216,9 @@ function init() {
     $('pr-solution').replaceChildren(...solutionText(problem).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
     $('pr-solution').hidden = false;
   });
+  if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', update);
+  let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(update, 150); });
   update();
 }
 init();

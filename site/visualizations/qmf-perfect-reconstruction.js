@@ -21,13 +21,17 @@ const db = v => (v === Infinity ? '∞ (|T| reaches 0)' : `${fmt(v, 3)} dB`);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.4 : 1);
+/** Label scale. On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
+const fs = () => 1;
+/** Drawing size: W × H on wide screens; on narrow screens the figure's rendered width in CSS pixels, with H scaled as on a 520-unit figure (at least 200). */
+const fit = (svg, W, H) => { if (!narrow()) return [W, H]; const w = Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320); return [w, Math.max(200, Math.round(H * w / 520))]; };
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const C = () => ({ ink: css('--muted') || '#aab', line: css('--line') || '#333', text: css('--ink') || '#eef', mint: css('--mint') || '#8be6d9', warm: css('--warm') || '#f2c18c', band: css('--line') || '#333' });
 
 /** Line plot over ω. series: [{ ys, dash, color }]; xs shared. Gaps where y is null. */
-function lines(svg, xs, series, { W, H, yMin = 0, yMax, xTicks = [['0', 0], ['π/2', Math.PI / 2], ['π', Math.PI]], shade = [], vline = null, ylabel = '' }) {
+function lines(svg, xs, series, { W: W0, H: H0, yMin = 0, yMax, xTicks = [['0', 0], ['π/2', Math.PI / 2], ['π', Math.PI]], shade = [], vline = null, ylabel = '' }) {
+  const [W, H] = fit(svg, W0, H0);
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const c = C(), l = 54, r = 14, top = 14, bottom = 34, x0 = xs[0], x1 = xs[xs.length - 1];
   const vals = series.flatMap(s => s.ys).filter(v => v != null && Number.isFinite(v));
@@ -49,7 +53,8 @@ function lines(svg, xs, series, { W, H, yMin = 0, yMax, xTicks = [['0', 0], ['π
   svg.append(g);
 }
 /** Stem plot of coefficient arrays. series: [{ ys, color, hollow }]. */
-function stems(svg, series, { W, H, xlabel = 'k' }) {
+function stems(svg, series, { W: W0, H: H0, xlabel = 'k' }) {
+  const [W, H] = fit(svg, W0, H0);
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const c = C(), l = 50, r = 12, top = 14, bottom = 34, n = Math.max(1, ...series.map(s => s.ys.length));
   const yMax = Math.max(1e-9, ...series.flatMap(s => s.ys.map(Math.abs)));
@@ -226,6 +231,8 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(redrawAll, 150); });
   redrawAll(); updateRandom();
 }
 if (typeof document !== 'undefined') init();

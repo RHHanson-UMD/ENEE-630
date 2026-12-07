@@ -22,13 +22,19 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const phaseColor = l => css(`--pn${l % 6}`) || ['#8be6d9', '#f2c18c', '#b6a5fa', '#f59ab5', '#9cc9ff', '#d7e37c'][l % 6];
 const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.4 : 1);
+/** Label scale. On narrow screens each chart is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
+const fs = () => 1;
+/** Rendered width of a figure in CSS pixels, used as its drawing width on narrow screens. */
+const onScreen = svg => Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320);
+/** Drawing size: W × H on wide screens; on narrow screens the on-screen width, with H scaled as on a 520-unit figure (at least 200). */
+const fit = (svg, W, H) => { if (!narrow()) return [W, H]; const w = onScreen(svg); return [w, Math.max(200, Math.round(H * w / 520))]; };
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const ink = () => css('--muted') || '#aab', line = () => css('--line') || '#333', text = () => css('--ink') || '#eef', bg = () => css('--bg') || '#0d141f';
 
 /** Stem plot. series: [{ xs, ys, color, hollow }]. Returns nothing; draws into svg. */
-function stems(svg, series, { W, H, xlabel = 'n', rowLabel } = {}) {
+function stems(svg, series, { W: W0, H: H0, xlabel = 'n', rowLabel } = {}) {
+  const [W, H] = fit(svg, W0, H0);
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const l = 50, r = 12, top = 14, bottom = 34, all = series.flatMap(s => s.ys), xs = series.flatMap(s => s.xs);
   const yMax = Math.max(1e-9, ...all.map(Math.abs)), x1 = Math.max(1, ...xs);
@@ -95,17 +101,17 @@ function updateSplit() {
   const W = narrow() ? 520 : 1040;
   stems($('plot-h'), [{ xs: h.map((_, i) => i), ys: h, color: n => phaseColor(n % M) }], { W, H: 240, xlabel: 'n' });
   // components, one band per row
-  const svg = $('plot-comp'), rowH = 60, H = Math.max(160, C.length * rowH + 40);
-  clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const maxLen = Math.max(...C.map(c => c.length)), yMax = Math.max(1e-9, ...h.map(Math.abs)), l0 = 92, r0 = 12, px = n => l0 + (n + 0.5) / maxLen * (W - l0 - r0);
+  const svg = $('plot-comp'), rowH = 60, H = Math.max(160, C.length * rowH + 40), Wc = narrow() ? onScreen(svg) : W;
+  clear(svg); svg.setAttribute('viewBox', `0 0 ${Wc} ${H}`);
+  const maxLen = Math.max(...C.map(c => c.length)), yMax = Math.max(1e-9, ...h.map(Math.abs)), l0 = 92, r0 = 12, px = n => l0 + (n + 0.5) / maxLen * (Wc - l0 - r0);
   const g = el('g', { 'aria-hidden': 'true' });
   C.forEach((c, row) => {
     const phase = type === 'I' ? row : M - 1 - row, y0 = 20 + row * rowH + rowH / 2, py = v => y0 - v / yMax * (rowH / 2 - 6);
     g.append(el('text', { x: 8, y: y0 + 4, 'font-size': 12 * fs(), fill: text() }, type === 'I' ? `e${row}[n]` : `r${row} = e${phase}`));
-    g.append(el('line', { x1: l0, x2: W - r0, y1: y0, y2: y0, stroke: line(), 'stroke-width': 1 }));
+    g.append(el('line', { x1: l0, x2: Wc - r0, y1: y0, y2: y0, stroke: line(), 'stroke-width': 1 }));
     c.forEach((v, n) => { const col = phaseColor(phase); g.append(el('line', { x1: px(n), x2: px(n), y1: y0, y2: py(v), stroke: col, 'stroke-width': 2 })); g.append(el('circle', { cx: px(n), cy: py(v), r: 4, fill: col })); });
   });
-  for (let n = 0; n < maxLen; n += Math.max(1, Math.ceil(maxLen / 12))) g.append(el('text', { x: px(n), y: H - 6, 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, String(n)));
+  for (let n = 0; n < maxLen; n += Math.max(1, Math.ceil(maxLen / (narrow() ? 8 : 12)))) g.append(el('text', { x: px(n), y: H - 6, 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, String(n)));
   svg.append(g);
   if (F.iir) {
     const P = iirComponentForm(M);
@@ -134,6 +140,7 @@ function structSpec(mode, f, st) {
 }
 function drawStruct() {
   const mode = $('emode').value, f = Number($('ef').value), S = structSpec(mode, f, stage), svg = $('plot-struct');
+  // On narrow screens the diagram keeps a 620-unit drawing (one unit per CSS pixel) inside a sideways-scroll region.
   const W = narrow() ? 620 : 1040, s = fs(), bw = 104 * Math.min(s, 1.15), bh = 34 * s, gap = 44, C = { ink: ink(), line: line(), text: text(), bg: bg(), mint: css('--mint') || '#8be6d9' };
   $('struct-title').textContent = S.title;
   const rows = S.rows ?? [null], H = Math.max(140, 40 + rows.length * (bh + 26) + 20);
@@ -170,7 +177,8 @@ function drawCommutator() {
   const mode = $('emode').value, f = Number($('ef').value), n = Number($('cstep').value), svg = $('plot-comm'), s = fs();
   $('cstep-value').textContent = String(n);
   clear(svg);
-  const W = 520, H = 320, cx = mode === 'dec' ? 150 : 370, cy = 160, R = 120, g = el('g', { 'aria-hidden': 'true' }), mint = css('--mint') || '#8be6d9';
+  const W = narrow() ? onScreen(svg) : 520, H = 320, cx = narrow() ? (mode === 'dec' ? (W - 234) / 2 + 58 : (W - 234) / 2 + 176) : mode === 'dec' ? 150 : 370, cy = 160, R = 120, g = el('g', { 'aria-hidden': 'true' }), mint = css('--mint') || '#8be6d9';
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   // branch angles: right arc for the decimator's input commutator, left arc for the interpolator's output commutator
   const ang = i => (mode === 'dec' ? (60 - i * (120 / Math.max(1, f - 1))) : (120 + i * (120 / Math.max(1, f - 1)))) * Math.PI / 180;
   const pos = i => [cx + R * Math.cos(ang(i)), cy - R * Math.sin(ang(i))];
@@ -293,6 +301,8 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(redrawAll, 150); });
   redrawAll();
 }
 if (typeof document !== 'undefined') init();

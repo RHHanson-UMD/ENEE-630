@@ -25,9 +25,14 @@ function el(name, attrs = {}, text) { const e = document.createElementNS(NS, nam
 function html(tag, attrs = {}, text) { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 
+const NARROW = '(max-width: 650px)';
+const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
+/** On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
+const width = svg => Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320);
 const OMEGA_TICKS = [[-PI, '−π'], [-PI / 2, '−π/2'], [0, '0'], [PI / 2, 'π/2'], [PI, 'π']];
-function frame(svg, yr, {W = 1040, H = 230, top = 12, bottom = 34, xr = [-PI, PI], xticks = OMEGA_TICKS, xlabel = 'ω (rad/sample)', clearFirst = true, yticks} = {}) {
-  if (clearFirst) clear(svg);
+function frame(svg, yr, {W = 1040, H = 230, top = 12, bottom = 34, xr = [-PI, PI], xticks = OMEGA_TICKS, xlabel = 'ω (rad/sample)', clearFirst = true, yticks, vbH = H} = {}) {
+  if (narrow()) W = width(svg);
+  if (clearFirst) { clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${vbH}`); }
   const l = 54, r = 14;
   const px = v => l + (v - xr[0]) / (xr[1] - xr[0]) * (W - l - r);
   const py = v => top + (yr[1] - v) / (yr[1] - yr[0] || 1) * (H - top - bottom);
@@ -76,8 +81,10 @@ function update() {
   drawInput(A); drawTerms(A); drawSum(A); drawTime(A); updateComb();
 }
 
+/** Narrow screens: the axis title gets its own row below the tick labels. */
+const spec = () => (narrow() ? {bottom: 44} : {});
 function drawInput(A) {
-  const F = frame($('plot-x'), [0, 1.1], {yticks: [0, 0.5, 1]});
+  const F = frame($('plot-x'), [0, 1.1], {yticks: [0, 0.5, 1], ...spec()});
   if (A.filter) {
     F.body.append(el('rect', {x: F.px(-A.edge), y: F.top, width: F.px(A.edge) - F.px(-A.edge), height: F.H - F.top - F.bottom, fill: css('--mint'), opacity: 0.12}));
     F.body.append(el('path', {d: path(GRID_PTS.map(w => [w, X(A.raw, w)]), F), fill: 'none', stroke: css('--faint'), 'stroke-width': 1.4, 'stroke-dasharray': '3 4'}));
@@ -88,7 +95,7 @@ function drawInput(A) {
 }
 
 function drawTerms(A) {
-  const M = A.M, F = frame($('plot-terms'), [0, 1.1 / M], {yticks: [0, 0.5 / M, 1 / M]});
+  const M = A.M, F = frame($('plot-terms'), [0, 1.1 / M], {yticks: [0, 0.5 / M, 1 / M], ...spec()});
   const key = $('terms-key'); key.replaceChildren();
   const reach = [];
   for (let k = 0; k < M; k++) {
@@ -104,7 +111,7 @@ function drawTerms(A) {
 
 function drawSum(A) {
   const M = A.M, ys = GRID_PTS.map(w => decimatedSpectrum(A.spec, M, w)), top = Math.max(1 / M, ...ys) * 1.1;
-  const F = frame($('plot-sum'), [0, top], {yticks: [0, top / 2.2, top / 1.1]});
+  const F = frame($('plot-sum'), [0, top], {yticks: [0, top / 2.2, top / 1.1], ...spec()});
   for (const [a, b] of A.overlap.intervals) {
     F.body.append(el('rect', {x: F.px(a), y: F.top, width: Math.max(1, F.px(b) - F.px(a)), height: F.H - F.top - F.bottom, fill: css('--dc-alias'), opacity: 0.18}));
     for (let x = F.px(a); x < F.px(b); x += 10) F.body.append(el('line', {x1: x, x2: Math.min(x + 8, F.px(b)), y1: F.H - F.bottom, y2: F.H - F.bottom - 8, stroke: css('--dc-alias'), 'stroke-width': 1}));
@@ -129,10 +136,11 @@ function drawTime(A) {
   const svg = $('plot-time'), M = A.M, N = 24, cplx = A.shape === 'skew';
   const xs = Array.from({length: 2 * N + 1}, (_, i) => { const n = i - N, v = sequence(A.spec, n); return {n, re: v.re, im: cplx ? v.im : null, filled: n % M === 0}; });
   const lim = Math.max(1e-9, ...xs.map(v => Math.max(Math.abs(v.re), Math.abs(v.im ?? 0)))) * 1.15;
-  const T = frame(svg, [-lim, lim], {H: 150, top: 10, bottom: 26, xr: [-N - 1, N + 1], xticks: [-24, -12, 0, 12, 24].map(v => [v, minus(String(v))]), xlabel: 'n', yticks: [-lim / 1.15, 0, lim / 1.15]});
+  const nw = narrow();
+  const T = frame(svg, [-lim, lim], {H: nw ? 160 : 150, vbH: nw ? 340 : 300, top: 10, bottom: nw ? 40 : 26, xr: [-N - 1, N + 1], xticks: [-24, -12, 0, 12, 24].map(v => [v, minus(String(v))]), xlabel: 'n', yticks: [-lim / 1.15, 0, lim / 1.15]});
   stems(T, xs, css('--mint'));
   const mMax = Math.floor(N / M), ys = xs.filter(v => v.n % M === 0).map(v => ({...v, n: v.n / M, filled: true}));
-  const B = frame(svg, [-lim, lim], {H: 300, top: 160, bottom: 26, xr: [-mMax - 1, mMax + 1], xticks: [-mMax, 0, mMax].map(v => [v, minus(String(v))]), xlabel: 'm', clearFirst: false, yticks: [-lim / 1.15, 0, lim / 1.15]});
+  const B = frame(svg, [-lim, lim], {H: nw ? 340 : 300, top: nw ? 178 : 160, bottom: nw ? 40 : 26, xr: [-mMax - 1, mMax + 1], xticks: [-mMax, 0, mMax].map(v => [v, minus(String(v))]), xlabel: 'm', clearFirst: false, yticks: [-lim / 1.15, 0, lim / 1.15]});
   stems(B, ys, css('--warm'));
   $('plot-time-d').textContent = `x[0] = ${fmt(xs[N].re, 4)} = y_D[0]. ${ys.length} of the ${xs.length} samples shown are kept.${cplx ? ' The sequence is complex.' : ''}`;
 }
@@ -195,6 +203,9 @@ function init() {
   $('practice-show').addEventListener('click', showSolution);
   $('practice-new').addEventListener('click', newPractice);
   new MutationObserver(update).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', update);
+  let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(update, 150); });
   newPractice(); update();
 }
 if (typeof document !== 'undefined') init();

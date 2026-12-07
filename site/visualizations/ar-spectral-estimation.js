@@ -4,6 +4,10 @@ import {MAX_ORDER, CRITERIA, PROCESSES, analyze, truePsd, arSpectrum, poles, sel
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
+const NARROW = '(max-width: 650px)';
+const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
+/** On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
+const screenW = svg => Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320);
 const DEFAULTS = {process: 'ar2', length: 1024, 'order-p': 2, method: 'both', seed: 7};
 const PRESETS = {
   ar2: {process: 'ar2', length: 1024, 'order-p': 2, method: 'both', seed: 7},
@@ -14,7 +18,7 @@ const PRESETS = {
   white: {process: 'white', length: 256, 'order-p': 4, method: 'both', seed: 7},
 };
 const LABEL = {fpe: 'FPE', aic: 'AIC', mdl: 'MDL'};
-let practice = null, practiceN = 1, lastSeed = DEFAULTS.seed;
+let practice = null, practiceN = 1, lastSeed = DEFAULTS.seed, lastSel = null, lastPlots = null;
 
 const minus = s => s.replace(/^-/, '−');
 const fmt = (v, d = 4) => (v == null || !Number.isFinite(v) ? '—' : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
@@ -31,7 +35,10 @@ function niceTicks([lo, hi]) {
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 function axes(svg, xr, yr, xlabel, ylabel, xticks, W = 520, H = 280) {
   clear(svg);
-  const l = 54, r = 14, t = 14, b = 40;
+  const nar = narrow();
+  if (nar) { W = screenW(svg); H = Math.min(H, 280); }
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const l = 54, r = 14, t = nar ? 26 : 14, b = 40;
   const px = v => l + (v - xr[0]) / (xr[1] - xr[0] || 1) * (W - l - r);
   const py = v => t + (yr[1] - v) / (yr[1] - yr[0] || 1) * (H - t - b);
   const ink = css('--muted') || '#aab', line = css('--line') || '#333';
@@ -40,9 +47,11 @@ function axes(svg, xr, yr, xlabel, ylabel, xticks, W = 520, H = 280) {
     g.append(el('line', {x1: l, x2: W - r, y1: py(yv), y2: py(yv), stroke: line, 'stroke-width': yv === 0 ? 1.4 : 0.8}));
     g.append(el('text', {x: l - 6, y: py(yv) + 4, 'text-anchor': 'end', 'font-size': 11, fill: ink}, minus(String(+yv.toPrecision(4)))));
   }
-  for (const xv of xticks) g.append(el('text', {x: px(xv), y: H - b + 15, 'text-anchor': 'middle', 'font-size': 11, fill: ink}, xv));
-  g.append(el('text', {x: (l + W - r) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12, fill: ink}, xlabel));
-  g.append(el('text', {x: 13, y: H / 2, 'text-anchor': 'middle', 'font-size': 12, fill: ink, transform: `rotate(-90 13 ${H / 2})`}, ylabel));
+  for (const xv of xticks) g.append(el('text', {x: px(xv), y: H - b + (nar ? 17 : 15), 'text-anchor': 'middle', 'font-size': 11, fill: ink}, xv));
+  g.append(el('text', {x: (l + W - r) / 2, y: H - (nar ? 4 : 6), 'text-anchor': 'middle', 'font-size': 12, fill: ink}, xlabel));
+  // Narrow screens: the y-axis title sits above the plot, clear of the tick labels.
+  g.append(nar ? el('text', {x: l, y: 15, 'font-size': 12, fill: ink}, ylabel)
+    : el('text', {x: 13, y: H / 2, 'text-anchor': 'middle', 'font-size': 12, fill: ink, transform: `rotate(-90 13 ${H / 2})`}, ylabel));
   svg.append(g);
   const body = el('g', {'aria-hidden': 'true'});
   svg.append(body);
@@ -83,8 +92,9 @@ function update() {
   notes.push(yw.errorDb > 2 * ls.errorDb ? 'Yule–Walker is much further from the truth here.' : ls.errorDb > 2 * yw.errorDb ? 'Least squares is much further from the truth here.' : 'The two fits are about equally close.');
   $('verdict').textContent = notes.join(' ');
   drawPsd(A, name, show); drawPoles(A, proc, show); fillCoefficients(A, proc, p); drawCriteria(A, proc);
+  lastPlots = {A, name, show, proc};
   $('plot-sel-d').textContent = 'Run the simulation to fill this plot.';
-  clear($('plot-sel')); $('sim-status').textContent = '';
+  clear($('plot-sel')); lastSel = null; $('sim-status').textContent = '';
 }
 
 function drawPsd(A, name, show) {
@@ -148,20 +158,26 @@ function runSimulation() {
   $('sim-status').textContent = 'Running…';
   setTimeout(() => {
     const S = selectionFrequencies({name, N, trials, seed: lastSeed});
-    const top = Math.max(...CRITERIA.flatMap(c => S.counts[c]));
-    const F = axes($('plot-sel'), [0.5, MAX_ORDER + 0.5], [0, top * 1.1], 'chosen order p', 'records', Array.from({length: MAX_ORDER}, (_, i) => i + 1));
-    const color = {fpe: css('--violet') || '#a9f', aic: css('--warm'), mdl: css('--mint')}, w = 0.26;
-    CRITERIA.forEach((c, j) => S.counts[c].forEach((n, p) => {
-      if (p < 1 || !n) return;
-      const x0 = F.px(p - 0.39 + j * w), x1 = F.px(p - 0.39 + (j + 1) * w);
-      F.body.append(el('rect', {x: x0, y: F.py(n), width: Math.max(1, x1 - x0 - 1), height: F.py(0) - F.py(n), fill: color[c]}));
-    }));
-    const mode = c => S.counts[c].indexOf(Math.max(...S.counts[c]));
-    const proc = PROCESSES[name], hit = c => (proc.order ? `${S.counts[c][proc.order] ?? 0}/${trials} at the true order` : `most often p = ${mode(c)}`);
+    lastSel = S;
+    drawSel(S);
+    const proc = PROCESSES[name], mode = c => S.counts[c].indexOf(Math.max(...S.counts[c]));
+    const hit = c => (proc.order ? `${S.counts[c][proc.order] ?? 0}/${trials} at the true order` : `most often p = ${mode(c)}`);
     const text = CRITERIA.map(c => `${LABEL[c]}: ${hit(c)}`).join('; ');
     $('sim-status').textContent = `${trials} seeded records of ${proc.label}, N = ${N}. ${text}. Colours: FPE violet, AIC orange, MDL green.`;
     $('plot-sel-d').textContent = text;
   }, 20);
+}
+
+/** Bars of how often each criterion chose each order, from one simulation result. */
+function drawSel(S) {
+  const top = Math.max(...CRITERIA.flatMap(c => S.counts[c]));
+  const F = axes($('plot-sel'), [0.5, MAX_ORDER + 0.5], [0, top * 1.1], 'chosen order p', 'records', Array.from({length: MAX_ORDER}, (_, i) => i + 1));
+  const color = {fpe: css('--violet') || '#a9f', aic: css('--warm'), mdl: css('--mint')}, w = 0.26;
+  CRITERIA.forEach((c, j) => S.counts[c].forEach((n, p) => {
+    if (p < 1 || !n) return;
+    const x0 = F.px(p - 0.39 + j * w), x1 = F.px(p - 0.39 + (j + 1) * w);
+    F.body.append(el('rect', {x: x0, y: F.py(n), width: Math.max(1, x1 - x0 - 1), height: F.py(0) - F.py(n), fill: color[c]}));
+  }));
 }
 
 // ---- Practice ----
@@ -202,6 +218,14 @@ function init() {
   $('practice-show').addEventListener('click', showSolution);
   $('practice-new').addEventListener('click', newPractice);
   new MutationObserver(update).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  // Narrow screens draw at the on-screen width, so redraw when that changes; a finished simulation is redrawn, not rerun.
+  const redraw = () => {
+    if (lastPlots) { const {A, name, show, proc} = lastPlots; drawPsd(A, name, show); drawPoles(A, proc, show); drawCriteria(A, proc); }
+    if (lastSel) drawSel(lastSel);
+  };
+  if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redraw);
+  let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(redraw, 150); });
   newPractice(); update();
 }
 init();

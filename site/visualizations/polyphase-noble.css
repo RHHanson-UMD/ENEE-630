@@ -9,3 +9,5 @@
 .pn-mono{font-family:ui-monospace,monospace;color:var(--ink)}
 .lab-actions button[data-stage][aria-pressed="true"]{border-color:var(--mint);color:var(--mint)}
 @media(max-width:820px){.pn-wide{grid-column:auto}}
+.pn-scroll{overflow-x:auto}
+@media(max-width:650px){.pn-scroll #plot-struct{min-width:620px}}

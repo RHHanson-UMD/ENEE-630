@@ -14,20 +14,44 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const C = () => ({ ink: css('--muted') || '#aab', line: css('--line') || '#333', a: css('--mint') || '#8be6d9', b: css('--warm') || '#f2c18c', fg: css('--sg0') || '#eef3fb', bg: css('--sg-bg') || '#0b1118' });
 const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.4 : 1);
+/** On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
+const fs = () => 1;
+const narrowW = svg => Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320);
+const narrowH = H => Math.round(Math.max(220, H * 0.8));
+/** Rough width of a label at an 11 px font, used only to size the left margin on narrow screens. */
+const textW = (s, size = 11) => [...String(s)].reduce((a, ch) => a + (/[.,:;|' ]/.test(ch) ? 0.34 : /[−–—↓]/.test(ch) ? 0.84 : 0.66), 0) * size;
+const bbox = e => { try { const b = e.getBBox(); return b.width || b.height ? b : null; } catch { return null; } };
+/** Narrow screens: keep tick labels inside the figure, then drop any tick that would touch a kept one, working outwards from the zero (or centre) tick, which is always kept. */
+function fitTicks(ticks, axis, W) {
+  if (axis === 'x') for (const [, e] of ticks) { const b = bbox(e); if (!b) continue; const dx = b.x < 1 ? 1 - b.x : b.x + b.width > W - 1 ? W - 1 - b.x - b.width : 0; if (dx) e.setAttribute('x', +e.getAttribute('x') + dx); }
+  const all = ticks.map(([v, e]) => ({ v, e, b: bbox(e) })).filter(o => o.b);
+  const lo = o => (axis === 'x' ? o.b.x : o.b.y), hi = o => (axis === 'x' ? o.b.x + o.b.width : o.b.y + o.b.height);
+  const touch = (p, q) => lo(p) < hi(q) + 2 && lo(q) < hi(p) + 2;
+  const zi = all.findIndex(o => Math.abs(o.v) < 1e-12), z = zi >= 0 ? zi : Math.floor((all.length - 1) / 2), keep = [all[z]];
+  for (const side of [all.slice(z + 1), all.slice(0, z).reverse()]) for (const o of side) { if (keep.some(k => touch(o, k))) o.e.remove(); else keep.push(o); }
+}
+/** Narrow screens: redraw when the width changes. */
+function onNarrowResize(redraw) {
+  let timer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(timer); timer = setTimeout(redraw, 150); });
+}
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
 function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, xfmt, yfmt, l = 50 }) {
-  clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 12, t = 12, b = 34, c = C(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
-  g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: c.line, 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: c.line, 'stroke-width': 1.2 }));
+  const nw = narrow();
   const lab = v => fmt(v, Number.isInteger(v) ? 0 : Math.abs(v) < 1 ? 2 : 1);
-  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, (xfmt ?? lab)(v)));
-  for (const v of yticks ?? [y0, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, (yfmt ?? lab)(v)));
+  if (nw) { W = narrowW(svg); H = narrowH(H); l = Math.max(l, 10 + Math.max(0, ...(yticks ?? [y0, y1]).map(v => textW((yfmt ?? lab)(v))))); }
+  clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const r = 12, t = 12, b = nw ? 50 : 34, c = C(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+  g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: c.line, 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: c.line, 'stroke-width': 1.2 }));
+  const xt = [], yt = [];
+  for (const v of xticks ?? [x0, x1]) { const e = el('text', { x: px(v), y: H - b + (nw ? 20 : 16) * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, (xfmt ?? lab)(v)); g.append(e); xt.push([v, e]); }
+  for (const v of yticks ?? [y0, y1]) { const e = el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, (yfmt ?? lab)(v)); g.append(e); yt.push([v, e]); }
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, xlabel));
   if (ylabel) g.append(el('text', { x: l + 6, y: t + 12 * fs(), 'font-size': 12 * fs(), fill: c.ink }, ylabel));
-  svg.append(g); return { g, px, py, c };
+  svg.append(g); if (nw) { fitTicks(xt, 'x', W); fitTicks(yt, 'y', W); }
+  return { g, px, py, c, W, H };
 }
 const db = v => 10 * Math.log10(Math.max(v, 1e-30));
 /** Heat colour for u in [0, 1]: dark blue → teal → mint → warm → near white. */
@@ -154,6 +178,7 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(() => update(true)));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', () => update(true));
+  onNarrowResize(() => update(true));
   update();
 }
 if (typeof document !== 'undefined') init();

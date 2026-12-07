@@ -14,6 +14,10 @@ const fmt = (v, d = 4) => (!Number.isFinite(v) ? '—' : (Math.abs(v) < 0.5 * 10
 const sig = v => (!Number.isFinite(v) ? '—' : Math.abs(v) >= 1000 || (v !== 0 && Math.abs(v) < 0.01) ? v.toExponential(3) : v.toPrecision(4));
 const db = v => 10 * Math.log10(Math.max(v, 1e-300));
 const pathOf = pts => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('');
+const NARROW = '(max-width: 650px)';
+const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
+/** On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
+const figWidth = svg => Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320);
 function clear(svg) { for (const n of [...svg.childNodes]) if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }
 
 const DEFAULTS = {'pf-process': 'ar2', 'pf-taper': 'rectangular', 'pf-n': '64', 'pf-norm': 'energy', 'pf-trials': '600', 'pf-seed': '630', 'pf-denom': 'mean', 'pf-f': '0.2'};
@@ -81,15 +85,17 @@ function render(st, ms) {
 
 function axes(svg, box, xr, yr, yTicks, yLabel) {
   const {L, R, T, B} = box, sx = v => L + (v - xr[0]) / (xr[1] - xr[0]) * (R - L), sy = v => B - (v - yr[0]) / (yr[1] - yr[0]) * (B - T);
+  // Narrow screens: x tick labels drop 5 px so the lowest y tick label and the first x tick label do not touch.
+  const xt = narrow() ? 22 : 17, xl = narrow() ? 40 : 36;
   for (let i = 0; i <= 5; i++) {
     const v = i * 0.1; svg.append(el('line', {x1: sx(v), y1: T, x2: sx(v), y2: B, stroke: 'var(--line)'}));
-    svg.append(el('text', {x: sx(v), y: B + 17, 'text-anchor': 'middle', fill: 'var(--faint)', 'font-size': 12}, v.toFixed(1)));
+    svg.append(el('text', {x: sx(v), y: B + xt, 'text-anchor': 'middle', fill: 'var(--faint)', 'font-size': 12}, v.toFixed(1)));
   }
   for (const v of yTicks) {
     svg.append(el('line', {x1: L, y1: sy(v), x2: R, y2: sy(v), stroke: 'var(--line)'}));
     svg.append(el('text', {x: L - 7, y: sy(v) + 4, 'text-anchor': 'end', fill: 'var(--faint)', 'font-size': 12}, String(+v.toFixed(2))));
   }
-  svg.append(el('text', {x: (L + R) / 2, y: B + 36, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 12}, 'Frequency f (cycles/sample)'));
+  svg.append(el('text', {x: (L + R) / 2, y: B + xl, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 12}, 'Frequency f (cycles/sample)'));
   svg.append(el('text', {x: 14, y: (T + B) / 2, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 12, transform: `rotate(-90 14 ${(T + B) / 2})`}, yLabel));
   const id = `${svg.id}-clip`, cp = el('clipPath', {id}), defs = el('defs');
   cp.append(el('rect', {x: L, y: T, width: R - L, height: B - T})); defs.append(cp); svg.append(defs);
@@ -103,7 +109,8 @@ function ticks(lo, hi, n = 5) {
 
 function drawMean({s, curves, sim}, j) {
   const svg = $('pf-mean-plot'); clear(svg);
-  const box = {L: 60, R: 708, T: 12, B: 252};
+  const W = narrow() ? figWidth(svg) : 720; svg.setAttribute('viewBox', `0 0 ${W} 300`);
+  const box = {L: 60, R: W - 12, T: 12, B: 252};
   const all = [...curves.psd, ...curves.mean].map(db), first = Array.from(sim.first, db);
   let hi = Math.max(...all) + 5, lo = Math.min(Math.min(...all) - 5, Math.max(hi - 70, Math.min(...first)));
   lo = Math.floor(lo / 10) * 10; hi = Math.ceil(hi / 10) * 10;
@@ -119,7 +126,8 @@ function drawMean({s, curves, sim}, j) {
 
 function drawVar({s, curves, sim}, j) {
   const svg = $('pf-var-plot'); clear(svg);
-  const box = {L: 60, R: 708, T: 12, B: 212};
+  const W = narrow() ? figWidth(svg) : 720; svg.setAttribute('viewBox', `0 0 ${W} 260`);
+  const box = {L: 60, R: W - 12, T: 12, B: 212};
   const den = i => (s.denom === 'psd' ? curves.psd[i] ** 2 : curves.mean[i] ** 2);
   const ex = Array.from(curves.freqs, (_, i) => curves.variance[i] / den(i)), si = Array.from(curves.freqs, (_, i) => sim.variance[i] / den(i)), as = Array.from(curves.freqs, (_, i) => curves.asymVar[i] / den(i));
   const top = Math.min(12, Math.max(3, Math.ceil(Math.max(...ex, ...as) * 1.25)));
@@ -213,6 +221,10 @@ for (const id of ids) {
   else if (id === 'pf-denom') node.addEventListener('change', () => { if (state) { state.s.denom = node.value; render(state, 0); } });
   else node.addEventListener(id === 'pf-seed' ? 'input' : 'change', () => { setPressed(''); update(); });
 }
+const redraw = () => { if (state) { const j = probeIndex(state.s.N); drawMean(state, j); drawVar(state, j); } };
+if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redraw);
+{ let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(redraw, 150); }); }
 for (const b of document.querySelectorAll('[data-pf-preset]')) b.addEventListener('click', () => { apply({...DEFAULTS, ...PRESETS[b.dataset.pfPreset]}); setPressed(b.dataset.pfPreset); update(); });
 $('pf-reset').addEventListener('click', () => { apply(DEFAULTS); setPressed(''); stepIndex = 0; update(); });
 $('pf-form').addEventListener('submit', e => e.preventDefault());
