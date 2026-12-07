@@ -14,8 +14,8 @@
 <header class="site-header"><div class="container nav-row"><a class="brand" href="./../index.html">ENEE 630 / Learning Lab</a><nav class="site-nav" aria-label="Primary"><a href="./../index.html#topics">Topics</a><a href="./../study-guide.html">Study guide</a><a href="./../resources.html">Resources</a><a href="./../search.html">Search</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">&#9790;</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-630" rel="noopener noreferrer">Source ↗</a></div></div></header>
 <nav class="study-tools container" aria-label="Study tools"><a href="./../review.html">Mixed review</a><a href="./../reference.html">Reference sheet</a><a href="./../mastery.html">Mastery checks</a></nav>
 <!-- /site-nav -->
+<!-- on-this-page --><div class="container"><nav class="on-this-page" aria-label="On this page"><a href="#length">Length</a><a href="#ifir">IFIR</a><a href="#multistage">Stages</a><a href="#practice">Practice</a></nav></div><!-- /on-this-page -->
 <main class="lab-shell container" id="main">
-<nav class="on-this-page" aria-label="On this page"><a href="#length">Length</a><a href="#ifir">IFIR</a><a href="#multistage">Stages</a><a href="#practice">Practice</a></nav>
 <p class="section-label">MULTIRATE / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>Cheaper filters: IFIR and multistage decimation</h1>
 <p>An FIR lowpass needs a number of taps roughly proportional to 1/Δω, where Δω is its transition width. Narrow transitions are therefore expensive. Two multirate ideas cut the cost. An interpolated FIR (IFIR) filter G(z^M)I(z) designs G with an M-times wider transition and lets a short I(z) remove the images that stretching creates. Multistage decimation splits a factor M into stages, so that the early stages, which run at high rates, can have wide transition bands.</p>

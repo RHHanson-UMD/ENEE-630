@@ -26,8 +26,37 @@ export function masteryRows(){
  return `<section id="mastery-${s.id}"><h3>${s.title}</h3>`+mine.map(i=>`<p>${i.label}</p>`).join('')+(mine.length?'':'<p>Checks will be added with a lesson.</p>')+'</section>';
  }).join('')+'</section>').join('\n');
 }
+// "On this page" row: generated once per page, right after the study-tools bar,
+// inside its own .container so its left edge matches the brand at every width.
+// The row lists the page's own in-page links and is emitted only with 2 or more.
+export const ROW_OPEN='<!-- on-this-page -->',ROW_CLOSE='<!-- /on-this-page -->';
+const NAV=/<nav class="on-this-page"[^>]*>([\s\S]*?)<\/nav>/;
+export function onPageLinks(html){
+ const m=html.match(NAV);
+ return m?[...m[1].matchAll(/<a\b[^>]*href="(#[^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(x=>({href:x[1],label:x[2]})):[];
+}
+export function renderOnPage(links){
+ return links.length>=2?`${ROW_OPEN}<div class="container"><nav class="on-this-page" aria-label="On this page">${links.map(l=>`<a href="${l.href}">${l.label}</a>`).join('')}</nav></div>${ROW_CLOSE}`:'';
+}
+export function placeOnPage(html,page='page'){
+ const links=onPageLinks(html);
+ let out=html.includes(ROW_OPEN)?html.replace(/\n?<!-- on-this-page -->[\s\S]*?<!-- \/on-this-page -->/,''):html.replace(new RegExp(NAV.source+'\\n?'),'');
+ if(out.match(NAV))throw new Error(page+': more than one on-this-page row');
+ const row=renderOnPage(links);if(!row)return out;
+ const close='<!-- /site-nav -->',at=out.indexOf(close);if(at<0)throw new Error(page+': missing site-nav block');
+ return out.slice(0,at+close.length)+'\n'+row+out.slice(at+close.length);
+}
+/** Problems with a page's row: it must follow the study-tools bar inside a bare .container and hold at least 2 links. */
+export function onPageProblems(html,page='page'){
+ const rows=[...html.matchAll(/<nav class="on-this-page"/g)];if(!rows.length)return [];
+ const problems=[];if(rows.length>1)problems.push(page+': more than one row');
+ const block=html.match(/<!-- \/site-nav -->\n<!-- on-this-page --><div class="container"><nav class="on-this-page" aria-label="On this page">([\s\S]*?)<\/nav><\/div><!-- \/on-this-page -->/);
+ if(!block)problems.push(page+': row is not a direct child of the header-aligned .container after the study tools');
+ else if([...block[1].matchAll(/<a\b/g)].length<2)problems.push(page+': row has fewer than 2 links');
+ return problems;
+}
 export function updateNavigation(check=false){const stale=[];for(const file of htmlFiles()){
  const page=relative(SITE,file).split('\\').join('/');const before=readFileSync(file,'utf8');let after=before;
  if(page==='study-guide.html')after=block(after,'study-guide-topics',guideRows());if(page==='mastery.html')after=block(after,'mastery-topics',masteryRows());
- after=applyHeader(after,page);if(after!==before){stale.push(page);if(!check)writeFileSync(file,after);}
+ after=placeOnPage(applyHeader(after,page),page);const problems=onPageProblems(after,page);if(problems.length)throw new Error(problems.join('\n'));if(after!==before){stale.push(page);if(!check)writeFileSync(file,after);}
  }return stale;}
