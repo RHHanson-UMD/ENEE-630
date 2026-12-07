@@ -92,7 +92,9 @@ export const AREAS = [
         L('sparse-recovery', 'Find the sparse solution', 'Compare ridge shrinkage with the ℓ1 soft threshold, watch the ℓ1 diamond touch a solution set at a sparse point, compute spark and coherence, and recover sparse vectors by linear programming.', 'Interactive: sparse recovery', 'Least squares, ridge and soft thresholding, solution-set geometry, spark and coherence, and basis pursuit as a linear program'),
       ] },
       { id: 'greedy-sparse', title: 'Greedy methods', line: 'Matching pursuit and orthogonal matching pursuit.', source: SRC.htw, lessons: [] },
-      { id: 'sparse-algorithms', title: 'Algorithms and guarantees', line: 'Iterative shrinkage (ISTA and FISTA), the restricted isometry property and compressed sensing.', source: SRC.htw, lessons: [] },
+      { id: 'sparse-algorithms', title: 'Algorithms and guarantees', line: 'Iterative shrinkage (ISTA and FISTA), the restricted isometry property and compressed sensing.', source: SRC.htw, lessons: [
+        L('sparse-algorithms', 'Iterate to the ℓ1 solution', 'Derive ISTA as a gradient step plus a soft threshold, compare its O(1/k) rate with the O(1/k²) of FISTA, follow the iterates in the plane, sample restricted-isometry constants of Gaussian matrices and map where ℓ1 recovery succeeds.', 'Interactive: ISTA, FISTA and the RIP', 'Proximal gradient steps, ISTA and FISTA rates, the iterate path, sampled restricted-isometry constants and a recovery grid'),
+      ] },
     ],
   },
 ];

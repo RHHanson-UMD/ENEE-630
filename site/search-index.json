@@ -141,6 +141,12 @@
       "text": "Sparse recovery: shrink, threshold, and why ℓ1 finds the sparse solution Objectives and prerequisites You will be able to Before you start 1. Shrink against threshold (orthonormal X) 2. Noise amplification and what ridge buys 3. Solution sets and the ℓ1 diamond Two unknowns, one equation Three unknowns, two equations 4. Spark, rank and coherence 5. The recovery picture Common misconceptions Practi"
     },
     {
+      "title": "Sparse algorithms and guarantees: ISTA, FISTA and the restricted isometry property",
+      "url": "visualizations/sparse-algorithms.html",
+      "area": "Sparsity-aware signal processing",
+      "text": "Sparse algorithms and guarantees: ISTA, FISTA and the restricted isometry property Objectives and prerequisites You will be able to Before you start 1. The proximal view: ISTA The gradient and its Lipschitz constant Majorize, then minimize What the iteration guarantees 2. FISTA: the same step at an extrapolated point 3. ISTA against FISTA 4. The iterate path in two dimensions 5. The restricted iso"
+    },
+    {
       "title": "From advanced DSP models to reliable conclusions.",
       "url": "study-guide.html",
       "area": "Study tools",

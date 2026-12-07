@@ -27,7 +27,8 @@ test('every page script that imports practiceProblem from an engine is registere
 });
 
 test('problem codes are stable: indices are unique and below the code base, and codes round-trip', () => {
-  assert.deepEqual(LESSONS.map(L => L.index), LESSONS.map((_, i) => i));
+  // Indices are assigned when a lesson is planned, so a lesson can be registered before an earlier-numbered one is merged.
+  assert.ok(LESSONS.every((L, i) => Number.isInteger(L.index) && (i === 0 ? L.index === 0 : L.index > LESSONS[i - 1].index)), 'indices increase from 0');
   for (const L of LESSONS) { assert.ok(L.index >= 0 && L.index < CODE_BASE); for (const s of [1, 2, 777, MAX_SEED]) assert.deepEqual(decodeCode(encodeCode(L, s)), { lesson: L, seed: s }); }
   for (const bad of ['-1', 'x', '1.5', String(CODE_BASE - 1), String(MAX_SEED * CODE_BASE)]) assert.equal(decodeCode(bad), null, bad);
 });

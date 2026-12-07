@@ -79,7 +79,7 @@ test('review links resolve: subtopic ids, area ids and earlier aliases', () => {
 });
 
 test('every lesson page ends with a Builds on / Next bar matching its neighbours in SEQUENCE', () => {
-  assert.equal(SEQUENCE.length, 23);
+  assert.equal(SEQUENCE.length, 24);
   SEQUENCE.forEach((x, i) => {
     const html = read(`visualizations/${x.page}.html`);
     const bars = html.match(/<!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence">(.*?)<\/nav><!-- \/lesson-sequence -->/g) ?? [];

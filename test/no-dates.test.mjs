@@ -44,20 +44,21 @@ test('no page, script or data file carries a date or a lecture or lesson number'
 });
 
 // Pages cite only textbooks and open sources: no lecture, slides (as a source), syllabus or instructor.
-// Link targets are excluded explicitly, so an open-source URL such as an OCW ".../lecture-notes/" page is allowed.
+// Link targets are excluded explicitly, so an open-source URL such as an OCW ".../lecture-notes/" page is allowed, and
+// so is the page-basis marker on <main> (data-basis, checked by test/page-basis.test.mjs), which is not visible text.
 const SOURCE_WORDS = [
   ['lecture', /\blectures?\b/i],
   ['slides as a source', /\b(?:the|these|course|parametric|nonparametric|on|from) slides?\b|\bslides? \d|\bframes? \d/i],
   ['syllabus', /\bsyllabus\b/i],
   ['instructor', /\binstructors?\b/i],
 ];
-const withoutLinkTargets = line => line.replace(/\b(?:href|src)="[^"]*"/g, '').replace(/https?:\/\/[^\s<"]+/g, '');
+const withoutLinkTargets = line => line.replace(/\b(?:href|src|data-basis)="[^"]*"/g, '').replace(/https?:\/\/[^\s<"]+/g, '');
 
 test('source-word patterns flag lecture, slides, syllabus and instructor, not the verb "slide"', () => {
   const hit = s => SOURCE_WORDS.some(([, re]) => re.test(withoutLinkTargets(s)));
   for (const bad of ['as in the lecture notes', 'the slides define', 'course slides', 'slide 9', 'frames 2–3', 'the syllabus lists', 'the instructor draws'])
     assert.ok(hit(bad), bad);
-  for (const good of ['slide a window along the record', 'slide ρ in the notch card', 'a part that slides through ↑L', 'the Slider', '<a href="https://ocw.mit.edu/courses/x/pages/lecture-notes/">6.341</a>'])
+  for (const good of ['slide a window along the record', 'slide ρ in the notch card', 'a part that slides through ↑L', 'the Slider', '<a href="https://ocw.mit.edu/courses/x/pages/lecture-notes/">6.341</a>', '<main class="lab-shell" data-basis="syllabus-open-sources">'])
     assert.ok(!hit(good), good);
 });
 
