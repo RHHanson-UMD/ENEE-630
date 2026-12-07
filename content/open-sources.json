@@ -189,6 +189,16 @@
       "url": "https://rhhanson-umd.github.io/math/iterative-shrinkage-ista/",
       "title": "ISTA and FISTA",
       "license": "See source"
+    },
+    {
+      "url": "https://tropp.caltech.edu/papers.html",
+      "title": "J. A. Tropp, papers page (includes Tropp & Gilbert, “Signal recovery from random measurements via orthogonal matching pursuit”)",
+      "license": "See source"
+    },
+    {
+      "url": "https://web.stanford.edu/~boyd/papers/prox_algs.html",
+      "title": "N. Parikh and S. Boyd, Proximal Algorithms",
+      "license": "See source"
     }
   ]
 }
