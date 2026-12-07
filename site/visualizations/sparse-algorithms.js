@@ -22,12 +22,14 @@ export const sci = v => { if (!Number.isFinite(v)) return '—'; if (v === 0) re
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.4 : 1);
+/** On narrow screens each figure is drawn at its on-screen pixel width (viewBox scale 1), so font sizes are pixels. */
+const fs = () => (narrow() ? 1.1 : 1);
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const C = () => ({ ink: css('--muted') || '#aab', line: css('--line') || '#333', text: css('--ink') || '#eef', a: css('--mint') || '#8be6d9', b: css('--warm') || '#f2c18c' });
-const width = () => (narrow() ? 520 : 1040);
-function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, xtext = v => fmt(v, Number.isInteger(v) ? 0 : 1), ytext = v => fmt(v, Number.isInteger(v) ? 0 : 1), l = 54, b = 36, axisAt = null }) {
+const width = svg => (narrow() ? Math.max(280, Math.round(svg.getBoundingClientRect().width) || 320) : 1040);
+const bottom = () => (narrow() ? 48 : 36);
+function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, xtext = v => fmt(v, Number.isInteger(v) ? 0 : 1), ytext = v => fmt(v, Number.isInteger(v) ? 0 : 1), l = 54, b = bottom(), axisAt = null }) {
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const r = 14, t = 14, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), c = C(), g = el('g', { 'aria-hidden': 'true' });
   const ya = axisAt ?? Math.max(y0, Math.min(0, y1));
@@ -71,7 +73,7 @@ function updateRates() {
   $('rt-gap').textContent = `ISTA ${sci(R.ista[RATE.iters])}, FISTA ${sci(R.fista[RATE.iters])}`;
   $('rt-bounds').textContent = boundsText(R);
   $('rt-status').textContent = R.nnz === 0 ? `${SYM.hat} = 0 because λ ≥ λ_max = 2‖Xᵀy‖∞; ISTA reaches it in one step from 0.` : '';
-  const top = Math.ceil(Math.log10(Math.max(R.ista[0], R.fista[0], 1e-10))) + 1, W = width();
+  const top = Math.ceil(Math.log10(Math.max(R.ista[0], R.fista[0], 1e-10))) + 1, W = width($('plot-rates'));
   const ly = v => Math.max(FLOOR, Math.min(top, Math.log10(Math.max(v, 1e-300))));
   const yt = []; for (let e = FLOOR; e <= top; e += 2) yt.push(e);
   const F = frame($('plot-rates'), W, 320, { x0: 0, x1: RATE.iters, y0: FLOOR, y1: top, xlabel: 'k', xticks: [0, 50, 100, 150, 200], yticks: yt, ytext: v => `10${sup(v)}`, l: 62, axisAt: FLOOR });
@@ -100,7 +102,7 @@ function updatePath() {
   $('pa-theta').textContent = vec(M.theta);
   $('pa-hat').textContent = vec(M.thetaHat);
   $('pa-gap').textContent = Math.abs(M.gap) < 5e-13 ? '0' : sci(Math.max(0, M.gap));
-  const svg = $('plot-path'), W = 640, H = 560, l = 46, r = 14, t = 14, b = 40, c = C();
+  const svg = $('plot-path'), W = narrow() ? width(svg) : 640, H = narrow() ? Math.round(W * 0.9) : 560, l = 46, r = 14, t = 14, b = narrow() ? 48 : 40, c = C();
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const px = x => l + (x - PLANE.x0) / (PLANE.x1 - PLANE.x0) * (W - l - r), py = y => t + (PLANE.y1 - y) / (PLANE.y1 - PLANE.y0) * (H - t - b);
   const g = el('g', { 'aria-hidden': 'true' }), clipId = 'path-clip';
@@ -156,7 +158,7 @@ function updateRip() {
   let M; try { M = ripModel(s, T, seedOf('rp-seed'), N); $('rp-error').textContent = ''; } catch (e) { $('rp-error').textContent = e.message; return; }
   $('rp-ds').textContent = fmt(M.at.ds, 3); $('rp-d2s').textContent = fmt(M.at.d2s, 3);
   $('rp-slog').textContent = fmt(M.slog, 2); $('rp-fail').textContent = failText(M);
-  const W = width(), F = frame($('plot-rip'), W, 320, { x0: 10, x1: 100, y0: 0, y1: 2, xlabel: 'N', ylabel: 'sampled δ', xticks: [10, 25, 40, 55, 70, 85, 100], yticks: [0, 0.5, 1, 1.5, 2] });
+  const W = width($('plot-rip')), F = frame($('plot-rip'), W, 320, { x0: 10, x1: 100, y0: 0, y1: 2, xlabel: 'N', ylabel: 'sampled δ', xticks: [10, 25, 40, 55, 70, 85, 100], yticks: [0, 0.5, 1, 1.5, 2] });
   F.g.append(el('line', { x1: F.px(10), x2: F.px(100), y1: F.py(RIP.threshold), y2: F.py(RIP.threshold), stroke: F.c.text, 'stroke-width': 1.4, 'stroke-dasharray': '6 5' }));
   F.g.append(el('line', { x1: F.px(M.N), x2: F.px(M.N), y1: F.py(0), y2: F.py(2), stroke: F.c.line, 'stroke-width': 2 }));
   for (const [key, col] of [['ds', F.c.a], ['d2s', F.c.b]]) {
@@ -182,7 +184,7 @@ function updateGrid() {
   $('gr-row').textContent = M.firstN == null ? `none up to N = ${PHASE.Ns.at(-1)}` : `N = ${M.firstN}`;
   $('gr-slog').textContent = fmt(M.slog, 2);
   $('gr-iters').textContent = fmt(M.meanIters, 0);
-  const svg = $('plot-grid'), W = width(), H = 420, l = 54, r = 14, t = 14, b = 40, c = C();
+  const svg = $('plot-grid'), W = width(svg), H = 420, l = 54, r = 14, t = 14, b = narrow() ? 48 : 40, c = C();
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const nc = PHASE.Ns.length, nr = PHASE.ss.length, cw = (W - l - r) / nc, ch = (H - t - b) / nr, g = el('g', { 'aria-hidden': 'true' });
   M.rows.forEach((row, i) => row.forEach((v, n) => {
