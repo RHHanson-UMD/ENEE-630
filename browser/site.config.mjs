@@ -10,8 +10,6 @@ export const SITE={
  known:{
   align:{},
   axe:{},
-  overflow:{
-  'visualizations/levinson-durbin.html':['375'],
-  },
+  overflow:{},
  },
 };
