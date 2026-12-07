@@ -14,8 +14,8 @@
 <header class="site-header"><div class="container nav-row"><a class="brand" href="./../index.html">ENEE 630 / Learning Lab</a><nav class="site-nav" aria-label="Primary"><a href="./../index.html#topics">Topics</a><a href="./../study-guide.html">Study guide</a><a href="./../resources.html">Resources</a><a href="./../search.html">Search</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">&#9790;</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-630" rel="noopener noreferrer">Source ↗</a></div></div></header>
 <nav class="study-tools container" aria-label="Study tools"><a href="./../review.html">Mixed review</a><a href="./../reference.html">Reference sheet</a><a href="./../mastery.html">Mastery checks</a></nav>
 <!-- /site-nav -->
+<!-- on-this-page --><div class="container"><nav class="on-this-page" aria-label="On this page"><a href="#experiment">Experiment</a><a href="#steps">Step through</a><a href="#practice">Practice</a></nav></div><!-- /on-this-page -->
 <main class="lab-shell container" id="main">
-<nav class="on-this-page" aria-label="On this page"><a href="#experiment">Experiment</a><a href="#steps">Step through</a><a href="#practice">Practice</a></nav>
 <p class="section-label">SPECTRAL ESTIMATION / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>Tapers: leakage bias and the variance that will not shrink</h1>
 <p>The periodogram of a random process has two separate problems. Its <strong>mean</strong> is the true spectrum smeared by the taper's kernel |H(f)|²: the main lobe blurs peaks (local bias) and the side lobes leak power into weak regions (global bias). Its <strong>variance</strong> stays near the square of that mean, (E P̂(f))², however long the record; for a Gaussian process with a continuous spectrum, away from f = 0 and ½, it tends to P²(f), not to zero. Choose a process and a taper and watch which problem each choice fixes.</p>
