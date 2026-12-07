@@ -90,7 +90,7 @@
 
 <section class="lab-panel" id="linear" aria-labelledby="lin-title"><h2 id="lin-title">4. Linear-phase prototypes: odd N against even N</h2>
 <p>The first strategy keeps the phase exact. A linear-phase H<sub>0</sub> of order N, with N + 1 taps, is symmetric: h[n] = h[N − n]. Then T is symmetric too, and the phase requirement holds automatically; |T| is made nearly flat, but once H<sub>0</sub> has more than two nonzero taps it is never exactly flat. The order N matters at the crossover ω = π/2. The table and plot show it numerically for the presets.</p>
-<div class="ld-table-wrap"><table class="ld-table"><caption>Symmetric presets under QMF with alias-cancelling synthesis</caption>
+<div class="ld-table-wrap" tabindex="0" role="region" aria-label="Symmetric presets table"><table class="ld-table"><caption>Symmetric presets under QMF with alias-cancelling synthesis</caption>
 <thead><tr><th scope="col">Prototype</th><th scope="col">Taps</th><th scope="col">Order N</th><th scope="col">|T(e<sup>jπ/2</sup>)|</th><th scope="col">|T(0)|</th><th scope="col">Ripple of |T|</th></tr></thead>
 <tbody id="lin-rows"></tbody></table></div>
 <div class="ld-plots">
@@ -125,7 +125,7 @@
 <div><small>P(z) = R(z)E(z)</small><strong id="fp">—</strong></div>
 <div><small>max |x̂[n] − c·x[n − n₀]|</small><strong id="fcheck">—</strong></div>
 </div>
-<div class="ld-table-wrap"><table class="ld-table"><caption>The matrices, entries as polynomials in z⁻¹</caption>
+<div class="ld-table-wrap" tabindex="0" role="region" aria-label="Polyphase matrices table"><table class="ld-table"><caption>The matrices, entries as polynomials in z⁻¹</caption>
 <thead><tr><th scope="col">Matrix</th><th scope="col">Row 0</th><th scope="col">Row 1</th></tr></thead>
 <tbody><tr><th scope="row">E(z)</th><td id="e-r0" class="vec">—</td><td id="e-r1" class="vec">—</td></tr>
 <tr><th scope="row">R(z) = adj E(z)</th><td id="r-r0" class="vec">—</td><td id="r-r1" class="vec">—</td></tr>
