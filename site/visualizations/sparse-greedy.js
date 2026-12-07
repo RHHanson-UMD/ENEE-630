@@ -21,11 +21,15 @@ export const setText = S => (S.length ? `{${S.map(j => j + 1).sort((a, b) => a -
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.4 : 1);
+/** Label scale. On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
+const fs = () => 1;
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const C = () => ({ ink: css('--muted') || '#aab', line: css('--line') || '#333', text: css('--ink') || '#eef', a: css('--mint') || '#8be6d9', b: css('--warm') || '#f2c18c' });
-const width = () => (narrow() ? 520 : 1040);
+/** Drawing width of a figure: 1040 units on wide screens; on narrow screens its rendered width in CSS pixels. */
+const width = id => (narrow() ? Math.max(260, Math.round($(id).getBoundingClientRect().width) || 320) : 1040);
+/** Column ticks: every column up to 8, otherwise every second (every third on narrow screens). */
+const colTicks = l => Array.from({ length: l }, (_, j) => j + 1).filter(j => l <= 8 || (j - 1) % (narrow() ? 3 : 2) === 0);
 function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, ytext = v => fmt(v, Number.isInteger(v) ? 0 : 1), l = 54, b = 36 }) {
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const r = 14, t = 14, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), c = C(), g = el('g', { 'aria-hidden': 'true' });
@@ -81,10 +85,10 @@ function updateSteps() {
   $('st-mu').textContent = fmt(M.mu, 3);
   $('st-stop').textContent = stopText(M);
   $('st-theta').textContent = vec(M.st.theta, 2);
-  const l = M.P.X[0].length, N = M.P.X.length, W = width();
+  const l = M.P.X[0].length, N = M.P.X.length, W = width('plot-corr');
   // correlation bars
   const top = Math.max(0.5, ...correlations(M.P.X, M.y).map(Math.abs)) * 1.1;
-  const F = frame($('plot-corr'), W, 300, { x0: 0.4, x1: l + 0.6, y0: 0, y1: top, xlabel: 'column j', ylabel: `|xⱼᵀ${SYM.resid}_k|`, xticks: Array.from({ length: l }, (_, j) => j + 1).filter(j => l <= 8 || j % 2 === 1 || j === l), yticks: [0, +(top / 2).toFixed(1), +top.toFixed(1)], b: 46 });
+  const F = frame($('plot-corr'), W, 300, { x0: 0.4, x1: l + 0.6, y0: 0, y1: top, xlabel: 'column j', ylabel: `|xⱼᵀ${SYM.resid}_k|`, xticks: colTicks(l), yticks: [0, +(top / 2).toFixed(1), +top.toFixed(1)], b: 46 });
   const bw = Math.min(46, (F.px(1.8) - F.px(1)));
   M.corr.forEach((v, j) => {
     const sel = M.st.support.includes(j), h = Math.max(0, F.py(0) - F.py(Math.abs(v)));
@@ -94,7 +98,7 @@ function updateSteps() {
   for (const j of M.want) { const x = F.px(j + 1), y0 = F.py(0) + 30 * fs(); F.g.append(el('path', { d: `M${x},${y0 - 7}L${x + 6},${y0 + 4}L${x - 6},${y0 + 4}Z`, fill: F.c.text })); }
   // coefficients
   const ct = Math.max(1, ...M.P.theta0.map(Math.abs), ...M.st.theta.map(Math.abs)) * 1.15;
-  const G = frame($('plot-coef'), W, 280, { x0: 0.4, x1: l + 0.6, y0: -ct, y1: ct, xlabel: 'j', xticks: Array.from({ length: l }, (_, j) => j + 1).filter(j => l <= 8 || j % 2 === 1 || j === l), yticks: [-Math.round(ct), 0, Math.round(ct)] });
+  const G = frame($('plot-coef'), W, 280, { x0: 0.4, x1: l + 0.6, y0: -ct, y1: ct, xlabel: 'j', xticks: colTicks(l), yticks: [-Math.round(ct), 0, Math.round(ct)] });
   M.P.theta0.forEach((v, j) => { if (v === 0) return; G.g.append(el('line', { x1: G.px(j + 1), x2: G.px(j + 1), y1: G.py(0), y2: G.py(v), stroke: G.c.text, 'stroke-width': 2 })); G.g.append(el('circle', { cx: G.px(j + 1), cy: G.py(v), r: 4.5 * Math.min(fs(), 1.2), fill: G.c.text })); });
   M.st.theta.forEach((v, j) => { const x = G.px(j + 1.18), y = G.py(v), s = 6 * Math.min(fs(), 1.2); G.g.append(el('path', { d: `M${x},${y - s}L${x + s},${y}L${x},${y + s}L${x - s},${y}Z`, fill: G.c.a })); });
   // matrix table
@@ -117,7 +121,7 @@ function updateTrials() {
   $('tr-n-value').textContent = $('tr-n').value;
   let M; try { M = trialModel(Number($('tr-n').value), seedOf('tr-seed')); $('tr-error').textContent = ''; } catch (e) { $('tr-error').textContent = e.message; return; }
   $('tr-mu').textContent = fmt(M.mu, 3); $('tr-omp').textContent = String(M.omp); $('tr-mp').textContent = String(M.mp);
-  const W = width(), { g, px, py, c } = frame($('plot-trials'), W, 300, { x0: 0.4, x1: TRIAL_SMAX + 0.6, y0: 0, y1: 1, xlabel: 's', ylabel: 'exact', xticks: M.curve.map(p => p.s), yticks: [0, 0.5, 1] });
+  const W = width('plot-trials'), { g, px, py, c } = frame($('plot-trials'), W, 300, { x0: 0.4, x1: TRIAL_SMAX + 0.6, y0: 0, y1: 1, xlabel: 's', ylabel: 'exact', xticks: M.curve.map(p => p.s), yticks: [0, 0.5, 1] });
   const bw = (px(1.4) - px(1)) * 0.9;
   M.curve.forEach(p => {
     g.append(el('rect', { x: px(p.s) - bw, y: py(p.omp), width: bw, height: Math.max(0, py(0) - py(p.omp)), fill: c.a, opacity: 0.9 }));
@@ -142,7 +146,7 @@ function updateDecay() {
   $('dc-omp').textContent = `${M.ompStop}${M.ompExact ? ', support exact' : ', support not exact'}`;
   $('dc-mp').textContent = sci(M.mpEnd);
   $('dc-cols').textContent = String(M.mpCols);
-  const W = width(), { g, px, py, c } = frame($('plot-decay'), W, 300, { x0: 0, x1: DECAY_ITERS, y0: FLOOR, y1: 0.5, xlabel: 'k', xticks: [0, 5, 10, 15, 20, 25, 30], yticks: [-12, -8, -4, 0], ytext: v => `10${sup(v)}`, l: 60 });
+  const W = width('plot-decay'), { g, px, py, c } = frame($('plot-decay'), W, 300, { x0: 0, x1: DECAY_ITERS, y0: FLOOR, y1: 0.5, xlabel: 'k', xticks: [0, 5, 10, 15, 20, 25, 30], yticks: [-12, -8, -4, 0], ytext: v => `10${sup(v)}`, l: 60 });
   const ly = v => Math.max(FLOOR, Math.log10(Math.max(v, 1e-300)));
   for (const [vals, col] of [[M.mp, c.b], [M.omp, c.a]]) {
     g.append(el('path', { d: vals.map((v, k) => `${k ? 'L' : 'M'}${px(k).toFixed(1)},${py(ly(v)).toFixed(1)}`).join(''), fill: 'none', stroke: col, 'stroke-width': 2.2 }));
@@ -182,6 +186,8 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(redrawAll, 150); });
   redrawAll();
 }
 if (typeof document !== 'undefined') init();
