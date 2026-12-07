@@ -27,12 +27,15 @@ for(const file of PAGES){
   const all=page.locator('.site-header nav[aria-label="Primary"] a',{hasText:'All courses'});
   await expect(all,`${file}: All courses in the Primary nav`).toHaveAttribute('href',HOME);
  });
- test(`brand: ${file} header fits at 375 px`,async({page})=>{
+ test(`brand: ${file} header fits at 375 px with every Primary link shown`,async({page})=>{
   await page.setViewportSize({width:375,height:800});
   await page.goto(file);
   const out=await page.evaluate(()=>{const w=document.documentElement.clientWidth;
    return [...document.querySelectorAll('.site-header *')].filter(e=>e.getClientRects().length&&(e.getBoundingClientRect().right>w+0.5||e.getBoundingClientRect().left<-0.5))
     .slice(0,4).map(e=>`${e.tagName.toLowerCase()}.${[...e.classList].join('.')} ${Math.round(e.getBoundingClientRect().left)}–${Math.round(e.getBoundingClientRect().right)}`);});
   expect(out,`${file}: header elements outside the 375 px screen`).toEqual([]);
+  // Every Primary nav link stays visible on a phone; the shared header wraps the nav onto its own row instead.
+  const hidden=await page.locator('.site-header nav[aria-label="Primary"] a').evaluateAll(as=>as.filter(a=>getComputedStyle(a).display==='none'||getComputedStyle(a).visibility==='hidden'||!a.getClientRects().length).map(a=>a.textContent.trim()));
+  expect(hidden,`${file}: Primary nav links hidden at 375 px`).toEqual([]);
  });
 }
