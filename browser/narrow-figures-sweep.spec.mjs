@@ -32,18 +32,20 @@ const settle=async page=>{await page.waitForLoadState('networkidle');await page.
 const measure=page=>page.evaluate(({MIN,TOL})=>{
  const shown=e=>{for(let n=e;n&&n.nodeType===1;n=n.parentElement){const s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden'||parseFloat(s.opacity)===0)return false;}return e.getClientRects().length>0;};
  const name=svg=>svg.id?`#${svg.id}`:`svg[${[...document.querySelectorAll('svg')].indexOf(svg)}]`;
- let min=Infinity;const small=[],overlaps=[];
+ let min=Infinity;const small=[],overlaps=[],figs=[];
  for(const svg of [...document.querySelectorAll('main svg')].filter(shown)){
   const labels=[...svg.querySelectorAll('text')].filter(t=>t.textContent.trim()&&shown(t)).map(t=>{
    const m=t.getScreenCTM(),scale=m?Math.hypot(m.a,m.b):1,r=t.getBoundingClientRect();
    return {text:t.textContent.trim().slice(0,24),size:parseFloat(getComputedStyle(t).fontSize)*scale,h:r.height,r:{l:r.left,t:r.top,rt:r.right,b:r.bottom}};
   });
-  for(const l of labels){min=Math.min(min,l.size,l.h);if(l.size<MIN-0.05||l.h<MIN-0.05)small.push(`${name(svg)} "${l.text}" ${Math.min(l.size,l.h).toFixed(1)} px`);}
+  let fmin=Infinity;
+  for(const l of labels){min=Math.min(min,l.size,l.h);fmin=Math.min(fmin,l.size,l.h);if(l.size<MIN-0.05||l.h<MIN-0.05)small.push(`${name(svg)} "${l.text}" ${Math.min(l.size,l.h).toFixed(1)} px`);}
+  figs.push({fig:name(svg),min:fmin,w:svg.getBoundingClientRect().width});
   for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){const a=labels[i].r,b=labels[j].r;
    if(a.l<b.rt-TOL&&b.l<a.rt-TOL&&a.t<b.b-TOL&&b.t<a.b-TOL)overlaps.push(`${name(svg)} "${labels[i].text}" × "${labels[j].text}"`);}
  }
  const d=document.documentElement;
- return {min:Number.isFinite(min)?min:null,small,overlaps,overflow:d.scrollWidth-d.clientWidth};
+ return {min:Number.isFinite(min)?min:null,small,overlaps,figs,overflow:d.scrollWidth-d.clientWidth};
 },{MIN,TOL});
 
 /** Preset buttons: a data-*preset* attribute, a preset/presets class on the button or its group, a group labelled
@@ -73,10 +75,12 @@ async function sweep(page,file){
  await page.setViewportSize({width:375,height:800});
  await page.goto(file);
  await settle(page);
- const problems=[],states=[];let min=Infinity;
+ const problems=[],states=[],figs=new Map();let min=Infinity;
  const check=async state=>{
   const m=await measure(page);states.push(state);
   if(m.min!==null)min=Math.min(min,m.min);
+  for(const f of m.figs){const o=figs.get(f.fig)??{min:Infinity,w:f.w,ov:0,ex:''};o.min=Math.min(o.min,f.min);figs.set(f.fig,o);}
+  for(const o of m.overlaps){const k=o.split(' ')[0],g=figs.get(k);if(g){g.ov++;if(!g.ex)g.ex=`[${state}] ${o}`;}}
   for(const s of m.small)problems.push(`${file} [${state}] small label ${s}`);
   for(const o of m.overlaps)problems.push(`${file} [${state}] overlap ${o}`);
   if(m.overflow>1)problems.push(`${file} [${state}] page overflows by ${m.overflow} px`);
@@ -93,7 +97,7 @@ async function sweep(page,file){
   if(!(await b.isVisible())||!(await b.isEnabled()))continue;
   await b.click();await settle(page);await check(`preset ${presets[i]}`);
  }
- return {states,problems,min};
+ return {states,problems,min,figs};
 }
 
 test('the sweep finds pages with figures',()=>{
@@ -113,7 +117,7 @@ for(const file of PAGES){
 test('sweep report: smallest label per page',async({page})=>{
  test.setTimeout(840_000);
  const lines=[];
- for(const file of PAGES){const r=await sweep(page,file);lines.push(`${file} min=${r.min?.toFixed(1)} states=${r.states.length} problems=${r.problems.length}`);}
+ for(const file of PAGES){const r=await sweep(page,file);lines.push(`${file} min=${r.min?.toFixed(1)} states=${r.states.length} problems=${r.problems.length}${r.problems.some(p=>/overflows/.test(p))?' OVERFLOW':''}`);for(const [k,g] of r.figs)if(g.min<MIN-0.05||g.ov)lines.push(`  ${k} w=${Math.round(g.w)} min=${g.min.toFixed(1)} ov=${g.ov} ${g.ex.slice(0,90)}`);}
  const msg=lines.join('\n');
  console.log(`::warning title=sweep report::${msg.replace(/%/g,'%25').replace(/\n/g,'%0A')}`);
  expect(msg,`REPORT\n${msg}`).toBe('');
