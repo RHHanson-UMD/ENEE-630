@@ -6,7 +6,7 @@
 <meta name="description" content="Original interactive lesson: build the correlation matrix of a WSS process, check that it is Hermitian, Toeplitz and nonnegative definite, compare its eigenvalues with the PSD, see the rank of a harmonic, partition it, and test mean ergodicity.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./correlation-matrix.css">
-<script src="../assets/course.js" defer></script><script type="module" src="./correlation-matrix.js"></script>
+<script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./correlation-matrix.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to lesson</a>
@@ -56,7 +56,7 @@
 <label for="mB" data-model="harmonic harmonicNoise">Power B = E|A|²<input id="mB" type="range" min="0.1" max="4" step="0.1" value="2"><output id="mB-value" for="mB">2</output></label>
 <label for="ms2" data-model="whiteMean ar1 ma1 harmonicNoise">Noise variance σ²<input id="ms2" type="range" min="0.1" max="3" step="0.1" value="1"><output id="ms2-value" for="ms2">1</output></label>
 <label for="mM">Size M<input id="mM" type="range" min="1" max="32" step="1" value="8"><output id="mM-value" for="mM">8</output></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <p id="merror" class="lab-error" role="status" aria-live="polite"></p>
 <p id="mmodel" class="lab-muted"></p>
 <div class="lab-output">
@@ -93,7 +93,7 @@
 <label for="hB">Power B<input id="hB" type="range" min="0.1" max="4" step="0.1" value="1.5"><output id="hB-value" for="hB">1.5</output></label>
 <label for="hs2">Noise variance σ² (0 = no noise)<input id="hs2" type="range" min="0" max="2" step="0.05" value="0.4"><output id="hs2-value" for="hs2">0.4</output></label>
 <label for="hM">Size M<input id="hM" type="range" min="2" max="24" step="1" value="10"><output id="hM-value" for="hM">10</output></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="lab-output">
 <div><small>Numerical rank</small><strong id="h-rank">—</strong></div>
 <div><small>Largest eigenvalue; σ² + MB</small><strong id="h-top">—</strong></div>
@@ -110,7 +110,7 @@
 <p>Grow the tap vector by one sample. Appending the oldest sample u[n−M] at the bottom keeps R_M in the top-left block; adding the newest sample at the top keeps R_M in the bottom-right block. Each new border is a vector of r[k] values and the corner is r[0]. With r = [r[−1], r[−2], …, r[−M]]ᵀ and r^{B*} = [r[M], r[M−1], …, r[1]]ᵀ its reversed conjugate,</p>
 <div class="ld-step"><p>R_{M+1} = [ R_M r^{B*} ; r^{Bᵀ} r[0] ] (oldest sample added at the bottom),</p><p>R_{M+1} = [ r[0] rᴴ ; r R_M ] (newest sample added at the top).</p></div>
 <p>Reversing the order of the taps, to u^B[n] = [u[n−M+1], …, u[n]]ᵀ, gives correlation matrix Rᵀ = R*. These are the partitions that forward and backward prediction use, and the recursive structure that the Levinson–Durbin recursion exploits later. The tables use the model chosen in section 1.</p>
-<div class="lab-controls"><label for="pM">Size M of the inner block<input id="pM" type="range" min="1" max="4" step="1" value="3"><output id="pM-value" for="pM">3</output></label></div>
+<div class="lab-controls"><label for="pM">Size M of the inner block<input id="pM" type="range" min="1" max="4" step="1" value="3"><output id="pM-value" for="pM">3</output></label></div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="cm-tables">
 <div class="ld-table-wrap"><table class="ld-table cm-table"><caption>R_{M+1}, older sample appended: R_M top-left</caption><tbody id="pt-old"></tbody></table></div>
 <div class="ld-table-wrap"><table class="ld-table cm-table"><caption>R_{M+1}, newer sample first: R_M bottom-right</caption><tbody id="pt-new"></tbody></table></div>
@@ -131,7 +131,7 @@
 <div class="lab-controls">
 <label for="eN">Path length N<input id="eN" type="range" min="20" max="2000" step="10" value="600"><output id="eN-value" for="eN">600</output></label>
 <label for="eseed">Random seed<input id="eseed" type="number" min="0" max="4294967295" step="1" value="4" inputmode="numeric"></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <p id="eerror" class="lab-error" role="status" aria-live="polite"></p>
 <div class="lab-output">
 <div><small>MSE at N: decaying, random level</small><strong id="e-mse">—</strong></div>

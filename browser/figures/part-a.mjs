@@ -226,13 +226,13 @@ export const FIGURES_A = {
     readouts: ['#i-c', '#ip-value', '#iq-value'],
     input: [{range: '#ip', value: 0.5}, {range: '#iq', value: 0.3}],
     expect: {'#i-c': armaC.map(v => fxu(v, 4)).join(', '), '#ip-value': '0.5', '#iq-value': '0.3'},
-    reset: null,
+    reset: [{ click: 'section:has(#ip) [data-reset]' }],
   }, {
     name: 'notch at f_t = 0.25 with ρ = 0.9: taps [1, 0, ρ²] and P_x at the tone (1 − ρ²)²',
     readouts: ['#n-b', '#n-at'],
     input: [{range: '#nt', value: 0.25}, {range: '#nr', value: NOTCH_RHO}],
     expect: {'#n-b': notchB.map(v => fxu(v, 3)).join(', '), '#n-at': near([notchAt], 4)},
-    reset: null,
+    reset: [{ click: 'section:has(#nt) [data-reset]' }],
   }],
 
   'visualizations/correlation-matrix.html': [{
@@ -240,7 +240,7 @@ export const FIGURES_A = {
     readouts: ['#m-eig', '#m-rank', '#p-range'],
     input: [{select: '#model', value: 'ma1'}, {range: '#mb', value: CM_B}, {range: '#mM', value: 2}],
     expect: {'#m-eig': near(CM.eig, 4), '#m-rank': '2 of 2', '#p-range': near(CM.psd, 3)},
-    reset: null,
+    reset: [{ click: 'section:has(#model) [data-reset]' }],
   }, {
     name: 'harmonic + noise, M = 4: top eigenvalue σ² + MB, the rest σ², steering alignment 1',
     readouts: ['#h-top', '#h-rest', '#h-align', '#h-rank'],
@@ -251,7 +251,7 @@ export const FIGURES_A = {
       '#h-align': fx(1, 6),
       '#h-rank': `${H_M} of ${H_M}`,
     },
-    reset: null,
+    reset: [{ click: 'section:has(#hf0) [data-reset]' }],
   }],
 
   'visualizations/decimation-aliasing.html': [{
@@ -267,13 +267,13 @@ export const FIGURES_A = {
     readouts: ['#l-kaiser', '#l-bell', '#ldw-value'],
     input: [{range: '#ldw', value: 0.1}, {range: '#lA', value: 60}],
     expect: {'#l-kaiser': String(ifKaiser), '#l-bell': String(ifBell), '#ldw-value': '0.100'},
-    reset: null,
+    reset: [{ click: 'section:has(#ldw) [data-reset]' }],
   }, {
     name: 'narrow spec, stretch M = 3: I(z) stopband edge 2π/M − ω_s',
     readouts: ['#i-edge', '#iM-value'],
     input: [{select: '#ispec', value: 'narrow'}, {range: '#iM', value: 3}],
     expect: {'#i-edge': `${fx(ifEdge, 2)}π`, '#iM-value': '3'},
-    reset: null,
+    reset: [{ click: 'section:has(#ispec) [data-reset]' }],
   }],
 
   'visualizations/innovations.html': [{
@@ -285,7 +285,7 @@ export const FIGURES_A = {
       '#i-D': near(inD, 3),
       '#s-mse': near([inMse2, inR[0]], 4, /^[\d.]+ \(from [\d.]+\)$/),
     },
-    reset: null,
+    reset: [{ click: 'section:has(#ipreset) [data-reset]' }, { click: 'section:has(#is) [data-reset]' }],
   }],
 
   'visualizations/kalman-predictor.html': [{
@@ -315,13 +315,13 @@ export const FIGURES_A = {
     readouts: ['#d-full', '#d-kept', '#d-poly'],
     input: [{range: '#dM', value: MC_M}, {range: '#dN', value: MC_N}],
     expect: {'#d-full': String(mcCounts.full), '#d-kept': String(mcCounts.kept), '#d-poly': String(mcCounts.poly)},
-    reset: null,
+    reset: [{ click: 'section:has(#dM) [data-reset]' }],
   }, {
     name: 'all-pass a = −0.6: group delay at ω = 0 and π',
     readouts: ['#a-delay', '#aa-value'],
     input: [{range: '#aa', value: AP_A}],
     expect: {'#a-delay': near(apD, 3, /^[\d.]+ and [\d.]+$/), '#aa-value': fxu(AP_A, 2)},
-    reset: null,
+    reset: [{ click: 'section:has(#aa) [data-reset]' }],
   }],
 
   'visualizations/periodogram.html': [{
@@ -351,7 +351,7 @@ export const FIGURES_A = {
       '#p-true': [...PM.f].sort((a, b) => a - b).map(v => fxu(v, 6)).join(', '),
       '#u-count': String(PM.M - PM.f.length),
     },
-    reset: null,
+    reset: [{ click: 'section:has(#mpreset) [data-reset]' }],
   }, {
     name: 'finite data N = 64, Δ = 0.05, 10 dB: Rayleigh limit 1/N and the noise level σ²',
     readouts: ['#f-ray', '#fN-value', '#fsep-value'],
@@ -361,7 +361,7 @@ export const FIGURES_A = {
       '#f-noise': t => t.endsWith(`(σ_w² = ${fx(10 ** (-FN_SNR / 10), 4)})`),
       '#fN-value': String(FN_N),
     },
-    reset: null,
+    reset: [{ click: 'section:has(#fN) [data-reset]' }],
   }],
 };
 

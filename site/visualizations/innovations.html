@@ -6,7 +6,7 @@
 <meta name="description" content="Original interactive lesson: Gram–Schmidt on samples of a WSS process gives the innovations and the factorization R = L D Lᵀ; the innovations are the forward prediction errors, and any linear MMSE estimate is a sum of separate projections onto them.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./innovations.css">
-<script src="../assets/course.js" defer></script><script type="module" src="./innovations.js"></script>
+<script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./innovations.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to lesson</a>
@@ -61,7 +61,7 @@
 <label for="ipreset">Process<select id="ipreset"><option value="ar2c" selected>AR(2), poles 0.7e^{±j0.55π}</option><option value="ar2r">AR(2), real poles 0.8 and −0.5</option><option value="arma">ARMA(1,1), pole −0.5 and zero −0.8</option></select></label>
 <label for="iN">Samples N <output id="iN-value" for="iN">6</output><input id="iN" type="range" min="3" max="10" step="1" value="6"></label>
 <label for="iseed">Seed<input id="iseed" type="number" min="0" max="4294967295" step="1" value="630" inputmode="numeric"></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <p id="i-error" class="lab-error" role="status"></p>
 <div class="lab-output">
 <div><span>Model</span><strong id="i-model">—</strong></div>
@@ -89,7 +89,7 @@
 <div class="lab-controls">
 <label for="is">Steps ahead s<select id="is"><option value="1" selected>1: d = u(N)</option><option value="2">2: d = u(N + 1)</option><option value="3">3: d = u(N + 2)</option></select></label>
 <label for="in">Samples used, u(0) to u(n): n <output id="in-value" for="in">5</output><input id="in" type="range" min="0" max="5" step="1" value="5"></label>
-</div>
+</div><div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <div class="lab-output">
 <div><span>Direct solve of R w = p</span><strong id="s-direct">—</strong></div>
 <div><span>Sum of projections onto α(0..n)</span><strong id="s-sum">—</strong></div>
