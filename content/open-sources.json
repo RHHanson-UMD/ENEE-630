@@ -164,6 +164,21 @@
       "url": "https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/pages/readings/",
       "title": "readings",
       "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/orthogonal-projection/",
+      "title": "orthogonal projection",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/orthogonal-matching-pursuit/",
+      "title": "orthogonal matching pursuit",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/restricted-isometry-compressed-sensing/",
+      "title": "restricted isometry and compressed sensing",
+      "license": "See source"
     }
   ]
 }
