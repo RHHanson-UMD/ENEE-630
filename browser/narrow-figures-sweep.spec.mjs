@@ -112,13 +112,3 @@ for(const file of PAGES){
   expect(r.problems,head).toEqual([]);
  });
 }
-
-// TEMPORARY report for the pull request: the smallest label size per page across all states.
-test('sweep report: smallest label per page',async({page})=>{
- test.setTimeout(840_000);
- const lines=[];
- for(const file of PAGES){const r=await sweep(page,file);lines.push(`${file} min=${r.min?.toFixed(1)} states=${r.states.length} problems=${r.problems.length}${r.problems.some(p=>/overflows/.test(p))?' OVERFLOW':''}`);for(const [k,g] of r.figs)if(g.min<MIN-0.05||g.ov)lines.push(`  ${k} w=${Math.round(g.w)} min=${g.min.toFixed(1)} ov=${g.ov} ${g.ex.slice(0,90)}`);}
- const msg=lines.join('\n');
- console.log(`::warning title=sweep report::${msg.replace(/%/g,'%25').replace(/\n/g,'%0A')}`);
- expect(msg,`REPORT\n${msg}`).toBe('');
-});
