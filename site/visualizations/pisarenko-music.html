@@ -18,11 +18,11 @@
 <nav class="on-this-page" aria-label="On this page"><a href="#model">Model</a><a href="#pisarenko">Pisarenko</a><a href="#music">MUSIC</a><a href="#finite">Finite data</a><a href="#practice">Practice</a></nav>
 <p class="section-label">SPECTRAL ESTIMATION / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>Frequencies from eigenvectors: Pisarenko and MUSIC</h1>
-<p>When a signal is a few complex harmonics in white noise, its correlation matrix has a rigid structure: a low-rank part spanned by the harmonics' steering vectors, plus σ² times the identity. The eigenvectors split into a signal subspace and a noise subspace, and every noise eigenvector is orthogonal to every steering vector. So the frequencies are where the noise eigenvectors' polynomials vanish on the unit circle. Pisarenko uses the one smallest eigenvector; MUSIC averages over all of them. Both can separate frequencies closer than the periodogram's 1/N limit.</p>
+<p>When a signal is a few complex harmonics in white noise, its correlation matrix has a rigid structure: a low-rank part spanned by the harmonics' steering vectors, plus σ_w² times the identity. The eigenvectors split into a signal subspace and a noise subspace, and every noise eigenvector is orthogonal to every steering vector. So the frequencies are where the noise eigenvectors' polynomials vanish on the unit circle. Pisarenko uses the one smallest eigenvector; MUSIC (MUltiple SIgnal Classification) averages over all of them. Both can separate frequencies closer than the periodogram's 1/N limit.</p>
 
 <section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
 <div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
-<li>write R_x for p complex harmonics in white noise and predict its eigenvalues;</li>
+<li>write R_x for p complex harmonics in white noise, entry by entry, and predict its eigenvalues;</li>
 <li>explain why noise eigenvectors are orthogonal to the steering vectors;</li>
 <li>read frequencies from the zeros of the minimum eigenvector (Pisarenko);</li>
 <li>form the MUSIC pseudo-spectrum and explain its spurious-peak protection;</li>
@@ -31,32 +31,34 @@
 <li>Eigenvalues and eigenvectors of Hermitian matrices (refresher: <a href="https://rhhanson-umd.github.io/math/eigenvalues-eigenvectors/">eigenvalues and eigenvectors</a>).</li>
 <li>Autocorrelation (refresher: <a href="https://rhhanson-umd.github.io/math/autocorrelation/">autocorrelation</a>).</li>
 <li>Related lessons: <a href="./correlation-matrix.html">the correlation matrix</a>, <a href="./periodogram.html">the periodogram</a> and <a href="./spectral-leakage.html">spectral leakage</a>, whose resolution limit MUSIC goes beyond.</li></ul></div></div>
-<p class="lab-muted"><strong>Conventions.</strong> x[n] = Σᵢ Aᵢ e^{j(2πfᵢn + φᵢ)} + w[n], with phases φᵢ independent and uniform, and w complex white noise of variance σ². The tap vector is x_n = [x[n], x[n−1], …, x[n−M+1]]ᵀ, so R_x = E[x_n x_nᴴ] = S D Sᴴ + σ²I with S = [e(f₁) … e(f_p)], D = diag(Aᵢ²) and the steering vector e(f) = [1, e^{−j2πf}, …, e^{−j2πf(M−1)}]ᵀ. For a vector v, V(z) = Σₖ v[k]z⁻ᵏ, so e(f)ᴴv = V(e^{−j2πf}) and a zero of V at angle −2πf marks frequency f. Frequencies are in cycles/sample, in (−0.5, 0.5].</p>
+<p class="convention-note"><strong>Conventions.</strong> The harmonic model is x[n] = Σᵢ Aᵢ e^{j(2πfᵢn + φᵢ)} + w[n], i = 1, …, p: p complex exponentials with distinct frequencies fᵢ, deterministic amplitudes Aᵢ &gt; 0, phases φᵢ independent and uniform on [0, 2π), and w complex white noise of variance σ_w², independent of the phases. This page uses f in cycles/sample, in (−0.5, 0.5]. For the autocorrelation this page uses r[k] = E[x[n]x*[n−k]], written r_x[k]; for this model r_x[k] = Σᵢ Aᵢ² e^{j2πfᵢk} + σ_w²δ[k]. The tap vector is x_n = [x[n], x[n−1], …, x[n−M+1]]ᵀ, newest first, so entry (k, l) of R_x = E[x_n x_nᴴ] is r_x[l−k], and R_x = E[x_n x_nᴴ] = S D Sᴴ + σ_w²I with S = [e(f₁) … e(f_p)], D = diag(Aᵢ²), the tone powers, and the steering vector e(f) = [1, e^{−j2πf}, …, e^{−j2πf(M−1)}]ᵀ. For a vector v, V(z) = Σₖ v[k]z⁻ᵏ, so e(f)ᴴv = V(e^{−j2πf}) and a zero of V at angle −2πf marks frequency f. This page uses V(z) = Σₖ v[k]z⁻ᵏ, with the true zeros at angle −2πfᵢ.</p>
+<p class="lab-formula">R_x = [ r_x[0]  r_x[1]  …  r_x[M−1] ;  r_x[−1]  r_x[0]  …  r_x[M−2] ;  ⋮ ;  r_x[−(M−1)]  …  r_x[−1]  r_x[0] ],  with r_x[−k] = r_x*[k]</p>
+<p class="lab-muted">The first row is r_x[0], r_x[1], …, r_x[M−1]; the matrix is Hermitian and Toeplitz. The PSD of this model is a set of lines at the fᵢ on a flat floor σ_w². Line spectra defeat estimators that assume a smooth PSD: a periodogram average or a low-order AR fit spreads each line over its resolution width. The methods below estimate the frequencies from the model instead.</p>
 </section>
 
 <section class="lab-panel" id="model" aria-labelledby="model-title"><h2 id="model-title">1. The model and the eigen-split</h2>
-<p>R_x has rank-p part S D Sᴴ. Adding σ²I raises every eigenvalue by σ². So the M − p smallest eigenvalues all equal σ², and the p largest exceed it. The trace, which is the sum of the eigenvalues, is M(ΣAᵢ² + σ²).</p>
+<p>R_x has rank-p part S D Sᴴ. Adding σ_w²I raises every eigenvalue by σ_w². Number the eigenvalues in decreasing order, λ₁ ≥ λ₂ ≥ … ≥ λ_M, with unit eigenvectors v₁, …, v_M. Then the p largest exceed σ_w², and the M − p smallest all equal it: λ_{p+1} = … = λ_M = σ_w². The noise eigenvectors are v_{p+1}, …, v_M. The trace, which is the sum of the eigenvalues, is M(ΣAᵢ² + σ_w²). (The plot below draws the eigenvalues in ascending order.)</p>
 <div class="lab-controls">
-<label for="mpreset">Model<select id="mpreset"><option value="two" selected>Two harmonics: f = 0.12 and 0.31, amplitudes 1 and 0.7, σ² = 0.1</option><option value="three">Three harmonics: f = −0.21, 0.08 and 0.27, amplitudes 1, 0.8 and 0.5, σ² = 0.2</option><option value="close">Two close harmonics: f = 0.2 and 0.235, equal amplitudes 1, σ² = 0.05</option></select></label>
+<label for="mpreset">Model<select id="mpreset"><option value="two" selected>Two harmonics: f = 0.12 and 0.31, amplitudes 1 and 0.7, σ_w² = 0.1</option><option value="three">Three harmonics: f = −0.21, 0.08 and 0.27, amplitudes 1, 0.8 and 0.5, σ_w² = 0.2</option><option value="close">Two close harmonics: f = 0.2 and 0.235, equal amplitudes 1, σ_w² = 0.05</option></select></label>
 <label for="mM">Matrix size M<input id="mM" type="range" min="3" max="12" step="1" value="6"><output id="mM-value" for="mM">6</output></label>
 </div>
 <p id="merror" class="lab-error" role="status" aria-live="polite"></p>
 <div class="lab-output">
 <div><small>Sum of eigenvalues</small><strong id="m-sum">—</strong></div>
-<div><small>M(ΣAᵢ² + σ²)</small><strong id="m-trace">—</strong></div>
+<div><small>M(ΣAᵢ² + σ_w²)</small><strong id="m-trace">—</strong></div>
 <div><small>Noise eigenvalues (M − p of them)</small><strong id="m-noise">—</strong></div>
 <div><small>Signal eigenvalues</small><strong id="m-signal">—</strong></div>
 </div>
 <div class="ld-plots">
-<figure><figcaption><strong>Eigenvalues of R_x, ascending</strong><span>Warm: noise eigenvalues, all equal to σ² (dashed). Mint: signal eigenvalues.</span></figcaption><svg id="plot-eig" viewBox="0 0 520 320" role="img" aria-labelledby="plot-eig-t"><title id="plot-eig-t">Sorted eigenvalues</title></svg></figure>
+<figure><figcaption><strong>Eigenvalues of R_x, ascending</strong><span>Warm: noise eigenvalues, all equal to σ_w² (dashed). Mint: signal eigenvalues.</span></figcaption><svg id="plot-eig" viewBox="0 0 520 320" role="img" aria-labelledby="plot-eig-t"><title id="plot-eig-t">Sorted eigenvalues</title></svg></figure>
 <figure><figcaption><strong>Orthogonality: |e(fᵢ)ᴴv_k|</strong><span>One group of bars per eigenvector v_k, one bar per frequency fᵢ. Noise eigenvectors (left) give 0; signal eigenvectors do not.</span></figcaption><svg id="plot-orth" viewBox="0 0 520 320" role="img" aria-labelledby="plot-orth-t"><title id="plot-orth-t">Projections of steering vectors on eigenvectors</title></svg></figure>
 </div>
 </section>
 
 <section class="lab-panel" id="pisarenko" aria-labelledby="pis-title"><h2 id="pis-title">2. Pisarenko: M = p + 1</h2>
-<p>With M = p + 1 the noise subspace is one-dimensional, spanned by the minimum eigenvector v_min, and λ_min = σ². Orthogonality says V_min(e^{−j2πfᵢ}) = 0 for every i. V_min has degree p, so its p zeros are exactly e^{−j2πfᵢ}, on the unit circle. Pisarenko's estimate reads the frequencies from those zeros, or from the peaks of 1/|e(f)ᴴv_min|². The model is the one chosen in section 1.</p>
+<p>With M = p + 1 the noise subspace is one-dimensional, spanned by the minimum eigenvector v_min = v_{p+1}, and the smallest eigenvalue is λ_min = σ_w². Orthogonality says V_min(e^{−j2πfᵢ}) = 0 for every i. V_min has degree p, so its p zeros are exactly e^{−j2πfᵢ}, on the unit circle. Pisarenko's estimate reads the frequencies from those zeros, or from the peaks of the pseudo-spectrum P̂(f) = 1/|e(f)ᴴv_min|², which is not a PSD. With the frequencies known, the amplitudes follow from a linear system: since v_kᴴR_xv_k = λ_k, the tone powers Aᵢ² satisfy Σᵢ Aᵢ²|e(fᵢ)ᴴv_k|² = λ_k − σ_w² for k = 1, …, p. The model is the one chosen in section 1.</p>
 <div class="lab-output">
-<div><small>λ_min (and σ²)</small><strong id="p-lmin">—</strong></div>
+<div><small>λ_min (and σ_w²)</small><strong id="p-lmin">—</strong></div>
 <div><small>Frequencies from the zeros</small><strong id="p-freqs">—</strong></div>
 <div><small>True frequencies</small><strong id="p-true">—</strong></div>
 <div><small>Largest |zero| − 1</small><strong id="p-rad">—</strong></div>
@@ -68,10 +70,10 @@
 </section>
 
 <section class="lab-panel" id="music" aria-labelledby="music-title"><h2 id="music-title">3. MUSIC: M &gt; p + 1</h2>
-<p>With a larger M the noise subspace has M − p eigenvectors, each a polynomial of degree M − 1. Every one of them vanishes at the p true points e^{−j2πfᵢ}, but each also has M − 1 − p extra zeros that fall wherever that particular eigenvector puts them. A single eigenvector's pseudo-spectrum can therefore show spurious peaks. MUSIC sums over the whole noise subspace, P̂_MUSIC(f) = 1/Σ_{noise}|e(f)ᴴv_k|², so only the common zeros survive. The model and M are the ones chosen in section 1.</p>
+<p>With a larger M the noise subspace has M − p eigenvectors, v_{p+1}, …, v_M, each a polynomial of degree M − 1 with M − 1 zeros. Every one of them vanishes at the p true points e^{−j2πfᵢ}, but each also has M − 1 − p spare zeros that fall wherever that particular eigenvector puts them. A zero on the unit circle is necessary for a true frequency, not sufficient: a spare zero near the circle makes a false peak in a single eigenvector's pseudo-spectrum. MUSIC (MUltiple SIgnal Classification) sums over the whole noise subspace, P̂_MUSIC(f) = 1/Σ_{i=p+1}^{M}|e(f)ᴴv_i|², which averages the spare zeros away, so only the common zeros survive. The model and M are the ones chosen in section 1.</p>
 <div class="lab-controls">
 <label for="msingle" class="pm-check"><input id="msingle" type="checkbox">Show one eigenvector instead</label>
-<label for="mk">Which noise eigenvector (1 = smallest)<input id="mk" type="range" min="1" max="4" step="1" value="1"><output id="mk-value" for="mk">1</output></label>
+<label for="mk">Which noise eigenvector (1 = v_M, the smallest)<input id="mk" type="range" min="1" max="4" step="1" value="1"><output id="mk-value" for="mk">1</output></label>
 </div>
 <div class="lab-output">
 <div><small>Noise eigenvectors</small><strong id="u-count">—</strong></div>
@@ -85,10 +87,10 @@
 </section>
 
 <section class="lab-panel" id="finite" aria-labelledby="finite-title"><h2 id="finite-title">4. Finite data</h2>
-<p>In practice R_x is replaced by the sample matrix R̂ = (1/K) Σ x_n x_nᴴ over the K = N − M + 1 full tap vectors of a record of N samples. The noise eigenvalues spread out, the zeros leave the circle, and the peaks broaden and shift. Here the model is two equal harmonics at 0.2 ± Δ/2, and the readout compares MUSIC with the periodogram on the same record. A peak counts as found when it lies within Δ/4 of a true frequency. M is capped at N/2, so that R̂ averages at least M tap vectors.</p>
+<p>In practice R_x is replaced by the sample matrix R̂ = (1/K) Σ x_n x_nᴴ over the K = N − M + 1 full tap vectors of a record of N samples. The noise eigenvalues spread out, the zeros drift off the circle, and the peaks broaden and shift. Here the model is two equal harmonics at 0.2 ± Δ/2, and the readout compares MUSIC with the periodogram on the same record. A peak counts as found when it lies within Δ/4 of a true frequency. M is capped at N/2, so that R̂ averages at least M tap vectors.</p>
 <div class="lab-controls">
 <label for="fN">Record length N<input id="fN" type="range" min="16" max="512" step="16" value="32"><output id="fN-value" for="fN">32</output></label>
-<label for="fsnr">SNR per harmonic, A²/σ² (dB)<input id="fsnr" type="range" min="-5" max="30" step="1" value="20"><output id="fsnr-value" for="fsnr">20</output></label>
+<label for="fsnr">SNR per harmonic, A²/σ_w² (dB)<input id="fsnr" type="range" min="-5" max="30" step="1" value="20"><output id="fsnr-value" for="fsnr">20</output></label>
 <label for="fsep">Separation Δ (cycles/sample)<input id="fsep" type="range" min="0.005" max="0.15" step="0.005" value="0.02"><output id="fsep-value" for="fsep">0.02</output></label>
 <label for="fM">MUSIC size M<input id="fM" type="range" min="3" max="12" step="1" value="12"><output id="fM-value" for="fM">12</output></label>
 <label for="fseed">Seed<input id="fseed" type="number" min="0" max="4294967295" step="1" value="7" inputmode="numeric"></label>
@@ -105,7 +107,7 @@
 <figure><figcaption><strong>Spectra near the pair, dB</strong><span>Solid: MUSIC from R̂. Dashed: the periodogram. Each is scaled to a 0 dB peak. Vertical lines: the true frequencies.</span></figcaption><svg id="plot-fs" viewBox="0 0 520 400" role="img" aria-labelledby="plot-fs-t"><title id="plot-fs-t">MUSIC and periodogram on the same record</title></svg></figure>
 </div>
 <aside class="pm-note" aria-labelledby="order-title"><h3 id="order-title" class="ld-h3">Model order: what if p is guessed wrong?</h3>
-<p>MUSIC needs p, the number of harmonics. Guess too small and a signal eigenvector is counted as noise: its frequency's peak disappears. Guess too large and a noise eigenvector is counted as signal, which removes some protection against spurious peaks. The usual guide is the eigenvalue gap: the p largest eigenvalues of R̂ stand clearly above a cluster near σ². The plot and readout use the record above.</p>
+<p>MUSIC needs p, the number of harmonics. Guess too small and a signal eigenvector is counted as noise: its frequency's peak disappears. Guess too large and a noise eigenvector is counted as signal, which removes some protection against spurious peaks. The usual guide is the eigenvalue gap: the p largest eigenvalues of R̂ stand clearly above a cluster near σ_w². The plot and readout use the record above.</p>
 <div class="lab-controls"><label for="op">Assumed order p<input id="op" type="range" min="1" max="4" step="1" value="2"><output id="op-value" for="op">2</output></label></div>
 <div class="lab-output"><div><small>Largest eigenvalue ratio λ_{k+1}/λ_k, and where</small><strong id="o-gap">—</strong></div><div><small>Peaks found with this p</small><strong id="o-peaks">—</strong></div></div>
 <svg id="plot-o" viewBox="0 0 1040 260" role="img" aria-labelledby="plot-o-t"><title id="plot-o-t">MUSIC with an assumed order</title></svg>

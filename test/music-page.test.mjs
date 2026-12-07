@@ -41,7 +41,11 @@ test('the finite-data size is capped at N/2 so R̂ has full rank', async () => {
 });
 
 test('conventions, sources and scope are stated neutrally', () => {
-  assert.match(html, /R_x = E\[x_n x_nᴴ\] = S D Sᴴ \+ σ²I/);
+  assert.match(html, /R_x = E\[x_n x_nᴴ\] = S D Sᴴ \+ σ_w²I/);
+  const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
+  assert.equal(notes.length, 1);
+  for (const s of ['page uses', 'cycles/sample', 'r[k] = E', 'entry (k, l) of R_x = E[x_n x_nᴴ] is r_x[l−k]', 'angle −2πfᵢ']) assert.ok(notes[0].includes(s), s);
+  assert.match(html, /MUSIC \(MUltiple SIgnal Classification\)/);
   assert.match(html, /e\(f\) = \[1, e\^\{−j2πf\}, …, e\^\{−j2πf\(M−1\)\}\]ᵀ/);
   assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /Open source:<\/strong> <a href="https:\/\/ocw\.mit\.edu\/courses\/6-341-[^"]+" rel="noopener noreferrer">/);

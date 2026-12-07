@@ -15,7 +15,7 @@ test('every page has the same generated primary navigation and study tools, with
 test('study guide follows index topic order and keeps source overview and reasoning',()=>{
  const index=read('index.html'),guide=read('study-guide.html');const ids=[...guide.matchAll(/class="study-topic" data-topic="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(ids,SUBTOPICS.map(s=>s.id));assert.deepEqual([...index.matchAll(/<section class="subtopic(?: subtopic-coming)?" id="([^"]+)"/g)].map(m=>m[1]),ids);
  for(const s of SUBTOPICS){assert.match(guide,new RegExp(`mastery.html#mastery-${s.id}`));for(const l of s.lessons)assert.ok(guide.includes(`href="./visualizations/${l.page}.html"`));}
- assert.match(guide,/Four subject pillars/);assert.match(guide,/One original reasoning exercise/);assert.match(guide,/its variance becomes 2σ⁴\/K/);
+ assert.match(guide,/Four subject pillars/);assert.match(guide,/One original reasoning exercise/);assert.match(guide,/variance falls by about a factor of 1\/K/);
 });
 test('mastery preserves all distinct moved prompts and local storage IDs',()=>{
  const checks=JSON.parse(readFileSync(new URL('../content/mastery-checks.json',import.meta.url),'utf8')).checks;const html=read('mastery.html');for(const c of checks)assert.ok(html.includes(c.label),c.anchor);

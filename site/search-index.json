@@ -12,13 +12,13 @@
       "title": "Sampling and aliasing explorer.",
       "url": "visualizations/sampling-aliasing.html",
       "area": "Multirate signal processing",
-      "text": "Sampling and aliasing explorer. Change the signal Work through the reasoning MULTIRATE SIGNAL PROCESSING / ORIGINAL SYNTHETIC EXAMPLE"
+      "text": "Sampling and aliasing explorer. Change the signal Work through the reasoning Why the spectrum repeats: the sampling theorem MULTIRATE SIGNAL PROCESSING / ORIGINAL SYNTHETIC EXAMPLE"
     },
     {
       "title": "Decimation: stretched copies and aliasing",
       "url": "visualizations/decimation-aliasing.html",
       "area": "Multirate signal processing",
-      "text": "Decimation: stretched copies and aliasing Objectives and prerequisites You will be able to Before you start Experiment When do the copies overlap? Why the formula has M terms: the comb Worked examples Common misconceptions Beyond the core material: a spectrum that is not symmetric Practice Source and scope MULTIRATE / ORIGINAL SYNTHETIC EXAMPLE"
+      "text": "Decimation: stretched copies and aliasing Objectives and prerequisites You will be able to Before you start The two rate changers Experiment When do the copies overlap? The lowpass filters around the rate changers Why the formula has M terms: the comb Worked examples Common misconceptions Beyond the core material: a spectrum that is not symmetric Practice Source and scope MULTIRATE / ORIGINAL SYNT"
     },
     {
       "title": "Polyphase and the noble identities: run every filter at the low rate",
@@ -36,7 +36,7 @@
       "title": "Two-channel filter banks: cancel the alias, then chase perfect reconstruction",
       "url": "visualizations/qmf-perfect-reconstruction.html",
       "area": "Multirate signal processing",
-      "text": "Two-channel filter banks: cancel the alias, then chase perfect reconstruction Objectives and prerequisites You will be able to Before you start 1. The bank: distortion and alias 2. Cancelling the alias 3. The QMF choice and the five requirements 4. Linear-phase prototypes: odd N against even N 5. Perfect reconstruction from the polyphase matrix Contrast: a random FIR E(z) Beyond the core material:"
+      "text": "Two-channel filter banks: cancel the alias, then chase perfect reconstruction Objectives and prerequisites You will be able to Before you start 1. The bank: distortion and alias 2. Cancelling the alias 3. The QMF choice and the five requirements 4. Linear-phase prototypes: odd N against even N 5. The second strategy: all-pass polyphase components 6. Perfect reconstruction from the polyphase matrix"
     },
     {
       "title": "M-channel maximally decimated filter banks",
@@ -66,25 +66,25 @@
       "title": "Predict forward or backward. Check what changes.",
       "url": "visualizations/prediction.html",
       "area": "Linear prediction and filtering",
-      "text": "Predict forward or backward. Check what changes. Set the model and observations Which samples matter? Why is the error orthogonal? LINEAR PREDICTION / ORIGINAL EXAMPLE"
+      "text": "Predict forward or backward. Check what changes. Prediction is a Wiener problem with the labels changed Set the model and observations Which samples matter? Why is the error orthogonal? LINEAR PREDICTION / ORIGINAL EXAMPLE"
     },
     {
       "title": "Levinson–Durbin: one order at a time",
       "url": "visualizations/levinson-durbin.html",
       "area": "Linear prediction and filtering",
-      "text": "Levinson–Durbin: one order at a time Objectives and prerequisites You will be able to Before you start Experiment Sign conventions Step through: from order m − 1 to order m — Worked examples Common misconceptions Practice Applications (supplemental) Source and scope LINEAR PREDICTION / ORIGINAL SYNTHETIC EXAMPLE"
+      "text": "Levinson–Durbin: one order at a time Objectives and prerequisites You will be able to Before you start Experiment Sign conventions Why the recursion works Step through: from order m − 1 to order m — Worked examples Common misconceptions Practice Applications (supplemental) Source and scope LINEAR PREDICTION / ORIGINAL SYNTHETIC EXAMPLE"
     },
     {
       "title": "Innovations: turning a correlated process into an orthogonal one",
       "url": "visualizations/innovations.html",
       "area": "Linear prediction and filtering",
-      "text": "Innovations: turning a correlated process into an orthogonal one Objectives and prerequisites You will be able to Before you start 1. Gram–Schmidt on a process 2. The innovations are the forward prediction errors 3. Estimating with an orthogonal basis Common misconceptions Practice Source and scope LINEAR PREDICTION / ORIGINAL SYNTHETIC EXAMPLE"
+      "text": "Innovations: turning a correlated process into an orthogonal one Objectives and prerequisites You will be able to Before you start 1. Properties of the forward prediction error 2. The innovations and their properties 3. Gram–Schmidt on a process 4. The innovations are the forward prediction errors 5. Estimating with an orthogonal basis Common misconceptions Practice Source and scope LINEAR PREDICT"
     },
     {
       "title": "Kalman one-step predictor, step by step",
       "url": "visualizations/kalman-predictor.html",
       "area": "Linear prediction and filtering",
-      "text": "Kalman one-step predictor, step by step Objectives and prerequisites You will be able to Before you start Experiment The five steps at the current sample Why the gain settles: the Riccati map Worked examples Common misconceptions Beyond the core material: the predict/correct form Source and scope STATE-SPACE ESTIMATION / ORIGINAL SYNTHETIC EXAMPLE"
+      "text": "Kalman one-step predictor, step by step Objectives and prerequisites You will be able to Before you start The state-space model and the problem Experiment Deriving the predictor from the innovations The five steps at the current sample Why the gain settles: the Riccati map Worked examples Common misconceptions Beyond the core material: the predict/correct form Source and scope STATE-SPACE ESTIMATI"
     },
     {
       "title": "Estimating the autocorrelation from N samples",
@@ -96,19 +96,19 @@
       "title": "Why averaging a periodogram helps.",
       "url": "visualizations/periodogram.html",
       "area": "Spectral estimation",
-      "text": "Why averaging a periodogram helps. Change the experiment Sampling distributions Inspect the arithmetic What the estimates mean Single periodogram Nonoverlapping block average Beyond f = 0: the periodogram at all frequencies Process, record and taper Expected periodogram versus the true spectrum Variance at every frequency Leakage, broadening, bias, variance, resolution Leakage Main-lobe broadening"
+      "text": "Why averaging a periodogram helps. The PSD, the periodogram and what “good” means Why the PSD needs smoothness Definitions The mean: triangle-weighted lags Pitfall: the variance does not fall with N Change the experiment Sampling distributions Inspect the arithmetic What the estimates mean Single periodogram Nonoverlapping block average Beyond f = 0: the periodogram at all frequencies Process, rec"
     },
     {
       "title": "Where did the spectral power go?",
       "url": "visualizations/spectral-leakage.html",
       "area": "Spectral estimation",
-      "text": "Where did the spectral power go? Explore a finite record Understand each transformation SPECTRAL ESTIMATION / ORIGINAL SYNTHETIC EXAMPLE"
+      "text": "Where did the spectral power go? Explore a finite record The Fejér kernel: why leakage happens Understand each transformation SPECTRAL ESTIMATION / ORIGINAL SYNTHETIC EXAMPLE"
     },
     {
       "title": "Tapers: leakage bias and the variance that will not shrink",
       "url": "visualizations/taper-bias-variance.html",
       "area": "Spectral estimation",
-      "text": "Tapers: leakage bias and the variance that will not shrink Objectives and prerequisites You will be able to Before you start Experiment Step through: what a taper does to the mean and the variance — Worked examples Common misconceptions Practice Applications (supplemental) Source and scope SPECTRAL ESTIMATION / ORIGINAL SYNTHETIC EXAMPLE"
+      "text": "Tapers: leakage bias and the variance that will not shrink Objectives and prerequisites You will be able to Before you start The tapered estimate Common tapers Experiment Step through: what a taper does to the mean and the variance — Worked examples Four estimators at a glance Common misconceptions Practice Applications (supplemental) Source and scope SPECTRAL ESTIMATION / ORIGINAL SYNTHETIC EXAMP"
     },
     {
       "title": "Taming periodogram variance: Welch averaging and multitaper",
@@ -126,7 +126,7 @@
       "title": "The spectrogram: trading time for frequency resolution",
       "url": "visualizations/spectrogram.html",
       "area": "Spectral estimation",
-      "text": "The spectrogram: trading time for frequency resolution Objectives and prerequisites You will be able to Before you start 1. The spectrogram of a changing signal 2. The trade-off and the tiling Common misconceptions Practice Source and scope SPECTRAL ESTIMATION / ORIGINAL SYNTHETIC EXAMPLE"
+      "text": "The spectrogram: trading time for frequency resolution Objectives and prerequisites You will be able to Before you start 1. The spectrogram of a changing signal The recipe in physical units 2. The trade-off and the tiling Common misconceptions Practice Source and scope SPECTRAL ESTIMATION / ORIGINAL SYNTHETIC EXAMPLE"
     },
     {
       "title": "Frequencies from eigenvectors: Pisarenko and MUSIC",

@@ -18,8 +18,8 @@
 <nav class="on-this-page" aria-label="On this page"><a href="#experiment">Experiment</a><a href="#bowl">Why one minimum</a><a href="#practice">Practice</a></nav>
 <p class="section-label">LINEAR FILTERING / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>FIR Wiener filter: error surface and orthogonality</h1>
-<p>A desired signal d[n] reaches us only through a channel and additive noise, as x[n]. A two-tap FIR filter forms the estimate d̂[n] = a₀x[n] + a₁x[n−1]. Its mean-squared error J(a₀, a₁) = E{(d[n] − d̂[n])²} is a quadratic bowl over the (a₀, a₁) plane. The bottom of the bowl is the Wiener filter: it solves R a = p, and at that point, and only there, the error is orthogonal to both inputs.</p>
-<p class="lab-muted">Related: the abstract projection view in ENEE 620 <a href="https://rhhanson-umd.github.io/ENEE-620/visualizations/mmse-orthogonality.html">MMSE estimation and the orthogonality principle</a>, and in this course <a href="./prediction.html">forward and backward prediction</a> and the <a href="./levinson-durbin.html">Levinson–Durbin recursion</a>.</p>
+<p>Linear estimation covers four problem types: <strong>filtering</strong> (estimate d[n] from the present and past of x), <strong>smoothing</strong> (also use future samples), <strong>prediction</strong> (estimate a future value) and <strong>deconvolution</strong> (undo a known system). This page works only the filtering problem; prediction follows in the next lesson, and deconvolution as a problem type of its own is out of scope here. The desired signal d[n] and the input x[n] are jointly WSS and may be complex. A desired signal d[n] reaches us only through a channel and additive noise, as x[n]. An FIR filter forms the estimate d̂[n] = Σ_{k=0}^{M−1} a_k x[n−k]; the experiment uses M = 2 taps, d̂[n] = a₀x[n] + a₁x[n−1]. Its mean-squared error J(a₀, a₁) = E{(d[n] − d̂[n])²} is a quadratic bowl over the (a₀, a₁) plane. The bottom of the bowl is the Wiener filter: it solves R a = p, and at that point, and only there, the error is orthogonal to both inputs.</p>
+<p class="lab-muted">Related: the abstract projection view in ENEE 620 <a href="https://rhhanson-umd.github.io/ENEE-620/visualizations/mmse-orthogonality.html">MMSE estimation and the orthogonality principle</a>, and on this site <a href="./prediction.html">forward and backward prediction</a> and the <a href="./levinson-durbin.html">Levinson–Durbin recursion</a>.</p>
 
 <section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
 <div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
@@ -31,6 +31,7 @@
 <li>Autocorrelation of a wide-sense stationary process and Toeplitz matrices (refresher: <a href="https://rhhanson-umd.github.io/math/autocorrelation/">autocorrelation</a>).</li>
 <li>AR(1) and AR(2) processes and the Yule–Walker equations.</li>
 <li>Positive definite matrices, quadratic forms and their level sets (ellipses) (refresher: <a href="https://rhhanson-umd.github.io/math/positive-semidefinite-matrices/">positive (semi)definite matrices</a> and <a href="https://rhhanson-umd.github.io/math/quadratic-forms/">quadratic forms</a>).</li></ul></div></div>
+<p class="convention-note"><strong>Conventions.</strong> This page uses unconjugated taps: d̂[n] = Σ_{k=0}^{M−1} a_k x[n−k] = aᵀx with the snapshot x = [x[n], x[n−1], …, x[n−M+1]]ᵀ, newest first. The autocorrelation is r[k] = E[x[n]x*[n−k]], so R = E[x xᴴ] is Toeplitz with first row r[0], r[1], …, r[M−1] (entries r<sub>x</sub>(j − i)), and the cross-correlation vector stacks p_k = E[x[n−k]d*[n]], p = E[x d*[n]]. With complex data the Wiener–Hopf equations then read R a* = p, which is the same as Rᵀa = p*, and J<sub>min</sub> = σ<sub>d</sub>² − pᴴR⁻¹p = σ<sub>d</sub>² − aᵀp. This page uses the unconjugated a_k. With real data both reduce to R a = p. AR models use A(z) = 1 + Σ a[k]z^{−k} with the recursion x[n] = −Σ a[k]x[n−k] + v[n]; the signal model below, d[n] = α d[n−1] + v[n], is the case A(z) = 1 − αz⁻¹. All processes are zero-mean, and the experiment uses real data.</p>
 </section>
 
 <section class="lab-panel" id="experiment" aria-labelledby="exp-title"><h2 id="exp-title">Experiment</h2>
@@ -65,10 +66,18 @@
 </section>
 
 <section class="lab-panel" id="bowl" aria-labelledby="bowl-title"><h2 id="bowl-title">Why there is exactly one minimum</h2>
-<p>Complete the square in J(a) = σ<sub>d</sub>² − 2pᵀa + aᵀRa:</p>
+<p>Three routes lead to the same filter. <strong>Route 1: complete the square.</strong> For complex data, J(a) = E|d[n] − aᵀx|² = σ<sub>d</sub>² − aᵀp − pᴴa* + aᵀRa* = J<sub>min</sub> + (a − a<sub>o</sub>)ᵀR(a − a<sub>o</sub>)*, with R a<sub>o</sub>* = p. With the real data of the experiment, complete the square in J(a) = σ<sub>d</sub>² − 2pᵀa + aᵀRa:</p>
 <p class="lab-formula">J(a) = σ<sub>d</sub>² − pᵀR⁻¹p + (Ra − p)ᵀR⁻¹(Ra − p) = J<sub>min</sub> + (a − a<sub>o</sub>)ᵀR(a − a<sub>o</sub>)</p>
 <p>R is positive definite whenever the input is not perfectly predictable, so the last term is positive except at a = a<sub>o</sub>, where it is zero. That is the whole argument: one bottom, at R a<sub>o</sub> = p, with value J<sub>min</sub> = σ<sub>d</sub>² − pᵀR⁻¹p. The contours are ellipses whose axes point along the eigenvectors of R, here (1, 1)/√2 and (1, −1)/√2, with half-lengths proportional to 1/√λ. A large eigenvalue spread gives a long, narrow valley: try the "Narrow valley" preset.</p>
-<p>The gradient is ∇J = −2(p − Ra), and p − Ra is exactly the vector of correlations E{e[n]x[n−k]}. Setting the gradient to zero and requiring the error to be orthogonal to the inputs are the same equations.</p>
+<p><strong>Route 2: differentiate with respect to the conjugate taps.</strong> Treat a and a* as independent variables and set ∂J/∂a* = Rᵀa − p* = 0. Since p* − Rᵀa = (p − Ra*)* = (E[x e*[n]])*, this is E[x[n−k]e*[n]] = 0 for every k: the <strong>orthogonality principle</strong>. The optimal error is uncorrelated with every tap input, and therefore also with the optimal estimate d̂<sub>opt</sub>, which is a combination of them. Writing d = d̂<sub>opt</sub> + e<sub>opt</sub> with orthogonal parts gives σ<sub>d</sub>² = J<sub>min</sub> + Var(d̂<sub>opt</sub>). For real data the gradient is ∇J = −2(p − Ra), and p − Ra is exactly the vector of correlations E{e[n]x[n−k]}. Setting the gradient to zero and requiring the error to be orthogonal to the inputs are the same equations.</p>
+<p><strong>Route 3: a table of complex gradients.</strong> With a and a* treated as independent, the three terms of J differentiate as follows.</p>
+<div class="ld-table-wrap"><table class="ld-table"><caption>Derivatives with respect to a*</caption><thead><tr><th scope="col">term</th><th scope="col">∂/∂a*</th></tr></thead><tbody>
+<tr><td>aᵀp</td><td>0</td></tr>
+<tr><td>pᴴa*</td><td>p*</td></tr>
+<tr><td>aᵀRa*</td><td>Rᵀa</td></tr>
+</tbody></table></div>
+<p>Adding them gives ∂J/∂a* = −p* + Rᵀa, the same Wiener–Hopf equations Rᵀa = p*.</p>
+<p><strong>The projection picture.</strong> The estimate d̂<sub>opt</sub> is the orthogonal projection of d[n] onto the span of the tap inputs, and the error is what is left perpendicular to that span. Three things to remember: the normal (Wiener–Hopf) equations, the orthogonality principle, and J<sub>min</sub> = σ<sub>d</sub>² − aᵀp.</p>
 </section>
 
 <section class="lab-panel" aria-labelledby="worked-title"><h2 id="worked-title">Worked examples</h2>
@@ -109,7 +118,7 @@
 </ul>
 <p><strong>Further reading (free):</strong> <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/resources/mit6_011s10_chap11/">Chapter 11, “Wiener filtering”</a>, in the <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/pages/readings/">readings</a> of MIT OpenCourseWare 6.011, Introduction to Communication, Control, and Signal Processing (Spring 2010).</p>
 <p>The signal and channel model, its parameters, the presets, the worked examples, the practice generator and all graphics are original.</p>
-<p><strong>Conventions:</strong> real data. x = [x[n], x[n−1]]ᵀ, R = E{x xᵀ} is Toeplitz with entries r<sub>x</sub>(j − i), and p = E{x d[n]}, so p<sub>k</sub> = E{x[n−k]d[n]}. For complex data the normal equations read R a* = p, which is the same as Rᵀa = p*; with real data both reduce to R a = p. AR models are written with a plus sign, d[n] = α d[n−1] + v[n], as in the <a href="./ar-spectral-estimation.html">AR spectral estimation</a> lesson. All processes are zero-mean.</p>
+<p><strong>Experiment model:</strong> real data. x = [x[n], x[n−1]]ᵀ, R = E{x xᵀ}, and p = E{x d[n]}, so p<sub>k</sub> = E{x[n−k]d[n]}. The first-order signal model is written d[n] = α d[n−1] + v[n], that is A(z) = 1 − αz⁻¹; see also the <a href="./ar-spectral-estimation.html">AR spectral estimation</a> lesson.</p>
 </section>
 <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./arma-shaping.html" rel="prev">Shape white noise with poles and zeros</a></span><span>Next: <a href="./prediction.html" rel="next">Try the original forward/backward predictor</a></span></nav><!-- /lesson-sequence -->
 </main>

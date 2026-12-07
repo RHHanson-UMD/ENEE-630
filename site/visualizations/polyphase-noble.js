@@ -90,7 +90,7 @@ function updateSplit() {
   $('sshown').textContent = F.iir ? `${h.length} (IIR, truncated)` : String(h.length);
   $('sformula').textContent = type === 'I'
     ? `H(z) = ${E.map((_, l) => `${l ? `z^−${l}·` : ''}E${l}(z^${M})`).join(' + ')},   e_l[n] = h[${M}n + l]`
-    : `H(z) = ${C.map((_, k) => `${M - 1 - k ? `z^−${M - 1 - k}·` : ''}R${k}(z^${M})`).join(' + ')},   R_k = E_(${M - 1}−k)`;
+    : `H(z) = ${C.map((_, k) => `${M - 1 - k ? `z^−${M - 1 - k}·` : ''}R${k}(z^${M})`).join(' + ')},   R_l = E_(${M - 1}−l)`;
   $('hkey').replaceChildren(...E.map((_, l) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = phaseColor(l); s.append(i, document.createTextNode(`phase ${l}`)); return s; }));
   const W = narrow() ? 520 : 1040;
   stems($('plot-h'), [{ xs: h.map((_, i) => i), ys: h, color: n => phaseColor(n % M) }], { W, H: 240, xlabel: 'n' });
@@ -118,7 +118,7 @@ function updateSplit() {
 
 let stage = 0, playTimer = null;
 function boxRow(spec, factor) {
-  // spec rows use the placeholders {i} (branch index) and {d} (Type II delay L−1−k)
+  // spec rows use the placeholders {i} (branch index) and {d} (Type II delay L−1−l)
   const rows = factor <= 4 ? [...Array(factor).keys()] : [0, 1, null, factor - 1];
   return rows.map(i => (i == null ? null : spec.map(([lab, rate]) => [lab.replaceAll('{i}', String(i)).replaceAll('{d}', String(factor - 1 - i)), rate])));
 }
@@ -129,8 +129,8 @@ function structSpec(mode, f, st) {
     return { title: `Noble I on every branch: ↓${f} first, then E_l(z) at rate F/${f}`, inRate: 'F', rows: boxRow([['z^−{i}', 'F'], [`↓${f}`, `F/${f}`], ['E{i}(z)', `F/${f}`]], f) };
   }
   if (st === 0) return { title: `Direct form: insert zeros, then filter at rate ${f}F`, inRate: 'F', head: [[`↑${f}`, `${f}F`], ['H(z)', `${f}F`]] };
-  if (st === 1) return { title: `Type II split: H(z) = Σ z^−(${f}−1−k) R_k(z^${f}), still filtering at rate ${f}F`, inRate: 'F', pre: [[`↑${f}`, `${f}F`]], rows: boxRow([[`R{i}(z^${f})`, `${f}F`], ['z^−{d}', `${f}F`]], f) };
-  return { title: `Noble II on every branch: R_k(z) at rate F, then ↑${f}`, inRate: 'F', rows: boxRow([['R{i}(z)', 'F'], [`↑${f}`, `${f}F`], ['z^−{d}', `${f}F`]], f) };
+  if (st === 1) return { title: `Type II split: H(z) = Σ z^−(${f}−1−l) R_l(z^${f}), still filtering at rate ${f}F`, inRate: 'F', pre: [[`↑${f}`, `${f}F`]], rows: boxRow([[`R{i}(z^${f})`, `${f}F`], ['z^−{d}', `${f}F`]], f) };
+  return { title: `Noble II on every branch: R_l(z) at rate F, then ↑${f}`, inRate: 'F', rows: boxRow([['R{i}(z)', 'F'], [`↑${f}`, `${f}F`], ['z^−{d}', `${f}F`]], f) };
 }
 function drawStruct() {
   const mode = $('emode').value, f = Number($('ef').value), S = structSpec(mode, f, stage), svg = $('plot-struct');
@@ -191,7 +191,7 @@ function drawCommutator() {
     : 'Interpolator (Type II): branch outputs are collected in turn; the arm turns clockwise.';
   $('comm-readout').textContent = mode === 'dec'
     ? `n = ${n}: x[${n}] goes to branch l = ${active}, because branch l receives x[${f}m − l] and ${n} = ${f}·${(n + active) / f} − ${active}.`
-    : `n = ${n}: y[${n}] comes from branch k = ${active}, because R_k feeds y[${f}m + ${f - 1} − k] and ${n} = ${f}·${Math.floor(n / f)} + ${n % f}.`;
+    : `n = ${n}: y[${n}] comes from branch l = ${active}, because R_l feeds y[${f}m + ${f - 1} − l] and ${n} = ${f}·${Math.floor(n / f)} + ${n % f}.`;
 }
 function updateEfficient() {
   let h;

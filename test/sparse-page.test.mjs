@@ -36,6 +36,8 @@ test('the 3-D example recovers its 1-sparse vector; the 2-D directions give a un
 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /<em>with no factor ½<\/em>, so its threshold is λ\/2/);
+  assert.match(html, /This page uses ‖y − Xθ‖² \+ λ‖θ‖₁, so the threshold is λ\/2/);
+  assert.match(html, /s = ‖θ₀‖₀ &lt; ½\(1 \+ 1\/μ\)/);
   assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /Open sources:<\/strong> <a href="https:\/\/ocw\.mit\.edu\/courses\/18-065-[^"]+" rel="noopener noreferrer">/);
   assert.match(html, /href="https:\/\/rhhanson-umd\.github\.io\/math\/least-squares\/"/);

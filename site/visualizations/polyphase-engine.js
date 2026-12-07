@@ -1,7 +1,7 @@
 // Polyphase decomposition and the noble identities: original engine for ENEE 630.
 // Pure functions, no DOM. Sequences are real arrays indexed from n = 0 (causal, finite support).
 // Conventions: H(z) = Σ h[n] z^(−n); Type I: H(z) = Σ_l z^(−l) E_l(z^M) with e_l[n] = h[Mn + l];
-// Type II: H(z) = Σ_k z^(−(M−1−k)) R_k(z^M) with R_k = E_(M−1−k).
+// Type II: H(z) = Σ_l z^(−(M−1−l)) R_l(z^M) with R_l = E_(M−1−l).
 
 export const MAX_FACTOR = 12;
 export const MAX_TAPS = 64;
@@ -79,7 +79,7 @@ export function typeI(h, M) {
     return e.length ? e : [0];
   });
 }
-/** Type II components R_k = E_(M−1−k). */
+/** Type II components R_l = E_(M−1−l). */
 export function typeII(h, M) { return typeI(h, M).reverse(); }
 
 /** Rebuild H from Type I components: H(z) = Σ_l z^(−l) E_l(z^M). */
@@ -89,7 +89,7 @@ export function recombineTypeI(E, M) {
   const parts = E.map((e, l) => [new Array(l).fill(0), expandTaps(e, M)].flat());
   return trimTrailingZeros(sumSeq(parts));
 }
-/** Rebuild H from Type II components: H(z) = Σ_k z^(−(M−1−k)) R_k(z^M). */
+/** Rebuild H from Type II components: H(z) = Σ_l z^(−(M−1−l)) R_l(z^M). */
 export function recombineTypeII(R, M) {
   checkFactor(M);
   if (R.length !== M) throw new RangeError('Need exactly M components.');
@@ -149,8 +149,8 @@ export function interpolateDirect(h, x, L) {
   let mults = 0; for (let n = 0; n < y.length; n++) mults += Math.min(n, h.length - 1) - Math.max(0, n - u.length + 1) + 1;
   return { y, mults, adds: mults - y.length };
 }
-/** Polyphase (Type II) interpolator: branch k filters x with R_k at the input rate; its output lands on
- *  y[Lm + (L − 1 − k)] through ↑L and the delay z^(−(L−1−k)) (the output commutator). */
+/** Polyphase (Type II) interpolator: branch l filters x with R_l at the input rate; its output lands on
+ *  y[Lm + (L − 1 − l)] through ↑L and the delay z^(−(L−1−l)) (the output commutator). */
 export function interpolatePolyphase(h, x, L) {
   checkSeq(h, 'h'); checkSeq(x, 'x'); checkFactor(L, 'L');
   const R = typeII(h, L), y = new Array((x.length - 1) * L + h.length).fill(0);

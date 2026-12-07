@@ -71,13 +71,13 @@ test('AR(4) leakage: the rectangle is badly biased far from the peaks, a taper f
   assert.ok(at(hann) < at(rect), `at the peak f = ${fPeak}: Hann ${at(hann)} dB vs rectangle ${at(rect)} dB`);
 });
 
-test('exact Gaussian variance: 2E² at f = 0 and 1/2, E² inside for white noise; it does not fall with N', () => {
+test('exact Gaussian variance matches the reference values for white noise and does not fall with N', () => {
   for (const N of [64, 256]) {
     const v = exactVariance('white', taper('rectangular', N), [0, 0.125, 0.3, 0.5]);
     close(v[0].ratio, 2, 1e-9); close(v[3].ratio, 2, 1e-9);
     close(v[1].ratio, 1, 1e-9); close(v[1].variance, 1, 1e-9, `N = ${N}: Var = P² = 1`);
   }
-  // Away from the peaks the untapered AR(4) estimate departs from Var ≈ P² (leakage term); Hann restores it.
+  // Away from the peaks the untapered AR(4) estimate departs from the smooth-spectrum value (leakage); Hann restores it.
   const fr = [0.4];
   assert.ok(exactVariance('ar4', taper('rectangular', 256), fr)[0].ratio > 1.3);
   close(exactVariance('ar4', taper('hann', 256), fr)[0].ratio, 1, 0.02);
@@ -113,7 +113,7 @@ test('invalid inputs are rejected', () => {
 
 test('derivation steps carry live numbers', () => {
   const s = derivationSteps('ar4', 'rectangular', 128, 0.4);
-  assert.equal(s.length, 6);
+  assert.equal(s.length, 5);
   assert.match(s[3].formula, /−13\.3 dB/);
   assert.match(s[4].formula, /f = 0\.400/);
   assert.match(s[4].detail, /far from the truth/);
@@ -140,7 +140,7 @@ test('ensemble statistics at an extra frequency agree with the grid and with the
   const e = ensemble('ar2', 'hann', 64, 50, 4, [10 / 128, 0.4]);
   close(e.extra[0].mean, e.mean[10], 1e-9 * e.mean[10], 'on-grid mean');
   close(e.extra[0].variance, e.variance[10], 1e-9 * e.variance[10], 'on-grid variance');
-  // Off the grid, the untapered AR(4) ratio Var/E² changes quickly with f; the direct statistic tracks the exact value there.
+  // Off the grid, the untapered AR(4) variance ratio changes quickly with f; the direct statistic tracks the exact value there.
   const h = taper('rectangular', 128), fs = [0.4, 0.3984375];
   const ex = exactVariance('ar4', h, fs);
   assert.ok(Math.abs(ex[0].ratio - ex[1].ratio) > 0.5, 'ratio differs between nearby frequencies');

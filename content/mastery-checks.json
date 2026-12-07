@@ -178,7 +178,7 @@
     {
       "anchor": "ref-innovations-2",
       "lesson": "innovations",
-      "label": "<label class=\"ref-can\" for=\"can-innovations-2\"><input type=\"checkbox\" id=\"can-innovations-2\" data-mastery=\"innovations-2\"> I can read u = L α and R = L D Lᵀ.</label>"
+      "label": "<label class=\"ref-can\" for=\"can-innovations-2\"><input type=\"checkbox\" id=\"can-innovations-2\" data-mastery=\"innovations-2\"> I can read u = L α and R = L D Lᴴ.</label>"
     },
     {
       "anchor": "ref-innovations-3",
@@ -243,7 +243,7 @@
     {
       "anchor": "ref-taper-bias-variance-1",
       "lesson": "taper-bias-variance",
-      "label": "<label class=\"ref-can\" for=\"can-taper-bias-variance-1\"><input type=\"checkbox\" id=\"can-taper-bias-variance-1\" data-mastery=\"taper-bias-variance-1\"> I can write the mean of a tapered periodogram with the Σh² = N scaling.</label>"
+      "label": "<label class=\"ref-can\" for=\"can-taper-bias-variance-1\"><input type=\"checkbox\" id=\"can-taper-bias-variance-1\" data-mastery=\"taper-bias-variance-1\"> I can write the mean of a tapered periodogram.</label>"
     },
     {
       "anchor": "ref-taper-bias-variance-2",

@@ -2,7 +2,7 @@
  *  ENEE 630. Pure functions, no DOM.
  *
  *  Model: x[n] = Σᵢ Aᵢ e^{j(2πfᵢn + φᵢ)} + w[n], with φᵢ independent and uniform, and w complex white noise of
- *  variance σ². With the tap vector x_n = [x[n], x[n−1], …, x[n−M+1]]ᵀ, R = E[x_n x_nᴴ] = Σᵢ Aᵢ² e(fᵢ)e(fᵢ)ᴴ + σ²I,
+ *  variance σ_w². With the tap vector x_n = [x[n], x[n−1], …, x[n−M+1]]ᵀ, R = E[x_n x_nᴴ] = Σᵢ Aᵢ² e(fᵢ)e(fᵢ)ᴴ + σ_w²I,
  *  where e(f) = [1, e^{−j2πf}, …, e^{−j2πf(M−1)}]ᵀ. For a vector v, V(z) = Σₖ v[k]z⁻ᵏ, so e(f)ᴴv = V(e^{−j2πf}).
  */
 import { hermitianEig, normals } from './correlation-engine.js';
@@ -20,14 +20,14 @@ export function project(f, v) { let re = 0, im = 0; v.forEach(([a, b], k) => { c
 // ---------------------------------------------------------------- the model
 
 export const PRESETS = {
-  two: { label: 'Two harmonics: f = 0.12 and 0.31, amplitudes 1 and 0.7, σ² = 0.1', f: [0.12, 0.31], A: [1, 0.7], s2: 0.1 },
-  three: { label: 'Three harmonics: f = −0.21, 0.08 and 0.27, amplitudes 1, 0.8 and 0.5, σ² = 0.2', f: [-0.21, 0.08, 0.27], A: [1, 0.8, 0.5], s2: 0.2 },
-  close: { label: 'Two close harmonics: f = 0.2 and 0.235, equal amplitudes 1, σ² = 0.05', f: [0.2, 0.235], A: [1, 1], s2: 0.05 },
+  two: { label: 'Two harmonics: f = 0.12 and 0.31, amplitudes 1 and 0.7, σ_w² = 0.1', f: [0.12, 0.31], A: [1, 0.7], s2: 0.1 },
+  three: { label: 'Three harmonics: f = −0.21, 0.08 and 0.27, amplitudes 1, 0.8 and 0.5, σ_w² = 0.2', f: [-0.21, 0.08, 0.27], A: [1, 0.8, 0.5], s2: 0.2 },
+  close: { label: 'Two close harmonics: f = 0.2 and 0.235, equal amplitudes 1, σ_w² = 0.05', f: [0.2, 0.235], A: [1, 1], s2: 0.05 },
 };
 export function preset(key) { const P = PRESETS[key]; if (!P) throw new RangeError(`Unknown preset ${key}.`); return { key, label: P.label, f: [...P.f], A: [...P.A], s2: P.s2 }; }
 export function checkM(M, p) { if (!(Number.isInteger(M) && M >= p + 1 && M <= MAX_M)) throw new RangeError(`M must be a whole number from ${p + 1} to ${MAX_M}.`); }
 
-/** The exact R = Σ Aᵢ² e(fᵢ)e(fᵢ)ᴴ + σ²I. */
+/** The exact R = Σ Aᵢ² e(fᵢ)e(fᵢ)ᴴ + σ_w²I. */
 export function exactR({ f, A, s2 }, M) {
   checkM(M, f.length);
   return Array.from({ length: M }, (_, m) => Array.from({ length: M }, (_, k) => {
@@ -40,7 +40,7 @@ export const eig = R => hermitianEig(R);
 
 // ---------------------------------------------------------------- data
 
-/** A seeded record x[0..N−1] with uniform phases and complex Gaussian noise of variance σ². */
+/** A seeded record x[0..N−1] with uniform phases and complex Gaussian noise of variance σ_w². */
 export function record({ f, A, s2 }, N, seed) {
   const u = createUniform(seed >>> 0), phases = f.map(() => TAU * u()), g = normals((seed ^ 0x9e3779b9) >>> 0), sd = Math.sqrt(s2 / 2);
   return Array.from({ length: N }, (_, n) => { let re = sd * g(), im = sd * g(); f.forEach((fi, i) => { re += A[i] * Math.cos(TAU * fi * n + phases[i]); im += A[i] * Math.sin(TAU * fi * n + phases[i]); }); return [re, im]; });
@@ -123,8 +123,8 @@ const minus = s => String(s).replace(/-/g, '−');
 const fmt = (v, d = 3) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
 export const problemText = P => `One harmonic with amplitude ${P.A} at f = ${minus(P.f)}, in white noise of variance ${P.s2}, with M = ${P.M}.`;
 export function solutionText(P) {
-  return [`R_x = A²e(f)e(f)ᴴ + σ²I. e(f) is an eigenvector with eigenvalue A²·‖e(f)‖² + σ² = ${P.A}²·${P.M} + ${P.s2} = ${fmt(P.answers.lmax, 4)}.`,
-    `Every vector orthogonal to e(f) has eigenvalue σ² = ${P.s2}, so λ_min = ${fmt(P.answers.lmin, 4)}; there are M − 1 = ${P.M - 1} of them.`,
+  return [`R_x = A²e(f)e(f)ᴴ + σ_w²I. e(f) is an eigenvector with eigenvalue A²·‖e(f)‖² + σ_w² = ${P.A}²·${P.M} + ${P.s2} = ${fmt(P.answers.lmax, 4)}.`,
+    `Every vector orthogonal to e(f) has eigenvalue σ_w² = ${P.s2}, so λ_min = ${fmt(P.answers.lmin, 4)}; there are M − 1 = ${P.M - 1} of them.`,
     `With M = 2, V_min(z) has one zero, at e^{−j2πf}: angle −360°·(${minus(P.f)}) = ${fmt(P.answers.angle, 1)}°.`];
 }
 export function grade(answers, raw) {

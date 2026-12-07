@@ -39,6 +39,9 @@ test('the signal and the numbers printed on the page match the engine', () => {
 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /frequency f in cycles\/sample/);
+  const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
+  assert.equal(notes.length, 1);
+  for (const s of ['page uses', 'cycles/sample']) assert.ok(notes[0].includes(s), s);
   assert.match(html, /X_m\(f\) = Σ_\{i=0\}\^\{L−1\} w\[i\]x\[s_m \+ i\]e\^\{−j2πfi\}/);
   assert.match(html, /<strong>Topics:<\/strong>/);
   assert.match(html, /<strong>Open source:<\/strong> <a href="https:\/\/ccrma\.stanford\.edu\/~jos\/sasp\/" rel="noopener noreferrer">/);

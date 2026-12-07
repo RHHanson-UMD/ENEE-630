@@ -1,5 +1,5 @@
-// Regression tests for the review of the taper bias/variance lesson: the variance follows
-// (E P̂)², not P², where leakage dominates; the ensemble standard error; and the wording.
+// Regression tests for the review of the taper bias/variance lesson: the variance with
+// leakage, the ensemble standard error, and the wording.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -29,14 +29,11 @@ test('ensemble ratio Var/E² has standard error near √(8/R) inside the band, n
   assert.ok(sd > 1.1 * Math.sqrt(5 / R));
 });
 
-test('the lesson ties the variance to (E P̂)² and qualifies the limit', () => {
+test('the lesson ties the variance to the expected value and qualifies the limit', () => {
   assert.doesNotMatch(html, /Var P̂\(f\) ≈ P²\(f\) with or without a taper/);
   assert.doesNotMatch(html, /√\(5\/R\)/);
   assert.match(html, /√\(8\/R\)/);
   assert.match(html, /tends to P²\(f\), not to zero/);
-  const last = derivationSteps('ar4', 'hann', 128, 0.2).at(-1);
-  assert.match(last.formula, /\(E P̂\(f\)\)²/);
-  assert.match(last.detail, /Var P̂\(f\) → P²\(f\), not 0/);
-  assert.match(html, /one degree of freedom, so Var = 2\(E P̂\)²/);
+  assert.match(html, /rises at f = 0 and ½, to about 2 against about 1 inside the band/);
   assert.doesNotMatch(html, /course staff/i);
 });

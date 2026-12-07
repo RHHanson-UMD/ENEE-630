@@ -120,8 +120,9 @@ function drawPoles(A, proc, show) {
 function fillCoefficients(A, proc, p) {
   const body = $('coef-body'); body.replaceChildren();
   for (let k = 1; k <= p; k++) {
-    const tr = html('tr'), truth = proc.kind === 'ar' ? (proc.a[k - 1] ?? 0) : null;
-    [String(k), truth == null ? 'n/a' : fmt(truth), fmt(A.fits.yw.a[k - 1]), fmt(A.fits.ls.a[k - 1])].forEach((t, i) => tr.append(html(i ? 'td' : 'th', i ? {} : {scope: 'row'}, t)));
+    // The engine stores the plus-sign coefficients; the page shows A(z) = 1 + Σ a_k z^{−k}, i.e. their negatives.
+    const tr = html('tr'), truth = proc.kind === 'ar' ? -(proc.a[k - 1] ?? 0) : null;
+    [String(k), truth == null ? 'n/a' : fmt(truth), fmt(-A.fits.yw.a[k - 1]), fmt(-A.fits.ls.a[k - 1])].forEach((t, i) => tr.append(html(i ? 'td' : 'th', i ? {} : {scope: 'row'}, t)));
     body.append(tr);
   }
 }
@@ -176,7 +177,7 @@ function checkPractice(ev) {
   const ok = grade(practice.answers, PRACTICE_FIELDS.map(f => $(f.id).value));
   PRACTICE_FIELDS.forEach((f, i) => $(f.id).setAttribute('aria-invalid', String(!ok[i])));
   const right = ok.filter(Boolean).length;
-  $('practice-feedback').textContent = right === 3 ? 'All three correct.' : `${right} of 3 correct. Hint: a₁ = r₁(r₀ − r₂)/(r₀² − r₁²) and a₂ = (r₀r₂ − r₁²)/(r₀² − r₁²).`;
+  $('practice-feedback').textContent = right === 3 ? 'All three correct.' : `${right} of 3 correct. Hint: a₁ = −r₁(r₀ − r₂)/(r₀² − r₁²) and a₂ = (r₁² − r₀r₂)/(r₀² − r₁²).`;
 }
 function showSolution() {
   const box = $('practice-solution');

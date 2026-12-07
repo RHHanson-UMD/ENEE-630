@@ -25,13 +25,15 @@
 <li>compute a short-time Fourier transform with a chosen window length, hop and window;</li>
 <li>read chirps, bursts and noise changes from a spectrogram;</li>
 <li>explain the time–frequency trade-off and why Δt·Δf is fixed by the window's shape;</li>
-<li>choose a window length for a signal whose frequency changes at a known rate.</li></ul></div>
+<li>choose a window length for a signal whose frequency changes at a known rate;</li>
+<li>convert window lengths to seconds and frequencies to Hz, and state the band within which a spectrogram blurs features.</li></ul></div>
 <div><h3 class="ld-h3">Before you start</h3><ul>
 <li>The DFT and spectral leakage: see the <a href="./spectral-leakage.html">spectral leakage explorer</a>.</li>
 <li>The periodogram: see the <a href="./periodogram.html">periodogram explorer</a>.</li>
 <li>Windowed frames: Welch averaging uses the same overlapping frames that a spectrogram keeps apart in time; see <a href="./welch-multitaper.html">Welch averaging and multitaper</a>.</li>
 <li>Refreshers: <a href="https://rhhanson-umd.github.io/math/fourier-transform/">the Fourier transform</a> and <a href="https://rhhanson-umd.github.io/math/stft-spectrogram/">the short-time Fourier transform and spectrogram</a>.</li></ul></div></div>
-<p class="lab-muted"><strong>Conventions.</strong> Time n is in samples, 0 ≤ n &lt; N = 2048, and frequency f in cycles/sample, 0 ≤ f ≤ ½ (the signal is real). Frame m starts at s_m = mH − (L − H), so every sample lies in L/H frames, and x[n] = 0 outside the record. X_m(f) = Σ_{i=0}^{L−1} w[i]x[s_m + i]e^{−j2πfi}, computed on f = k/512 (zero-padded). The window w is a symmetric taper scaled so that Σw[i]² = H; then the overlap sum c[n] = Σ_m w[n − s_m]² averages 1, and the frame energies Σ_k|X_m(k/K)|²/K add up to Σ_n c[n]x[n]². The spectrogram is |X_m(f)|²/Σw², in dB.</p>
+<p class="convention-note"><strong>Conventions.</strong> This page uses f in cycles/sample, on [−½, ½] and shown for 0 ≤ f ≤ ½ (the signal is real). With a sampling rate f_s, a window of L samples lasts L/f_s seconds and f cycles/sample is f·f_s Hz, which is how measured spectrograms are usually labelled. This page uses time i measured from the frame start, as below. Only the phase differs, so the spectrogram |X_m(f)|² is the same.</p>
+<p class="lab-muted">Time n is in samples, 0 ≤ n &lt; N = 2048, and frequency f in cycles/sample, 0 ≤ f ≤ ½. Frame m starts at s_m = mH − (L − H), so every sample lies in L/H frames, and x[n] = 0 outside the record. X_m(f) = Σ_{i=0}^{L−1} w[i]x[s_m + i]e^{−j2πfi}, computed on f = k/512 (zero-padded). The window w is a symmetric taper scaled so that Σw[i]² = H; then the overlap sum c[n] = Σ_m w[n − s_m]² averages 1, and the frame energies Σ_k|X_m(k/K)|²/K add up to Σ_n c[n]x[n]². The spectrogram is |X_m(f)|²/Σw², in dB.</p>
 </section>
 
 <section class="lab-panel" id="stft" aria-labelledby="stft-title"><h2 id="stft-title">1. The spectrogram of a changing signal</h2>
@@ -58,6 +60,9 @@
 <figure><figcaption><strong>Burst power at f = 0.15 across frames</strong><span>Power at the bin nearest 0.15 against frame centre time. Dashed: the true burst interval. Longer windows spread it over more time.</span></figcaption><svg id="plot-burst" viewBox="0 0 520 300" role="img" aria-labelledby="plot-burst-t"><title id="plot-burst-t">Burst track across frames</title></svg></figure>
 </div>
 <p class="lab-muted">Spectrograms are usually applied to measured signals whose spectrum changes over time. The signal here is synthetic, so the true chirp frequency and burst timing are known and the estimates can be checked.</p>
+<h3 class="ld-h3">The recipe in physical units</h3>
+<p>For a measured record: choose the window length in seconds, step it along by less than one window length so that frames overlap, and compute one spectral estimate per window. A long record rarely stays stationary from end to end, so a spectrogram assumes stationarity only within each window. Before computing any spectrum, plot the signal in time: drifts, gaps, clipping or a change of level show up there first, and they explain features that would otherwise look spectral.</p>
+<p>The estimate in each window need not be a single tapered periodogram, as it is here. A multitaper estimate per window is preferred in practice: it averages K eigenspectra and so lowers the variance that makes the noisy half of the plot speckled. Its resolution is quoted as the band 2W, in Hz, within which features blur together; for a window of T seconds and time-bandwidth α, W = α/T Hz. More tapers need a larger α, which widens that band. See <a href="./welch-multitaper.html">Welch averaging and multitaper</a> for the taper trade-off.</p>
 </section>
 
 <section class="lab-panel" id="tradeoff" aria-labelledby="trade-title"><h2 id="trade-title">2. The trade-off and the tiling</h2>
@@ -80,7 +85,7 @@
 <dt>“A longer window always gives a sharper spectrogram.”</dt><dd>Only for components that hold still. The chirp changes frequency by 0.35·L/N inside one window; with Hann that equals Δf near L ≈ 92, and beyond it the chirp's ridge widens again, though its peak still sits near the true frequency. Compare L = 64 and L = 512.</dd>
 <dt>“A smaller hop improves the resolution.”</dt><dd>The hop only samples the time axis more densely. Δt and Δf are set by the window alone; a smaller hop draws the same blur with more frames.</dd>
 <dt>“The right window makes Δt·Δf as small as you like.”</dt><dd>The product is fixed by the shape: about 0.886 for the rectangle and 0.524 for Hann with these half-power measures, whatever L is. Better localization in one direction costs the other.</dd>
-<dt>“Each column is the power spectral density at that time.”</dt><dd>Each column is a periodogram of one windowed piece, with the same variance problem as any periodogram: look at the speckle in the noisy second half.</dd>
+<dt>“Each column is the power spectral density at that time.”</dt><dd>Each column is a periodogram of one windowed piece, with the same variance problem as any periodogram: look at the speckle in the noisy second half. It also treats the signal as stationary within the window, which is only an approximation for the chirp.</dd>
 </dl>
 </section>
 

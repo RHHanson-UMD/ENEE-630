@@ -6,22 +6,21 @@ import {taper, exactMoments, derivationSteps, sinusoidReadout} from '../site/vis
 
 const html = readFileSync(new URL('../site/visualizations/periodogram.html', import.meta.url), 'utf8');
 
-test('at f = 0 and ½ the derivation includes the kurtosis term for non-Gaussian i.i.d. data', () => {
+test('at f = 0 and ½ the edge step reports the exact variance for non-Gaussian i.i.d. data', () => {
   for (const p of ['uniform', 'laplace']) for (const f of [0, 0.5]) {
     const m = exactMoments(p, taper('rectangular', 64, 'energy'), f);
     assert.notEqual(m.kurtTerm, 0);
-    const step = derivationSteps(p, 'rectangular', 64, f)[3].formula;
-    assert.match(step, /κσ⁴Σh⁴\/N²/);
+    const step = derivationSteps(p, 'rectangular', 64, f)[2].formula;
     assert.match(step, new RegExp(`= ${m.variance.toFixed(4)}$`));
   }
-  assert.doesNotMatch(derivationSteps('white', 'rectangular', 64, 0)[3].formula, /κ/);
+  assert.match(derivationSteps('white', 'rectangular', 64, 0)[2].formula, /= 2\.0000$/);
 });
 
-test('Q vanishes on f = k/(2N) for white noise with the rectangular taper, but not for coloured noise', () => {
+test('the exact moments on f = k/(2N) differ between white noise and coloured noise', () => {
   const N = 32, h = taper('rectangular', N, 'energy');
   for (const k of [3, 7, 20]) assert.ok(Math.abs(exactMoments('white', h, k / (2 * N)).pseudo) < 1e-12);
   const worst = Math.max(...[3, 7, 20].map(k => { const m = exactMoments('ar1', h, k / (2 * N)); return Math.abs(m.pseudo) / m.mean; }));
-  assert.ok(worst > 1e-3, `AR(1) |Q|/E ${worst}`);
+  assert.ok(worst > 1e-3, `AR(1) coloured-noise term ${worst}`);
   assert.match(html, /white noise with the rectangular taper at f = k\/\(2N\)/);
 });
 

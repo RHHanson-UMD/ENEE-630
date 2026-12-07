@@ -14,6 +14,15 @@ test('the original zero-frequency lesson is intact', () => {
   assert.match(oldJs, /simulate\(p\.k,p\.l,p\.sigma,p\.seed,320\)/);
 });
 
+test('conventions and definitions are stated once, in order', () => {
+  const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
+  assert.equal(notes.length, 1);
+  for (const s of ['page uses', 'cycles/sample', 'r[k] = E', 'A(z) = 1 +']) assert.ok(notes[0].includes(s), s);
+  for (const s of ['P̂<sup>PER</sup>(f) = (1/N)', 'P̂<sup>AVPER</sup>', 'Wiener–Khinchin', 'do not trust a raw periodogram']) assert.ok(html.includes(s), s);
+  const order = ['asymptotically unbiased</strong>', 'consistent</strong>', 'decorrelated across frequencies</strong>'].map(s => html.indexOf(s));
+  assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])));
+});
+
 test('every element the new controller looks up exists exactly once', () => {
   const ids = new Set([...js.matchAll(/\$\('([a-z0-9-]+)'\)/g)].map(m => m[1]));
   for (const k of js.matchAll(/'(pf-[a-z]+)': /g)) ids.add(k[1]);
@@ -31,11 +40,9 @@ test('controls are labelled and plots described; redraws keep accessible names',
 });
 
 test('the page separates exact from asymptotic results and states the assumptions', () => {
-  assert.match(html, /Exact, any N/);
   assert.match(html, /Asymptotic, N → ∞/);
   assert.match(html, /continuous PSD/);
   assert.match(html, /stationarity/);
-  assert.match(html, /<strong>Gaussian<\/strong>/);
   assert.match(html, /Energy: Σh² = N/);
   assert.match(html, /Coherent gain: Σh = N/);
   for (const effect of ['Leakage', 'Main-lobe broadening', 'Bias near peaks', 'Variance', 'Resolution']) assert.match(html, new RegExp(`<h3>${effect}</h3>`));

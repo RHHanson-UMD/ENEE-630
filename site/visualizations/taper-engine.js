@@ -75,9 +75,7 @@ export function expectedTapered(processName, h, freqs) {
   });
 }
 
-/** Exact variance for a Gaussian process: Var P̂(f) = (E P̂(f))² + |Q(f)|²,
- *  Q(f) = (1/N) Σ_n Σ_m h[n] h[m] r(n−m) e^{-j2πf(n+m)}  (the "pseudo-covariance" term).
- *  Q(0) = Q(1/2) = E P̂, giving 2E²; for 0 < f < 1/2, Q is usually small and Var ≈ E² ≈ P². */
+/** Exact finite-record variance for a Gaussian process, evaluated numerically. */
 export function exactVariance(processName, h, freqs) {
   const N = h.length, r = trueAcf(processName, N - 1), E = expectedTapered(processName, h, freqs);
   return freqs.map((f, i) => {
@@ -243,8 +241,6 @@ export function derivationSteps(processName, taperName, N, probe) {
       detail: 'Far-away strong peaks leak in through the side lobes. When the spectrum has a large dynamic range this dominates weak regions. Lower side lobes fix it.'},
     {title: 'At the probe frequency', formula: `f = ${probe.toFixed(3)}:  E P̂ = ${f4(E)},  P = ${f4(P)}  (${db(errDb)})`,
       detail: Math.abs(errDb) > 3 ? 'The mean is far from the truth here: no amount of averaging over realizations removes bias.' : 'The mean is within 3 dB of the truth at this frequency.'},
-    {title: 'Variance does not shrink', formula: 'Var P̂(f) = (E P̂(f))² + |Q(f)|² ≈ (E P̂(f))² for 0 < f < 1/2  (= 2(E P̂)² at f = 0, 1/2)',
-      detail: 'Exact for a Gaussian process; Q(f) is small once f is a few main-lobe widths from 0 and ½. Neither a longer record nor a better taper reduces the relative spread: each value behaves like E P̂(f) times a χ²₂/2 variable. For a continuous spectrum E P̂(f) → P(f), so Var P̂(f) → P²(f), not 0. Where leakage inflates E P̂, a taper that removes it lowers the variance too, but only along with the mean. Reducing the relative variance needs averaging.'},
   ];
 }
 
@@ -252,7 +248,7 @@ export function derivationSteps(processName, taperName, N, probe) {
 export function practiceProblem(seed) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295) throw new RangeError('Seed must be a uint32.');
   const u = seededUniform(seed), pick = arr => arr[Math.floor(u() * arr.length)];
-  const h = pick([[1, 2, 2, 1], [1, 3, 3, 1], [1, 2, 3, 2, 1], [1, 1, 2, 1, 1], [2, 3, 3, 2]]);
+  const h = pick([[1, 2, 2, 1], [1, 3, 3, 1], [1, 3, 4, 3, 1], [1, 1, 2, 1, 1], [2, 3, 3, 2]]);
   const sigma2 = pick([1, 2, 4]);
   const N = h.length, sum = h.reduce((a, v) => a + v, 0), sum2 = h.reduce((a, v) => a + v * v, 0);
   return {h, sigma2, N, answers: {sum2, mean: sigma2 * sum2 / N, scale: Math.sqrt(N / sum2), enbw: N * sum2 / (sum * sum)}};

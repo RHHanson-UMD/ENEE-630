@@ -18,7 +18,7 @@
 <nav class="on-this-page" aria-label="On this page"><a href="#editor">ROC</a><a href="#dtft">DTFT</a><a href="#conv">Convolution</a><a href="#practice">Practice</a></nav>
 <p class="section-label">FOUNDATIONS / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>Poles, zeros and the region of convergence</h1>
-<p>A rational z-transform does not name a sequence on its own. The same poles and zeros describe a right-sided sequence, a left-sided one, or a two-sided one, depending on which ring of the z-plane is declared the region of convergence (ROC). The ring decides causality and stability too: the system is causal when the ROC is the outside of the outermost pole, and BIBO stable exactly when the ROC contains the unit circle, where the z-transform becomes the DTFT. Place poles and zeros, pick a ring, and watch the sequence change.</p>
+<p>A rational z-transform does not name a sequence on its own. The same poles and zeros describe a right-sided sequence, a left-sided one, or a two-sided one, depending on which ring of the z-plane is declared the region of convergence (ROC). The ring decides causality and stability too: the system is causal exactly when the ROC is the outside of the outermost pole, so that it reaches |z| = ∞, and BIBO stable exactly when the ROC contains the unit circle, where the z-transform becomes the DTFT. Place poles and zeros, pick a ring, and watch the sequence change.</p>
 
 <section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
 <div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
@@ -31,7 +31,8 @@
 <li>Complex numbers in polar form, and geometric series.</li>
 <li>Refreshers: <a href="https://rhhanson-umd.github.io/math/z-transform/">the z-transform</a> and <a href="https://rhhanson-umd.github.io/math/fourier-transform/">the Fourier transform</a>.</li>
 <li>Related lessons: <a href="./sampling-aliasing.html">sampling and aliasing</a> and <a href="./arma-shaping.html">shaping white noise with poles and zeros</a>.</li></ul></div></div>
-<p class="lab-muted"><strong>Conventions.</strong> H(z) = Σₙ h[n]z⁻ⁿ. A system is written H(z) = Π_k(1 − z_k z⁻¹)/Π_i(1 − p_i z⁻¹) with gain 1, so a numerator of higher degree than the denominator adds poles at z = 0. A pole or zero at radius r and angle θ with 0° &lt; θ &lt; 180° stands for the conjugate pair re^{±jθ}, so every h[n] is real; θ = 0° or 180° is a single real root. ω is in rad/sample on the unit circle z = e^{jω}, and the DTFT is H(e^{jω}) = Σₙ h[n]e^{−jωn}.</p>
+<p class="lab-muted"><strong>Notation.</strong> Discrete time goes in square brackets, x[n]. The z-transform is X(z) = Σₙ x[n]z⁻ⁿ, so H(z) = Σₙ h[n]z⁻ⁿ. Its region of convergence (ROC) is the set of z where this series converges absolutely, an annulus R₁ &lt; |z| &lt; R₂ (R₁ may be 0 and R₂ may be ∞). A transform is the pair of an expression and its ROC, and this page never states one without the other. A rational system is a ratio of polynomials in z⁻¹, with the numerator coefficients b on top and the denominator coefficients a below: H(z) = Σ_{k=0}^{M} b[k]z⁻ᵏ / (1 + Σ_{k=1}^{N} a[k]z⁻ᵏ). Here M is a filter order; from the decimation lesson on, M names the decimation factor instead. The editor writes the same H(z) in factored form, Π_k(1 − z_k z⁻¹)/Π_i(1 − p_i z⁻¹), with gain 1, so a numerator of higher degree than the denominator adds poles at z = 0. A pole or zero at radius r and angle θ with 0° &lt; θ &lt; 180° stands for the conjugate pair re^{±jθ}, so every h[n] is real; θ = 0° or 180° is a single real root.</p>
+<p class="convention-note"><strong>Frequency convention.</strong> This page uses ω in rad/sample (ω = 2πf) on the unit circle z = e^{jω}. The DTFT is H(e^{jω}) = Σₙ h[n]e^{−jωn}, also written H(ω): both names denote the same 2π-periodic function. The DTFT exists when the unit circle lies in the ROC. By convention, the DTFT of a complex exponential e^{jω₀n} is the 2π-periodic train of Dirac impulses 2π Σ_k δ(ω − ω₀ − 2πk).</p>
 </section>
 
 <section class="lab-panel" id="editor" aria-labelledby="editor-title"><h2 id="editor-title">1. Poles, zeros and the ROC</h2>
@@ -60,7 +61,12 @@
 </section>
 
 <section class="lab-panel" id="dtft" aria-labelledby="dtft-title"><h2 id="dtft-title">2. BIBO stability and the DTFT</h2>
-<p>An LTI system is BIBO stable exactly when Σₙ|h[n]| &lt; ∞. For a rational system that happens exactly when the ROC contains the unit circle |z| = 1; then H(e^{jω}) is the DTFT, and Parseval's relation Σₙ|h[n]|² = (1/2π)∫_{−π}^{π}|H(e^{jω})|²dω holds.</p>
+<p>An LTI system is BIBO stable exactly when Σₙ|h[n]| &lt; ∞. Both directions follow from the convolution sum.</p>
+<ul>
+<li><strong>Sufficiency.</strong> If |x[n]| ≤ B for every n, the triangle inequality gives |y[n]| = |Σ_k h[k]x[n − k]| ≤ B Σ_k |h[k]|, so every bounded input gives a bounded output.</li>
+<li><strong>Necessity.</strong> Take the worst-case bounded input matched to the phase of the reversed impulse response: x[n] = h*[−n]/|h[−n]| where h[−n] ≠ 0, and x[n] = 0 elsewhere, so |x[n]| ≤ 1. Then y[0] = Σ_k h[k]x[−k] = Σ_k |h[k]|, which is infinite when h is not absolutely summable. For a real h this input is just the sign of h[−n].</li>
+</ul>
+<p>For a rational system, absolute summability holds exactly when the ROC contains the unit circle |z| = 1; then H(e^{jω}) is the DTFT, the inverse DTFT is h[n] = (1/2π)∫_{0}^{2π}H(e^{jω})e^{jωn}dω, and Parseval's relation Σₙ|h[n]|² = (1/2π)∫_{0}^{2π}|H(e^{jω})|²dω holds. This page uses [0, 2π]. The integrands are 2π-periodic, so both intervals give the same value.</p>
 <div class="lab-output">
 <div><small>Σ|h[n]| over |n| ≤ 400</small><strong id="d-sum">—</strong></div>
 <div><small>Σ|h[n]|²</small><strong id="d-time">—</strong></div>
