@@ -17,8 +17,8 @@ for (const [name, check] of Object.entries(CHECKS)) {
 }
 test('site: every JavaScript file parses', () => assert.deepEqual(checkSyntax(site), []));
 test('site: the #topics and other anchor links on the index and the learning guide resolve', () => {
-  const index = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8'), guide = readFileSync(new URL('../site/learning-guide.html', import.meta.url), 'utf8');
-  assert.match(index, /href="#topics"/); assert.match(index, /href="\.\/learning-guide\.html#topics"/);
+  const index = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8'), guide = readFileSync(new URL('../site/study-guide.html', import.meta.url), 'utf8');
+  assert.match(index, /href="#topics"/); assert.match(index, /href="\.\/study-guide\.html#topics"/);
   for (const html of [index, guide]) assert.ok((html.match(/href="[^"]*#[A-Za-z][\w-]*"/g) ?? []).length >= 2);
   assert.equal(checkLinks(site).filter(p => /#/.test(p)).length, 0);
 });
@@ -50,7 +50,7 @@ test('theme toggle: restores a stored theme, toggles, persists, and works when s
 });
 
 test('every page has the theme toggle that course.js expects', () => {
-  for (const f of ['index.html', 'learning-guide.html', 'review.html']) assert.match(readFileSync(new URL(`../site/${f}`, import.meta.url), 'utf8'), /id="theme-toggle"/, f);
+  for (const f of ['index.html', 'study-guide.html', 'review.html']) assert.match(readFileSync(new URL(`../site/${f}`, import.meta.url), 'utf8'), /id="theme-toggle"/, f);
 });
 
 test('outside: containment by path, not by string prefix', () => {

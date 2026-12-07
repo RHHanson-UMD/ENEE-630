@@ -62,5 +62,5 @@ test('practice text, solutions and grading agree with the answers', () => {
 });
 
 test('the lesson is listed on the course index and in the learning guide', () => {
-  for (const page of ['index.html', 'learning-guide.html']) assert.match(read(page), /<a class="topic-lesson" href="\.\/visualizations\/welch-multitaper\.html">/);
+  for (const page of ['index.html', 'study-guide.html']) assert.match(read(page), /<a class="topic-lesson" href="\.\/visualizations\/welch-multitaper\.html">/);
 });

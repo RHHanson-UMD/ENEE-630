@@ -11,7 +11,7 @@ import { LESSONS, TOPICS, subtopicOf, resolveChapter, drawProblem, mulberry } fr
 import { startState } from '../site/visualizations/review.js';
 
 const read = p => readFileSync(new URL(`../site/${p}`, import.meta.url), 'utf8');
-const index = read('index.html'), guide = read('learning-guide.html');
+const index = read('index.html'), guide = read('study-guide.html');
 
 test('sequence file: every lesson page is assigned to exactly one subtopic', () => {
   const pages = readdirSync(new URL('../site/visualizations/', import.meta.url)).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5)).sort();
@@ -25,7 +25,7 @@ test('sequence file: every lesson page is assigned to exactly one subtopic', () 
   }
 });
 
-for (const [page, html, prefix] of [['index.html', index, ''], ['learning-guide.html', guide, 'guide-']]) {
+for (const [page, html, prefix] of [['index.html', index, ''], ['study-guide.html', guide, 'guide-']]) {
   test(`${page}: areas, subtopics and lesson cards match the sequence file`, () => {
     const groups = [...html.matchAll(/<details class="topic-group" id="([a-z-]+)">([\s\S]*?)<\/details>/g)];
     assert.deepEqual(groups.map(g => g[1]), AREAS.map(a => prefix + a.id));

@@ -105,3 +105,10 @@ export const SEQUENCE = SUBTOPICS.flatMap(s => s.lessons.map(l => ({ ...l, subto
 export const ALIASES = { multirate: 'multirate', prediction: 'prediction', spectral: 'spectral', sparsity: 'sparsity' };
 /** Earlier subtopic ids and the subtopic that now holds their lessons; kept as anchors and ?chapter= values. */
 export const SUBTOPIC_ALIASES = { 'subspace-frequency': 'time-frequency-estimation' };
+
+/** Shared navigation, generated into every published page. */
+export const courseNavigation = {
+ brand:'ENEE 630 / Learning Lab',home:'index.html',source:'https://github.com/RHHanson-UMD/ENEE-630',
+ primary:[{label:'Topics',href:'index.html#topics'},{label:'Study guide',href:'study-guide.html'},{label:'Resources',href:'resources.html'},{label:'Search',href:'search.html'}],
+ tools:[{label:'Mixed review',href:'review.html'},{label:'Reference sheet',href:'reference.html'},{label:'Mastery checks',href:'mastery.html'}],
+};

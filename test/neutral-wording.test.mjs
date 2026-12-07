@@ -22,7 +22,7 @@ test('no page describes how course material was checked or what is kept private'
 });
 
 test('every topic section on the index and the learning guide links an open source', () => {
-  for (const page of ['index.html', 'learning-guide.html']) {
+  for (const page of ['index.html', 'study-guide.html']) {
     const html = readFileSync(join(site, page), 'utf8');
     const sections = html.match(/<details class="topic-group"[\s\S]*?<\/details>/g) ?? [];
     assert.equal(sections.length, 4, page);

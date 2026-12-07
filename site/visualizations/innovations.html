@@ -10,8 +10,12 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to lesson</a>
-<header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 630</strong><small>Independent Learning Lab</small></span></a><nav class="site-nav" aria-label="Primary"><a href="../index.html#prediction">Topics</a><a href="#basis">Basis</a><a href="#errors">Errors</a><a href="#estimate">Estimate</a><a href="#practice">Practice</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div></div></header>
+<!-- site-nav -->
+<header class="site-header"><div class="container nav-row"><a class="brand" href="./../index.html">ENEE 630 / Learning Lab</a><nav class="site-nav" aria-label="Primary"><a href="./../index.html#topics">Topics</a><a href="./../study-guide.html">Study guide</a><a href="./../resources.html">Resources</a><a href="./../search.html">Search</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">&#9790;</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-630" rel="noopener noreferrer">Source ↗</a></div></div></header>
+<nav class="study-tools container" aria-label="Study tools"><a href="./../review.html">Mixed review</a><a href="./../reference.html">Reference sheet</a><a href="./../mastery.html">Mastery checks</a></nav>
+<!-- /site-nav -->
 <main class="lab-shell container" id="main">
+<nav class="on-this-page" aria-label="On this page"><a href="#basis">Basis</a><a href="#errors">Errors</a><a href="#estimate">Estimate</a><a href="#practice">Practice</a></nav>
 <p class="section-label">LINEAR PREDICTION / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>Innovations: turning a correlated process into an orthogonal one</h1>
 <p>Samples of a WSS process are correlated, so each new sample repeats part of what the earlier ones said. Remove that part and what is left, α(n) = u(n) − û(n | 𝒴<sub>n−1</sub>), is the innovation: the genuinely new information in u(n). Here 𝒴<sub>n−1</sub> is the span of <em>all</em> past observations u(0), …, u(n−1), a window that grows with n rather than a fixed-length one, so α(n) is a one-step prediction error; the name follows Kalman's usage. Doing this sample by sample is Gram–Schmidt on the process. It produces mutually orthogonal variables, the factorization R = L D Lᴴ, and a basis in which every linear MMSE estimate becomes a sum of separate one-dimensional projections.</p>

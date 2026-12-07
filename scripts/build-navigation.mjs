@@ -1,0 +1,33 @@
+import {readFileSync,readdirSync,writeFileSync} from 'node:fs';
+import {relative,posix} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {AREAS,SUBTOPIC_ALIASES,courseNavigation as config} from '../site/visualizations/course-sequence.js';
+const SITE=fileURLToPath(new URL('../site/',import.meta.url));
+export const htmlFiles=(dir=SITE)=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?htmlFiles(`${dir}/${e.name}`):e.name.endsWith('.html')?[`${dir}/${e.name}`]:[]);
+export const text=s=>s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+export const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+export function block(html,name,body){const begin=`<!-- ${name} -->`,end=`<!-- /${name} -->`;const a=html.indexOf(begin),b=html.indexOf(end);if(a<0||b<a)throw new Error('missing block '+name);return html.slice(0,a)+begin+'\n'+body+'\n'+html.slice(b);}
+export function header(page){
+ const local=href=>{const [file,fragment]=href.split('#');return './'+posix.relative(posix.dirname(page),file)+(fragment?'#'+fragment:'');};
+ const links=items=>items.map(i=>`<a href="${local(i.href)}"${i.href.split('#')[0]===page?' aria-current="page"':''}>${i.label}</a>`).join('');
+ return `<header class="site-header"><div class="container nav-row"><a class="brand" href="${local(config.home)}">${config.brand}</a><nav class="site-nav" aria-label="Primary">${links(config.primary)}</nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">&#9790;</button><a class="nav-github" href="${config.source}" rel="noopener noreferrer">Source ↗</a></div></div></header>\n<nav class="study-tools container" aria-label="Study tools">${links(config.tools)}</nav>`;
+}
+export function applyHeader(html,page){const content=header(page);if(html.includes('<!-- site-nav -->'))return block(html,'site-nav',content);return html.replace(/<header\b[\s\S]*?<\/header>/,`<!-- site-nav -->\n${content}\n<!-- /site-nav -->`);}
+export function guideRows(){return AREAS.map(a=>`<section class="guide-area" id="${a.id}"><h2>${a.title}</h2>`+a.subtopics.map(s=>{
+ const alias=Object.entries(SUBTOPIC_ALIASES).filter(([,v])=>v===s.id).map(([k])=>`<span class="anchor-alias" id="${k}" aria-hidden="true"></span>`).join('');
+ const lessons=s.lessons.map(l=>`<a href="./visualizations/${l.page}.html">Lesson: ${l.title}</a>`).join(' · ')||'<span>Lesson coming</span>';
+ const ref=s.lessons.length?`#ref-${s.id}`:'';
+ return `<article class="study-topic" data-topic="${s.id}" id="${s.id}">${alias}<h3>${s.title}</h3><p>${lessons} · <a href="./review.html?chapter=${s.id}">Practice</a> · <a href="./reference.html${ref}">Reference</a> · <a href="./mastery.html#mastery-${s.id}">Mastery</a></p></article>`;
+ }).join('')+'</section>').join('\n');}
+export function masteryRows(){
+ const checks=JSON.parse(readFileSync(new URL('../content/mastery-checks.json',import.meta.url),'utf8')).checks;const seen=new Set();
+ return '<span id="mastery"></span>'+AREAS.map(a=>`<section class="mastery-area" id="mastery-${a.id}"><h2>${a.title}</h2>`+a.subtopics.map(s=>{
+ const mine=checks.filter(i=>i.topic===s.id||s.lessons.some(l=>l.page===i.lesson)).filter(i=>{const key=text(i.label.replace(/<input[^>]*>/g,''));if(seen.has(key))return false;seen.add(key);return true;});
+ return `<section id="mastery-${s.id}"><h3>${s.title}</h3>`+mine.map(i=>`<p>${i.label}</p>`).join('')+(mine.length?'':'<p>Checks will be added with a lesson.</p>')+'</section>';
+ }).join('')+'</section>').join('\n');
+}
+export function updateNavigation(check=false){const stale=[];for(const file of htmlFiles()){
+ const page=relative(SITE,file).split('\\').join('/');const before=readFileSync(file,'utf8');let after=before;
+ if(page==='study-guide.html')after=block(after,'study-guide-topics',guideRows());if(page==='mastery.html')after=block(after,'mastery-topics',masteryRows());
+ after=applyHeader(after,page);if(after!==before){stale.push(page);if(!check)writeFileSync(file,after);}
+ }return stale;}

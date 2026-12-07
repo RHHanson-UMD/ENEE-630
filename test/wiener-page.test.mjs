@@ -61,7 +61,7 @@ test('sources, conventions and publication boundaries', () => {
   assert.doesNotMatch(text, /0\.8458|0\.9458|\b0\.27\b|1\.1, 0\.5/);
   assert.doesNotMatch(text, /homework|\bHW\s*\d|recitation|\bexams?\b|course staff|discrepanc/i);
   assert.match(read('index.html'), /href="\.\/visualizations\/wiener-error-surface\.html"/);
-  assert.match(read('learning-guide.html'), /href="\.\/visualizations\/wiener-error-surface\.html"/);
+  assert.match(read('study-guide.html'), /href="\.\/visualizations\/wiener-error-surface\.html"/);
 });
 
 test('numbers printed in the worked examples match the engine', () => {

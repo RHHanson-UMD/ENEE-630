@@ -58,5 +58,5 @@ test('practice solutions render and agree with the answers', () => {
 
 test('the lesson is linked from the course pages', () => {
   assert.match(read('index.html'), /href="\.\/visualizations\/sparse-recovery\.html"/);
-  assert.match(read('learning-guide.html'), /href="\.\/visualizations\/sparse-recovery\.html"/);
+  assert.match(read('study-guide.html'), /href="\.\/visualizations\/sparse-recovery\.html"/);
 });

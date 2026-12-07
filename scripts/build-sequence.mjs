@@ -6,6 +6,9 @@ import { pathToFileURL } from 'node:url';
 import { AREAS, SUBTOPICS, SEQUENCE, SUBTOPIC_ALIASES } from '../site/visualizations/course-sequence.js';
 /** Hidden anchors for earlier subtopic ids that now point at subtopic `id`, with an id prefix. */
 const aliasSpans = (id, prefix) => Object.entries(SUBTOPIC_ALIASES).filter(([, to]) => to === id).map(([old]) => `<span class="anchor-alias" id="${prefix}${old}" aria-hidden="true"></span>`).join('');
+import { updateNavigation } from './build-navigation.mjs';
+import { buildResources } from './build-resources.mjs';
+import { buildSearch } from './build-search-index.js';
 import { LESSONS } from '../site/visualizations/review-registry.js';
 
 const site = new URL('../site/', import.meta.url);
@@ -40,7 +43,7 @@ export function renderAccordion(guide) {
       `<ul class="topic-subtopics">${list}</ul>`,
       ...(guide ? [] : [`<p class="topic-review-row"><a class="small-link" href="./review.html?topic=${a.id}">Review this topic &rarr;</a></p>`]),
       ...a.subtopics.map(s => subtopic(s, guide)),
-      ...(guide ? [] : ['<a class="topic-link" href="./learning-guide.html#topics">Study objectives and coverage notes</a>']),
+      ...(guide ? [] : ['<a class="topic-link" href="./study-guide.html#topics">Study guide</a>']),
       '</div></details>',
     ].join('\n');
   }).join('\n');
@@ -103,12 +106,13 @@ export function applyNav(html, page) {
   return html.slice(0, m) + block + '\n' + html.slice(m);
 }
 
-export const FILES = [['index.html', applyIndex], ['learning-guide.html', applyGuide], ['reference.html', applyReference],
+export const FILES = [['index.html', applyIndex], ['study-guide.html', applyGuide], ['reference.html', applyReference],
   ...SEQUENCE.map(x => [`visualizations/${x.page}.html`, html => applyNav(html, x.page)])];
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const check = process.argv.includes('--check'), stale = [];
   for (const [f, fn] of FILES) { const before = read(f), after = fn(before); if (after !== before) { stale.push(f); if (!check) writeFileSync(new URL(f, site), after); } }
+  stale.push(...updateNavigation(check),...buildResources(check),...buildSearch(check));
   if (check && stale.length) { console.error('stale: ' + stale.join(', ') + ' (run node scripts/build-sequence.mjs)'); process.exit(1); }
   console.log(check ? `checked ${FILES.length} files` : `updated ${stale.length} file(s)`);
 }

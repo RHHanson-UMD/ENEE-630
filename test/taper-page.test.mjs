@@ -26,7 +26,7 @@ test('presets exist, controls are labelled, and nothing points at private storag
   assert.doesNotMatch(html, /slide 22|discrepanc|not corrected|flagged/i);
   assert.match(html, /Variance at the ends of the band:<\/strong> the variance ratio Var P̂\/\(E P̂\)² rises at f = 0 and ½/);
   assert.match(read('index.html'), /href="\.\/visualizations\/taper-bias-variance\.html"/);
-  assert.match(read('learning-guide.html'), /href="\.\/visualizations\/taper-bias-variance\.html"/);
+  assert.match(read('study-guide.html'), /href="\.\/visualizations\/taper-bias-variance\.html"/);
 });
 
 test('worked-example numbers printed on the page match the engine', () => {

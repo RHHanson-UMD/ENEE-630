@@ -4,7 +4,7 @@ import {readFileSync, existsSync} from "node:fs";
 import {join, resolve, dirname, relative, isAbsolute, sep} from "node:path";
 
 const site = resolve("site");
-const pages = ["index.html", "learning-guide.html"];
+const pages = ["index.html", "study-guide.html"];
 const expected = [
   /Multirate signal processing/,
   /Linear prediction and filtering/,

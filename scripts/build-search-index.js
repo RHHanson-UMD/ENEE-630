@@ -1,0 +1,10 @@
+// Shared course-search schema. Published lesson text only; no network or private source files.
+import {readFileSync,writeFileSync} from 'node:fs';import {fileURLToPath,pathToFileURL} from 'node:url';import {resolve} from 'node:path';
+import {AREAS,SEQUENCE} from '../site/visualizations/course-sequence.js';
+const SITE=fileURLToPath(new URL('../site/',import.meta.url));
+export const decode=s=>s.replace(/&#(x[0-9a-f]+|\d+);/gi,(_,n)=>String.fromCodePoint(n[0].toLowerCase()==='x'?parseInt(n.slice(1),16):+n)).replace(/&(amp|lt|gt|quot|apos|nbsp|rarr|nearr);/g,(_,k)=>({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',rarr:'→',nearr:'↗'}[k]));
+export const text=s=>decode(s.replace(/<[^>]*>/g,' ')).replace(/\s+/g,' ').trim();
+export function buildIndex(){const pages=[...SEQUENCE.map(l=>({url:`visualizations/${l.page}.html`,area:AREAS.find(a=>a.id===l.area).title})),...['study-guide','review','reference','mastery','resources'].map(n=>({url:n+'.html',area:'Study tools'}))];
+ return {course:'ENEE 630',base:'/ENEE-630/',entries:pages.flatMap(p=>{const html=readFileSync(SITE+p.url,'utf8');if(/http-equiv="refresh"/i.test(html))return [];const main=(html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]||'').replace(/<nav\b[\s\S]*?<\/nav>|<script\b[\s\S]*?<\/script>/gi,'');const headings=[...main.matchAll(/<h[1-3]\b[^>]*>([\s\S]*?)<\/h[1-3]>/g)].map(m=>text(m[1]));const paragraph=text(main.match(/<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1]||'');return [{title:headings[0]||text(html.match(/<title>([\s\S]*?)<\/title>/)[1]),url:p.url,area:p.area,text:[...headings,paragraph].join(' ').slice(0,400)}];})};}
+export function buildSearch(check=false){const file=SITE+'search-index.json',after=JSON.stringify(buildIndex(),null,2)+'\n';let before='';try{before=readFileSync(file,'utf8');}catch{}if(before===after)return [];if(!check)writeFileSync(file,after);return ['search-index.json'];}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){const stale=buildSearch(process.argv.includes('--check'));if(stale.length&&process.argv.includes('--check'))process.exitCode=1;}

@@ -51,7 +51,7 @@ const SOURCE_WORDS = [
   ['syllabus', /\bsyllabus\b/i],
   ['instructor', /\binstructors?\b/i],
 ];
-const withoutLinkTargets = line => line.replace(/\b(?:href|src)="[^"]*"/g, '');
+const withoutLinkTargets = line => line.replace(/\b(?:href|src)="[^"]*"/g, '').replace(/https?:\/\/[^\s<"]+/g, '');
 
 test('source-word patterns flag lecture, slides, syllabus and instructor, not the verb "slide"', () => {
   const hit = s => SOURCE_WORDS.some(([, re]) => re.test(withoutLinkTargets(s)));

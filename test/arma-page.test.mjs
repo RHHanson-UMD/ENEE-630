@@ -72,5 +72,5 @@ test('practice text, solutions and grading agree with the answers', () => {
 
 test('the lesson is linked from the course pages', () => {
   assert.match(read('index.html'), /href="\.\/visualizations\/arma-shaping\.html"/);
-  assert.match(read('learning-guide.html'), /href="\.\/visualizations\/arma-shaping\.html"/);
+  assert.match(read('study-guide.html'), /href="\.\/visualizations\/arma-shaping\.html"/);
 });

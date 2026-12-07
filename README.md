@@ -99,3 +99,19 @@ This repository follows the Learning Lab figure provenance standard
 - Keep algorithm math tested independently of the presentation layer.
 
 The course roadmap is illustrative, not an instructor syllabus.
+
+## Navigation and search
+
+`site/visualizations/course-sequence.js` defines lesson order, subject areas and
+the primary navigation. Run `node scripts/build-sequence.mjs` after edits; its
+`--check` mode checks the header, Study tools, study-guide topic rows, mastery,
+Resources and the shared search index. Never hand-edit the generated
+`<!-- site-nav -->` block. Lesson section links live in the On this page row.
+The former learning-guide URL remains a redirect with its fragment aliases.
+
+`content/mastery-checks.json` retains the original checklist wording and storage
+IDs; ticks remain on this device under `enee630-mastery-v1`. Register external
+reference URLs and licence text in `content/open-sources.json`; use “See source”
+when the licence is undetermined. Resources groups those references by page.
+Search defaults to this site. All courses loads the three same-origin course
+indexes on the public host; local previews search only their local index.
