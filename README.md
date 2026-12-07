@@ -124,6 +124,15 @@ npm run verify:live
 `test/live.test.*` exercises it offline against a local stand-in server: a faithful copy passes, while a stale
 page, a missing page and a site served at the wrong base path each fail.
 
+### Per-figure checks
+
+`browser/figures.spec.mjs` runs in the same job. For each interactive lesson, `browser/figures/` defines a known input
+and the displayed output it must produce. The expected values come from small independent implementations in those
+files, never from the page's own code. After the input, the page's reset (or restore/preset) control must restore
+exactly the display shown on first load. Each page in `site/visualizations/` must have checks or be listed in
+`NO_CONTROLS`. Pages with no reset control are listed in `NO_RESET`, so their reset is visibly untested. A failure
+prints the selector and the text actually displayed.
+
 ## Figure provenance
 
 This repository follows the Learning Lab figure provenance standard
