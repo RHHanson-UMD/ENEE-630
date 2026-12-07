@@ -24,6 +24,7 @@ import * as welch from './welch-engine.js';
 import * as spectrogram from './spectrogram-engine.js';
 import * as sparse from './sparse-engine.js';
 import * as greedy from './greedy-engine.js';
+import * as ista from './ista-engine.js';
 import { AREAS, SUBTOPICS, SEQUENCE, ALIASES, SUBTOPIC_ALIASES } from './course-sequence.js';
 
 /** Topics (the four areas) in index order, with the ids used on the course index; see course-sequence.js. */
@@ -64,6 +65,7 @@ export const LESSONS = [
   { index: 17, slug: 'spectrogram', page: 'spectrogram', topic: 'spectral', title: 'The Spectrogram: Trading Time for Frequency Resolution', engine: spectrogram, note: '' },
   { index: 18, slug: 'sparse-recovery', page: 'sparse-recovery', topic: 'sparsity', title: 'Sparse Recovery: Shrink, Threshold and ℓ1', engine: sparse, note: '' },
   { index: 19, slug: 'sparse-greedy', page: 'sparse-greedy', topic: 'sparsity', title: 'Greedy Sparse Recovery: Matching Pursuit and OMP', engine: greedy, note: 'Number the columns from 1. Answers within 0.005 are accepted for the coefficient and the residual norm.' },
+  { index: 20, slug: 'sparse-algorithms', page: 'sparse-algorithms', topic: 'sparsity', title: 'Sparse Algorithms and Guarantees: ISTA, FISTA and the RIP', engine: ista, note: 'Enter each vector as three numbers separated by commas. Answers within 0.005 per entry are accepted.' },
 ];
 
 export const lessonHref = L => `./visualizations/${L.page}.html`;

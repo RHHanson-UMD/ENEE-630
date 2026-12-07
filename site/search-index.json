@@ -147,6 +147,12 @@
       "text": "Greedy sparse recovery: matching pursuit and orthogonal matching pursuit Objectives and prerequisites You will be able to Before you start 1. Two greedy algorithms Matching pursuit (MP) Orthogonal matching pursuit (OMP) Stopping rules Cost per iteration 2. Step through MP and OMP A wrong first pick 3. Why MP can select a column again and OMP never does 4. Exact support over random trials 5. How fa"
     },
     {
+      "title": "Sparse algorithms and guarantees: ISTA, FISTA and the restricted isometry property",
+      "url": "visualizations/sparse-algorithms.html",
+      "area": "Sparsity-aware signal processing",
+      "text": "Sparse algorithms and guarantees: ISTA, FISTA and the restricted isometry property Objectives and prerequisites You will be able to Before you start 1. The proximal view: ISTA The gradient and its Lipschitz constant Majorize, then minimize What the iteration guarantees 2. FISTA: the same step at an extrapolated point 3. ISTA against FISTA 4. The iterate path in two dimensions 5. The restricted iso"
+    },
+    {
       "title": "From advanced DSP models to reliable conclusions.",
       "url": "study-guide.html",
       "area": "Study tools",

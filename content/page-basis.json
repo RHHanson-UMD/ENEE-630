@@ -4,6 +4,10 @@
     {
       "page": "visualizations/sparse-greedy.html",
       "basis": "syllabus-open-sources"
+    },
+    {
+      "page": "visualizations/sparse-algorithms.html",
+      "basis": "syllabus-open-sources"
     }
   ]
 }

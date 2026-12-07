@@ -94,7 +94,9 @@ export const AREAS = [
       { id: 'greedy-sparse', title: 'Greedy methods', line: 'Matching pursuit and orthogonal matching pursuit.', source: SRC.htw, lessons: [
         L('sparse-greedy', 'Pick columns one at a time', 'Step through matching pursuit and orthogonal matching pursuit, see why MP selects a column again and OMP never does, watch a coherent column take the first pick, and compare exact-support rates over random trials.', 'Interactive: greedy sparse recovery', 'Matching pursuit and OMP, stopping rules, cost per iteration, a wrong first pick, and support-recovery trials'),
       ] },
-      { id: 'sparse-algorithms', title: 'Algorithms and guarantees', line: 'Iterative shrinkage (ISTA and FISTA), the restricted isometry property and compressed sensing.', source: SRC.htw, lessons: [] },
+      { id: 'sparse-algorithms', title: 'Algorithms and guarantees', line: 'Iterative shrinkage (ISTA and FISTA), the restricted isometry property and compressed sensing.', source: SRC.htw, lessons: [
+        L('sparse-algorithms', 'Iterate to the ℓ1 solution', 'Derive ISTA as a gradient step plus a soft threshold, compare its O(1/k) rate with the O(1/k²) of FISTA, follow the iterates in the plane, sample restricted-isometry constants of Gaussian matrices and map where ℓ1 recovery succeeds.', 'Interactive: ISTA, FISTA and the RIP', 'Proximal gradient steps, ISTA and FISTA rates, the iterate path, sampled restricted-isometry constants and a recovery grid'),
+      ] },
     ],
   },
 ];
