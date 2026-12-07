@@ -28,7 +28,7 @@ const FRAC = (() => {
   const L = 5, M = 3, { n0, n1 } = bezoutPair(L, M), C = fracCounts(H_DEFAULT_TAPS, L, M);
   return {
     bez: `n₀ = ${n0}, n₁ = ${n1}: ${n0}·${L} − ${n1}·${M} = 1`,
-    split: `z^−${n0 * L} · z^${n1 * M}`.replace('z^0', '1'),
+    split: `z^−1 = z^−${n0 * L} · z^${n1 * M}`.replace('z^0', '1'),
     direct: countText(C.direct), t1: countText(C.t1), t2: countText(C.t2), full: countText(C.full),
   };
 })();
