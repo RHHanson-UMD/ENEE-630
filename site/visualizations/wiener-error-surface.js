@@ -20,6 +20,12 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function html(tag, attrs = {}, text) { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
+const NARROW = '(max-width: 650px)';
+const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
+/** On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
+const width = svg => Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320);
+/** Narrow screens: the coarsest step from 0.5, 1, 2, 5 that leaves at most `max` ticks; multiples of it keep 0. */
+const thinStep = ([lo, hi], max) => [0.5, 1, 2, 5].find(s => Math.floor(hi / s) - Math.ceil(lo / s) + 1 <= max) ?? 5;
 const clampTap = v => Math.max(-3, Math.min(3, Math.round(v * 100) / 100));
 
 function setValues(v) {
@@ -59,15 +65,17 @@ function update(model_changed = true) {
 
 function drawBowl(a, o) {
   const svg = $('plot-bowl'); clear(svg);
-  const W = 520, H = 480, l = 54, r = 14, t = 14, b = 44;
+  const nw = narrow(), l = 54, r = 14, t = 14, b = 44, W = nw ? width(svg) : 520, H = nw ? W - l - r + t + b : 480;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const px = v => l + (v - view.x[0]) / (view.x[1] - view.x[0]) * (W - l - r);
   const py = v => t + (view.y[1] - v) / (view.y[1] - view.y[0]) * (H - t - b);
   const ink = css('--muted'), line = css('--line'), g = el('g', {'aria-hidden': 'true'});
   const ticks = ([lo, hi]) => { const out = []; for (let v = Math.ceil(lo * 2) / 2; v <= hi + 1e-9; v += 0.5) out.push(v); return out; };
-  for (const xv of ticks(view.x)) { g.append(el('line', {x1: px(xv), x2: px(xv), y1: t, y2: H - b, stroke: line, 'stroke-width': xv === 0 ? 1.4 : 0.6})); g.append(el('text', {x: px(xv), y: H - b + 16, 'text-anchor': 'middle', 'font-size': 11, fill: ink}, fmt(xv, 1))); }
-  for (const yv of ticks(view.y)) { g.append(el('line', {x1: l, x2: W - r, y1: py(yv), y2: py(yv), stroke: line, 'stroke-width': yv === 0 ? 1.4 : 0.6})); g.append(el('text', {x: l - 6, y: py(yv) + 4, 'text-anchor': 'end', 'font-size': 11, fill: ink}, fmt(yv, 1))); }
+  const nticks = ([lo, hi], max) => { const s = thinStep([lo, hi], max), out = []; for (let k = Math.ceil(lo / s); k * s <= hi + 1e-9; k++) out.push(k * s); return out; };
+  for (const xv of nw ? nticks(view.x, Math.floor((W - l - r) / 44)) : ticks(view.x)) { g.append(el('line', {x1: px(xv), x2: px(xv), y1: t, y2: H - b, stroke: line, 'stroke-width': xv === 0 ? 1.4 : 0.6})); g.append(el('text', {x: px(xv), y: H - b + 16, 'text-anchor': 'middle', 'font-size': 11, fill: ink}, fmt(xv, 1))); }
+  for (const yv of nw ? nticks(view.y, Math.floor((H - t - b) / 22)) : ticks(view.y)) { g.append(el('line', {x1: l, x2: W - r, y1: py(yv), y2: py(yv), stroke: line, 'stroke-width': yv === 0 ? 1.4 : 0.6})); g.append(el('text', {x: l - 6, y: py(yv) + 4, 'text-anchor': 'end', 'font-size': 11, fill: ink}, fmt(yv, 1))); }
   g.append(el('text', {x: W - r, y: H - 6, 'text-anchor': 'end', 'font-size': 12, fill: ink}, 'a₀'));
-  g.append(el('text', {x: 14, y: t + 10, 'font-size': 12, fill: ink}, 'a₁'));
+  g.append(el('text', {x: nw ? l + 6 : 14, y: nw ? t + 12 : t + 10, 'font-size': 12, fill: ink}, 'a₁'));
   const levels = [0.02, 0.08, 0.2, 0.4, 0.7, 1.1, 1.6, 2.4].map(c => M.Jmin + c * M.sd2);
   levels.forEach((lv, i) => {
     const pts = contour(M, lv, 160);
@@ -93,16 +101,17 @@ let bowlMap = null;
 
 function drawOrth(o, mc) {
   const svg = $('plot-orth'); clear(svg);
-  const W = 520, H = 210, l = 54, r = 14, t = 14, b = 34;
+  const nw = narrow(), W = nw ? width(svg) : 520, H = 210, l = 54, r = 14, t = 14, b = 34, bw = nw ? 25 : 40, off = nw ? 40 : 60;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const vals = [...o, ...mc.orth.map((m, k) => Math.abs(m) + 2 * mc.se[k])];
   const lim = Math.max(0.05, ...vals.map(Math.abs)) * 1.15;
   const py = v => t + (lim - v) / (2 * lim) * (H - t - b), ink = css('--muted'), g = el('g', {'aria-hidden': 'true'});
   for (const yv of [-lim / 1.15, 0, lim / 1.15]) { g.append(el('line', {x1: l, x2: W - r, y1: py(yv), y2: py(yv), stroke: css('--line'), 'stroke-width': yv === 0 ? 1.4 : 0.6})); g.append(el('text', {x: l - 6, y: py(yv) + 4, 'text-anchor': 'end', 'font-size': 11, fill: ink}, fmt(yv, 2))); }
   [0, 1].forEach(k => {
     const x = l + (k + 0.5) * (W - l - r) / 2;
-    g.append(el('rect', {x: x - 40, y: Math.min(py(0), py(o[k])), width: 80, height: Math.max(1, Math.abs(py(o[k]) - py(0))), fill: css('--violet'), opacity: 0.55}));
-    g.append(el('line', {x1: x + 60, x2: x + 60, y1: py(mc.orth[k] - 2 * mc.se[k]), y2: py(mc.orth[k] + 2 * mc.se[k]), stroke: css('--warm'), 'stroke-width': 1.6}));
-    g.append(el('circle', {cx: x + 60, cy: py(mc.orth[k]), r: 5, fill: css('--warm')}));
+    g.append(el('rect', {x: x - bw, y: Math.min(py(0), py(o[k])), width: 2 * bw, height: Math.max(1, Math.abs(py(o[k]) - py(0))), fill: css('--violet'), opacity: 0.55}));
+    g.append(el('line', {x1: x + off, x2: x + off, y1: py(mc.orth[k] - 2 * mc.se[k]), y2: py(mc.orth[k] + 2 * mc.se[k]), stroke: css('--warm'), 'stroke-width': 1.6}));
+    g.append(el('circle', {cx: x + off, cy: py(mc.orth[k]), r: 5, fill: css('--warm')}));
     g.append(el('text', {x, y: H - 10, 'text-anchor': 'middle', 'font-size': 12, fill: ink}, k ? 'E{e[n] x[n−1]}' : 'E{e[n] x[n]}'));
   });
   svg.append(g);
@@ -111,7 +120,8 @@ function drawOrth(o, mc) {
 
 function drawPower(a, J) {
   const svg = $('plot-power'); clear(svg);
-  const W = 520, l = 120, r = 20, ink = css('--muted'), g = el('g', {'aria-hidden': 'true'});
+  const nw = narrow(), W = nw ? width(svg) : 520, l = nw ? 80 : 120, r = 20, ink = css('--muted'), g = el('g', {'aria-hidden': 'true'});
+  svg.setAttribute('viewBox', `0 0 ${W} 170`);
   const jmin = Math.max(0, M.Jmin), vopt = outputPower(M, M.aOpt), extra = J - jmin;
   const top = Math.max(M.sd2, J) * 1.05, sx = v => (W - l - r) * v / top;
   const bar = (y, parts, label) => {
@@ -120,15 +130,15 @@ function drawPower(a, J) {
     for (const [v, color, text] of parts) {
       const w = Math.max(0, sx(v));
       g.append(el('rect', {x, y, width: w, height: 30, fill: color, opacity: 0.8}));
-      if (w > 58) g.append(el('text', {x: x + w / 2, y: y + 20, 'text-anchor': 'middle', 'font-size': 11, fill: css('--bg')}, text));
+      if (w > (nw ? 72 : 58)) g.append(el('text', {x: x + w / 2, y: y + 20, 'text-anchor': 'middle', 'font-size': 11, fill: css('--bg')}, text));
       x += w;
     }
   };
   bar(18, [[jmin, css('--warm'), `J_min ${fmt(jmin, 3)}`], [vopt, css('--mint'), `Var d̂ ${fmt(vopt, 3)}`]], 'optimum');
   g.append(el('line', {x1: l + sx(M.sd2), x2: l + sx(M.sd2), y1: 10, y2: 58, stroke: css('--ink'), 'stroke-width': 1.5, 'stroke-dasharray': '4 3'}));
-  g.append(el('text', {x: l + sx(M.sd2), y: 66, 'text-anchor': 'middle', 'font-size': 11, fill: ink}, `σ_d² = ${fmt(M.sd2, 3)}`));
+  g.append(el('text', {x: nw ? Math.min(l + sx(M.sd2), W - 44) : l + sx(M.sd2), y: 66, 'text-anchor': 'middle', 'font-size': 11, fill: ink}, `σ_d² = ${fmt(M.sd2, 3)}`));
   bar(96, [[jmin, css('--warm'), `J_min ${fmt(jmin, 3)}`], [extra, css('--violet'), `excess ${fmt(extra, 3)}`]], 'your taps');
-  g.append(el('text', {x: l, y: 150, 'font-size': 11, fill: ink}, `J(a) = ${fmt(J, 4)};  J(a) + Var(d̂) = ${fmt(J + outputPower(M, a), 4)}`));
+  g.append(el('text', {x: nw ? 8 : l, y: 150, 'font-size': 11, fill: ink}, `J(a) = ${fmt(J, 4)};  J(a) + Var(d̂) = ${fmt(J + outputPower(M, a), 4)}`));
   svg.append(g);
   $('plot-power-d').textContent = `σ_d² = ${fmt(M.sd2)} = J_min ${fmt(jmin)} + Var(d̂_opt) ${fmt(vopt)}. At your taps J = ${fmt(J)}, an excess of ${fmt(extra)}.`;
 }
@@ -196,6 +206,9 @@ function init() {
   $('practice-show').addEventListener('click', showSolution);
   $('practice-new').addEventListener('click', newPractice);
   new MutationObserver(() => update(false)).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', () => update(false));
+  let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(() => update(false), 150); });
   newPractice(); update(true);
 }
 if (typeof document !== 'undefined') init();

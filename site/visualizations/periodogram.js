@@ -5,6 +5,10 @@ const defaults = {blocks: 8, length: 16, sigma: 1, seed: 13};
 let reasoningStep = 0;
 const svgNS = 'http://www.w3.org/2000/svg';
 const fmt = x => Number(x).toFixed(3);
+const NARROW = '(max-width: 650px)';
+const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
+/** On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
+const figWidth = svg => Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320);
 
 function readControls() {
   const k = Number($('blocks').value), l = Number($('length').value);
@@ -26,7 +30,9 @@ function element(name, attributes, label) {
 function drawHistogram(full, avg, power) {
   const svg = $('distribution');
   svg.replaceChildren();
-  const bins = 20, startX = 65, width = 620, top = 27, bottom = 225;
+  const W = narrow() ? figWidth(svg) : 720;
+  svg.setAttribute('viewBox', `0 0 ${W} 280`);
+  const bins = 20, startX = 65, width = W - 100, top = 27, bottom = 225;
   const counts = sets => {
     const result = Array(bins).fill(0);
     sets.forEach(v => result[Math.min(bins - 1, Math.max(0, Math.floor(v / (5 * power) * bins)))]++);
@@ -112,4 +118,7 @@ $('reset').addEventListener('click', () => {
   render();
 });
 $('next-step').addEventListener('click', () => {reasoningStep = (reasoningStep + 1) % 4;render();});
+if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', render);
+{ let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 150); }); }
 render();

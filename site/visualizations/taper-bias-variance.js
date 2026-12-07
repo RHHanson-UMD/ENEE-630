@@ -14,6 +14,10 @@ const PRESETS = {
 };
 const FIELDS = ['process', 'taper', 'N', 'probe', 'trials', 'seed'];
 const NS = 'http://www.w3.org/2000/svg';
+const NARROW = '(max-width: 650px)';
+const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
+/** On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
+const screenW = svg => Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320);
 let step = 0, current = null;
 const dB = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} dB`;
 const sig = v => (v >= 100 ? v.toFixed(1) : v >= 1 ? v.toFixed(3) : v.toPrecision(3));
@@ -37,7 +41,8 @@ function readInputs() {
 
 function axes(svg, xr, yr, xlabel, ylabel) {
   [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); });
-  const W = 520, H = 280, l = 54, r = 14, t = 14, b = 40;
+  const nar = narrow(), W = nar ? screenW(svg) : 520, H = nar ? 250 : 280, l = 54, r = 14, t = nar ? 26 : 14, b = 40;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const px = v => l + (v - xr[0]) / (xr[1] - xr[0] || 1) * (W - l - r);
   const py = v => t + (yr[1] - Math.min(Math.max(v, yr[0] - 0.05 * (yr[1] - yr[0])), yr[1] + 0.05 * (yr[1] - yr[0]))) / (yr[1] - yr[0] || 1) * (H - t - b);
   const ink = css('--muted') || '#aab', line = css('--line') || '#333';
@@ -46,9 +51,11 @@ function axes(svg, xr, yr, xlabel, ylabel) {
     g.append(el('line', {x1: l, x2: W - r, y1: py(yv), y2: py(yv), stroke: line, 'stroke-width': 0.8}));
     g.append(el('text', {x: l - 6, y: py(yv) + 4, 'text-anchor': 'end', 'font-size': 11, fill: ink}, +yv.toPrecision(4)));
   }
-  for (const xv of niceTicks(xr)) g.append(el('text', {x: px(xv), y: H - b + 15, 'text-anchor': 'middle', 'font-size': 11, fill: ink}, +xv.toPrecision(4)));
-  g.append(el('text', {x: (l + W - r) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12, fill: ink}, xlabel));
-  g.append(el('text', {x: 13, y: H / 2, 'text-anchor': 'middle', 'font-size': 12, fill: ink, transform: `rotate(-90 13 ${H / 2})`}, ylabel));
+  for (const xv of niceTicks(xr, nar ? 3 : 5)) g.append(el('text', {x: px(xv), y: H - b + (nar ? 17 : 15), 'text-anchor': 'middle', 'font-size': 11, fill: ink}, +xv.toPrecision(4)));
+  g.append(el('text', {x: (l + W - r) / 2, y: H - (nar ? 4 : 6), 'text-anchor': 'middle', 'font-size': 12, fill: ink}, xlabel));
+  // Narrow screens: the y-axis title sits above the plot, clear of the tick labels.
+  g.append(nar ? el('text', {x: l, y: 15, 'font-size': 12, fill: ink}, ylabel)
+    : el('text', {x: 13, y: H / 2, 'text-anchor': 'middle', 'font-size': 12, fill: ink, transform: `rotate(-90 13 ${H / 2})`}, ylabel));
   const clipId = `clip-${svg.id}`, defs = el('defs'), cp = el('clipPath', {id: clipId});
   cp.append(el('rect', {x: l, y: t, width: W - l - r, height: H - t - b})); defs.append(cp); g.append(defs);
   svg.append(g);
@@ -56,8 +63,8 @@ function axes(svg, xr, yr, xlabel, ylabel) {
   svg.append(body);
   return {px, py, body, t, H, b};
 }
-function niceTicks([lo, hi]) {
-  const raw = (hi - lo) / 5, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p;
+function niceTicks([lo, hi], n = 5) {
+  const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p;
   const st = (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p, out = [];
   for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9 * st; v += st) out.push(Math.abs(v) < 1e-12 * st ? 0 : v);
   return out;
@@ -204,6 +211,10 @@ function init() {
   $('step-prev').addEventListener('click', () => { step--; renderStep(); });
   $('step-next').addEventListener('click', () => { step++; renderStep(); });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(() => current && draw(current)));
+  const redraw = () => current && draw(current);
+  if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redraw);
+  let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(redraw, 150); });
 
   problem = showProblem();
   $('practice-new').addEventListener('click', () => { problemSeed = (problemSeed + 1) % 4294967296; problem = showProblem(); });

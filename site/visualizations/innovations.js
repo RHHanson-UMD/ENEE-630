@@ -17,31 +17,46 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const K = () => ({ ink: css('--muted') || '#aab', line: css('--line') || '#333', a: css('--mint') || '#8be6d9', b: css('--warm') || '#f2c18c', fg: css('--inn0') || '#eef3fb' });
 const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.4 : 1);
+const fs = () => 1;
+/** On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so font sizes are pixels. */
+const screenW = svg => Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320);
+/** Narrow drawing height: the wide height scaled with the width, at least 200. */
+const screenH = (W0, H0, W) => Math.max(200, Math.round(H0 * Math.min(1, W / Math.min(W0, 520))));
+/** Rough label width in pixels: about 0.66 em per character plus a small gap. */
+const tw = (s, size = 11) => String(s).length * size * 0.66 + 4;
+/** Narrow screens: keep the ticks whose labels do not collide, the zero tick first, then the two ends, then the rest. */
+function thin(ticks, at, ext, text) {
+  const last = ticks.length - 1, kept = [];
+  ticks.map((v, i) => ({ v, i, r: text(v) === '0' ? 0 : i === 0 || i === last ? 1 : 2, a: at(v), e: ext(v) })).sort((p, q) => p.r - q.r || p.i - q.i)
+    .forEach(o => { if (Number.isFinite(o.a) && kept.every(k => Math.abs(k.a - o.a) >= (k.e + o.e) / 2)) kept.push(o); });
+  return kept.sort((p, q) => p.i - q.i).map(o => o.v);
+}
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
-function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, l = 50 }) {
+function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, l: l0 = 50 }) {
+  const n = narrow(), W = n ? screenW(svg) : W0, H = n ? screenH(W0, H0, W) : H0;
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 12, t = 12, b = 34, c = K(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+  const lab = v => fmt(v, Number.isInteger(v) ? 0 : 1), yt = yticks ?? [y0, y1], l = n ? Math.max(l0, Math.ceil(10 + Math.max(...yt.map(v => tw(lab(v)))))) : l0;
+  const r = n ? 18 : 12, t = 12, b = n ? 44 : 34, c = K(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: c.line, 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: c.line, 'stroke-width': 1.2 }));
-  const lab = v => fmt(v, Number.isInteger(v) ? 0 : 1);
-  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, lab(v)));
-  for (const v of yticks ?? [y0, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, lab(v)));
-  if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, xlabel));
+  const xt = xticks ?? [x0, x1];
+  for (const v of n ? thin(xt, px, v => tw(lab(v)), lab) : xt) g.append(el('text', { x: px(v), y: H - b + (n ? 18 : 16 * fs()), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, lab(v)));
+  for (const v of n ? thin(yt, py, () => 14, lab) : yt) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, lab(v)));
+  if (xlabel) g.append(el('text', { x: W - r, y: n ? H - 5 : H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, xlabel));
   if (ylabel) g.append(el('text', { x: l + 6, y: t + 12 * fs(), 'font-size': 12 * fs(), fill: c.ink }, ylabel));
   svg.append(g); return { g, px, py, c };
 }
 /** Diverging colour for v in [−1, 1]: mint for positive, warm for negative, transparent at 0. */
 const cellFill = (v, c) => (v >= 0 ? c.a : c.b);
 function heatmap(svg, A, { lower = false, labels = true } = {}) {
-  clear(svg); const W = 440, H = 420, N = A.length, pad = 30, size = Math.min(W - 2 * pad, H - 2 * pad), cs = size / N, x0 = (W - size) / 2 + 8, y0 = (H - size) / 2 + 6, c = K(), g = el('g', { 'aria-hidden': 'true' });
+  clear(svg); const W = narrow() ? screenW(svg) : 440, H = narrow() ? Math.round(W * 420 / 440) : 420, N = A.length, pad = 30, size = Math.min(W - 2 * pad, H - 2 * pad), cs = size / N, x0 = (W - size) / 2 + 8, y0 = (H - size) / 2 + 6, c = K(), g = el('g', { 'aria-hidden': 'true' });
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const top = Math.max(1e-12, ...A.flat().map(Math.abs)), show = labels && N <= 7;
   A.forEach((row, i) => row.forEach((v, j) => {
     const blank = lower && j > i;
     g.append(el('rect', { x: x0 + j * cs + 1, y: y0 + i * cs + 1, width: cs - 2, height: cs - 2, rx: 3, fill: blank ? 'none' : cellFill(v, c), 'fill-opacity': blank ? 0 : Math.min(1, 0.08 + 0.92 * Math.abs(v) / top), stroke: c.line, 'stroke-width': 0.6 }));
-    if (show && !blank) g.append(el('text', { x: x0 + (j + 0.5) * cs, y: y0 + (i + 0.5) * cs + 4, 'text-anchor': 'middle', 'font-size': Math.min(13, cs / 3.6) * fs(), fill: c.fg }, fmt(v, 2)));
+    if (show && !blank) g.append(el('text', { x: x0 + (j + 0.5) * cs, y: y0 + (i + 0.5) * cs + 4, 'text-anchor': 'middle', 'font-size': narrow() ? Math.max(11, Math.min(13, cs / 3.6)) : Math.min(13, cs / 3.6) * fs(), fill: c.fg }, fmt(v, 2)));
   }));
   for (let k = 0; k < N; k++) {
     g.append(el('text', { x: x0 + (k + 0.5) * cs, y: y0 - 6, 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, String(k)));
@@ -138,6 +153,8 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(updateBasis));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', updateBasis);
+  let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(updateBasis, 150); });
   updateBasis();
 }
 if (typeof document !== 'undefined') init();

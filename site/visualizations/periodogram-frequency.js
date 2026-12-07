@@ -14,6 +14,10 @@ const fmt = (v, d = 4) => (!Number.isFinite(v) ? '—' : (Math.abs(v) < 0.5 * 10
 const sig = v => (!Number.isFinite(v) ? '—' : Math.abs(v) >= 1000 || (v !== 0 && Math.abs(v) < 0.01) ? v.toExponential(3) : v.toPrecision(4));
 const db = v => 10 * Math.log10(Math.max(v, 1e-300));
 const pathOf = pts => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('');
+const NARROW = '(max-width: 650px)';
+const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
+/** On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
+const figWidth = svg => Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320);
 function clear(svg) { for (const n of [...svg.childNodes]) if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }
 
 const DEFAULTS = {'pf-process': 'ar2', 'pf-taper': 'rectangular', 'pf-n': '64', 'pf-norm': 'energy', 'pf-trials': '600', 'pf-seed': '630', 'pf-denom': 'mean', 'pf-f': '0.2'};
@@ -103,7 +107,8 @@ function ticks(lo, hi, n = 5) {
 
 function drawMean({s, curves, sim}, j) {
   const svg = $('pf-mean-plot'); clear(svg);
-  const box = {L: 60, R: 708, T: 12, B: 252};
+  const W = narrow() ? figWidth(svg) : 720; svg.setAttribute('viewBox', `0 0 ${W} 300`);
+  const box = {L: 60, R: W - 12, T: 12, B: 252};
   const all = [...curves.psd, ...curves.mean].map(db), first = Array.from(sim.first, db);
   let hi = Math.max(...all) + 5, lo = Math.min(Math.min(...all) - 5, Math.max(hi - 70, Math.min(...first)));
   lo = Math.floor(lo / 10) * 10; hi = Math.ceil(hi / 10) * 10;
@@ -119,7 +124,8 @@ function drawMean({s, curves, sim}, j) {
 
 function drawVar({s, curves, sim}, j) {
   const svg = $('pf-var-plot'); clear(svg);
-  const box = {L: 60, R: 708, T: 12, B: 212};
+  const W = narrow() ? figWidth(svg) : 720; svg.setAttribute('viewBox', `0 0 ${W} 260`);
+  const box = {L: 60, R: W - 12, T: 12, B: 212};
   const den = i => (s.denom === 'psd' ? curves.psd[i] ** 2 : curves.mean[i] ** 2);
   const ex = Array.from(curves.freqs, (_, i) => curves.variance[i] / den(i)), si = Array.from(curves.freqs, (_, i) => sim.variance[i] / den(i)), as = Array.from(curves.freqs, (_, i) => curves.asymVar[i] / den(i));
   const top = Math.min(12, Math.max(3, Math.ceil(Math.max(...ex, ...as) * 1.25)));
@@ -213,6 +219,10 @@ for (const id of ids) {
   else if (id === 'pf-denom') node.addEventListener('change', () => { if (state) { state.s.denom = node.value; render(state, 0); } });
   else node.addEventListener(id === 'pf-seed' ? 'input' : 'change', () => { setPressed(''); update(); });
 }
+const redraw = () => { if (state) { const j = probeIndex(state.s.N); drawMean(state, j); drawVar(state, j); } };
+if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redraw);
+{ let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(redraw, 150); }); }
 for (const b of document.querySelectorAll('[data-pf-preset]')) b.addEventListener('click', () => { apply({...DEFAULTS, ...PRESETS[b.dataset.pfPreset]}); setPressed(b.dataset.pfPreset); update(); });
 $('pf-reset').addEventListener('click', () => { apply(DEFAULTS); setPressed(''); stepIndex = 0; update(); });
 $('pf-form').addEventListener('submit', e => e.preventDefault());

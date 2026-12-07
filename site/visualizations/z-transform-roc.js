@@ -15,7 +15,10 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const K = () => ({ ink: css('--muted') || '#aab', line: css('--line') || '#333', a: css('--mint') || '#8be6d9', b: css('--warm') || '#f2c18c', fg: css('--zt0') || '#eef3fb' });
 const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.4 : 1);
+/** Label scale. On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
+const fs = () => 1;
+/** Drawing size: W × H on wide screens; on narrow screens the figure's rendered width in CSS pixels, with H scaled to keep the shape (at least 200). */
+const dims = (svg, W, H) => { if (!narrow()) return [W, H]; const w = Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320); return [w, Math.max(200, Math.round(H * w / W))]; };
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
@@ -69,7 +72,7 @@ export function view(P, Z, ri) {
 // ---------------------------------------------------------------- drawing
 
 function drawZ(V) {
-  const svg = $('plot-zplane'), W = 400, lim = Math.max(1.6, ...V.S.p.map(v => Math.hypot(v.re, v.im) * 1.12), ...V.S.z.map(v => Math.hypot(v.re, v.im) * 1.12));
+  const svg = $('plot-zplane'), [W] = dims(svg, 400, 400), lim = Math.max(1.6, ...V.S.p.map(v => Math.hypot(v.re, v.im) * 1.12), ...V.S.z.map(v => Math.hypot(v.re, v.im) * 1.12));
   const F = frame(svg, W, W, { x0: -lim, x1: lim, y0: -lim, y1: lim, xticks: [-1, 0, 1], yticks: [-1, 0, 1], l: 34 });
   const cx = F.px(0), cy = F.py(0), rad = r => F.px(r) - F.px(0), R = V.ring;
   const outer = Math.min(R.hi, lim * 1.5);
@@ -80,7 +83,8 @@ function drawZ(V) {
   V.S.p.forEach(v => { const x = F.px(v.re), y = F.py(v.im); F.g.append(el('path', { d: `M${x - 6},${y - 6}L${x + 6},${y + 6}M${x - 6},${y + 6}L${x + 6},${y - 6}`, stroke: F.c.a, 'stroke-width': 2.6 })); });
   if (V.S.originPoles) F.g.append(el('text', { x: cx + 8, y: cy - 8, 'font-size': 12 * fs(), fill: F.c.a }, `×${V.S.originPoles}`));
 }
-function stems(svg, W, H, n0, vals, { mark, color } = {}) {
+function stems(svg, W0, H0, n0, vals, { mark, color } = {}) {
+  const [W, H] = dims(svg, W0, H0);
   const finite = vals.filter(Number.isFinite), m = Math.max(1e-9, ...finite.map(Math.abs)), lim = Math.min(m * 1.15, Math.max(1, 10 * median(finite.map(Math.abs).filter(v => v > 0))));
   const F = frame(svg, W, H, { x0: n0 - 1, x1: n0 + vals.length, y0: -lim, y1: lim, xlabel: 'n', xticks: [n0, 0, n0 + vals.length - 1].filter((v, i, a) => a.indexOf(v) === i), yticks: [-lim, 0, lim].map(v => +v.toPrecision(2)) });
   vals.forEach((v, i) => {
@@ -95,16 +99,16 @@ const median = xs => { if (!xs.length) return 1; const s = xs.slice().sort((a, b
 
 function drawDtft(V) {
   const sums = partialSums(V.h, -SPAN, SPAN), lg = v => Math.log10(Math.max(v, 1e-12)), top = Math.ceil(lg(sums.at(-1)) + 0.3), bot = Math.floor(lg(Math.max(sums[0], 1e-3)));
-  const F = frame($('plot-bibo'), 520, 320, { x0: 0, x1: SPAN, y0: bot, y1: top, xlabel: 'N', xticks: [0, 100, 200, 300, 400], yticks: [bot, top], yfmt: v => `10^${v}` });
+  const F = frame($('plot-bibo'), ...dims($('plot-bibo'), 520, 320), { x0: 0, x1: SPAN, y0: bot, y1: top, xlabel: 'N', xticks: [0, 100, 200, 300, 400], yticks: [bot, top], yfmt: v => `10^${v}` });
   F.g.append(el('path', { d: pathOf(sums.map((s, N) => [F.px(N), F.py(lg(s))])), fill: 'none', stroke: V.d.stable ? F.c.a : F.c.b, 'stroke-width': 2.2 }));
   $('d-sum').textContent = V.d.stable ? fmt(sums.at(-1), 4) : `${sci(sums.at(-1))} and growing`;
-  const svg = $('plot-mag');
-  if (!V.d.stable) { const G = frame(svg, 520, 320, { x0: 0, x1: Math.PI, y0: 0, y1: 1, xticks: [], yticks: [] }); G.g.append(el('text', { x: 260, y: 160, 'text-anchor': 'middle', 'font-size': 13 * fs(), fill: G.c.ink }, 'The ROC excludes |z| = 1: no DTFT')); $('d-time').textContent = '—'; $('d-freq').textContent = '—'; $('d-note').textContent = 'Pick a ring that contains the unit circle, if there is one, to see the DTFT and Parseval.'; return; }
+  const svg = $('plot-mag'), [mW, mH] = dims(svg, 520, 320);
+  if (!V.d.stable) { const G = frame(svg, mW, mH, { x0: 0, x1: Math.PI, y0: 0, y1: 1, xticks: [], yticks: [] }); G.g.append(el('text', { x: mW / 2, y: mH / 2, 'text-anchor': 'middle', 'font-size': 13 * fs(), fill: G.c.ink }, 'The ROC excludes |z| = 1: no DTFT')); $('d-time').textContent = '—'; $('d-freq').textContent = '—'; $('d-note').textContent = 'Pick a ring that contains the unit circle, if there is one, to see the DTFT and Parseval.'; return; }
   const P = parseval(V.S, V.ring); $('d-time').textContent = fmt(P.time, 6); $('d-freq').textContent = fmt(P.freq, 6); $('d-note').textContent = `Difference ${sci(Math.abs(P.time - P.freq))}.`;
   const ws = Array.from({ length: 301 }, (_, i) => (Math.PI * i) / 300), mag = ws.map(w => { const v = dtft(V.S, w); return 20 * Math.log10(Math.max(Math.hypot(v.re, v.im), 1e-6)); });
   const fromH = ws.filter((_, i) => i % 10 === 0).map(w => { let re = 0, im = 0; V.h.forEach((v, i) => { const n = i - SPAN; re += v * Math.cos(w * n); im -= v * Math.sin(w * n); }); return [w, 20 * Math.log10(Math.max(Math.hypot(re, im), 1e-6))]; });
   const top2 = Math.ceil(Math.max(...mag) / 10) * 10 + 5, bot2 = Math.max(top2 - 70, Math.floor(Math.min(...mag) / 10) * 10 - 5);
-  const G = frame(svg, 520, 320, { x0: 0, x1: Math.PI, y0: bot2, y1: top2, xlabel: 'ω', ylabel: 'dB', xticks: [0, Math.PI / 2, Math.PI], xfmt: v => (v === 0 ? '0' : v < 2 ? 'π/2' : 'π'), yticks: [bot2, top2] });
+  const G = frame(svg, mW, mH, { x0: 0, x1: Math.PI, y0: bot2, y1: top2, xlabel: 'ω', ylabel: 'dB', xticks: [0, Math.PI / 2, Math.PI], xfmt: v => (v === 0 ? '0' : v < 2 ? 'π/2' : 'π'), yticks: [bot2, top2] });
   G.g.append(el('path', { d: pathOf(ws.map((w, i) => [G.px(w), G.py(Math.max(bot2, mag[i]))])), fill: 'none', stroke: G.c.a, 'stroke-width': 2.4 }));
   G.g.append(el('path', { d: pathOf(fromH.map(([w, v]) => [G.px(w), G.py(Math.max(bot2, v))])), fill: 'none', stroke: G.c.b, 'stroke-width': 1.4, 'stroke-dasharray': '5 5' }));
 }
@@ -166,6 +170,8 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(update));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', update);
+  let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(update, 150); });
   update();
 }
 if (typeof document !== 'undefined') init();

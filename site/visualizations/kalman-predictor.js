@@ -27,15 +27,23 @@ function niceTicks([lo, hi]) {
   for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9 * st; v += st) out.push(Math.abs(v) < 1e-12 * st ? 0 : v);
   return out;
 }
+const NARROW = '(max-width: 650px)';
+const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
+/** On narrow screens each figure is drawn at its on-screen width (one SVG unit per CSS pixel), so labels keep their nominal size. */
+const width = svg => Math.max(260, Math.round(svg.getBoundingClientRect().width) || 320);
 function frame(svg, xr, yr, {W = 520, H = 240, xlabel = 'n', ylabel = '', yticks, ytext = v => minus(String(+v.toPrecision(3)))} = {}) {
   clear(svg);
-  const l = 54, r = 14, t = 12, b = 34;
+  const nw = narrow();
+  if (nw) W = width(svg);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const l = 54, r = 14, t = 12, b = nw ? 44 : 34;
   const px = v => l + (v - xr[0]) / (xr[1] - xr[0] || 1) * (W - l - r), py = v => t + (yr[1] - v) / (yr[1] - yr[0] || 1) * (H - t - b);
   const ink = css('--muted'), line = css('--line'), g = el('g', {'aria-hidden': 'true'});
   for (const yv of yticks ?? niceTicks(yr)) { g.append(el('line', {x1: l, x2: W - r, y1: py(yv), y2: py(yv), stroke: line, 'stroke-width': Math.abs(yv) < 1e-12 ? 1.4 : 0.6})); g.append(el('text', {x: l - 6, y: py(yv) + 4, 'text-anchor': 'end', 'font-size': 11, fill: ink}, ytext(yv))); }
   for (const xv of niceTicks(xr)) g.append(el('text', {x: px(xv), y: H - b + 15, 'text-anchor': 'middle', 'font-size': 11, fill: ink}, minus(String(xv))));
   g.append(el('text', {x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12, fill: ink}, xlabel));
-  if (ylabel) g.append(el('text', {x: 13, y: H / 2, 'text-anchor': 'middle', 'font-size': 12, fill: ink, transform: `rotate(-90 13 ${H / 2})`}, ylabel));
+  if (ylabel && nw) g.append(el('text', {x: l + 6, y: t + 12, 'font-size': 12, fill: ink}, ylabel));
+  else if (ylabel) g.append(el('text', {x: 13, y: H / 2, 'text-anchor': 'middle', 'font-size': 12, fill: ink, transform: `rotate(-90 13 ${H / 2})`}, ylabel));
   svg.append(g);
   const body = el('g', {'aria-hidden': 'true'}); svg.append(body);
   return {px, py, body, t, b, H, W, l, r};
@@ -180,6 +188,9 @@ function init() {
     if (b.dataset.load) $('experiment').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   }));
   new MutationObserver(() => rows && render()).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', () => rows && render());
+  let resizeTimer = null, lastW = innerWidth;
+  addEventListener('resize', () => { if (!narrow() || innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(() => rows && render(), 150); });
   recompute();
 }
 if (typeof document !== 'undefined') init();
