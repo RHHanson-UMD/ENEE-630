@@ -148,6 +148,25 @@ const SPARK = (() => {
   };
 })();
 
+// ---------------------------------------------------------------- sparse-greedy
+
+/** Matching pursuit on the coherent 3 × 4 example, written out directly: columns e₁, e₂, (2, 1, 2)/3 and
+ *  (10, 13, 10)/√369, y = 1.2e₁ + e₂. Each iteration selects the largest |x_jᵀr| (first index on ties) and subtracts
+ *  that projection. */
+const GREEDY = (() => {
+  const q = Math.sqrt(369), cols = [[1, 0, 0], [0, 1, 0], [2 / 3, 1 / 3, 2 / 3], [10 / q, 13 / q, 10 / q]];
+  let r = [1.2, 1, 0]; const picks = [];
+  for (let k = 0; k < 4; k++) {
+    const c = cols.map(x => dotv(x, r)); let j = 0; c.forEach((v, i) => { if (Math.abs(v) > Math.abs(c[j]) + 1e-12) j = i; });
+    picks.push(j); r = r.map((v, i) => v - c[j] * cols[j][i]);
+  }
+  const used = [...new Set(picks)].sort((a, b) => a - b), last = picks[3];
+  return {
+    pick: `column ${last + 1}${picks.slice(0, 3).includes(last) ? ', selected again' : ''}${last <= 1 ? '' : ', not in the support of θ₀'}`,
+    support: `{${used.map(j => j + 1).join(', ')}}`, rnorm: fx(Math.hypot(...r), 4),
+  };
+})();
+
 // ---------------------------------------------------------------- sparse-algorithms
 
 /** One ISTA step on the 3 × 2 example (X = [1 0.4; 0.2 1; 0.6 −0.3], y = (1.6, 0.1, 0.9), θ⁽⁰⁾ = (−1.2, 1.6)) for
@@ -332,6 +351,23 @@ export const FIGURES_B = {
       input: [{ fill: '#signal', value: String(ALIAS2.f) }, { fill: '#rate', value: String(ALIAS2.fs) }],
       expect: { '#nyquist': `${(ALIAS2.fs / 2).toFixed(2)} Hz`, '#alias': `${foldHz(ALIAS2.f, ALIAS2.fs).toFixed(2)} Hz`, '#condition': condition(ALIAS2.f, ALIAS2.fs) },
       reset: [{ click: '#reset' }],
+    },
+  ],
+  'visualizations/sparse-greedy.html': [
+    {
+      name: 'coherent example, matching pursuit after 4 iterations: column 1 again',
+      readouts: ['#st-pick', '#st-support', '#st-rnorm'],
+      input: [{ select: '#st-method', value: 'mp' }, { range: '#st-k', value: 4 }],
+      expect: { '#st-pick': GREEDY.pick, '#st-support': GREEDY.support, '#st-rnorm': GREEDY.rnorm },
+      reset: [{ click: '#steps [data-reset]' }],
+    },
+    {
+      // y = 1.2x₁ + x₂ lies in the span of x₁ and x₂, and x₁, x₂, x₄ are independent, so the refit on {1, 2, 4} is θ₀ itself.
+      name: 'coherent example, OMP after 3 iterations: θ̂ = θ₀ and a zero residual',
+      readouts: ['#st-support', '#st-rnorm', '#st-orth', '#st-theta'],
+      input: [{ range: '#st-k', value: 3 }],
+      expect: { '#st-support': '{1, 2, 4}', '#st-rnorm': '0.0000', '#st-orth': '0.0000', '#st-theta': '(1.20, 1.00, 0.00, 0.00)' },
+      reset: [{ click: '#steps [data-reset]' }],
     },
   ],
   'visualizations/sparse-algorithms.html': [

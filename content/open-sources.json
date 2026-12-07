@@ -7,7 +7,7 @@
     },
     {
       "url": "https://waveletsandsubbandcoding.org/",
-      "title": "Vetterli &amp; Kovačević, Wavelets and Subband Coding",
+      "title": "Vetterli & Kovačević, Wavelets and Subband Coding",
       "license": "See source"
     },
     {
@@ -27,7 +27,7 @@
     },
     {
       "url": "https://hastie.su.domains/StatLearnSparsity/",
-      "title": "Hastie, Tibshirani &amp; Wainwright, Statistical Learning with Sparsity",
+      "title": "Hastie, Tibshirani & Wainwright, Statistical Learning with Sparsity",
       "license": "See source"
     },
     {
@@ -166,6 +166,21 @@
       "license": "CC BY-NC-SA 4.0"
     },
     {
+      "url": "https://rhhanson-umd.github.io/math/orthogonal-projection/",
+      "title": "orthogonal projection",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/orthogonal-matching-pursuit/",
+      "title": "orthogonal matching pursuit",
+      "license": "See source"
+    },
+    {
+      "url": "https://rhhanson-umd.github.io/math/restricted-isometry-compressed-sensing/",
+      "title": "restricted isometry and compressed sensing",
+      "license": "See source"
+    },
+    {
       "url": "https://rhhanson-umd.github.io/math/subgradients-proximal/",
       "title": "subgradients and proximal steps",
       "license": "See source"
@@ -173,11 +188,6 @@
     {
       "url": "https://rhhanson-umd.github.io/math/iterative-shrinkage-ista/",
       "title": "ISTA and FISTA",
-      "license": "See source"
-    },
-    {
-      "url": "https://rhhanson-umd.github.io/math/restricted-isometry-compressed-sensing/",
-      "title": "restricted isometry and compressed sensing",
       "license": "See source"
     }
   ]

@@ -91,7 +91,9 @@ export const AREAS = [
       { id: 'sparse-models-l1', title: 'Sparse models and ℓ1 minimization', line: 'Sparse representations, underdetermined linear systems, and ℓ1 minimization.', source: SRC.htw, further: SRC.ocw18065, lessons: [
         L('sparse-recovery', 'Find the sparse solution', 'Compare ridge shrinkage with the ℓ1 soft threshold, watch the ℓ1 diamond touch a solution set at a sparse point, compute spark and coherence, and recover sparse vectors by linear programming.', 'Interactive: sparse recovery', 'Least squares, ridge and soft thresholding, solution-set geometry, spark and coherence, and basis pursuit as a linear program'),
       ] },
-      { id: 'greedy-sparse', title: 'Greedy methods', line: 'Matching pursuit and orthogonal matching pursuit.', source: SRC.htw, lessons: [] },
+      { id: 'greedy-sparse', title: 'Greedy methods', line: 'Matching pursuit and orthogonal matching pursuit.', source: SRC.htw, lessons: [
+        L('sparse-greedy', 'Pick columns one at a time', 'Step through matching pursuit and orthogonal matching pursuit, see why MP selects a column again and OMP never does, watch a coherent column take the first pick, and compare exact-support rates over random trials.', 'Interactive: greedy sparse recovery', 'Matching pursuit and OMP, stopping rules, cost per iteration, a wrong first pick, and support-recovery trials'),
+      ] },
       { id: 'sparse-algorithms', title: 'Algorithms and guarantees', line: 'Iterative shrinkage (ISTA and FISTA), the restricted isometry property and compressed sensing.', source: SRC.htw, lessons: [
         L('sparse-algorithms', 'Iterate to the ℓ1 solution', 'Derive ISTA as a gradient step plus a soft threshold, compare its O(1/k) rate with the O(1/k²) of FISTA, follow the iterates in the plane, sample restricted-isometry constants of Gaussian matrices and map where ℓ1 recovery succeeds.', 'Interactive: ISTA, FISTA and the RIP', 'Proximal gradient steps, ISTA and FISTA rates, the iterate path, sampled restricted-isometry constants and a recovery grid'),
       ] },

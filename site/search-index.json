@@ -141,6 +141,12 @@
       "text": "Sparse recovery: shrink, threshold, and why ℓ1 finds the sparse solution Objectives and prerequisites You will be able to Before you start 1. Shrink against threshold (orthonormal X) 2. Noise amplification and what ridge buys 3. Solution sets and the ℓ1 diamond Two unknowns, one equation Three unknowns, two equations 4. Spark, rank and coherence 5. The recovery picture Common misconceptions Practi"
     },
     {
+      "title": "Greedy sparse recovery: matching pursuit and orthogonal matching pursuit",
+      "url": "visualizations/sparse-greedy.html",
+      "area": "Sparsity-aware signal processing",
+      "text": "Greedy sparse recovery: matching pursuit and orthogonal matching pursuit Objectives and prerequisites You will be able to Before you start 1. Two greedy algorithms Matching pursuit (MP) Orthogonal matching pursuit (OMP) Stopping rules Cost per iteration 2. Step through MP and OMP A wrong first pick 3. Why MP can select a column again and OMP never does 4. Exact support over random trials 5. How fa"
+    },
+    {
       "title": "Sparse algorithms and guarantees: ISTA, FISTA and the restricted isometry property",
       "url": "visualizations/sparse-algorithms.html",
       "area": "Sparsity-aware signal processing",
@@ -174,7 +180,7 @@
       "title": "Resources",
       "url": "resources.html",
       "area": "Study tools",
-      "text": "Resources Textbooks Open sources used Poles, Zeros and the Region of Convergence | ENEE 630 Learning Lab Decimation: Stretched Copies and Aliasing | ENEE 630 Learning Lab Polyphase and the Noble Identities | ENEE 630 Learning Lab Cheaper Filters: IFIR and Multistage Decimation | ENEE 630 Learning Lab Two-Channel Filter Banks and Perfect Reconstruction | ENEE 630 Learning Lab M-Channel Maximally De"
+      "text": "Resources Textbooks Open sources used Poles, Zeros and the Region of Convergence Decimation: Stretched Copies and Aliasing Polyphase and the Noble Identities Cheaper Filters: IFIR and Multistage Decimation Two-Channel Filter Banks and Perfect Reconstruction M-Channel Maximally Decimated Filter Banks The Correlation Matrix: Toeplitz, Hermitian, Nonnegative Shaping White Noise: Poles Make Peaks, Zer"
     }
   ]
 }

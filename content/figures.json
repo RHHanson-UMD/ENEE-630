@@ -933,6 +933,46 @@
       }
     },
     {
+      "figure_id": "visualizations-sparse-greedy-html-svg-id-plot-corr",
+      "page": "visualizations/sparse-greedy.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/sparse-greedy.js; site/visualizations/greedy-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-sparse-greedy-html-svg-id-plot-coef",
+      "page": "visualizations/sparse-greedy.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/sparse-greedy.js; site/visualizations/greedy-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-sparse-greedy-html-svg-id-plot-trials",
+      "page": "visualizations/sparse-greedy.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/sparse-greedy.js; site/visualizations/greedy-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-sparse-greedy-html-svg-id-plot-decay",
+      "page": "visualizations/sparse-greedy.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/sparse-greedy.js; site/visualizations/greedy-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
       "figure_id": "visualizations-spectral-leakage-html-canvas-id-spectrum",
       "page": "visualizations/spectral-leakage.html",
       "basis": "original-computed",

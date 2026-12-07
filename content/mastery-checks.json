@@ -341,6 +341,26 @@
       "label": "<label class=\"ref-can\" for=\"can-sparse-recovery-4\"><input type=\"checkbox\" id=\"can-sparse-recovery-4\" data-mastery=\"sparse-recovery-4\"> I can compute the coherence and apply the coherence condition.</label>"
     },
     {
+      "anchor": "ref-sparse-greedy-1",
+      "lesson": "sparse-greedy",
+      "label": "<label class=\"ref-can\" for=\"can-sparse-greedy-1\"><input type=\"checkbox\" id=\"can-sparse-greedy-1\" data-mastery=\"sparse-greedy-1\"> I can run matching pursuit and orthogonal matching pursuit by hand for a few iterations.</label>"
+    },
+    {
+      "anchor": "ref-sparse-greedy-2",
+      "lesson": "sparse-greedy",
+      "label": "<label class=\"ref-can\" for=\"can-sparse-greedy-2\"><input type=\"checkbox\" id=\"can-sparse-greedy-2\" data-mastery=\"sparse-greedy-2\"> I can explain why OMP never selects a column twice while MP can.</label>"
+    },
+    {
+      "anchor": "ref-sparse-greedy-3",
+      "lesson": "sparse-greedy",
+      "label": "<label class=\"ref-can\" for=\"can-sparse-greedy-3\"><input type=\"checkbox\" id=\"can-sparse-greedy-3\" data-mastery=\"sparse-greedy-3\"> I can choose a stopping rule and count the multiplications in one iteration.</label>"
+    },
+    {
+      "anchor": "ref-sparse-greedy-4",
+      "lesson": "sparse-greedy",
+      "label": "<label class=\"ref-can\" for=\"can-sparse-greedy-4\"><input type=\"checkbox\" id=\"can-sparse-greedy-4\" data-mastery=\"sparse-greedy-4\"> I can build a coherent example where the first greedy choice is wrong.</label>"
+    },
+    {
       "anchor": "ref-sparse-algorithms-1",
       "lesson": "sparse-algorithms",
       "label": "<label class=\"ref-can\" for=\"can-sparse-algorithms-1\"><input type=\"checkbox\" id=\"can-sparse-algorithms-1\" data-mastery=\"sparse-algorithms-1\"> I can derive the ISTA update and its threshold λ/L for a cost with no ½.</label>"
