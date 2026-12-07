@@ -35,11 +35,23 @@ for(const file of PAGES){
   expect(problems,`${file}: console errors or failed local requests`).toEqual([]);
   expect(await overflow(page),`${file}: horizontal overflow in px at 1280`).toBeLessThanOrEqual(0);
 
-  // Left edges at 1280 px: brand, study-tools bar, on-this-page row and the main content's
-  // first heading must line up within 1 px.
+  // Left edges at 1280 px: brand, study-tools bar, on-this-page row and the main content must
+  // line up within 1 px. The main content's edge is the outermost visible box (border, background
+  // or shadow) inside main that holds the page's first heading, ignoring full-width bands; with
+  // no such box it is the heading itself.
   const edges=await page.evaluate(()=>{
    const left=sel=>{const e=document.querySelector(sel);return e&&e.getClientRects().length?e.getBoundingClientRect().left:null;};
-   return {brand:left('.site-header .brand'),studyTools:left('.study-tools a'),onThisPage:left('.on-this-page a'),main:left('main h1')};
+   const contentLeft=()=>{
+    const h=document.querySelector('main h1');if(!h||!h.getClientRects().length)return null;
+    const main=h.closest('main'),full=document.documentElement.clientWidth-1;let edge=h.getBoundingClientRect().left;
+    for(let el=h.parentElement;el&&el!==main;el=el.parentElement){
+     const cs=getComputedStyle(el),r=el.getBoundingClientRect();
+     const boxed=(parseFloat(cs.borderLeftWidth)>0&&cs.borderLeftStyle!=='none')||!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor)||cs.boxShadow!=='none';
+     if(boxed&&r.width<full)edge=r.left;
+    }
+    return edge;
+   };
+   return {brand:left('.site-header .brand'),studyTools:left('.study-tools a'),onThisPage:left('.on-this-page a'),main:contentLeft()};
   });
   expect(edges.brand,`${file}: header brand`).not.toBeNull();
   const off=Object.entries(edges).filter(([k,v])=>k!=='brand'&&v!==null&&Math.abs(v-edges.brand)>1).map(([k])=>k).sort();
