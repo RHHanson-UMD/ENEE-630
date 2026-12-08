@@ -6,6 +6,8 @@ export {fracPi};
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const PI = Math.PI;
+/** Gap in SVG units between the plot's left edge and the right end of the y tick labels; 9 keeps "0.000" clear of the first x tick "−π". */
+export const Y_TICK_GAP = 9;
 export const DEFAULTS = {factor: 4, edge: 12, shape: 'triangle', filter: false};
 export const PRESETS = {
   safe: {factor: 4, edge: 12, shape: 'triangle', filter: false},
@@ -40,7 +42,7 @@ function frame(svg, yr, {W = 1040, H = 230, top = 12, bottom = 34, xr = [-PI, PI
   const g = el('g', {'aria-hidden': 'true'});
   for (const yv of yticks ?? [yr[0], (yr[0] + yr[1]) / 2, yr[1]]) {
     g.append(el('line', {x1: l, x2: W - r, y1: py(yv), y2: py(yv), stroke: line, 'stroke-width': Math.abs(yv) < 1e-12 ? 1.4 : 0.7}));
-    g.append(el('text', {x: l - 6, y: py(yv) + 4, 'text-anchor': 'end', 'font-size': 11, fill: ink}, fmt(yv, 3)));
+    g.append(el('text', {x: l - Y_TICK_GAP, y: py(yv) + 4, 'text-anchor': 'end', 'font-size': 11, fill: ink}, fmt(yv, 3)));
   }
   for (const [xv, lab] of xticks) g.append(el('text', {x: px(xv), y: H - bottom + 15, 'text-anchor': 'middle', 'font-size': 11, fill: ink}, lab));
   if (xlabel) g.append(el('text', {x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12, fill: ink}, xlabel));

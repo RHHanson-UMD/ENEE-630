@@ -1,5 +1,5 @@
 // Desktop, for every site page with SVG figures: at 1280 px no two visible SVG text labels in the same figure overlap
-// (0.5 px tolerance, the measurement of narrow-figures.spec.mjs). Checked at the default state, at every option of
+// (any overlap area counts; edges that only touch pass). Checked at the default state, at every option of
 // every select in main (the others at their defaults), after each preset button, and at each stepper's final state.
 // The page list is read from the filesystem, so a new page with figures is covered without editing this file.
 import {test,expect} from '@playwright/test';
@@ -7,7 +7,7 @@ import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import {join,dirname,relative,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-const TOL=0.5;
+const TOL=0;
 const SITE=fileURLToPath(new URL('../site/',import.meta.url));
 
 /** Every site page whose HTML has an <svg> or creates SVG, or whose own local scripts mention SVG. */
