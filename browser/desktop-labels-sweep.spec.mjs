@@ -122,18 +122,3 @@ for(const file of PAGES){
   expect(r.problems,head).toEqual([]);
  });
 }
-
-// TEMPORARY report for the pull request: smallest label per figure below MIN at 1280 px, and overlaps.
-test('desktop size report',async({page})=>{
- test.setTimeout(840_000);
- const lines=[];
- for(const file of PAGES){const r=await sweep(page,file);const figs=new Map();let ov=0;
-  for(const p of r.problems){const m=p.match(/small label (\S+) "(.*)" ([\d.]+) px$/);if(!m){ov++;continue;}const v=+m[3],o=figs.get(m[1]);if(!o||v<o.v)figs.set(m[1],{v,t:m[2]});}
-  const min=Math.min(...[...figs.values()].map(o=>o.v));
-  lines.push(`${file.replace('visualizations/','')} smallest=${r.min.toFixed(1)} states=${r.states.length}${figs.size?` below=${min.toFixed(1)}`:''}${ov?` overlaps=${ov}`:''}`);
-  for(const [k,o] of figs)lines.push(`  ${k} ${o.v.toFixed(1)} "${o.t}"`);}
- const esc=t=>t.replace(/%/g,'%25').replace(/\n/g,'%0A');
- let cur='';const chunks=[];for(const l of lines){if((cur+l).length>3800){chunks.push(cur);cur='';}cur+=l+'\n';}if(cur)chunks.push(cur);
- chunks.slice(0,9).forEach((c,i)=>console.log(`::warning title=desktop size report ${i+1}/${chunks.length}::${esc(c)}`));
- expect(lines.join('\n'),'REPORT').toBe('');
-});
