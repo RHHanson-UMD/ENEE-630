@@ -38,15 +38,16 @@ function onNarrowResize(redraw) {
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
+/** Desktop: a 44-unit bottom band keeps the x tick row clear of the x title and of the lowest y tick label. */
 function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, xfmt, yfmt, l = 50 }) {
   const nw = narrow();
   const lab = v => fmt(v, Number.isInteger(v) ? 0 : Math.abs(v) < 1 ? 2 : 1);
   if (nw) { W = narrowW(svg); H = narrowH(H); l = Math.max(l, 10 + Math.max(0, ...(yticks ?? [y0, y1]).map(v => textW((yfmt ?? lab)(v))))); }
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 12, t = 12, b = nw ? 50 : 34, c = C(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+  const r = 12, t = 12, b = nw ? 50 : 44, c = C(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: c.line, 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: c.line, 'stroke-width': 1.2 }));
   const xt = [], yt = [];
-  for (const v of xticks ?? [x0, x1]) { const e = el('text', { x: px(v), y: H - b + (nw ? 20 : 16) * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, (xfmt ?? lab)(v)); g.append(e); xt.push([v, e]); }
+  for (const v of xticks ?? [x0, x1]) { const e = el('text', { x: px(v), y: H - b + (nw ? 20 : 18) * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, (xfmt ?? lab)(v)); g.append(e); xt.push([v, e]); }
   for (const v of yticks ?? [y0, y1]) { const e = el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, (yfmt ?? lab)(v)); g.append(e); yt.push([v, e]); }
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, xlabel));
   if (ylabel) g.append(el('text', { x: l + 6, y: t + 12 * fs(), 'font-size': 12 * fs(), fill: c.ink }, ylabel));

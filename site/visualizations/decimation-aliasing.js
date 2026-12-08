@@ -82,7 +82,7 @@ function update() {
 }
 
 /** Narrow screens: the axis title gets its own row below the tick labels. */
-const spec = () => (narrow() ? {bottom: 44} : {});
+const spec = () => ({bottom: 44});
 function drawInput(A) {
   const F = frame($('plot-x'), [0, 1.1], {yticks: [0, 0.5, 1], ...spec()});
   if (A.filter) {
