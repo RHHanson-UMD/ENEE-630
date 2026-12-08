@@ -32,16 +32,16 @@ const settle=async page=>{await page.waitForLoadState('networkidle');await page.
 const measure=page=>page.evaluate(({TOL,MIN})=>{
  const shown=e=>{for(let n=e;n&&n.nodeType===1;n=n.parentElement){const s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden'||parseFloat(s.opacity)===0)return false;}return e.getClientRects().length>0;};
  const name=svg=>svg.id?`#${svg.id}`:`svg[${[...document.querySelectorAll('svg')].indexOf(svg)}]`;
- const overlaps=[],small=[];
+ const overlaps=[],small=[];let min=Infinity;
  for(const svg of [...document.querySelectorAll('main svg')].filter(shown)){
   const labels=[...svg.querySelectorAll('text')].filter(t=>t.textContent.trim()&&shown(t)).map(t=>{const r=t.getBoundingClientRect();
    const m=t.getScreenCTM(),size=parseFloat(getComputedStyle(t).fontSize)*(m?Math.hypot(m.a,m.b):1);
    return {text:t.textContent.trim().slice(0,24),size:Math.min(size,r.height),r:{l:r.left,t:r.top,rt:r.right,b:r.bottom}};});
-  for(const l of labels)if(l.size<MIN-0.05)small.push({fig:name(svg),text:l.text,size:l.size});
+  for(const l of labels){min=Math.min(min,l.size);if(l.size<MIN-0.05)small.push({fig:name(svg),text:l.text,size:l.size});}
   for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){const a=labels[i].r,b=labels[j].r;
    if(a.l<b.rt-TOL&&b.l<a.rt-TOL&&a.t<b.b-TOL&&b.t<a.b-TOL)overlaps.push(`${name(svg)} "${labels[i].text}" × "${labels[j].text}"`);}
  }
- return {overlaps,small};
+ return {overlaps,small,min};
 },{TOL,MIN});
 
 /** Preset buttons: a data-*preset* attribute, a preset/presets class on the button or its group, a group labelled
@@ -84,8 +84,8 @@ async function sweep(page,file){
  await page.setViewportSize({width:1280,height:900});
  await page.goto(file);
  await settle(page);
- const problems=[],states=[];
- const check=async state=>{const m=await measure(page);states.push(state);for(const o of m.overlaps)problems.push(`${file} [${state}] overlap ${o}`);
+ const problems=[],states=[];let min=Infinity;
+ const check=async state=>{const m=await measure(page);states.push(state);min=Math.min(min,m.min);for(const o of m.overlaps)problems.push(`${file} [${state}] overlap ${o}`);
   for(const l of m.small){if(!SMALL_OK.has(`${file} ${l.fig}`))problems.push(`${file} [${state}] small label ${l.fig} "${l.text}" ${l.size.toFixed(1)} px`);}};
  await check('default');
  for(const s of await selects(page)){
@@ -107,7 +107,7 @@ async function sweep(page,file){
   if(!n)continue;
   await settle(page);await check(`stepper ${steppers[i].label} final`);
  }
- return {states,problems};
+ return {states,problems,min};
 }
 
 test('the desktop sweep finds pages with figures',()=>{
@@ -130,7 +130,7 @@ test('desktop size report',async({page})=>{
  for(const file of PAGES){const r=await sweep(page,file);const figs=new Map();let ov=0;
   for(const p of r.problems){const m=p.match(/small label (\S+) "(.*)" ([\d.]+) px$/);if(!m){ov++;continue;}const v=+m[3],o=figs.get(m[1]);if(!o||v<o.v)figs.set(m[1],{v,t:m[2]});}
   const min=Math.min(...[...figs.values()].map(o=>o.v));
-  lines.push(`${file.replace('visualizations/','')} ${figs.size?`min=${min.toFixed(1)}`:'ok'}${ov?` overlaps=${ov}`:''}`);
+  lines.push(`${file.replace('visualizations/','')} smallest=${r.min.toFixed(1)} states=${r.states.length}${figs.size?` below=${min.toFixed(1)}`:''}${ov?` overlaps=${ov}`:''}`);
   for(const [k,o] of figs)lines.push(`  ${k} ${o.v.toFixed(1)} "${o.t}"`);}
  const esc=t=>t.replace(/%/g,'%25').replace(/\n/g,'%0A');
  let cur='';const chunks=[];for(const l of lines){if((cur+l).length>3800){chunks.push(cur);cur='';}cur+=l+'\n';}if(cur)chunks.push(cur);
