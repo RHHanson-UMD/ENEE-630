@@ -6,6 +6,8 @@ const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 export const DEFAULTS = { mM: 6, mk: 1, fN: 32, fsnr: 20, fsep: 0.02, fM: 12, fseed: 7, op: 2 };
 export const CLIP_DB = 60;
+/** Baseline of the x tick labels below the axis, in SVG units; 20 keeps the first x tick clear of the lowest y tick label. */
+export const X_TICK_DROP = 20;
 const SLIDERS = ['mM', 'mk', 'fN', 'fsnr', 'fsep', 'fM', 'op'];
 
 const minus = s => String(s).replace(/-/g, '−');
@@ -43,7 +45,7 @@ function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, 
   const r = n ? 18 : 12, t = 12, b = 44, c = C(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: c.line, 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: c.line, 'stroke-width': 1.2 }));
   const xt = xticks ?? [x0, x1];
-  for (const v of n ? thin(xt, px, v => tw(lab(v)), lab) : xt) g.append(el('text', { x: px(v), y: H - b + 18, 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, lab(v)));
+  for (const v of n ? thin(xt, px, v => tw(lab(v)), lab) : xt) g.append(el('text', { x: px(v), y: H - b + X_TICK_DROP, 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, lab(v)));
   for (const v of n ? thin(yt, py, () => 14, lab) : yt) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, lab(v)));
   if (xlabel) g.append(el('text', { x: W - r, y: H - 5, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, xlabel));
   if (ylabel) g.append(el('text', { x: l + 6, y: t + 12 * fs(), 'font-size': 12 * fs(), fill: c.ink }, ylabel));

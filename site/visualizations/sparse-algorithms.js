@@ -28,7 +28,8 @@ function el(name, attrs = {}, text) { const e = document.createElementNS(NS, nam
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const C = () => ({ ink: css('--muted') || '#aab', line: css('--line') || '#333', text: css('--ink') || '#eef', a: css('--mint') || '#8be6d9', b: css('--warm') || '#f2c18c' });
 const width = svg => (narrow() ? Math.max(280, Math.round(svg.getBoundingClientRect().width) || 320) : 1040);
-const bottom = () => (narrow() ? 48 : 36);
+/** Bottom margin: on desktop 38, so the last x tick label stays clear of the right-aligned x title below it. */
+const bottom = () => (narrow() ? 48 : 38);
 function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, xtext = v => fmt(v, Number.isInteger(v) ? 0 : 1), ytext = v => fmt(v, Number.isInteger(v) ? 0 : 1), l = 54, b = bottom(), axisAt = null }) {
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const r = 14, t = 14, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), c = C(), g = el('g', { 'aria-hidden': 'true' });

@@ -30,7 +30,7 @@ const C = () => ({ ink: css('--muted') || '#aab', line: css('--line') || '#333',
 const width = id => (narrow() ? Math.max(260, Math.round($(id).getBoundingClientRect().width) || 320) : 1040);
 /** Column ticks: every column up to 8, otherwise every second (every third on narrow screens). */
 const colTicks = l => Array.from({ length: l }, (_, j) => j + 1).filter(j => l <= 8 || (j - 1) % (narrow() ? 3 : 2) === 0);
-function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, ytext = v => fmt(v, Number.isInteger(v) ? 0 : 1), l = 54, b = 36 }) {
+function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, ytext = v => fmt(v, Number.isInteger(v) ? 0 : 1), l = 54, b = narrow() ? 36 : 38 }) {
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const r = 14, t = 14, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), c = C(), g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: py(Math.max(y0, Math.min(0, y1))), y2: py(Math.max(y0, Math.min(0, y1))), stroke: c.line, 'stroke-width': 1.2 }));
