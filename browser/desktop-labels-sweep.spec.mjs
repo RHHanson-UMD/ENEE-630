@@ -1,5 +1,6 @@
 // Desktop, for every site page with SVG figures: at 1280 px no two visible SVG text labels in the same figure overlap
-// (any overlap area counts; edges that only touch pass). Checked at the default state, at every option of
+// (any overlap area counts; edges that only touch pass), and every visible label renders at 10 px or more (font size
+// times the SVG's on-screen scale, and its box height) unless its figure is in SHRINK_TO_FIT. Checked at the default state, at every option of
 // every select in main (the others at their defaults), after each preset button, and at each stepper's final state.
 // The page list is read from the filesystem, so a new page with figures is covered without editing this file.
 import {test,expect} from '@playwright/test';
@@ -7,7 +8,10 @@ import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import {join,dirname,relative,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-const TOL=0;
+const TOL=0,MIN=10;
+/** Figures allowed to render labels below MIN at 1280 px because they must shrink to fit their column. Key: "page #svg-id";
+ *  each entry gives its rendered size and the reason. Empty: every figure meets MIN. */
+const SHRINK_TO_FIT=new Map([]);
 const SITE=fileURLToPath(new URL('../site/',import.meta.url));
 
 /** Every site page whose HTML has an <svg> or creates SVG, or whose own local scripts mention SVG. */
@@ -24,19 +28,21 @@ const PAGES=figurePages();
 
 const settle=async page=>{await page.waitForLoadState('networkidle');await page.waitForTimeout(200);};
 
-/** Overlapping label pairs in the current state. */
-const measure=page=>page.evaluate(({TOL})=>{
+/** Overlapping label pairs and labels below MIN in the current state. */
+const measure=page=>page.evaluate(({TOL,MIN})=>{
  const shown=e=>{for(let n=e;n&&n.nodeType===1;n=n.parentElement){const s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden'||parseFloat(s.opacity)===0)return false;}return e.getClientRects().length>0;};
  const name=svg=>svg.id?`#${svg.id}`:`svg[${[...document.querySelectorAll('svg')].indexOf(svg)}]`;
- const overlaps=[];
+ const overlaps=[],small=[];let min=Infinity;
  for(const svg of [...document.querySelectorAll('main svg')].filter(shown)){
   const labels=[...svg.querySelectorAll('text')].filter(t=>t.textContent.trim()&&shown(t)).map(t=>{const r=t.getBoundingClientRect();
-   return {text:t.textContent.trim().slice(0,24),r:{l:r.left,t:r.top,rt:r.right,b:r.bottom}};});
+   const m=t.getScreenCTM(),size=parseFloat(getComputedStyle(t).fontSize)*(m?Math.hypot(m.a,m.b):1);
+   return {text:t.textContent.trim().slice(0,24),size:Math.min(size,r.height),r:{l:r.left,t:r.top,rt:r.right,b:r.bottom}};});
+  for(const l of labels){min=Math.min(min,l.size);if(l.size<MIN-0.05)small.push({fig:name(svg),text:l.text,size:l.size});}
   for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){const a=labels[i].r,b=labels[j].r;
    if(a.l<b.rt-TOL&&b.l<a.rt-TOL&&a.t<b.b-TOL&&b.t<a.b-TOL)overlaps.push(`${name(svg)} "${labels[i].text}" × "${labels[j].text}"`);}
  }
- return {overlaps};
-},{TOL});
+ return {overlaps,small,min};
+},{TOL,MIN});
 
 /** Preset buttons: a data-*preset* attribute, a preset/presets class on the button or its group, a group labelled
  *  as presets or examples, a "Presets" fieldset, or a button after a "Presets:"/"Examples:" label in the same row. */
@@ -78,8 +84,9 @@ async function sweep(page,file){
  await page.setViewportSize({width:1280,height:900});
  await page.goto(file);
  await settle(page);
- const problems=[],states=[];
- const check=async state=>{const m=await measure(page);states.push(state);for(const o of m.overlaps)problems.push(`${file} [${state}] overlap ${o}`);};
+ const problems=[],states=[];let min=Infinity;
+ const check=async state=>{const m=await measure(page);states.push(state);min=Math.min(min,m.min);for(const o of m.overlaps)problems.push(`${file} [${state}] overlap ${o}`);
+  for(const l of m.small){if(!SHRINK_TO_FIT.has(`${file} ${l.fig}`))problems.push(`${file} [${state}] small label ${l.fig} "${l.text}" ${l.size.toFixed(1)} px`);}};
  await check('default');
  for(const s of await selects(page)){
   if(!s.usable)continue;
@@ -100,7 +107,7 @@ async function sweep(page,file){
   if(!n)continue;
   await settle(page);await check(`stepper ${steppers[i].label} final`);
  }
- return {states,problems};
+ return {states,problems,min};
 }
 
 test('the desktop sweep finds pages with figures',()=>{
@@ -108,10 +115,10 @@ test('the desktop sweep finds pages with figures',()=>{
 });
 
 for(const file of PAGES){
- test(`${file} at 1280 px in every select option, preset and final stepper state: SVG labels do not overlap`,async({page})=>{
+ test(`${file} at 1280 px in every select option, preset and final stepper state: SVG labels do not overlap and are at least ${MIN} px`,async({page})=>{
   test.setTimeout(240_000);
   const r=await sweep(page,file);
-  const head=r.problems.length?`${file}: ${r.problems.length} overlap(s) at 1280 px; first: ${r.problems[0].replace(`${file} `,'')}`:'';
+  const head=r.problems.length?`${file}: ${r.problems.length} problem(s) at 1280 px; first: ${r.problems[0].replace(`${file} `,'')}`:'';
   expect(r.problems,head).toEqual([]);
  });
 }
