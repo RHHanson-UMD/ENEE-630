@@ -85,8 +85,8 @@ function render(st, ms) {
 
 function axes(svg, box, xr, yr, yTicks, yLabel) {
   const {L, R, T, B} = box, sx = v => L + (v - xr[0]) / (xr[1] - xr[0]) * (R - L), sy = v => B - (v - yr[0]) / (yr[1] - yr[0]) * (B - T);
-  // Narrow screens: x tick labels drop 5 px so the lowest y tick label and the first x tick label do not touch.
-  const xt = narrow() ? 22 : 17, xl = narrow() ? 40 : 36;
+  // The x tick labels sit 22 units below the plot so the lowest y tick label and the first x tick label do not touch.
+  const xt = 22, xl = 40;
   for (let i = 0; i <= 5; i++) {
     const v = i * 0.1; svg.append(el('line', {x1: sx(v), y1: T, x2: sx(v), y2: B, stroke: 'var(--line)'}));
     svg.append(el('text', {x: sx(v), y: B + xt, 'text-anchor': 'middle', fill: 'var(--faint)', 'font-size': 12}, v.toFixed(1)));

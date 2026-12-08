@@ -34,16 +34,18 @@ function thin(ticks, at, ext, text) {
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
+/** The x tick row has its own band below the axis and the x title sits under it, at every width, so the last tick
+ *  never meets the title and the first never meets the lowest y tick label. */
 function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, l: l0 = 50 }) {
   const n = narrow(), W = n ? screenW(svg) : W0, H = n ? screenH(W0, H0, W) : H0;
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const lab = v => fmt(v, Number.isInteger(v) ? 0 : 1), yt = yticks ?? [y0, y1], l = n ? Math.max(l0, Math.ceil(10 + Math.max(...yt.map(v => tw(lab(v)))))) : l0;
-  const r = n ? 18 : 12, t = 12, b = n ? 44 : 34, c = K(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+  const r = n ? 18 : 12, t = 12, b = 44, c = K(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: c.line, 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: c.line, 'stroke-width': 1.2 }));
   const xt = xticks ?? [x0, x1];
-  for (const v of n ? thin(xt, px, v => tw(lab(v)), lab) : xt) g.append(el('text', { x: px(v), y: H - b + (n ? 18 : 16 * fs()), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, lab(v)));
+  for (const v of n ? thin(xt, px, v => tw(lab(v)), lab) : xt) g.append(el('text', { x: px(v), y: H - b + 18, 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, lab(v)));
   for (const v of n ? thin(yt, py, () => 14, lab) : yt) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, lab(v)));
-  if (xlabel) g.append(el('text', { x: W - r, y: n ? H - 5 : H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, xlabel));
+  if (xlabel) g.append(el('text', { x: W - r, y: H - 5, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, xlabel));
   if (ylabel) g.append(el('text', { x: l + 6, y: t + 12 * fs(), 'font-size': 12 * fs(), fill: c.ink }, ylabel));
   svg.append(g); return { g, px, py, c };
 }

@@ -38,15 +38,16 @@ function onNarrowResize(redraw) {
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
+/** Desktop: a 44-unit bottom band keeps the x tick row clear of the x title and of the lowest y tick label. */
 function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, xfmt, yfmt, l = 52 }) {
   const nw = narrow();
   const lab = v => fmt(v, Number.isInteger(v) ? 0 : Math.abs(v) < 1 ? 2 : 1);
   if (nw) { W = narrowW(svg); H = narrowH(H); l = Math.max(l, 10 + Math.max(0, ...(yticks ?? [y0, y1]).map(v => textW((yfmt ?? lab)(v))))); }
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 12, t = 12, b = nw ? 50 : 34, c = C(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+  const r = 12, t = 12, b = nw ? 50 : 44, c = C(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: c.line, 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: c.line, 'stroke-width': 1.2 }));
   const xt = [], yt = [];
-  for (const v of xticks ?? [x0, x1]) { const e = el('text', { x: px(v), y: H - b + (nw ? 20 : 16) * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, (xfmt ?? lab)(v)); g.append(e); xt.push([v, e]); }
+  for (const v of xticks ?? [x0, x1]) { const e = el('text', { x: px(v), y: H - b + (nw ? 20 : 18) * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, (xfmt ?? lab)(v)); g.append(e); xt.push([v, e]); }
   for (const v of yticks ?? [y0, y1]) { const e = el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, (yfmt ?? lab)(v)); g.append(e); yt.push([v, e]); }
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, xlabel));
   if (ylabel) g.append(el('text', { x: l + 6, y: t + 12 * fs(), 'font-size': 12 * fs(), fill: c.ink }, ylabel));
@@ -174,14 +175,14 @@ function updateCompare() {
     const groups = [['Mean |bias|, dB', keys.map(k => R[k].bias)], ['Var / mean²', keys.map(k => R[k].nv)]];
     groups.forEach(([title, vals], gi) => {
       const top = Math.max(...vals) * 1.15 || 1, w = 0.18;
-      F.g.append(el('text', { x: F.px(gi + 0.5), y: nw ? F.H - 6 : F.py(0) + 18 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, title));
+      F.g.append(el('text', { x: F.px(gi + 0.5), y: F.H - 6, 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, title));
       const above = [];
       vals.forEach((v, i) => {
         const x = gi + 0.14 + i * w, on = keys[i] === show;
         F.g.append(el('rect', { x: F.px(x), y: F.py(v / top), width: F.px(x + w * 0.8) - F.px(x), height: F.py(0) - F.py(v / top), fill: on ? c.a : c.c, opacity: on ? 1 : 0.55 }));
         const value = el('text', { x: F.px(x + w * 0.4), y: F.py(v / top) - 5, 'text-anchor': 'middle', 'font-size': 10 * fs(), fill: c.ink }, fmt(v, v < 1 ? 2 : 1));
         F.g.append(value); above.push(value);
-        F.g.append(el('text', { x: F.px(x + w * 0.4), y: nw ? F.py(0) + 14 + (i % 2) * 13 : F.py(0) - 6, 'text-anchor': 'middle', 'font-size': 10 * fs(), fill: c.fg }, ['raw', 'Hann', 'Welch', 'MT'][i]));
+        F.g.append(el('text', { x: F.px(x + w * 0.4), y: F.py(0) + 14 + (nw ? (i % 2) * 13 : 0), 'text-anchor': 'middle', 'font-size': 10 * fs(), fill: c.fg }, ['raw', 'Hann', 'Welch', 'MT'][i]));
       });
       // Narrow screens: lift a value label that would touch its left neighbour.
       if (nw) above.forEach((e, i) => { if (!i) return; const a = bbox(above[i - 1]), b = bbox(e); if (a && b && b.x < a.x + a.width + 1 && b.y < a.y + a.height && a.y < b.y + b.height) e.setAttribute('y', a.y - 3 - (b.y + b.height - +e.getAttribute('y'))); });
