@@ -1,6 +1,6 @@
 // Desktop, for every site page with SVG figures: at 1280 px no two visible SVG text labels in the same figure overlap
 // (any overlap area counts; edges that only touch pass), and every visible label renders at 10 px or more (font size
-// times the SVG's on-screen scale, and its box height) unless its figure is in SMALL_OK. Checked at the default state, at every option of
+// times the SVG's on-screen scale, and its box height) unless its figure is in SHRINK_TO_FIT. Checked at the default state, at every option of
 // every select in main (the others at their defaults), after each preset button, and at each stepper's final state.
 // The page list is read from the filesystem, so a new page with figures is covered without editing this file.
 import {test,expect} from '@playwright/test';
@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 const TOL=0,MIN=10;
 /** Figures allowed to render labels below MIN at 1280 px because they must shrink to fit their column. Key: "page #svg-id";
  *  each entry gives its rendered size and the reason. Empty: every figure meets MIN. */
-const SMALL_OK=new Map([]);
+const SHRINK_TO_FIT=new Map([]);
 const SITE=fileURLToPath(new URL('../site/',import.meta.url));
 
 /** Every site page whose HTML has an <svg> or creates SVG, or whose own local scripts mention SVG. */
@@ -86,7 +86,7 @@ async function sweep(page,file){
  await settle(page);
  const problems=[],states=[];let min=Infinity;
  const check=async state=>{const m=await measure(page);states.push(state);min=Math.min(min,m.min);for(const o of m.overlaps)problems.push(`${file} [${state}] overlap ${o}`);
-  for(const l of m.small){if(!SMALL_OK.has(`${file} ${l.fig}`))problems.push(`${file} [${state}] small label ${l.fig} "${l.text}" ${l.size.toFixed(1)} px`);}};
+  for(const l of m.small){if(!SHRINK_TO_FIT.has(`${file} ${l.fig}`))problems.push(`${file} [${state}] small label ${l.fig} "${l.text}" ${l.size.toFixed(1)} px`);}};
  await check('default');
  for(const s of await selects(page)){
   if(!s.usable)continue;
