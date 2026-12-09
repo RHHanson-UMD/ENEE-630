@@ -172,7 +172,7 @@ This repository follows the Learning Lab figure provenance standard
 - Publish original explanations and independently drawn visualizations.
 - Attribute textbooks and source examples. Never copy, trace, scan or embed textbook figures or reuse their captions or tables. Where a textbook figure is cited, build an original animation of the same idea with different data, unless it is a standard demonstration from a listed open source. Attribute it neutrally, e.g. ‘Original animation of the idea in [KAY] Fig. 4.2.’ Use the textbook citation key.
 - Do not publish unreleased or restricted homework.
-- No dates and no lecture, lesson or class numbers anywhere public. Order lessons by how the material builds (`site/visualizations/course-sequence.js`), and cite the textbook section plus an open source, never a lecture or slide deck.
+- No dates and no lecture, lesson or class numbers anywhere public. Order lessons by how the material builds (`content/course-plan.json`), and cite the textbook section plus an open source, never a lecture or slide deck.
 - Even once officially released, confirm permission to republish solutions.
 - Keep algorithm math tested independently of the presentation layer.
 
@@ -180,10 +180,19 @@ The course roadmap is illustrative, not an instructor syllabus.
 
 ## Navigation and search
 
-`site/visualizations/course-sequence.js` defines lesson order, subject areas and
-the primary navigation. Run `node scripts/build-sequence.mjs` after edits; its
-`--check` mode checks the header, Study tools, study-guide topic rows, mastery,
-Resources and the shared search index. Never hand-edit the generated
+`content/course-plan.json` is the single source of teaching order: subject areas
+(parts), their subtopics (topics) and each lesson topic's pages, plus outline
+topics, each with a summary, an open source and, where listed, a textbook chapter.
+`content/course-cards.json` holds the index and study-guide card text, keyed by
+id, with no order of its own. `site/visualizations/course-sequence.js` keeps only
+the primary navigation. Run `npm run build:sequence` (`node scripts/build-sequence.mjs`)
+after edits: it writes the index and study-guide accordions, the reference-sheet
+grouping, the Builds on / Next bars, the outline pages under `site/topics/` and
+`site/visualizations/course-plan.js` for the review page. Its `--check` mode also
+checks the header, Study tools, study-guide topic rows, mastery, Resources and the
+shared search index. An outline topic is labelled only "Outline"; when its lesson
+is written, set the topic to `lesson` with its pages and the outline page becomes
+a redirect. Never hand-edit the generated
 `<!-- site-nav -->` block. Lesson section links live in the On this page row.
 The former learning-guide URL remains a redirect with its fragment aliases.
 

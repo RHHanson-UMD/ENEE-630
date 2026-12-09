@@ -1,15 +1,18 @@
 // Page layout (one 1180 px column): at 1280 px the header brand, the study-tools bar, the on-this-page row and the
 // main content share one left edge (within 1 px), lesson and study pages use the header's full column, and prose
-// lines stay near 75 characters. At 375 px nothing overflows horizontally. Runs on the home page, the study guide
-// and every lesson.
+// lines stay near 75 characters. At 375 px nothing overflows horizontally. Runs on the home page, the study guide,
+// every lesson and every outline page.
 import {test,expect} from '@playwright/test';
-import {existsSync,readdirSync} from 'node:fs';
+import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {SITE} from './site.config.mjs';
 
 const site=new URL('../site/',import.meta.url);
 const lessons=existsSync(new URL('visualizations/',site))
  ?readdirSync(new URL('visualizations/',site)).filter(f=>f.endsWith('.html')).map(f=>`visualizations/${f}`).sort():[];
-const PAGES=['index.html',...['study-guide.html'].filter(p=>existsSync(new URL(p,site))),...lessons];
+// Generated outline pages (site/topics/, from content/course-plan.json) get the same checks; redirect stubs are skipped.
+const outlines=existsSync(new URL('topics/',site))
+ ?readdirSync(new URL('topics/',site)).filter(f=>f.endsWith('.html')&&!/http-equiv="refresh"/i.test(readFileSync(new URL(`topics/${f}`,site),'utf8'))).map(f=>`topics/${f}`).sort():[];
+const PAGES=['index.html',...['study-guide.html'].filter(p=>existsSync(new URL(p,site))),...lessons,...outlines];
 
 /** Content-box left edges, the main column's content width, the header column's width, and prose lines wider than
  *  76 characters of their own font. On the home page main is full-bleed, so its first .container stands for it. */

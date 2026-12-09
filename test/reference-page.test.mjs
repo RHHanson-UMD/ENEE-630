@@ -7,7 +7,7 @@ const html = read('reference.html'), css = read('visualizations/reference.css'),
 const decode = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&');
 const text = s => decode(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
 const entries = [...html.matchAll(/<article class="ref-entry" id="([^"]+)" data-lesson="([a-z-]+)">([\s\S]*?)<\/article>/g)].map(([, id, slug, body]) => ({ id, slug, body }));
-const { AREAS, SUBTOPICS } = await import('../site/visualizations/course-sequence.js');
+const { AREAS, SUBTOPICS } = (await import('../scripts/lib/course-map.mjs')).COURSE;
 /** Lessons with no reference entries; every other lesson in the subject map has at least one. */
 const NO_ENTRIES = ['sampling-aliasing'];
 
@@ -25,7 +25,17 @@ test('entries follow the subject map: each area groups its entries by subtopic, 
       const at = current.lessons.findIndex(l => l.page === slug);
       assert.ok(at >= 0, `${slug} belongs to ${current.id}`); assert.ok(at >= last, `${slug} in lesson order`); last = at;
     }
-    assert.deepEqual(seen, a.subtopics.filter(s => s.lessons.some(l => !NO_ENTRIES.includes(l.page))).map(s => s.id), a.id);
+    assert.deepEqual(seen, a.subtopics.filter(s => s.status === 'outline' || s.lessons.some(l => !NO_ENTRIES.includes(l.page))).map(s => s.id), a.id);
+    // An outline topic has exactly one generated entry, right under its heading: summary, textbook chapter, open source.
+    for (const s of a.subtopics.filter(x => x.status === 'outline')) {
+      const block = section.match(new RegExp(`<h3 class="ref-subtopic" id="ref-${s.id}">${s.title}</h3>\\n(<article class="ref-entry ref-outline" id="ref-${s.id}-outline" data-outline>[\\s\\S]*?</article>)`));
+      assert.ok(block, `${s.id} has its generated entry`);
+      assert.ok(block[1].includes(`<span class="topic-status">Outline</span> ${s.line}`), s.id);
+      assert.ok(block[1].includes(`<a class="ref-lesson" href="./topics/${s.id}.html" data-short="${s.id}">`), s.id);
+      assert.ok(block[1].includes(`Open source: <a href="${s.source.href}"`), s.id);
+      if (s.textbook) assert.ok(block[1].includes(s.textbook), s.id);
+    }
+    assert.equal((section.match(/data-outline/g) ?? []).length, a.subtopics.filter(x => x.status === 'outline').length, a.id);
     for (const s of a.subtopics) for (const l of s.lessons) assert.equal(section.includes(`data-lesson="${l.page}"`), !NO_ENTRIES.includes(l.page), l.page);
   }
   assert.ok(entries.length >= 60, `${entries.length} entries`);
