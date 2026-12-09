@@ -29,6 +29,6 @@ test('footer References links go to the local course resources page', () => {
   for (const page of pages) {
     const html = readFileSync(page, 'utf8'), footer = (html.match(/<footer>[\s\S]*?<\/footer>/) ?? [''])[0];
     assert.ok(!html.includes('https://rhhanson-umd.github.io/#resources'), page);
-    for (const [, href] of footer.matchAll(/<a href="([^"]+)"[^>]*>References<\/a>/g)) assert.equal(href, page.includes('/visualizations/') ? '../resources.html' : './resources.html', page);
+    for (const [, href] of footer.matchAll(/<a href="([^"]+)"[^>]*>References<\/a>/g)) assert.equal(href, page.slice(site.length).includes('/') ? '../resources.html' : './resources.html', page);
   }
 });

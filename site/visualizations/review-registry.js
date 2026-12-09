@@ -25,11 +25,11 @@ import * as spectrogram from './spectrogram-engine.js';
 import * as sparse from './sparse-engine.js';
 import * as greedy from './greedy-engine.js';
 import * as ista from './ista-engine.js';
-import { AREAS, SUBTOPICS, SEQUENCE, ALIASES, SUBTOPIC_ALIASES } from './course-sequence.js';
+import { AREAS, SUBTOPICS, SEQUENCE, ALIASES, SUBTOPIC_ALIASES } from './course-plan.js';
 
-/** Topics (the four areas) in index order, with the ids used on the course index; see course-sequence.js. */
+/** Topics (the four areas) in index order, with the ids used on the course index; see content/course-plan.json. */
 export const TOPICS = AREAS.map(a => ({ id: a.id, label: a.title }));
-/** Subtopic id of a registered lesson, from the lesson page's place in course-sequence.js. */
+/** Subtopic id of a registered lesson, from the lesson page's place in content/course-plan.json. */
 export const subtopicOf = L => SEQUENCE.find(x => x.page === L.page)?.subtopic ?? null;
 /** Resolve a ?chapter= or ?topic= value: an area id (or an earlier alias of one), or a subtopic with registered lessons. */
 export function resolveChapter(value) {

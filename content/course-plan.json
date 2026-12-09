@@ -1,0 +1,303 @@
+{
+  "textbooks": [
+    {
+      "id": "hay",
+      "citation": "S. Haykin, Adaptive Filter Theory, 4th ed., Prentice-Hall, 2002."
+    }
+  ],
+  "parts": [
+    {
+      "id": "multirate",
+      "title": "Multirate signal processing",
+      "topics": [
+        {
+          "id": "multirate-basics",
+          "title": "DSP review and multirate basics",
+          "summary": "The z-transform and its region of convergence, sampling and aliasing, and the decimator and expander.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/"
+          ],
+          "status": "lesson",
+          "pages": [
+            {
+              "href": "visualizations/z-transform-roc.html",
+              "title": "Place poles, zeros and the ROC"
+            },
+            {
+              "href": "visualizations/sampling-aliasing.html",
+              "title": "Try sampling and aliasing"
+            },
+            {
+              "href": "visualizations/decimation-aliasing.html",
+              "title": "Try decimation and aliasing"
+            }
+          ]
+        },
+        {
+          "id": "polyphase-multistage",
+          "title": "Polyphase structures and multistage design",
+          "summary": "The noble identities, polyphase components, interpolated FIR filters and multistage decimation.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/"
+          ],
+          "status": "lesson",
+          "pages": [
+            {
+              "href": "visualizations/polyphase-noble.html",
+              "title": "Run every filter at the low rate"
+            },
+            {
+              "href": "visualizations/ifir-multistage.html",
+              "title": "Build cheaper filters"
+            }
+          ]
+        },
+        {
+          "id": "two-channel-banks",
+          "title": "Two-channel filter banks",
+          "summary": "Alias cancellation, the QMF choice and perfect reconstruction from two subbands.",
+          "sources": [
+            "https://waveletsandsubbandcoding.org/"
+          ],
+          "status": "lesson",
+          "pages": [
+            {
+              "href": "visualizations/qmf-perfect-reconstruction.html",
+              "title": "Rebuild a signal from two subbands"
+            }
+          ]
+        },
+        {
+          "id": "m-channel-banks",
+          "title": "M-channel filter banks and subband coding",
+          "summary": "Maximally decimated M-channel banks, DFT banks from one prototype, and subband coding.",
+          "sources": [
+            "https://waveletsandsubbandcoding.org/"
+          ],
+          "status": "lesson",
+          "pages": [
+            {
+              "href": "visualizations/m-channel-filter-bank.html",
+              "title": "Go from two channels to M"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prediction",
+      "title": "Linear prediction and filtering",
+      "topics": [
+        {
+          "id": "random-processes-arma",
+          "title": "Discrete-time random processes and ARMA models",
+          "summary": "Wide-sense stationarity, the correlation matrix, and white noise shaped by poles and zeros.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/"
+          ],
+          "status": "lesson",
+          "pages": [
+            {
+              "href": "visualizations/correlation-matrix.html",
+              "title": "Look inside the correlation matrix"
+            },
+            {
+              "href": "visualizations/arma-shaping.html",
+              "title": "Shape white noise with poles and zeros"
+            }
+          ]
+        },
+        {
+          "id": "wiener-filtering",
+          "title": "Wiener filtering",
+          "summary": "The mean-square error surface, the Wiener–Hopf equations and the orthogonality principle.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/"
+          ],
+          "status": "lesson",
+          "pages": [
+            {
+              "href": "visualizations/wiener-error-surface.html",
+              "title": "Explore the FIR Wiener filter"
+            }
+          ]
+        },
+        {
+          "id": "linear-prediction",
+          "title": "Linear prediction",
+          "summary": "Forward and backward prediction, the Levinson–Durbin recursion and reflection coefficients, lattice structures, and innovations.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/"
+          ],
+          "status": "lesson",
+          "pages": [
+            {
+              "href": "visualizations/prediction.html",
+              "title": "Try the original forward/backward predictor"
+            },
+            {
+              "href": "visualizations/levinson-durbin.html",
+              "title": "Run the Levinson–Durbin recursion"
+            },
+            {
+              "href": "visualizations/innovations.html",
+              "title": "Turn a correlated process into innovations"
+            }
+          ]
+        },
+        {
+          "id": "kalman-filtering",
+          "title": "Kalman filtering and smoothing",
+          "summary": "State-space models, the Kalman recursion and its innovations.",
+          "sources": [
+            "https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python"
+          ],
+          "status": "lesson",
+          "pages": [
+            {
+              "href": "visualizations/kalman-predictor.html",
+              "title": "Step through the Kalman predictor"
+            }
+          ]
+        },
+        {
+          "id": "kalman-smoothing",
+          "title": "Kalman smoothing",
+          "summary": "Estimating a past state from all the observations up to now: how a backward pass over the Kalman filter's stored estimates and covariances improves on the filtered estimate, and why the smoothed error covariance can only shrink.",
+          "textbook": {
+            "id": "hay",
+            "section": "Ch. 7"
+          },
+          "sources": [
+            "https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python"
+          ],
+          "status": "outline"
+        }
+      ]
+    },
+    {
+      "id": "spectral",
+      "title": "Spectral estimation",
+      "topics": [
+        {
+          "id": "nonparametric-spectra",
+          "title": "Non-parametric spectral estimation",
+          "summary": "Autocorrelation estimates, the periodogram, leakage and tapering, and Bartlett/Welch averaging and multitaper estimates.",
+          "sources": [
+            "https://ccrma.stanford.edu/~jos/sasp/"
+          ],
+          "status": "lesson",
+          "pages": [
+            {
+              "href": "visualizations/acf-estimation.html",
+              "title": "Try the autocorrelation estimation explorer"
+            },
+            {
+              "href": "visualizations/periodogram.html",
+              "title": "Try the original periodogram explorer"
+            },
+            {
+              "href": "visualizations/spectral-leakage.html",
+              "title": "Try spectral leakage and tapering"
+            },
+            {
+              "href": "visualizations/taper-bias-variance.html",
+              "title": "Explore taper bias and periodogram variance"
+            },
+            {
+              "href": "visualizations/welch-multitaper.html",
+              "title": "Tame periodogram variance"
+            }
+          ]
+        },
+        {
+          "id": "parametric-spectra",
+          "title": "Parametric spectral estimation",
+          "summary": "AR, MA and ARMA spectral models, Yule–Walker and least-squares fits, and model order.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/"
+          ],
+          "status": "lesson",
+          "pages": [
+            {
+              "href": "visualizations/ar-spectral-estimation.html",
+              "title": "Fit an AR spectral estimate"
+            }
+          ]
+        },
+        {
+          "id": "time-frequency-estimation",
+          "title": "Time-varying spectra and frequency estimation",
+          "summary": "The short-time Fourier transform and the spectrogram; frequencies of sinusoids in noise from the signal and noise subspaces (Pisarenko and MUSIC).",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/",
+            "https://ccrma.stanford.edu/~jos/sasp/"
+          ],
+          "status": "lesson",
+          "pages": [
+            {
+              "href": "visualizations/spectrogram.html",
+              "title": "Read a spectrogram"
+            },
+            {
+              "href": "visualizations/pisarenko-music.html",
+              "title": "Find frequencies from eigenvectors"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sparsity",
+      "title": "Sparsity-aware signal processing",
+      "topics": [
+        {
+          "id": "sparse-models-l1",
+          "title": "Sparse models and ℓ1 minimization",
+          "summary": "Sparse representations, underdetermined linear systems, and ℓ1 minimization.",
+          "sources": [
+            "https://hastie.su.domains/StatLearnSparsity/",
+            "https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/"
+          ],
+          "status": "lesson",
+          "pages": [
+            {
+              "href": "visualizations/sparse-recovery.html",
+              "title": "Find the sparse solution"
+            }
+          ]
+        },
+        {
+          "id": "greedy-sparse",
+          "title": "Greedy methods",
+          "summary": "Matching pursuit and orthogonal matching pursuit.",
+          "sources": [
+            "https://hastie.su.domains/StatLearnSparsity/"
+          ],
+          "status": "lesson",
+          "pages": [
+            {
+              "href": "visualizations/sparse-greedy.html",
+              "title": "Pick columns one at a time"
+            }
+          ]
+        },
+        {
+          "id": "sparse-algorithms",
+          "title": "Algorithms and guarantees",
+          "summary": "Iterative shrinkage (ISTA and FISTA), the restricted isometry property and compressed sensing.",
+          "sources": [
+            "https://hastie.su.domains/StatLearnSparsity/"
+          ],
+          "status": "lesson",
+          "pages": [
+            {
+              "href": "visualizations/sparse-algorithms.html",
+              "title": "Iterate to the ℓ1 solution"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

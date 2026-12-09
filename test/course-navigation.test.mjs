@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {relative,resolve,dirname} from 'node:path';import {fileURLToPath} from 'node:url';import {execFileSync} from 'node:child_process';
-import {htmlFiles,applyHeader} from '../scripts/build-navigation.mjs';import {AREAS,SUBTOPICS,SEQUENCE} from '../site/visualizations/course-sequence.js';import {checkLinks,checkUniqueIds} from './static-checks.mjs';import {externalSources,resourceGroups} from '../scripts/build-resources.mjs';
+import {htmlFiles,applyHeader} from '../scripts/build-navigation.mjs';import {COURSE} from '../scripts/lib/course-map.mjs';const {SUBTOPICS}=COURSE;import {checkLinks,checkUniqueIds} from './static-checks.mjs';import {externalSources,resourceGroups} from '../scripts/build-resources.mjs';
 const root=fileURLToPath(new URL('../site/',import.meta.url)),read=f=>readFileSync(root+f,'utf8');
 test('every page has the same generated primary navigation and study tools, with local paths',()=>{
  let expected;
@@ -13,13 +13,13 @@ test('every page has the same generated primary navigation and study tools, with
  assert.deepEqual(checkLinks(root),[]);assert.deepEqual(checkUniqueIds(root),[]);
 });
 test('study guide follows index topic order and keeps source overview and reasoning',()=>{
- const index=read('index.html'),guide=read('study-guide.html');const ids=[...guide.matchAll(/class="study-topic" data-topic="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(ids,SUBTOPICS.map(s=>s.id));assert.deepEqual([...index.matchAll(/<section class="subtopic(?: subtopic-coming)?" id="([^"]+)"/g)].map(m=>m[1]),ids);
- for(const s of SUBTOPICS){assert.match(guide,new RegExp(`mastery.html#mastery-${s.id}`));for(const l of s.lessons)assert.ok(guide.includes(`href="./visualizations/${l.page}.html"`));}
+ const index=read('index.html'),guide=read('study-guide.html');const ids=[...guide.matchAll(/class="study-topic" data-topic="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(ids,SUBTOPICS.map(s=>s.id));assert.deepEqual([...index.matchAll(/<section class="subtopic(?: subtopic-outline)?" id="([^"]+)"/g)].map(m=>m[1]),ids);
+ for(const s of SUBTOPICS){if(s.status==='outline'){assert.ok(guide.includes(`<a href="./topics/${s.id}.html">Outline: ${s.title}</a> · <a href="./reference.html#ref-${s.id}">Reference</a>`),s.id);assert.doesNotMatch(guide,new RegExp(`mastery.html#mastery-${s.id}"`));continue;}assert.match(guide,new RegExp(`mastery.html#mastery-${s.id}`));for(const l of s.lessons)assert.ok(guide.includes(`href="./visualizations/${l.page}.html"`));}
  assert.match(guide,/Four subject pillars/);assert.match(guide,/One original reasoning exercise/);assert.match(guide,/variance falls by about a factor of 1\/K/);
 });
 test('mastery preserves all distinct moved prompts and local storage IDs',()=>{
  const checks=JSON.parse(readFileSync(new URL('../content/mastery-checks.json',import.meta.url),'utf8')).checks;const html=read('mastery.html');for(const c of checks)assert.ok(html.includes(c.label),c.anchor);
- for(const s of SUBTOPICS)assert.ok(html.includes(`id="mastery-${s.id}"`));assert.doesNotMatch(read('reference.html'),/data-mastery=/);assert.match(html,/enee630-mastery-v1/);assert.match(read('learning-guide.html'),/fragment==='#mastery'\?'\.\/mastery.html'/);assert.match(read('learning-guide.html'),/http-equiv="refresh"/);assert.match(read('learning-guide.html'),/rel="canonical"/);
+ for(const s of SUBTOPICS)assert.equal(html.includes(`id="mastery-${s.id}"`),s.status==='lesson',s.id);assert.doesNotMatch(read('reference.html'),/data-mastery=/);assert.match(html,/enee630-mastery-v1/);assert.match(read('learning-guide.html'),/fragment==='#mastery'\?'\.\/mastery.html'/);assert.match(read('learning-guide.html'),/http-equiv="refresh"/);assert.match(read('learning-guide.html'),/rel="canonical"/);
 });
 test('every source is registered and appears in page-grouped Resources',()=>{
  const registry=JSON.parse(readFileSync(new URL('../content/open-sources.json',import.meta.url),'utf8')).sources;const resources=read('resources.html');const urls=new Set(registry.map(s=>s.url));

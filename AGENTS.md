@@ -41,8 +41,8 @@ Before committing, review both tracked changes and generated artifacts for these
 
 ## Ordering (owner rule)
 
-- Lessons follow how the material builds. `site/visualizations/course-sequence.js` is the single source of the topic areas, subtopics and lesson order; run `node scripts/build-sequence.mjs` after changing it.
-- `test/no-dates.test.mjs` and `test/progression.test.mjs` enforce the ordering and the no-dates rule for `site/`.
+- Lessons follow how the material builds. `content/course-plan.json` is the single source of the topic areas, subtopics, lesson order and outline topics (card text is in `content/course-cards.json`); run `node scripts/build-sequence.mjs` after changing it.
+- `test/no-dates.test.mjs`, `test/plan.test.mjs` and `test/progression.test.mjs` enforce the ordering and the no-dates rule for `site/`.
 
 ## Architecture and implementation
 
@@ -111,6 +111,6 @@ This repository adopts the Learning Lab standards at portal revision `99e3aeb` (
 
 ## Generated navigation
 
-Never hand-edit the generated site-nav block; change the sequence config and
+Never hand-edit the generated site-nav block; change `content/course-plan.json` and
 re-run `node scripts/build-sequence.mjs`. Its `--check` mode covers navigation,
 the study guide, moved mastery checks, Resources and the shared search index.

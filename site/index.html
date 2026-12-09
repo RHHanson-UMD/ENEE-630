@@ -41,9 +41,9 @@
 </section>
 <a class="topic-link" href="./study-guide.html#topics">Study guide</a>
 </div></details>
-<details class="topic-group" id="prediction"><summary><span class="topic-index">02</span><span class="topic-heading"><strong>Linear prediction and filtering</strong><small>4 subtopics · 7 interactives</small></span></summary>
+<details class="topic-group" id="prediction"><summary><span class="topic-index">02</span><span class="topic-heading"><strong>Linear prediction and filtering</strong><small>5 subtopics · 7 interactives</small></span></summary>
 <div class="topic-content"><p>Investigate how observations, correlation and model assumptions determine optimal linear estimates.</p>
-<ul class="topic-subtopics"><li><a href="#random-processes-arma"><strong>Discrete-time random processes and ARMA models</strong></a></li><li><a href="#wiener-filtering"><strong>Wiener filtering</strong></a></li><li><a href="#linear-prediction"><strong>Linear prediction</strong></a></li><li><a href="#kalman-filtering"><strong>Kalman filtering and smoothing</strong></a></li></ul>
+<ul class="topic-subtopics"><li><a href="#random-processes-arma"><strong>Discrete-time random processes and ARMA models</strong></a></li><li><a href="#wiener-filtering"><strong>Wiener filtering</strong></a></li><li><a href="#linear-prediction"><strong>Linear prediction</strong></a></li><li><a href="#kalman-filtering"><strong>Kalman filtering and smoothing</strong></a></li><li><a href="#kalman-smoothing"><strong>Kalman smoothing</strong></a> <span class="subtopic-badge">Outline</span></li></ul>
 <p class="topic-review-row"><a class="small-link" href="./review.html?topic=prediction">Review this topic &rarr;</a></p>
 <section class="subtopic" id="random-processes-arma" aria-labelledby="random-processes-arma-title"><h3 class="subtopic-title" id="random-processes-arma-title">Discrete-time random processes and ARMA models</h3><p class="subtopic-line">Wide-sense stationarity, the correlation matrix, and white noise shaped by poles and zeros.</p>
 <a class="topic-lesson" href="./visualizations/correlation-matrix.html"><strong>Look inside the correlation matrix</strong><span>Build R for five WSS models, check that it is Toeplitz, Hermitian and nonnegative, compare its eigenvalues with the PSD, see the rank of a harmonic, and test mean ergodicity.</span></a>
@@ -66,6 +66,11 @@
 </section>
 <section class="subtopic" id="kalman-filtering" aria-labelledby="kalman-filtering-title"><h3 class="subtopic-title" id="kalman-filtering-title">Kalman filtering and smoothing</h3><p class="subtopic-line">State-space models, the Kalman recursion and its innovations.</p>
 <a class="topic-lesson" href="./visualizations/kalman-predictor.html"><strong>Step through the Kalman predictor</strong><span>Run the five one-step-predictor equations on a constant-velocity target; watch the gain converge and the innovations stay white.</span></a>
+<p class="topic-status topic-source">Open source: <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python" rel="noopener noreferrer">Labbe, <em>Kalman and Bayesian Filters in Python</em></a> (CC BY).</p>
+</section>
+<section class="subtopic subtopic-outline" id="kalman-smoothing" aria-labelledby="kalman-smoothing-title"><h3 class="subtopic-title" id="kalman-smoothing-title">Kalman smoothing <span class="subtopic-badge">Outline</span></h3><p class="subtopic-line">Estimating a past state from all the observations up to now: how a backward pass over the Kalman filter's stored estimates and covariances improves on the filtered estimate, and why the smoothed error covariance can only shrink.</p>
+<a class="topic-lesson topic-outline" href="./topics/kalman-smoothing.html"><strong>Kalman smoothing</strong><span>Outline: summary, textbook chapter and open source.</span></a>
+<p class="topic-status topic-source">Textbook: S. Haykin, Adaptive Filter Theory, 4th ed., Prentice-Hall, 2002, Ch. 7.</p>
 <p class="topic-status topic-source">Open source: <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python" rel="noopener noreferrer">Labbe, <em>Kalman and Bayesian Filters in Python</em></a> (CC BY).</p>
 </section>
 <a class="topic-link" href="./study-guide.html#topics">Study guide</a>

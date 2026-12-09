@@ -87,6 +87,12 @@
       "text": "Kalman one-step predictor, step by step Objectives and prerequisites You will be able to Before you start The state-space model and the problem Experiment Deriving the predictor from the innovations The five steps at the current sample Why the gain settles: the Riccati map Worked examples Common misconceptions Beyond the core material: the predict/correct form Source and scope STATE-SPACE ESTIMATI"
     },
     {
+      "title": "Kalman smoothing",
+      "url": "topics/kalman-smoothing.html",
+      "area": "Linear prediction and filtering",
+      "text": "Kalman smoothing Summary Sources Estimating a past state from all the observations up to now: how a backward pass over the Kalman filter's stored estimates and covariances improves on the filtered estimate, and why the smoothed error covariance can only shrink."
+    },
+    {
       "title": "Estimating the autocorrelation from N samples",
       "url": "visualizations/acf-estimation.html",
       "area": "Spectral estimation",
@@ -156,7 +162,7 @@
       "title": "From advanced DSP models to reliable conclusions.",
       "url": "study-guide.html",
       "area": "Study tools",
-      "text": "From advanced DSP models to reliable conclusions. Four subject pillars DSP review and multirate basics Polyphase structures and multistage design Two-channel filter banks M-channel filter banks and subband coding Discrete-time random processes and ARMA models Wiener filtering Linear prediction Kalman filtering and smoothing Non-parametric spectral estimation Parametric spectral estimation Time-var"
+      "text": "From advanced DSP models to reliable conclusions. Four subject pillars DSP review and multirate basics Polyphase structures and multistage design Two-channel filter banks M-channel filter banks and subband coding Discrete-time random processes and ARMA models Wiener filtering Linear prediction Kalman filtering and smoothing Kalman smoothing Outline Non-parametric spectral estimation Parametric spe"
     },
     {
       "title": "Mixed review: practice across every topic",
@@ -168,7 +174,7 @@
       "title": "Reference sheet: definitions, conventions and key results",
       "url": "reference.html",
       "area": "Study tools",
-      "text": "Reference sheet: definitions, conventions and key results Conventions Multirate signal processing DSP review and multirate basics Polyphase structures and multistage design Two-channel filter banks M-channel filter banks and subband coding Linear prediction and filtering Discrete-time random processes and ARMA models Wiener filtering Linear prediction Kalman filtering and smoothing Spectral estima"
+      "text": "Reference sheet: definitions, conventions and key results Conventions Multirate signal processing DSP review and multirate basics Polyphase structures and multistage design Two-channel filter banks M-channel filter banks and subband coding Linear prediction and filtering Discrete-time random processes and ARMA models Wiener filtering Linear prediction Kalman filtering and smoothing Kalman smoothin"
     },
     {
       "title": "Mastery checks",
