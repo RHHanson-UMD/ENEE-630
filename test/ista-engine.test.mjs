@@ -272,3 +272,11 @@ test('practice: independent ISTA step, clear threshold margins, grading', () => 
   assert.deepEqual(grade(practiceProblem(1).answers, ['', '', '']), [false, false, false]);
   assert.equal(PRACTICE_FIELDS.length, 3);
 });
+
+test('a positive penalty can retain every coefficient and shrink a noiseless fit', () => {
+  const design = [[1, 0], [0, 1]];
+  const observed = [4, -7];
+  const result = istaStep(design, observed, 2, [0, 0], 1);
+  assert.deepEqual(result.theta, [2, -5]);
+  assert.ok(J(design, observed, 2, result.theta) < J(design, observed, 2, observed));
+});
