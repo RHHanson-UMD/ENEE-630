@@ -285,7 +285,7 @@
         {
           "id": "sparse-algorithms",
           "title": "Algorithms and guarantees",
-          "summary": "Iterative shrinkage (ISTA and FISTA), the restricted isometry property and compressed sensing.",
+          "summary": "Iterative solvers and gradient descent as repeated quadratic models, iterative soft thresholding (ISTA) and its accelerated form (FISTA) for the ℓ1-regularized least-squares problem, and the conditions (coherence, RIP) behind recovery guarantees.",
           "sources": [
             "https://hastie.su.domains/StatLearnSparsity/"
           ],

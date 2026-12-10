@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sparse Algorithms and Guarantees: ISTA, FISTA and the RIP | ENEE 630 Learning Lab</title>
-<meta name="description" content="Original interactive lesson: ISTA as a gradient step followed by a soft threshold, its O(1/k) rate and FISTA's O(1/k²) rate, the iterate path in the plane, the restricted isometry property with sampled constants for Gaussian matrices, and a grid of ℓ1 recovery rates.">
+<meta name="description" content="Original interactive lesson: iterative solvers and gradient descent as repeated quadratic models, ISTA as a gradient step followed by a soft threshold, its O(1/k) rate and FISTA's O(1/k²) rate, the iterate path in the plane, the restricted isometry property with sampled constants for Gaussian matrices, a grid of ℓ1 recovery rates, and ℓ1 penalties on other convex losses.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./sparse-algorithms.css">
 <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./sparse-algorithms.js"></script>
@@ -14,76 +14,115 @@
 <header class="site-header"><div class="container nav-row"><div class="brand"><a class="brand-mark" href="https://rhhanson-umd.github.io/" aria-label="RHH. Learning Lab home: all courses">RHH<span>.</span></a><a class="brand-label" href="./../index.html"><strong>ENEE 630</strong><small>Learning Lab · RHHanson / UMD</small></a></div><nav class="site-nav" aria-label="Primary"><a href="./../index.html#topics">Topics</a><a href="./../study-guide.html">Study guide</a><a href="./../resources.html">Resources</a><a href="./../search.html">Search</a><a href="https://rhhanson-umd.github.io/">All courses</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">&#9790;</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-630" rel="noopener noreferrer">Source ↗</a></div></div></header>
 <nav class="study-tools container" aria-label="Study tools"><a href="./../review.html">Mixed review</a><a href="./../reference.html">Reference sheet</a><a href="./../mastery.html">Mastery checks</a></nav>
 <!-- /site-nav -->
-<!-- on-this-page --><div class="container"><nav class="on-this-page" aria-label="On this page"><a href="#prox">Proximal view</a><a href="#fista">FISTA</a><a href="#rates">ISTA against FISTA</a><a href="#iterates">Iterate path</a><a href="#rip">RIP</a><a href="#grid">Recovery grid</a><a href="#practice">Practice</a></nav></div><!-- /on-this-page -->
+<!-- on-this-page --><div class="container"><nav class="on-this-page" aria-label="On this page"><a href="#solvers">Iterative solvers</a><a href="#ista">ISTA</a><a href="#fista">FISTA</a><a href="#rates">ISTA against FISTA</a><a href="#iterates">Iterate path</a><a href="#rip">RIP</a><a href="#grid">Recovery grid</a><a href="#beyond">Beyond least squares</a><a href="#practice">Practice</a></nav></div><!-- /on-this-page -->
 <main class="lab-shell container" id="main" data-basis="syllabus-open-sources">
 <p class="section-label">SPARSITY / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>Sparse algorithms and guarantees: ISTA, FISTA and the restricted isometry property</h1>
-<p>The ℓ1-regularized cost J(θ) = ‖y − Xθ‖² + λ‖θ‖₁ has no closed-form minimizer for a general X, and a linear-programming solver scales poorly once ℓ runs into the thousands. Iterative shrinkage needs only products with X and Xᵀ: a gradient step on the squared error, then a soft threshold. This lesson derives that iteration (ISTA), adds the momentum that turns its O(1/k) rate into O(1/k²) (FISTA), and then asks when the ℓ1 solution is the sparse vector we want: the restricted isometry property, what random Gaussian matrices give, and where ℓ1 recovery succeeds in practice.</p>
+<p>The ℓ1-regularized cost J(θ) = ½‖y − Xθ‖² + λ‖θ‖₁ has no closed-form minimizer for a general X, and a linear-programming solver scales poorly once ℓ runs into the thousands. This lesson starts from iterative solvers, which replace a matrix inverse by repeated products, and reads gradient descent as a sequence of quadratic models. Keeping the ℓ1 penalty exact in that model gives iterative shrinkage (ISTA): a gradient step on the squared error, then a soft threshold. Momentum turns its O(1/k) rate into O(1/k²) (FISTA). The lesson then asks when the ℓ1 solution is the sparse vector we want: the restricted isometry property, what random Gaussian matrices give, and where ℓ1 recovery succeeds in practice.</p>
 
 <section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
 <div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
-<li>derive the ISTA update as a gradient step on ‖y − Xθ‖² followed by the proximal map of λ‖θ‖₁, and state its threshold λ/L;</li>
+<li>write an iterative solver x⁽ᵏ⁾ = x⁽ᵏ⁻¹⁾ + Q(y − Ax⁽ᵏ⁻¹⁾), put gradient descent on ½‖y − Xθ‖² in that form, and show that a gradient step minimizes a quadratic model of the cost;</li>
+<li>derive the ISTA update as a gradient step on ½‖y − Xθ‖² followed by a soft threshold at μλ, and convert it to a cost written without ½;</li>
 <li>state the O(1/k) and O(1/k²) cost-gap bounds of ISTA and FISTA with their hypotheses;</li>
 <li>carry out one ISTA step by hand;</li>
 <li>define the restricted isometry constant δ_s, compute it for one support from the eigenvalues of a Gram matrix, and explain why sampling supports gives only a lower bound;</li>
-<li>state the RIP recovery guarantee for basis pursuit and the number of Gaussian measurements that gives the RIP.</li></ul></div>
+<li>state the RIP recovery guarantee for basis pursuit and the number of Gaussian measurements that gives the RIP, and name other conditions of the same kind.</li></ul></div>
 <div><h3 class="ld-h3">Before you start</h3><ul>
-<li>The soft threshold and basis pursuit (lesson: <a href="./sparse-recovery.html">Find the sparse solution</a>).</li>
+<li>The soft threshold, coherence and basis pursuit (lesson: <a href="./sparse-recovery.html">Find the sparse solution</a>).</li>
+<li>The state update of the Kalman predictor, for one comparison in Section 1 (lesson: <a href="./kalman-predictor.html">Kalman predictor</a>).</li>
 <li>Subgradients and proximal steps (refresher: <a href="https://rhhanson-umd.github.io/math/subgradients-proximal/">subgradients and proximal steps</a>), and eigenvalues of symmetric matrices (refresher: <a href="https://rhhanson-umd.github.io/math/eigenvalues-eigenvectors/">eigenvalues and eigenvectors</a>).</li>
-<li>Background summaries with their own examples: <a href="https://rhhanson-umd.github.io/math/iterative-shrinkage-ista/">ISTA and FISTA</a> and <a href="https://rhhanson-umd.github.io/math/restricted-isometry-compressed-sensing/">restricted isometry and compressed sensing</a>. Both put ½ in front of the squared error; this page does not, as the conventions below explain.</li></ul></div></div>
-<p class="lab-muted" id="conventions"><strong>Conventions.</strong> y = Xθ, or y = Xθ + e with noise e, where X ∈ ℝ^{N×ℓ} has real entries and N ≪ ℓ (the two-dimensional example in Section 4 has N &gt; ℓ). θ₀ is the true vector and s = ‖θ₀‖₀ its number of nonzeros. The cost is J(θ) = ‖y − Xθ‖² + λ‖θ‖₁ with λ &gt; 0 and <em>no factor ½</em>; its smooth part is f(θ) = ‖y − Xθ‖². ‖X‖₂ is the largest singular value of X, so ‖X‖₂² is the largest eigenvalue of XᵀX. S_τ(v) = sign(v)·max(|v| − τ, 0) is the soft threshold, applied entry by entry. Iterates carry a superscript, θ⁽ᵏ⁾, so that θ₀ stays the true vector; θ̂ is a minimizer of J and J⋆ = J(θ̂). The Gaussian matrices have independent N(0, 1/N) entries, and their columns are not rescaled. Column indices start at 1.</p>
+<li>Background summaries with their own examples: <a href="https://rhhanson-umd.github.io/math/iterative-shrinkage-ista/">ISTA and FISTA</a> and <a href="https://rhhanson-umd.github.io/math/restricted-isometry-compressed-sensing/">restricted isometry and compressed sensing</a>. Both put ½ in front of the squared error, as this page does.</li></ul></div></div>
+<p class="lab-muted" id="conventions"><strong>Conventions.</strong> y = Xθ, or y = Xθ + e with noise e, where X ∈ ℝ^{N×ℓ} has real entries and N ≪ ℓ (the two-dimensional example in Section 5 has N &gt; ℓ). θ₀ is the true vector and s = ‖θ₀‖₀ its number of nonzeros. The cost is J(θ) = ½‖y − Xθ‖² + λ‖θ‖₁ with λ &gt; 0; its smooth part is J_LS(θ) = ½‖y − Xθ‖². The step size is μ &gt; 0. ‖X‖₂ is the largest singular value of X, so ‖X‖₂² = λ_max(XᵀX), the largest eigenvalue of XᵀX. S_τ(v) = sign(v)·max(|v| − τ, 0) is the soft threshold, applied entry by entry. Iterates carry a superscript, θ⁽ᵏ⁾, so that θ₀ stays the true vector; θ̂ is a minimizer of J and J⋆ = J(θ̂). The Gaussian matrices have independent N(0, 1/N) entries, and their columns are not rescaled. Column indices start at 1.</p>
+<p class="lab-muted">Here μ is the step size; the coherence is always written μ(X).</p>
 <p class="lab-muted">Some references write y = Ax; this page keeps X and θ.</p>
-<p class="lab-muted">Some references (LASSO) put ½ in front of the squared error and get threshold λ; this page uses no ½.</p>
+<p class="lab-muted">Some references write the step as 1/L, with L ≥ ‖X‖₂²; this page uses μ = 1/L.</p>
 </section>
 
-<section class="lab-panel" id="prox" aria-labelledby="prox-title"><h2 id="prox-title">1. The proximal view: ISTA</h2>
-<p>Split J = f + g into the smooth part f(θ) = ‖y − Xθ‖² and the penalty g(θ) = λ‖θ‖₁, which has a corner wherever a coordinate is 0. The method handles the two parts separately: a gradient step for f, then an exact minimization for g.</p>
-<h3 class="ld-h3">The gradient and its Lipschitz constant</h3>
-<p>∇f(θ) = 2Xᵀ(Xθ − y), so ‖∇f(θ) − ∇f(φ)‖ = 2‖XᵀX(θ − φ)‖ ≤ 2‖X‖₂²‖θ − φ‖. Every L ≥ 2‖X‖₂² is therefore a Lipschitz constant of ∇f. The factor 2 is there because the cost has no ½.</p>
-<h3 class="ld-h3">Majorize, then minimize</h3>
-<p>Because f is quadratic, for d = θ − θ⁽ᵏ⁾ it expands exactly as f(θ) = f(θ⁽ᵏ⁾) + ∇f(θ⁽ᵏ⁾)ᵀd + dᵀXᵀXd, and dᵀXᵀXd ≤ ‖X‖₂²‖d‖² ≤ (L/2)‖d‖². So</p>
-<p class="lab-formula">f(θ) ≤ f(θ⁽ᵏ⁾) + ∇f(θ⁽ᵏ⁾)ᵀ(θ − θ⁽ᵏ⁾) + (L/2)‖θ − θ⁽ᵏ⁾‖², with equality at θ = θ⁽ᵏ⁾.</p>
-<p>ISTA takes θ⁽ᵏ⁺¹⁾ to minimize this upper bound plus λ‖θ‖₁. Completing the square, that is the same as minimizing (L/2)‖θ − v⁽ᵏ⁾‖² + λ‖θ‖₁ with the gradient step</p>
-<p class="lab-formula">v⁽ᵏ⁾ = θ⁽ᵏ⁾ − ∇f(θ⁽ᵏ⁾)/L = θ⁽ᵏ⁾ + (2/L)Xᵀ(y − Xθ⁽ᵏ⁾).</p>
-<p>The map v ↦ argmin_θ {½‖θ − v‖² + (λ/L)‖θ‖₁} is the proximal operator of (λ/L)‖·‖₁. It separates by coordinate, and the subgradient condition 0 ∈ θⱼ − vⱼ + (λ/L)∂|θⱼ|, with ∂|t| = [−1, 1] at t = 0, gives θⱼ = 0 when |vⱼ| ≤ λ/L and θⱼ = vⱼ − (λ/L)sign vⱼ otherwise: the soft threshold at λ/L. The ISTA update is</p>
-<p class="lab-formula">θ⁽ᵏ⁺¹⁾ = S_{λ/L}(θ⁽ᵏ⁾ + (2/L)Xᵀ(y − Xθ⁽ᵏ⁾)), threshold λ/L; with the smallest choice L = 2‖X‖₂² the threshold is λ/(2‖X‖₂²).</p>
-<p><strong>Check with an orthonormal design.</strong> If XᵀX = I then ‖X‖₂ = 1 and L = 2, so v⁽ᵏ⁾ = θ⁽ᵏ⁾ + Xᵀy − θ⁽ᵏ⁾ = Xᵀy and one step gives S_{λ/2}(Xᵀy) from any starting point: the threshold λ/2 of <a href="./sparse-recovery.html">Find the sparse solution</a>.</p>
+<section class="lab-panel" id="solvers" aria-labelledby="solvers-title"><h2 id="solvers-title">1. Iterative solvers</h2>
+<p>Solving y = Ax by forming A⁻¹ needs a square, invertible A and on the order of n³ operations for an n × n matrix. An iterative solver avoids the inverse. With a fixed matrix Q it repeats</p>
+<p class="lab-formula">x⁽ᵏ⁾ = x⁽ᵏ⁻¹⁾ + Q(y − Ax⁽ᵏ⁻¹⁾), k = 1, 2, …</p>
+<p>so each step needs only a product with A and one with Q. The vector y − Ax⁽ᵏ⁻¹⁾ is the residual, the part of the data the current guess does not explain, and Q turns it into a correction. If the iteration stops moving, x⁽ᵏ⁾ = x⁽ᵏ⁻¹⁾ = x̄, then Q(y − Ax̄) = 0. When Q sends no nonzero vector to 0, a fixed point therefore has a zero residual: y = Ax̄.</p>
+<h3 class="ld-h3">Gradient descent is an iterative solver</h3>
+<p>For the least-squares cost J_LS(θ) = ½‖y − Xθ‖² the gradient is ∇J_LS(θ) = −Xᵀ(y − Xθ), and a gradient step with step size μ is</p>
+<p class="lab-formula">θ⁽ᵏ⁾ = θ⁽ᵏ⁻¹⁾ − μ∇J_LS(θ⁽ᵏ⁻¹⁾) = θ⁽ᵏ⁻¹⁾ + μXᵀ(y − Xθ⁽ᵏ⁻¹⁾):</p>
+<p>the iterative solver with A = X and Q = μXᵀ. One step costs a product with X and one with Xᵀ, 2Nℓ multiplications. When ℓ &gt; N, least squares has many solutions; the ℓ1 penalty added in Section 2 is what selects a sparse one.</p>
+<h3 class="ld-h3">The same shape in the Kalman predictor</h3>
+<p>The state update of the <a href="./kalman-predictor.html">Kalman predictor</a> is x̂(n+1|𝒴<sub>n</sub>) = F x̂(n|𝒴<sub>n−1</sub>) + G(n)α(n), with the innovation α(n) = y(n) − C x̂(n|𝒴<sub>n−1</sub>). For a constant state, F = I, it reads x̂ ← x̂ + G(n)(y(n) − C x̂): the measurement matrix C plays the role of A, the gain G(n) the role of Q, and the innovation the role of the residual. The difference is that the Kalman gain changes with n and each step brings a new observation y(n), while here y and Q stay fixed.</p>
+<h3 class="ld-h3">Each gradient step minimizes a quadratic model</h3>
+<p>For a differentiable cost J, build at the current iterate the model</p>
+<p class="lab-formula">m(θ) = J(θ⁽ᵏ⁻¹⁾) + ∇J(θ⁽ᵏ⁻¹⁾)ᵀ(θ − θ⁽ᵏ⁻¹⁾) + (1/(2μ))‖θ − θ⁽ᵏ⁻¹⁾‖².</p>
+<p>It has the value and the slope of J at θ⁽ᵏ⁻¹⁾ and curvature 1/μ in every direction: a cup resting on J. Setting its gradient to zero, ∇J(θ⁽ᵏ⁻¹⁾) + (θ − θ⁽ᵏ⁻¹⁾)/μ = 0, gives θ = θ⁽ᵏ⁻¹⁾ − μ∇J(θ⁽ᵏ⁻¹⁾). The gradient step is the exact minimizer of the model, so gradient descent is <em>bottom of the cup, new cup, repeat</em>. If ∇J is Lipschitz with constant L_f (for a twice-differentiable J, no curvature of J exceeds L_f) and μ ≤ 1/L_f, the cup lies on or above J. Then J at the new point is at most the bottom of the cup, which is at most J(θ⁽ᵏ⁻¹⁾): the step cannot raise the cost. For J_LS, L_f = λ_max(XᵀX) = ‖X‖₂².</p>
+<p>The figure uses our own convex cost f(θ) = log(1 + e^θ) + 0.1θ². Its slope is f′(θ) = σ(θ) + 0.2θ with σ(θ) = 1/(1 + e^{−θ}), and its curvature f″(θ) = σ(θ)(1 − σ(θ)) + 0.2 is largest at θ = 0, where it equals 0.45. The run starts at θ⁽⁰⁾ = 3, and f has its minimum at θ⋆ ≈ −1.1775. For μ ≤ 1/0.45 ≈ 2.22 the parabola lies on or above f; for larger steps it can cut below f, and the step overshoots θ⋆ (try μ = 3 or 4).</p>
+<div class="lab-controls">
+<label for="gd-mu">Step μ<input id="gd-mu" type="range" min="0.25" max="4" step="0.25" value="1.5"><output id="gd-mu-value" for="gd-mu">1.50</output></label>
+</div>
+<div class="lab-actions"><button type="button" id="gd-step">Step</button><button type="button" id="gd-reset" data-reset>Reset</button></div>
+<p id="gd-error" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>Steps taken k</small><strong id="gd-k">—</strong></div>
+<div><small>Iterate θ⁽ᵏ⁾</small><strong id="gd-theta">—</strong></div>
+<div><small>Slope f′(θ⁽ᵏ⁾)</small><strong id="gd-slope">—</strong></div>
+<div><small>Next iterate θ⁽ᵏ⁾ − μf′(θ⁽ᵏ⁾)</small><strong id="gd-next">—</strong></div>
+<div><small>f at θ⁽ᵏ⁾ and at the next iterate</small><strong id="gd-f">—</strong></div>
+<div><small>Parabola on or above f across the plot</small><strong id="gd-above">—</strong></div>
+</div>
+<div class="ld-plots"><figure class="sa-wide"><figcaption><strong>Gradient descent on f(θ) = log(1 + e^θ) + 0.1θ²</strong><span>First colour, solid: f. Large dot: the current iterate θ⁽ᵏ⁾; small grey dots: earlier iterates. Second colour, dashed: the model parabola at θ⁽ᵏ⁾ with curvature 1/μ. Ring: its minimum, which is the next iterate; the short segment drops from there to f. Dotted vertical line: the minimizer θ⋆.</span></figcaption><svg id="plot-gd" viewBox="0 0 1040 300" role="img" aria-labelledby="plot-gd-t"><title id="plot-gd-t">A convex cost, the quadratic model at the current iterate, and the next gradient-descent iterate at the model's minimum</title></svg></figure></div>
+<p class="lab-muted">Open source for this section: <a href="https://web.stanford.edu/~boyd/cvxbook/" rel="noopener noreferrer">S. Boyd and L. Vandenberghe, <em>Convex Optimization</em></a>, Section 9.3 (the gradient descent method).</p>
+</section>
+
+<section class="lab-panel" id="ista" aria-labelledby="ista-title"><h2 id="ista-title">2. ISTA: a gradient step, then a soft threshold</h2>
+<p>Now add the penalty: J(θ) = J_LS(θ) + λ‖θ‖₁. The penalty has a corner wherever a coordinate is 0, so J has no gradient there and a plain gradient step does not apply. ISTA builds the quadratic model of Section 1 for the least-squares part only and keeps the penalty exactly.</p>
+<h3 class="ld-h3">Step 1: a quadratic model of the least-squares part, plus the exact penalty</h3>
+<p>∇J_LS(θ) = Xᵀ(Xθ − y), and ‖∇J_LS(θ) − ∇J_LS(φ)‖ = ‖XᵀX(θ − φ)‖ ≤ ‖X‖₂²‖θ − φ‖, so the gradient is Lipschitz with constant ‖X‖₂². Because J_LS is quadratic, for d = θ − θ⁽ᵏ⁻¹⁾ it expands exactly as J_LS(θ) = J_LS(θ⁽ᵏ⁻¹⁾) + ∇J_LS(θ⁽ᵏ⁻¹⁾)ᵀd + ½dᵀXᵀXd, and ½dᵀXᵀXd ≤ ½‖X‖₂²‖d‖² ≤ (1/(2μ))‖d‖² whenever μ ≤ 1/‖X‖₂². So</p>
+<p class="lab-formula">J(θ) ≤ M(θ) = J_LS(θ⁽ᵏ⁻¹⁾) + ∇J_LS(θ⁽ᵏ⁻¹⁾)ᵀ(θ − θ⁽ᵏ⁻¹⁾) + (1/(2μ))‖θ − θ⁽ᵏ⁻¹⁾‖² + λ‖θ‖₁, with equality at θ = θ⁽ᵏ⁻¹⁾.</p>
+<p>ISTA takes θ⁽ᵏ⁾ to be the minimizer of M.</p>
+<h3 class="ld-h3">Step 2: complete the square</h3>
+<p>Let θ̃ = θ⁽ᵏ⁻¹⁾ − μ∇J_LS(θ⁽ᵏ⁻¹⁾), the plain gradient step of Section 1. Expanding (1/(2μ))‖θ − θ̃‖² shows that the linear and quadratic terms of M equal (1/(2μ))‖θ − θ̃‖² − (μ/2)‖∇J_LS(θ⁽ᵏ⁻¹⁾)‖², and the last term does not depend on θ. Dropping the constants and multiplying by 2μ, θ⁽ᵏ⁾ solves</p>
+<p class="lab-formula">min over θ of ‖θ − θ̃‖² + 2μλ‖θ‖₁.</p>
+<h3 class="ld-h3">Step 3: the X = I problem, solved by a soft threshold</h3>
+<p>This is the sparse-recovery problem with X = I and data θ̃. It separates by coordinate into minimizing (θⱼ − θ̃ⱼ)² + 2μλ|θⱼ|, and the subgradient condition 0 ∈ 2(θⱼ − θ̃ⱼ) + 2μλ∂|θⱼ|, with ∂|t| = [−1, 1] at t = 0, gives θⱼ = 0 when |θ̃ⱼ| ≤ μλ and θⱼ = θ̃ⱼ − μλ·sign θ̃ⱼ otherwise: the soft threshold S_{μλ}(θ̃). The map θ̃ ↦ S_{μλ}(θ̃) is the proximal operator of μλ‖·‖₁. <a href="./sparse-recovery.html">Find the sparse solution</a> writes its orthonormal case without ½, as ‖y − Xθ‖² + λ′‖θ‖₁ with threshold λ′/2 on Xᵀy; with X = I, data θ̃ and λ′ = 2μλ, that threshold is the same μλ.</p>
+<p><strong>One LS gradient step, then an element-wise soft threshold.</strong> The ISTA update is</p>
+<p class="lab-formula">θ⁽ᵏ⁾ = S_{μλ}(θ⁽ᵏ⁻¹⁾ + μXᵀ(y − Xθ⁽ᵏ⁻¹⁾)), 0 &lt; μ ≤ 1/λ_max(XᵀX) = 1/‖X‖₂².</p>
+<p><strong>Check with an orthonormal design.</strong> If XᵀX = I then ‖X‖₂ = 1 and μ = 1 is allowed: θ⁽ᵏ⁻¹⁾ + Xᵀ(y − Xθ⁽ᵏ⁻¹⁾) = Xᵀy, so one step gives S_λ(Xᵀy) from any starting point. With λ′ = 2λ this is the threshold λ′/2 of <a href="./sparse-recovery.html">Find the sparse solution</a>.</p>
+<p><strong>Converting from a cost with no ½.</strong> Some references write J′(θ) = ‖y − Xθ‖² + λ′‖θ‖₁ with a step 1/L, L ≥ 2‖X‖₂²; this page uses ½ and μ. The two match exactly: J′ = 2J with λ′ = 2λ, the step 1/L on J′ is the step μ = 2/L on J, and the threshold λ′/L equals μλ, so both produce the same iterates.</p>
 <h3 class="ld-h3">What the iteration guarantees</h3>
 <ul>
-<li><strong>Descent.</strong> Let Q(θ) be the upper bound plus λ‖θ‖₁. Then J ≤ Q everywhere, Q(θ⁽ᵏ⁾) = J(θ⁽ᵏ⁾), and θ⁽ᵏ⁺¹⁾ minimizes Q, so J(θ⁽ᵏ⁺¹⁾) ≤ Q(θ⁽ᵏ⁺¹⁾) ≤ Q(θ⁽ᵏ⁾) = J(θ⁽ᵏ⁾): with L ≥ 2‖X‖₂², ISTA never increases the cost.</li>
-<li><strong>Fixed points are minimizers.</strong> θ̂ = S_{λ/L}(θ̂ − ∇f(θ̂)/L) holds exactly when 0 ∈ ∇f(θ̂) + λ∂‖θ̂‖₁, which for this convex J is the condition for a minimum: 2xⱼᵀ(y − Xθ̂) = λ·sign θ̂ⱼ where θ̂ⱼ ≠ 0, and |2xⱼᵀ(y − Xθ̂)| ≤ λ where θ̂ⱼ = 0. In particular θ̂ = 0 exactly when λ ≥ λ_max = 2‖Xᵀy‖∞.</li>
+<li><strong>Descent.</strong> J ≤ M everywhere, M(θ⁽ᵏ⁻¹⁾) = J(θ⁽ᵏ⁻¹⁾), and θ⁽ᵏ⁾ minimizes M, so J(θ⁽ᵏ⁾) ≤ M(θ⁽ᵏ⁾) ≤ M(θ⁽ᵏ⁻¹⁾) = J(θ⁽ᵏ⁻¹⁾): with μ ≤ 1/‖X‖₂², ISTA never increases the cost.</li>
+<li><strong>Fixed points are minimizers.</strong> θ̂ = S_{μλ}(θ̂ − μ∇J_LS(θ̂)) holds exactly when 0 ∈ ∇J_LS(θ̂) + λ∂‖θ̂‖₁, which for this convex J is the condition for a minimum: xⱼᵀ(y − Xθ̂) = λ·sign θ̂ⱼ where θ̂ⱼ ≠ 0, and |xⱼᵀ(y − Xθ̂)| ≤ λ where θ̂ⱼ = 0. In particular θ̂ = 0 exactly when λ ≥ λ_max = ‖Xᵀy‖∞.</li>
 <li><strong>Cost per iteration.</strong> One product with X and one with Xᵀ, 2Nℓ multiplications, plus ℓ comparisons for the threshold. No matrix is factored or inverted.</li>
 </ul>
-<p><strong>Rate of ISTA (stated, not proved here).</strong> Let f be convex and differentiable with an L_f-Lipschitz gradient, let g be convex, proper and lower semicontinuous, and let J = f + g attain its minimum J⋆ at some θ̂. Run ISTA with step 1/L, L ≥ L_f, from any θ⁽⁰⁾. Then for every k ≥ 1</p>
-<p class="lab-formula">J(θ⁽ᵏ⁾) − J⋆ ≤ L‖θ⁽⁰⁾ − θ̂‖² / (2k).</p>
-<p>Here f(θ) = ‖y − Xθ‖² is convex with L_f = 2‖X‖₂², g = λ‖·‖₁ is convex and continuous, and J attains its minimum because λ‖θ‖₁ grows without bound as ‖θ‖ → ∞. The bound is on the cost: it says nothing directly about ‖θ⁽ᵏ⁾ − θ̂‖ or about when the support settles.</p>
+<p><strong>Rate of ISTA (stated, not proved here).</strong> Let f be convex and differentiable with an L_f-Lipschitz gradient, let g be convex, proper and lower semicontinuous, and let J = f + g attain its minimum J⋆ at some θ̂. Run ISTA with a step μ, 0 &lt; μ ≤ 1/L_f, from any θ⁽⁰⁾. Then for every k ≥ 1</p>
+<p class="lab-formula">J(θ⁽ᵏ⁾) − J⋆ ≤ ‖θ⁽⁰⁾ − θ̂‖² / (2μk),</p>
+<p>an O(1/k) rate; with L = 1/μ it reads L‖θ⁽⁰⁾ − θ̂‖²/(2k). Here f = J_LS is convex with L_f = ‖X‖₂², g = λ‖·‖₁ is convex and continuous, and J attains its minimum because λ‖θ‖₁ grows without bound as ‖θ‖ → ∞. The bound is on the cost: it says nothing directly about ‖θ⁽ᵏ⁾ − θ̂‖ or about when the support settles.</p>
 </section>
 
-<section class="lab-panel" id="fista" aria-labelledby="fista-title"><h2 id="fista-title">2. FISTA: the same step at an extrapolated point</h2>
-<p>FISTA keeps the proximal-gradient step but takes it at a point z⁽ᵏ⁾ pushed along the last move. Start with z⁽¹⁾ = θ⁽⁰⁾ and t₁ = 1, and for k = 1, 2, …</p>
+<section class="lab-panel" id="fista" aria-labelledby="fista-title"><h2 id="fista-title">3. FISTA: the same step at an extrapolated point</h2>
+<p>FISTA keeps the ISTA step but takes it at a point z⁽ᵏ⁾ pushed along the last move. Start with z⁽¹⁾ = θ⁽⁰⁾ and t₁ = 1, and for k = 1, 2, …</p>
 <ol>
-<li>θ⁽ᵏ⁾ = S_{λ/L}(z⁽ᵏ⁾ − ∇f(z⁽ᵏ⁾)/L), the ISTA step taken from z⁽ᵏ⁾;</li>
+<li>θ⁽ᵏ⁾ = S_{μλ}(z⁽ᵏ⁾ − μ∇J_LS(z⁽ᵏ⁾)), the ISTA step taken from z⁽ᵏ⁾;</li>
 <li>t_{k+1} = (1 + √(1 + 4t_k²))/2;</li>
 <li>z⁽ᵏ⁺¹⁾ = θ⁽ᵏ⁾ + ((t_k − 1)/t_{k+1})(θ⁽ᵏ⁾ − θ⁽ᵏ⁻¹⁾).</li>
 </ol>
-<p>The momentum weight (t_k − 1)/t_{k+1} starts at 0 and climbs toward 1; t_k ≥ (k + 1)/2. Each iteration still costs one product with X and one with Xᵀ, plus a vector update.</p>
-<p><strong>Rate of FISTA (stated, not proved here).</strong> Under the same hypotheses as for ISTA, with step 1/L, L ≥ L_f,</p>
-<p class="lab-formula">J(θ⁽ᵏ⁾) − J⋆ ≤ 2L‖θ⁽⁰⁾ − θ̂‖² / (k + 1)².</p>
-<p>To reach a gap ε the ISTA bound needs about L‖θ⁽⁰⁾ − θ̂‖²/(2ε) iterations and the FISTA bound about ‖θ⁽⁰⁾ − θ̂‖√(2L/ε). The price is monotonicity: J(θ⁽ᵏ⁾) under FISTA can go up from one iteration to the next.</p>
+<p>The first values are t₁ = 1, t₂ = (1 + √5)/2 ≈ 1.618 and t₃ ≈ 2.194, so the momentum weight (t_k − 1)/t_{k+1} is 0 after the first step and ≈ 0.2818 after the second. It climbs toward 1, and t_k ≥ (k + 1)/2. Each iteration still costs one product with X and one with Xᵀ, plus a vector update.</p>
+<p><strong>Rate of FISTA (stated, not proved here).</strong> Under the same hypotheses as for ISTA, with a step μ, 0 &lt; μ ≤ 1/L_f,</p>
+<p class="lab-formula">J(θ⁽ᵏ⁾) − J⋆ ≤ 2‖θ⁽⁰⁾ − θ̂‖² / (μ(k + 1)²),</p>
+<p>an O(1/k²) rate; with L = 1/μ it reads 2L‖θ⁽⁰⁾ − θ̂‖²/(k + 1)².</p>
+<p>To reach a gap ε the ISTA bound needs about ‖θ⁽⁰⁾ − θ̂‖²/(2με) iterations and the FISTA bound about ‖θ⁽⁰⁾ − θ̂‖√(2/(με)). Put the other way, matching what FISTA guarantees after k iterations takes ISTA on the order of k² iterations: 10 against about 100, or 100 against about 10,000, up to a constant factor (the two bounds give (k + 1)²/4). The price is monotonicity: ISTA never raises the cost, but J(θ⁽ᵏ⁾) under FISTA can go up from one iteration to the next.</p>
 </section>
 
-<section class="lab-panel" id="rates" aria-labelledby="rates-title"><h2 id="rates-title">3. ISTA against FISTA</h2>
-<p>A seeded problem: X is 40 × 100 with N(0, 1/N) entries, θ₀ has 5 nonzeros of size 1 to 2 with random signs, and y = Xθ₀ + e with e ~ N(0, 0.05²I). Both methods start at θ⁽⁰⁾ = 0 and run 200 iterations with step c/L₀, L₀ = 2‖X‖₂². The plot shows J(θ⁽ᵏ⁾) − J⋆ on a log scale; J⋆ comes from 3000 FISTA iterations, finished exactly by solving the optimality conditions on the support found. The dashed curves are the two bounds of Sections 1 and 2 with L = L₀/c; they are drawn only when c ≤ 1, the range in which the bounds are stated.</p>
+<section class="lab-panel" id="rates" aria-labelledby="rates-title"><h2 id="rates-title">4. ISTA against FISTA</h2>
+<p>A seeded problem: X is 40 × 100 with N(0, 1/N) entries, θ₀ has 5 nonzeros of size 1 to 2 with random signs, and y = Xθ₀ + e with e ~ N(0, 0.05²I). Both methods start at θ⁽⁰⁾ = 0 and run 200 iterations with step μ = cμ₀, μ₀ = 1/‖X‖₂². The plot shows J(θ⁽ᵏ⁾) − J⋆ on a log scale; J⋆ comes from 3000 FISTA iterations, finished exactly by solving the optimality conditions on the support found. The dashed curves are the two bounds of Sections 2 and 3 with this μ; they are drawn only when c ≤ 1, the range in which the bounds are stated.</p>
 <div class="lab-controls">
 <label for="rt-lam">Penalty λ/λ_max<input id="rt-lam" type="range" min="0.02" max="1" step="0.01" value="0.1"><output id="rt-lam-value" for="rt-lam">0.10</output></label>
-<label for="rt-step">Step c/L₀, c<input id="rt-step" type="range" min="0.25" max="1.5" step="0.05" value="1"><output id="rt-step-value" for="rt-step">1.00</output></label>
+<label for="rt-step">Step μ = cμ₀, c<input id="rt-step" type="range" min="0.25" max="1.5" step="0.05" value="1"><output id="rt-step-value" for="rt-step">1.00</output></label>
 <label for="rt-seed">Random seed<input id="rt-seed" type="number" min="0" max="4294967295" step="1" value="1" inputmode="numeric"></label>
 </div>
 <div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <p id="rt-error" class="lab-error" role="status" aria-live="polite"></p>
 <div class="lab-output">
-<div><small>L₀ = 2‖X‖₂²</small><strong id="rt-l">—</strong></div>
-<div><small>λ and the threshold cλ/L₀</small><strong id="rt-tau">—</strong></div>
+<div><small>μ₀ = 1/‖X‖₂²</small><strong id="rt-mu">—</strong></div>
+<div><small>λ and the threshold μλ</small><strong id="rt-tau">—</strong></div>
 <div><small>Nonzeros of θ̂</small><strong id="rt-nnz">—</strong></div>
 <div><small>J⋆</small><strong id="rt-jstar">—</strong></div>
 <div><small>Iterations to a gap ≤ 10⁻⁶J⋆: ISTA, FISTA</small><strong id="rt-reach" class="sa-long">—</strong></div>
@@ -94,18 +133,18 @@
 <div class="ld-plots"><figure class="sa-wide"><figcaption><strong>J(θ⁽ᵏ⁾) − J⋆ against the iteration k (log scale)</strong><span>First colour: ISTA. Second colour: FISTA. Dashed: the stated bounds, in the same colours. The axis stops at 10⁻¹⁰; smaller gaps are drawn on it.</span></figcaption><svg id="plot-rates" viewBox="0 0 1040 320" role="img" aria-labelledby="plot-rates-t"><title id="plot-rates-t">Cost gap of ISTA and FISTA against iteration, with the two rate bounds</title></svg></figure></div>
 </section>
 
-<section class="lab-panel" id="iterates" aria-labelledby="iterates-title"><h2 id="iterates-title">4. The iterate path in two dimensions</h2>
-<p>A small problem shows the geometry: X = [1 0.4; 0.2 1; 0.6 −0.3] (3 × 2, rows separated by semicolons), y = (1.6, 0.1, 0.9), and the iteration starts at θ⁽⁰⁾ = (−1.2, 1.6). Its two columns are independent, and J has a single minimizer θ̂ for every λ, computed here exactly and marked with a cross. The curves are level sets of J. Each step first moves along −∇f to the gradient step v (ring), then the soft threshold moves it to θ⁽ᵏ⁾ (dot). The shaded strips are the threshold zones: a gradient step that lands in the vertical strip |v₁| ≤ τ has its first coordinate set to 0, one in the horizontal strip |v₂| ≤ τ its second, and one in the central square both, where τ = cλ/L₀ is the threshold for step c/L₀.</p>
+<section class="lab-panel" id="iterates" aria-labelledby="iterates-title"><h2 id="iterates-title">5. The iterate path in two dimensions</h2>
+<p>A small problem shows the geometry: X = [1 0.4; 0.2 1; 0.6 −0.3] (3 × 2, rows separated by semicolons), y = (1.6, 0.1, 0.9), and the iteration starts at θ⁽⁰⁾ = (−1.2, 1.6). Its two columns are independent, and J has a single minimizer θ̂ for every λ, computed here exactly and marked with a cross. The curves are level sets of J. Each step first moves along −∇J_LS to the gradient step v (ring), then the soft threshold moves it to θ⁽ᵏ⁾ (dot). The shaded strips are the threshold zones: a gradient step that lands in the vertical strip |v₁| ≤ τ has its first coordinate set to 0, one in the horizontal strip |v₂| ≤ τ its second, and one in the central square both, where τ = μλ is the threshold for the step μ = cμ₀, μ₀ = 1/‖X‖₂².</p>
 <div class="lab-controls">
-<label for="pa-lam">Penalty λ<input id="pa-lam" type="range" min="0" max="5" step="0.05" value="1"><output id="pa-lam-value" for="pa-lam">1.00</output></label>
-<label for="pa-step">Step c/L₀, c<input id="pa-step" type="range" min="0.25" max="1.5" step="0.05" value="1"><output id="pa-step-value" for="pa-step">1.00</output></label>
+<label for="pa-lam">Penalty λ<input id="pa-lam" type="range" min="0" max="2.5" step="0.05" value="0.5"><output id="pa-lam-value" for="pa-lam">0.50</output></label>
+<label for="pa-step">Step μ = cμ₀, c<input id="pa-step" type="range" min="0.25" max="1.5" step="0.05" value="1"><output id="pa-step-value" for="pa-step">1.00</output></label>
 <label for="pa-method">Method<select id="pa-method"><option value="ista" selected>ISTA</option><option value="fista">FISTA</option></select></label>
 <label for="pa-k">Iterations k<input id="pa-k" type="range" min="0" max="30" step="1" value="4"><output id="pa-k-value" for="pa-k">4</output></label>
 </div>
 <div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <p id="pa-error" class="lab-error" role="status" aria-live="polite"></p>
 <div class="lab-output">
-<div><small>Threshold τ = cλ/L₀ (L₀ = 2‖X‖₂²)</small><strong id="pa-tau">—</strong></div>
+<div><small>Threshold τ = μλ (μ = cμ₀)</small><strong id="pa-tau">—</strong></div>
 <div><small>Gradient step v leading to θ⁽ᵏ⁾</small><strong id="pa-v" class="sa-long">—</strong></div>
 <div><small>θ⁽ᵏ⁾</small><strong id="pa-theta" class="sa-long">—</strong></div>
 <div><small>Minimizer θ̂</small><strong id="pa-hat" class="sa-long">—</strong></div>
@@ -114,12 +153,13 @@
 <div class="ld-plots"><figure class="sa-plane"><figcaption><strong>Iterates in the (θ₁, θ₂) plane</strong><span>Rings: gradient steps v. Dots: iterates θ⁽ᵏ⁾. Cross: θ̂. Shaded: the strips |θ₁| ≤ τ and |θ₂| ≤ τ. Curves: level sets of J.</span></figcaption><svg id="plot-path" viewBox="0 0 640 560" role="img" aria-labelledby="plot-path-t"><title id="plot-path-t">Iterate path of ISTA or FISTA in the plane, with threshold zones and level sets of the cost</title></svg></figure></div>
 </section>
 
-<section class="lab-panel" id="rip" aria-labelledby="rip-title"><h2 id="rip-title">5. The restricted isometry property</h2>
+<section class="lab-panel" id="rip" aria-labelledby="rip-title"><h2 id="rip-title">6. The restricted isometry property</h2>
 <p>ISTA and FISTA find a minimizer of J; whether that minimizer is the sparse θ₀ depends on X. The restricted isometry property asks that X act almost like an isometry on every sparse vector.</p>
 <p><strong>Definition.</strong> For s ≥ 1, the restricted isometry constant δ_s of X is the smallest δ ≥ 0 such that</p>
 <p class="lab-formula">(1 − δ)‖θ‖² ≤ ‖Xθ‖² ≤ (1 + δ)‖θ‖² for every θ with ‖θ‖₀ ≤ s.</p>
 <p>For a support S of size s, ‖X_Sθ_S‖² = θ_Sᵀ(X_SᵀX_S)θ_S, so the inequality on that support says every eigenvalue of the Gram matrix X_SᵀX_S lies in [1 − δ, 1 + δ]. Hence δ_s = max over |S| = s of ‖X_SᵀX_S − I‖₂ = max(λ_max − 1, 1 − λ_min). Computing it exactly means checking all (ℓ choose s) supports, which is out of reach for realistic sizes. Checking only some supports gives a <em>lower</em> bound on δ_s: a sampled value above a threshold shows the condition fails for that X, but a sampled value below it shows nothing.</p>
 <p><strong>Recovery guarantee (stated, not proved here).</strong> If δ_2s is below a constant, for example δ_2s &lt; √2 − 1 in one classical form; later work sharpens the constant, then for every θ₀ with ‖θ₀‖₀ ≤ s, basis pursuit, min ‖θ‖₁ subject to Xθ = Xθ₀, has θ₀ as its only solution. The condition is on δ_2s because the difference of two s-sparse vectors is 2s-sparse.</p>
+<p><strong>Other conditions.</strong> The RIP is one of several sufficient conditions; others include the null-space property. Each bounds the sparsity s by a geometric constant of X. The coherence μ(X) = max over i ≠ j of |xᵢᵀxⱼ|/(‖xᵢ‖‖xⱼ‖) was the earliest and is the easiest to compute: it needs one Gram matrix, while δ_s needs every support. It is defined in <a href="./sparse-recovery.html">Find the sparse solution</a>, and <a href="./sparse-greedy.html">Pick columns one at a time</a> uses it for greedy methods and for the design of measurement matrices.</p>
 <p><strong>Gaussian matrices (stated, not proved here).</strong> Let X have independent N(0, 1/N) entries. For every δ ∈ (0, 1) there are constants c₁, c₂ &gt; 0 depending only on δ such that N ≥ c₁ s log(ℓ/s) gives δ_s ≤ δ with probability at least 1 − 2e^{−c₂N}. So N ≳ s log(ℓ/s) measurements, far fewer than ℓ when s is small, give the RIP for 2s and with it exact ℓ1 recovery of every s-sparse vector.</p>
 <p>The figure samples supports of size s and 2s of one seeded Gaussian X (N × 100) for each N from 10 to 100, and plots the largest ‖X_SᵀX_S − I‖₂ found: a lower bound on δ_s and on δ_2s. The horizontal line is √2 − 1.</p>
 <div class="lab-controls">
@@ -140,7 +180,7 @@
 <p>The sampled constants fall as N grows, yet at the default s = 2 the sampled δ_2s stays above √2 − 1 at every N on the grid, even at N = 100 = ℓ. The RIP guarantee is a sufficient condition for every s-sparse vector at once, with constants chosen for proofs; the next section shows ℓ1 recovering typical sparse vectors with far fewer rows.</p>
 </section>
 
-<section class="lab-panel" id="grid" aria-labelledby="grid-title"><h2 id="grid-title">6. Recovery over (s, N)</h2>
+<section class="lab-panel" id="grid" aria-labelledby="grid-title"><h2 id="grid-title">7. Recovery over (s, N)</h2>
 <p>For each N on the grid, one seeded Gaussian X is N × 40 with N(0, 1/N) entries. For each s from 1 to 10, seeded s-sparse vectors θ₀ (nonzeros of size 1 to 2, random signs) give y = Xθ₀ without noise. Each trial minimizes J with the small penalty λ = 10⁻³λ_max by FISTA, reaching it through λ_max/10 and λ_max/100 with warm starts, and finishing each stage exactly once the support settles. A trial succeeds when ‖θ̂ − θ₀‖ ≤ 0.01‖θ₀‖. Each cell shows the fraction of trials that succeed; the boundary between full and empty cells is a phase transition that sharpens as ℓ grows.</p>
 <div class="lab-controls">
 <label for="gr-trials">Trials per cell<input id="gr-trials" type="range" min="1" max="10" step="1" value="5"><output id="gr-trials-value" for="gr-trials">5</output></label>
@@ -158,12 +198,18 @@
 <div class="ld-plots"><figure class="sa-wide"><figcaption><strong>Fraction of trials recovered, by sparsity s (rows) and measurements N (columns)</strong><span>Darker cells: more trials recovered; the number is the percentage. Outlined row: the highlighted s.</span></figcaption><svg id="plot-grid" viewBox="0 0 1040 420" role="img" aria-labelledby="plot-grid-t"><title id="plot-grid-t">Grid of l1 recovery rates against sparsity and number of measurements</title></svg></figure></div>
 </section>
 
+<section class="lab-panel" id="beyond" aria-labelledby="beyond-title"><h2 id="beyond-title">8. Beyond least squares</h2>
+<p>The derivation in Section 2 used only two facts about the squared error: its gradient is Lipschitz, so a quadratic model with curvature 1/μ lies above it, and the penalty is handled exactly by its proximal map, the soft threshold. Any other convex loss with a Lipschitz gradient works the same way. An example is ℓ1-regularized logistic regression: with rows aᵢᵀ of X and labels bᵢ ∈ {−1, +1}, minimize Σᵢ log(1 + exp(−bᵢaᵢᵀθ)) + λ‖θ‖₁. ISTA and FISTA take a gradient step on the logistic loss and then soft-threshold at μλ, with the same O(1/k) and O(1/k²) cost-gap bounds.</p>
+<p>Whether the minimizer is close to a sparse θ₀ is a separate question, as it was for least squares. Guarantees of the same kind as Section 6 hold when the loss satisfies <strong>restricted strong convexity</strong>: it curves upward at least quadratically along the directions in which sparse vectors can differ, the counterpart of the lower bound in the RIP. Convexity alone is not enough. A convex loss can be flat along such directions; the squared error with ℓ &gt; N is flat along every direction in the null space of X. The data then cannot tell those vectors apart. These results are stated here, not proved.</p>
+<p class="lab-muted">Open source for this section: <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">T. Hastie, R. Tibshirani and M. Wainwright, <em>Statistical Learning with Sparsity</em></a>, the chapters on generalized linear models and on theory for the lasso. Further reading: S. Negahban, P. Ravikumar, M. Wainwright and B. Yu, “A unified framework for high-dimensional analysis of M-estimators with decomposable regularizers,” Statistical Science, 2012 (<a href="https://doi.org/10.1214/12-STS400" rel="noopener noreferrer">the article’s DOI page</a>).</p>
+</section>
+
 <section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
 <dl class="ld-mis">
-<dt>“The ISTA threshold is λ.”</dt><dd>With this cost and step 1/L the threshold is λ/L, and L ≥ 2‖X‖₂² because the squared error has no ½. For an orthonormal design L = 2 and the threshold is λ/2.</dd>
-<dt>“FISTA lowers the cost at every iteration.”</dt><dd>ISTA does; FISTA does not have to. Its guarantee is the bound on J(θ⁽ᵏ⁾) − J⋆, and the cost can rise for a few iterations, as the plot in Section 3 shows for some settings.</dd>
+<dt>“The ISTA threshold is λ.”</dt><dd>With step μ the threshold is μλ. It equals λ only when μ = 1, which an orthonormal design allows. For a cost written without ½ and a step 1/L it is λ′/L, the same number with λ′ = 2λ and μ = 2/L.</dd>
+<dt>“FISTA lowers the cost at every iteration.”</dt><dd>ISTA does; FISTA does not have to. Its guarantee is the bound on J(θ⁽ᵏ⁾) − J⋆, and the cost can rise for a few iterations, as the plot in Section 4 shows for some settings.</dd>
 <dt>“O(1/k) means the error ‖θ⁽ᵏ⁾ − θ̂‖ shrinks like 1/k.”</dt><dd>Both rates bound the cost gap. Distance to θ̂ and the time at which the support settles are separate questions.</dd>
-<dt>“A larger step is always better.”</dt><dd>The bounds need a step of at most 1/L_f. A larger step can be faster on a particular problem, but nothing is then guaranteed, and from 2/L_f on the gradient step can diverge.</dd>
+<dt>“A larger step is always better.”</dt><dd>The bounds need μ ≤ 1/L_f, which is 1/‖X‖₂² here. A larger step can be faster on a particular problem, but nothing is then guaranteed, and from μ = 2/L_f on the gradient step can diverge. In the figure of Section 1, with steps above 1/0.45 the model parabola can cut below f.</dd>
 <dt>“Sampling many supports measures δ_s.”</dt><dd>Sampling gives a lower bound only. It can show that a matrix fails an RIP condition, never that it satisfies one.</dd>
 <dt>“Least squares on all ℓ columns would do as well.”</dt><dd>Least squares has many solutions when ℓ &gt; N; the data alone cannot choose among them, and the ℓ1 penalty is what selects a sparse one.</dd>
 </dl>
@@ -173,9 +219,9 @@
 <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span></p>
 <p>Enter each vector as three numbers separated by commas. Answers within 0.005 per entry are accepted.</p>
 <form id="practice-form" class="ld-practice sa-practice" novalidate>
-<label for="ans-grad">Gradient ∇f(θ)<input id="ans-grad" autocomplete="off" spellcheck="false"></label>
+<label for="ans-grad">Gradient ∇J_LS(θ)<input id="ans-grad" autocomplete="off" spellcheck="false"></label>
 <label for="ans-v">Gradient step v<input id="ans-v" autocomplete="off" spellcheck="false"></label>
-<label for="ans-next">θ⁺ = S_{λ/L}(v)<input id="ans-next" autocomplete="off" spellcheck="false"></label>
+<label for="ans-next">θ⁺ = S_{μλ}(v)<input id="ans-next" autocomplete="off" spellcheck="false"></label>
 </form>
 <div class="lab-actions"><button type="submit" form="practice-form">Check answers</button><button type="button" id="practice-show">Show solution</button><button type="button" id="practice-new">New problem</button></div>
 <p id="practice-feedback" class="ld-verdict" role="status" aria-live="polite"></p>
@@ -185,10 +231,12 @@
 <section class="lab-panel" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
 <p><strong>Topics:</strong></p>
 <ul>
-<li>proximal gradient for the ℓ1-regularized cost; the ISTA update, its threshold and its O(1/k) cost-gap bound; FISTA and its O(1/k²) bound.</li>
-<li>the restricted isometry property; the RIP recovery guarantee for basis pursuit; Gaussian measurement matrices; empirical ℓ1 recovery rates.</li>
+<li>iterative solvers x⁽ᵏ⁾ = x⁽ᵏ⁻¹⁾ + Q(y − Ax⁽ᵏ⁻¹⁾); gradient descent as repeated quadratic models; the comparison with the Kalman state update.</li>
+<li>iterative soft thresholding for the ℓ1-regularized least-squares cost: the ISTA update, its threshold μλ and its O(1/k) cost-gap bound; FISTA and its O(1/k²) bound.</li>
+<li>the restricted isometry property and other recovery conditions; the RIP recovery guarantee for basis pursuit; Gaussian measurement matrices; empirical ℓ1 recovery rates.</li>
+<li>ℓ1 penalties on other convex losses and restricted strong convexity.</li>
 </ul>
-<p><strong>Open sources:</strong> <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">T. Hastie, R. Tibshirani and M. Wainwright, <em>Statistical Learning with Sparsity</em></a> (free to read). Further reading: <a href="https://web.stanford.edu/~boyd/cvxbook/" rel="noopener noreferrer">S. Boyd and L. Vandenberghe, <em>Convex Optimization</em></a> (free to read); N. Parikh and S. Boyd, “Proximal algorithms,” Foundations and Trends in Optimization, 2014 (<a href="https://web.stanford.edu/~boyd/papers/prox_algs.html" rel="noopener noreferrer">the monograph’s page on Boyd’s site</a>); A. Beck and M. Teboulle, “A fast iterative shrinkage-thresholding algorithm for linear inverse problems,” SIAM Journal on Imaging Sciences, 2009; E. J. Candès, “The restricted isometry property and its implications for compressed sensing,” Comptes Rendus Mathématique, 2008; R. Baraniuk, M. Davenport, R. DeVore and M. Wakin, “A simple proof of the restricted isometry property for random matrices,” Constructive Approximation, 2008.</p>
+<p><strong>Open sources:</strong> <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">T. Hastie, R. Tibshirani and M. Wainwright, <em>Statistical Learning with Sparsity</em></a> (free to read). Further reading: <a href="https://web.stanford.edu/~boyd/cvxbook/" rel="noopener noreferrer">S. Boyd and L. Vandenberghe, <em>Convex Optimization</em></a> (free to read); N. Parikh and S. Boyd, “Proximal algorithms,” Foundations and Trends in Optimization, 2014 (<a href="https://web.stanford.edu/~boyd/papers/prox_algs.html" rel="noopener noreferrer">the monograph’s page on Boyd’s site</a>); A. Beck and M. Teboulle, “A fast iterative shrinkage-thresholding algorithm for linear inverse problems,” SIAM Journal on Imaging Sciences, 2009; E. J. Candès, “The restricted isometry property and its implications for compressed sensing,” Comptes Rendus Mathématique, 2008; R. Baraniuk, M. Davenport, R. DeVore and M. Wakin, “A simple proof of the restricted isometry property for random matrices,” Constructive Approximation, 2008; S. Negahban, P. Ravikumar, M. Wainwright and B. Yu, “A unified framework for high-dimensional analysis of M-estimators with decomposable regularizers,” Statistical Science, 2012.</p>
 <p>The problems, presets, experiments, the practice generator and all graphics are original.</p>
 </section>
 <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./sparse-greedy.html" rel="prev">Pick columns one at a time</a></span></nav><!-- /lesson-sequence -->

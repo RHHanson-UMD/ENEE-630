@@ -170,17 +170,24 @@ const GREEDY = (() => {
 // ---------------------------------------------------------------- sparse-algorithms
 
 /** One ISTA step on the 3 × 2 example (X = [1 0.4; 0.2 1; 0.6 −0.3], y = (1.6, 0.1, 0.9), θ⁽⁰⁾ = (−1.2, 1.6)) for
- *  J(θ) = ‖y − Xθ‖² + λ‖θ‖₁ with λ = 1: L = 2λ_max(XᵀX) from the 2 × 2 closed form, v = θ⁽⁰⁾ − 2Xᵀ(Xθ⁽⁰⁾ − y)/L,
- *  θ⁽¹⁾ = soft threshold of v at λ/L. The minimizer has θ̂₂ = 0 and θ̂₁ = (x₁ᵀy − λ/2)/‖x₁‖² (the page states it). */
+ *  J(θ) = ½‖y − Xθ‖² + λ‖θ‖₁ with λ = 0.5: μ = 1/λ_max(XᵀX) from the 2 × 2 closed form, v = θ⁽⁰⁾ − μXᵀ(Xθ⁽⁰⁾ − y),
+ *  θ⁽¹⁾ = soft threshold of v at μλ. The minimizer has θ̂₂ = 0 and θ̂₁ = (x₁ᵀy − λ)/‖x₁‖² (the page states it). */
 const ISTA2 = (() => {
-  const X = [[1, 0.4], [0.2, 1], [0.6, -0.3]], y = [1.6, 0.1, 0.9], th = [-1.2, 1.6], lam = 1;
+  const X = [[1, 0.4], [0.2, 1], [0.6, -0.3]], y = [1.6, 0.1, 0.9], th = [-1.2, 1.6], lam = 0.5;
   const a = X.reduce((s, r) => s + r[0] * r[0], 0), d = X.reduce((s, r) => s + r[1] * r[1], 0), b = X.reduce((s, r) => s + r[0] * r[1], 0);
-  const L = 2 * ((a + d) / 2 + Math.sqrt(((a - d) / 2) ** 2 + b * b)), tau = lam / L;
-  const res = X.map((r, i) => r[0] * th[0] + r[1] * th[1] - y[i]), g = [0, 1].map(j => 2 * X.reduce((s, r, i) => s + r[j] * res[i], 0));
-  const v = th.map((t, j) => t - g[j] / L), next = v.map(z => (z > tau ? z - tau : z < -tau ? z + tau : 0));
-  const x1y = X.reduce((s, r, i) => s + r[0] * y[i], 0), hat = [(x1y - lam / 2) / a, 0];
+  const mu = 1 / ((a + d) / 2 + Math.sqrt(((a - d) / 2) ** 2 + b * b)), tau = mu * lam;
+  const res = X.map((r, i) => r[0] * th[0] + r[1] * th[1] - y[i]), g = [0, 1].map(j => X.reduce((s, r, i) => s + r[j] * res[i], 0));
+  const v = th.map((t, j) => t - mu * g[j]), next = v.map(z => (z > tau ? z - tau : z < -tau ? z + tau : 0));
+  const x1y = X.reduce((s, r, i) => s + r[0] * y[i], 0), hat = [(x1y - lam) / a, 0];
   const p = w => `(${w.map(z => fx(z, 3)).join(', ')})`;
   return { tau: fx(tau, 4), v: p(v), theta: p(next), hat: p(hat) };
+})();
+
+/** One gradient step on f(θ) = log(1 + e^θ) + 0.1θ² from θ⁽⁰⁾ = 3 with μ = 1.5: f′(θ) = 1/(1 + e^{−θ}) + 0.2θ, so
+ *  θ⁽¹⁾ = 3 − 1.5f′(3); the next iterate after that is θ⁽¹⁾ − 1.5f′(θ⁽¹⁾). */
+const GD1STEP = (() => {
+  const df = t => 1 / (1 + Math.exp(-t)) + 0.2 * t, mu = 1.5, t1 = 3 - mu * df(3);
+  return { theta: fx(t1, 4), slope: fx(df(t1), 4), next: fx(t1 - mu * df(t1), 4) };
 })();
 
 // ---------------------------------------------------------------- spectral-leakage
@@ -372,14 +379,21 @@ export const FIGURES_B = {
   ],
   'visualizations/sparse-algorithms.html': [
     {
-      name: 'two-dimensional example: the first ISTA step and the minimizer at λ = 1',
+      name: 'two-dimensional example: the first ISTA step and the minimizer at λ = 0.5',
       readouts: ['#pa-tau', '#pa-v', '#pa-theta', '#pa-hat'],
       input: [{ range: '#pa-k', value: 1 }],
       expect: { '#pa-tau': ISTA2.tau, '#pa-v': ISTA2.v, '#pa-theta': ISTA2.theta, '#pa-hat': ISTA2.hat },
       reset: [{ click: '#iterates [data-reset]' }],
     },
     {
-      // λ ≥ λ_max = 2‖Xᵀy‖∞ makes θ̂ = 0 for any X and y.
+      name: 'gradient descent on the one-dimensional cost: one step from θ⁽⁰⁾ = 3 with μ = 1.5',
+      readouts: ['#gd-k', '#gd-theta', '#gd-slope', '#gd-next'],
+      input: [{ click: '#gd-step' }],
+      expect: { '#gd-k': '1', '#gd-theta': GD1STEP.theta, '#gd-slope': GD1STEP.slope, '#gd-next': GD1STEP.next },
+      reset: [{ click: '#solvers [data-reset]' }],
+    },
+    {
+      // λ ≥ λ_max = ‖Xᵀy‖∞ makes θ̂ = 0 for any X and y.
       name: 'convergence problem at λ = λ_max: θ̂ has no nonzeros',
       readouts: ['#rt-nnz', '#rt-tau'],
       input: [{ range: '#rt-lam', value: 1 }],

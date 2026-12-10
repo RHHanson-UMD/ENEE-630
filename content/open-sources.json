@@ -199,6 +199,11 @@
       "url": "https://web.stanford.edu/~boyd/papers/prox_algs.html",
       "title": "N. Parikh and S. Boyd, Proximal Algorithms",
       "license": "See source"
+    },
+    {
+      "url": "https://doi.org/10.1214/12-STS400",
+      "title": "S. Negahban, P. Ravikumar, M. Wainwright and B. Yu, “A unified framework for high-dimensional analysis of M-estimators with decomposable regularizers,” Statistical Science, 2012",
+      "license": "See source"
     }
   ]
 }
