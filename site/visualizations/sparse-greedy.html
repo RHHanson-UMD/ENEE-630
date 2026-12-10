@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Greedy Sparse Recovery: Matching Pursuit and OMP | ENEE 630 Learning Lab</title>
-<meta name="description" content="Original interactive lesson: matching pursuit and orthogonal matching pursuit step by step, stopping rules, cost per iteration, why MP can select a column again and OMP never does, a coherent example with a wrong first pick, and support-recovery trials.">
+<meta name="description" content="Original interactive lesson: orthogonal matching pursuit and matching pursuit step by step, stopping rules, cost per iteration, why MP can select a column again and OMP never does, a coherent example with a wrong first pick, the coherence condition under which OMP recovers the sparse vector, the Welch bound, random and partial-DFT measurement matrices, and support-recovery trials.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./sampling-spectra.css"><link rel="stylesheet" href="./levinson-durbin.css"><link rel="stylesheet" href="./sparse-greedy.css">
 <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./sparse-greedy.js"></script>
@@ -14,11 +14,11 @@
 <header class="site-header"><div class="container nav-row"><div class="brand"><a class="brand-mark" href="https://rhhanson-umd.github.io/" aria-label="RHH. Learning Lab home: all courses">RHH<span>.</span></a><a class="brand-label" href="./../index.html"><strong>ENEE 630</strong><small>Learning Lab · RHHanson / UMD</small></a></div><nav class="site-nav" aria-label="Primary"><a href="./../index.html#topics">Topics</a><a href="./../study-guide.html">Study guide</a><a href="./../resources.html">Resources</a><a href="./../search.html">Search</a><a href="https://rhhanson-umd.github.io/">All courses</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">&#9790;</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-630" rel="noopener noreferrer">Source ↗</a></div></div></header>
 <nav class="study-tools container" aria-label="Study tools"><a href="./../review.html">Mixed review</a><a href="./../reference.html">Reference sheet</a><a href="./../mastery.html">Mastery checks</a></nav>
 <!-- /site-nav -->
-<!-- on-this-page --><div class="container"><nav class="on-this-page" aria-label="On this page"><a href="#algorithms">Algorithms</a><a href="#steps">Step through</a><a href="#why">MP against OMP</a><a href="#trials">Trials</a><a href="#decay">Residual decay</a><a href="#practice">Practice</a></nav></div><!-- /on-this-page -->
+<!-- on-this-page --><div class="container"><nav class="on-this-page" aria-label="On this page"><a href="#algorithms">Algorithms</a><a href="#steps">Step through</a><a href="#why">MP against OMP</a><a href="#guarantee">Guarantee</a><a href="#design">Small coherence</a><a href="#trials">Trials</a><a href="#decay">Residual decay</a><a href="#noisy">With noise</a><a href="#practice">Practice</a></nav></div><!-- /on-this-page -->
 <main class="lab-shell container" id="main" data-basis="syllabus-open-sources">
 <p class="section-label">SPARSITY / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>Greedy sparse recovery: matching pursuit and orthogonal matching pursuit</h1>
-<p>Minimizing ‖θ‖₀ subject to Xθ = y means searching over supports, and there are (ℓ choose s) supports of size s. Greedy methods build the support one column at a time instead: select the column of X that best explains what is left of y, update the estimate, and repeat. This lesson compares the two classic greedy methods, matching pursuit (MP) and orthogonal matching pursuit (OMP), on the same problems: how each updates the residual, when to stop, what one iteration costs, why MP can select a column again while OMP never does, and how a highly coherent column can make the first choice wrong.</p>
+<p>Minimizing ‖θ‖₀ subject to Xθ = y means searching over supports, and there are (ℓ choose s) supports of size s. Greedy methods build the support one column at a time instead: select the column of X that best explains what is left of y, update the estimate, and repeat. This lesson starts with orthogonal matching pursuit (OMP) and then its cheaper variant, matching pursuit (MP), on the same problems: how each updates the residual, when to stop, what one iteration costs, why MP can select a column again while OMP never does, and how a highly coherent column can make the first choice wrong. It then states when OMP is guaranteed to find θ₀, a condition on the coherence μ(X), and shows how random and partial-DFT measurement matrices keep μ(X) small.</p>
 
 <section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
 <div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
@@ -26,31 +26,38 @@
 <li>show that the OMP residual is orthogonal to every selected column, so OMP never selects a column twice, while MP can;</li>
 <li>choose a stopping rule, known sparsity or a residual threshold, and count the multiplications in one iteration;</li>
 <li>build a coherent example where the first greedy choice is wrong, and say what OMP does after it;</li>
+<li>state the coherence condition under which OMP returns θ₀, and check it from μ(X);</li>
+<li>state the Welch bound and compare the coherence of random Gaussian and partial-DFT matrices with it;</li>
 <li>read exact-support rates of MP and OMP from random trials.</li></ul></div>
 <div><h3 class="ld-h3">Before you start</h3><ul>
 <li>Least squares and orthogonal projection (refreshers: <a href="https://rhhanson-umd.github.io/math/least-squares/">least squares</a>, <a href="https://rhhanson-umd.github.io/math/orthogonal-projection/">orthogonal projection</a>).</li>
 <li>Sparse models, spark and coherence (lesson: <a href="./sparse-recovery.html">Find the sparse solution</a>).</li>
 <li>Background summaries: <a href="https://rhhanson-umd.github.io/math/orthogonal-matching-pursuit/">orthogonal matching pursuit</a> and <a href="https://rhhanson-umd.github.io/math/restricted-isometry-compressed-sensing/">restricted isometry and compressed sensing</a>.</li></ul></div></div>
-<p class="lab-muted" id="conventions"><strong>Conventions.</strong> y = Xθ, or y = Xθ + e with noise e, where X ∈ ℝ^{N×ℓ} has real entries and N ≪ ℓ (the small examples only need N &lt; ℓ). θ₀ is the true vector and s = ‖θ₀‖₀ its number of nonzeros; ‖θ‖₀ counts nonzeros and is only a quasi-norm. xⱼ is column j of X, numbered from 1, and every column has unit norm, ‖xⱼ‖ = 1. r_k is the residual after k iterations, with r₀ = y; S_k is the set of selected columns and X_S the columns of X in S. The coherence μ is the largest off-diagonal entry, in absolute value, of the Gram matrix XᵀX of the unit-norm columns, as defined in <a href="./sparse-recovery.html#spark">Find the sparse solution</a>. Ties in a selection go to the smallest column index.</p>
+<p class="convention-note"><strong>Conventions.</strong> y = Xθ, or y = Xθ + e with noise e, where X ∈ ℝ^{N×ℓ} has real entries and N ≪ ℓ (the small examples only need N &lt; ℓ). θ₀ is the true vector and s = ‖θ₀‖₀ its number of nonzeros; ‖θ‖₀ counts nonzeros and is only a quasi-norm. xⱼ is column j of X, numbered from 1, and every column has unit norm, ‖xⱼ‖ = 1. Superscripts count iterations: after k iterations the residual is r⁽ᵏ⁾, the set of selected columns is S⁽ᵏ⁾ and the estimate is θ̂⁽ᵏ⁾, starting from S⁽⁰⁾ = ∅, θ̂⁽⁰⁾ = 0 and r⁽⁰⁾ = y. X_S is the columns of X in S. The correlation of column j is cⱼ = |xⱼᵀr⁽ᵏ⁻¹⁾|, an absolute value; MP’s signed coefficient is aⱼ = xⱼᵀr⁽ᵏ⁻¹⁾. The coherence μ(X) is the largest off-diagonal entry, in absolute value, of the Gram matrix XᵀX of the unit-norm columns, as defined in <a href="./sparse-recovery.html#spark">Find the sparse solution</a>; it is always written with its argument. Ties in a selection go to the smallest column index. Section 5 uses a complex matrix, where xⱼᵀ becomes the conjugate transpose xⱼᴴ. For the DFT this page uses X[k] = Σₙ x[n]e^{−j2πkn/ℓ}, with bin k at frequency k/ℓ cycles/sample, and the unitary matrix W with entries e^{−j2πkn/ℓ}/√ℓ.</p>
 <p class="lab-muted">Some references write y = Ax; this page keeps X and θ.</p>
 </section>
 
 <section class="lab-panel" id="algorithms" aria-labelledby="alg-title"><h2 id="alg-title">1. Two greedy algorithms</h2>
-<p>Both methods start from θ̂ = 0 and r₀ = y, and both begin each iteration the same way: compute the correlations cⱼ = xⱼᵀr_{k−1} of every column with the current residual and select a column with the largest |cⱼ|. Because ‖xⱼ‖ = 1, cⱼxⱼ is the orthogonal projection of r_{k−1} onto xⱼ, so the selected column is the one that removes the most residual energy on its own. They differ in the update.</p>
-<div class="ld-two"><div><h3 class="ld-h3">Matching pursuit (MP)</h3><ol>
-<li>c = Xᵀr_{k−1}; select j_k = argmax over all j of |cⱼ|.</li>
-<li>θ̂_{j_k} ← θ̂_{j_k} + c_{j_k}.</li>
-<li>r_k = r_{k−1} − c_{j_k}x_{j_k}, so r_k ⊥ x_{j_k} and ‖r_k‖² = ‖r_{k−1}‖² − c_{j_k}².</li></ol>
-<p>Only one coefficient changes per iteration, and the same column may be selected again later.</p></div>
-<div><h3 class="ld-h3">Orthogonal matching pursuit (OMP)</h3><ol>
-<li>c = Xᵀr_{k−1}; select j_k = argmax over j ∉ S_{k−1} of |cⱼ|, and set S_k = S_{k−1} ∪ {j_k}.</li>
-<li>Refit every selected coefficient by least squares: θ̂_{S_k} minimizes ‖y − X_{S_k}z‖ over z, and θ̂ is 0 off S_k.</li>
-<li>r_k = y − X_{S_k}θ̂_{S_k}, the part of y orthogonal to span(X_{S_k}), so ‖r_k‖² = ‖y‖² − ‖P_k y‖² with P_k the orthogonal projector onto that span.</li></ol>
-<p>The refit is what makes OMP “orthogonal”: the residual is orthogonal to all chosen columns, not only the last one.</p></div></div>
+<p>Both methods start from S⁽⁰⁾ = ∅, θ̂⁽⁰⁾ = 0 and r⁽⁰⁾ = y, and both begin iteration k the same way: compute the correlations cⱼ = |xⱼᵀr⁽ᵏ⁻¹⁾| of the columns with the current residual and select the largest. Because ‖xⱼ‖ = 1, (xⱼᵀr⁽ᵏ⁻¹⁾)xⱼ is the orthogonal projection of r⁽ᵏ⁻¹⁾ onto xⱼ, so the selected column is the one that removes the most residual energy on its own. They differ in the update.</p>
+<h3 class="ld-h3">Orthogonal matching pursuit (OMP)</h3>
+<p>Iteration k = 1, 2, … has five steps.</p>
+<ol>
+<li><strong>Correlations.</strong> cⱼ = |xⱼᵀr⁽ᵏ⁻¹⁾| for every column j ∉ S⁽ᵏ⁻¹⁾.</li>
+<li><strong>Select and augment the support.</strong> jₖ = argmax of cⱼ over j ∉ S⁽ᵏ⁻¹⁾, and S⁽ᵏ⁾ = S⁽ᵏ⁻¹⁾ ∪ {jₖ}.</li>
+<li><strong>Least-squares refit on the support.</strong> The entries of θ̂⁽ᵏ⁾ on S⁽ᵏ⁾ minimize ‖y − X_{S⁽ᵏ⁾}z‖ over z, and θ̂⁽ᵏ⁾ is 0 off S⁽ᵏ⁾.</li>
+<li><strong>Residual.</strong> r⁽ᵏ⁾ = y − Xθ̂⁽ᵏ⁾, the part of y orthogonal to span(X_{S⁽ᵏ⁾}), so ‖r⁽ᵏ⁾‖² = ‖y‖² − ‖P⁽ᵏ⁾y‖² with P⁽ᵏ⁾ the orthogonal projector onto that span.</li>
+<li><strong>Stop or continue.</strong> Stop when r⁽ᵏ⁾ = 0, when ‖r⁽ᵏ⁾‖ falls below a threshold ε, or after s iterations; otherwise go to step 1 with k + 1.</li></ol>
+<p>The refit is what makes OMP “orthogonal”: the residual is orthogonal to all chosen columns, not only the last one.</p>
+<h3 class="ld-h3">Matching pursuit (MP): the cheaper variant without the refit</h3>
+<p>MP keeps the correlations, the selection and the stopping test, but replaces steps 3 and 4 by a one-coefficient update. It selects jₖ = argmax of cⱼ over <em>all</em> j, selected before or not, and with the signed coefficient a_{jₖ} = x_{jₖ}ᵀr⁽ᵏ⁻¹⁾ it sets</p>
+<ul>
+<li>θ̂⁽ᵏ⁾ = θ̂⁽ᵏ⁻¹⁾ with a_{jₖ} added to entry jₖ;</li>
+<li>r⁽ᵏ⁾ = r⁽ᵏ⁻¹⁾ − a_{jₖ}x_{jₖ}, so r⁽ᵏ⁾ ⊥ x_{jₖ} and ‖r⁽ᵏ⁾‖² = ‖r⁽ᵏ⁻¹⁾‖² − a_{jₖ}².</li></ul>
+<p>Only one coefficient changes per iteration, and the same column may be selected again later; S⁽ᵏ⁾ gains jₖ only when it is new.</p>
 <h3 class="ld-h3">Stopping rules</h3>
 <ul>
 <li><strong>Known sparsity.</strong> If s is known, run s iterations. OMP then holds exactly s columns; MP may hold fewer distinct columns if it selected one twice.</li>
-<li><strong>Residual threshold.</strong> Stop once ‖r_k‖ ≤ ε. Without noise, ε is a small tolerance; with y = Xθ + e, ε is set near the expected size of ‖e‖, so the method stops before it starts fitting the noise.</li>
+<li><strong>Residual threshold.</strong> Stop once ‖r⁽ᵏ⁾‖ ≤ ε. Without noise, ε is a small tolerance; with y = Xθ + e, ε is set near the expected size of ‖e‖, so the method stops before it starts fitting the noise.</li>
 <li>Either rule is paired with an iteration cap. Without noise, OMP reaches r = 0 within rank(X) ≤ N iterations (Section 3); MP usually never reaches it exactly and stops on ε or the cap.</li>
 </ul>
 <h3 class="ld-h3">Cost per iteration</h3>
@@ -65,7 +72,7 @@
 </section>
 
 <section class="lab-panel" id="steps" aria-labelledby="steps-title"><h2 id="steps-title">2. Step through MP and OMP</h2>
-<p>Choose a problem and a method, then move the iteration slider. The upper figure shows |xⱼᵀr_k|, the correlations the next iteration compares, with the columns already selected drawn in the second colour and the support of θ₀ marked under the axis. The lower figure compares θ̂ after k iterations with θ₀.</p>
+<p>Choose a problem and a method, then move the iteration slider. The upper figure shows |xⱼᵀr⁽ᵏ⁾|, the correlations the next iteration compares, with the columns already selected drawn in the second colour and the support of θ₀ marked under the axis. The lower figure compares θ̂⁽ᵏ⁾ with θ₀.</p>
 <div class="lab-controls">
 <label for="st-preset">Problem<select id="st-preset"><option value="trap" selected>Coherent 3 × 4: a wrong first pick</option><option value="random">Random 8 × 16, s = 3</option></select></label>
 <label for="st-method">Method<select id="st-method"><option value="omp" selected>Orthogonal matching pursuit (OMP)</option><option value="mp">Matching pursuit (MP)</option></select></label>
@@ -76,32 +83,84 @@
 <p id="st-error" class="lab-error" role="status" aria-live="polite"></p>
 <div class="lab-output">
 <div><small>Column selected in iteration k</small><strong id="st-pick">—</strong></div>
-<div><small>Selected set S_k</small><strong id="st-support">—</strong></div>
-<div><small>‖r_k‖</small><strong id="st-rnorm">—</strong></div>
-<div><small>Largest |xⱼᵀr_k| over selected j</small><strong id="st-orth">—</strong></div>
-<div><small>Coherence μ of X</small><strong id="st-mu">—</strong></div>
+<div><small>Selected set S⁽ᵏ⁾</small><strong id="st-support">—</strong></div>
+<div><small>‖r⁽ᵏ⁾‖</small><strong id="st-rnorm">—</strong></div>
+<div><small>Largest |xⱼᵀr⁽ᵏ⁾| over selected j</small><strong id="st-orth">—</strong></div>
+<div><small>Coherence μ(X)</small><strong id="st-mu">—</strong></div>
 <div><small>Iterations until each stopping rule</small><strong id="st-stop" class="sg-long">—</strong></div>
-<div class="sg-span"><small>θ̂ after k iterations</small><strong id="st-theta" class="sg-long">—</strong></div>
+<div class="sg-span"><small>θ̂⁽ᵏ⁾, the estimate after k iterations</small><strong id="st-theta" class="sg-long">—</strong></div>
 </div>
 <div class="ld-plots">
-<figure class="sg-wide"><figcaption><strong>Correlations |xⱼᵀr_k| with the current residual</strong><span>First colour: columns not yet selected. Second colour: selected columns. Outlined bar: the next selection. Triangles under the axis: the support of θ₀.</span></figcaption><svg id="plot-corr" viewBox="0 0 1040 300" role="img" aria-labelledby="plot-corr-t"><title id="plot-corr-t">Bar chart of the absolute correlations of the columns with the current residual</title></svg></figure>
-<figure class="sg-wide"><figcaption><strong>θ₀ and θ̂ after k iterations</strong><span>Filled stems: θ₀. Diamonds: θ̂.</span></figcaption><svg id="plot-coef" viewBox="0 0 1040 280" role="img" aria-labelledby="plot-coef-t"><title id="plot-coef-t">True coefficients and the greedy estimate</title></svg></figure>
+<figure class="sg-wide"><figcaption><strong>Correlations |xⱼᵀr⁽ᵏ⁾| with the current residual</strong><span>First colour: columns not yet selected. Second colour: selected columns. Outlined bar: the next selection. Triangles under the axis: the support of θ₀.</span></figcaption><svg id="plot-corr" viewBox="0 0 1040 300" role="img" aria-labelledby="plot-corr-t"><title id="plot-corr-t">Bar chart of the absolute correlations of the columns with the current residual</title></svg></figure>
+<figure class="sg-wide"><figcaption><strong>θ₀ and θ̂⁽ᵏ⁾</strong><span>Filled stems: θ₀. Diamonds: θ̂.</span></figcaption><svg id="plot-coef" viewBox="0 0 1040 280" role="img" aria-labelledby="plot-coef-t"><title id="plot-coef-t">True coefficients and the greedy estimate</title></svg></figure>
 </div>
 <div class="ld-table-wrap"><table class="ld-table sg-matrix"><caption id="st-caption">X (unit-norm columns), y and θ₀</caption><tbody id="st-table"></tbody></table></div>
 <h3 class="ld-h3">A wrong first pick</h3>
-<p>The coherent problem has x₁ = (1, 0, 0), x₂ = (0, 1, 0), x₃ = (2, 1, 2)/3 and x₄ = (10, 13, 10)/√369, with θ₀ = (1.2, 1, 0, 0), so y = (1.2, 1, 0) and s = 2. Column 4 has large components along both x₁ and x₂, so it correlates with y more than either of them does: x₄ᵀy = 25/√369 ≈ 1.301, larger than x₁ᵀy = 1.2, x₃ᵀy = 3.4/3 ≈ 1.133 and x₂ᵀy = 1. So both methods select column 4 first, a column outside the support of θ₀. Columns 3 and 4 give the coherence μ ≈ 0.920.</p>
-<p>With the known-sparsity rule, OMP stops after columns 4 and 1 with ‖r₂‖ ≈ 0.610 and the wrong support. Allowed a third iteration, it selects column 2, and the least-squares refit on columns 1, 2 and 4 returns θ̂ = θ₀ exactly, with coefficient 0 on column 4: y lies in the span of x₁ and x₂, and the three columns are independent. OMP never removes a column, but its refit can set the coefficient of a wrong one to zero. MP, after the same first pick, selects columns 1, 3, 1, 2, 3, … and its residual only shrinks gradually.</p>
-<p>How sparse θ₀ must be, measured against μ or against restricted-isometry constants of X, for OMP to find every support is the subject of coherence- and RIP-based guarantees. They are stated in the open source below and belong to the <a href="../index.html#sparse-algorithms">Algorithms and guarantees</a> subtopic (coming).</p>
+<p>The coherent problem has x₁ = (1, 0, 0), x₂ = (0, 1, 0), x₃ = (2, 1, 2)/3 and x₄ = (10, 13, 10)/√369, with θ₀ = (1.2, 1, 0, 0), so y = (1.2, 1, 0) and s = 2. Column 4 has large components along both x₁ and x₂, so it correlates with y more than either of them does: x₄ᵀy = 25/√369 ≈ 1.301, larger than x₁ᵀy = 1.2, x₃ᵀy = 3.4/3 ≈ 1.133 and x₂ᵀy = 1. So both methods select column 4 first, a column outside the support of θ₀. Columns 3 and 4 give the coherence μ(X) ≈ 0.920, so ½(1 + 1/μ(X)) ≈ 1.044 &lt; s = 2: the guarantee of <a href="#guarantee">Section 4</a> does not apply to this θ₀, and the wrong first pick does not contradict it.</p>
+<p>With the known-sparsity rule, OMP stops after columns 4 and 1 with ‖r⁽²⁾‖ ≈ 0.610 and the wrong support. Allowed a third iteration, it selects column 2, and the least-squares refit on columns 1, 2 and 4 returns θ̂ = θ₀ exactly, with coefficient 0 on column 4: y lies in the span of x₁ and x₂, and the three columns are independent. OMP never removes a column, but its refit can set the coefficient of a wrong one to zero. MP, after the same first pick, selects columns 1, 3, 1, 2, 3, … and its residual only shrinks gradually.</p>
 </section>
 
 <section class="lab-panel" id="why" aria-labelledby="why-title"><h2 id="why-title">3. Why MP can select a column again and OMP never does</h2>
-<p><strong>OMP residuals are orthogonal to the selected columns.</strong> After iteration k, θ̂_S solves the normal equations X_SᵀX_Sθ̂_S = X_Sᵀy, so X_Sᵀr_k = X_Sᵀy − X_SᵀX_Sθ̂_S = 0. Every selected column has correlation exactly 0 with r_k. If r_k ≠ 0 and X has rank N, then Xᵀr_k ≠ 0, so some unselected column has a nonzero correlation and wins; that column is not in span(X_S), since r_k is orthogonal to that span. So the selected columns stay linearly independent, at most N can be selected, and when X has rank N, OMP reaches r = 0 within N iterations. The page skips selected columns explicitly as well, so rounding cannot bring one back.</p>
-<p><strong>MP residuals are orthogonal only to the last column.</strong> MP gives r_k ⊥ x_{j_k}, but the next update subtracts a multiple of another column: x_{j_k}ᵀr_{k+1} = −c_{j_{k+1}}·x_{j_k}ᵀx_{j_{k+1}}, which is nonzero whenever the two columns are not orthogonal. Earlier columns regain correlation and can be selected again; with an orthonormal set of columns, MP and OMP coincide.</p>
-<p><strong>MP still converges.</strong> Since ‖r_k‖² = ‖r_{k−1}‖² − c_{j_k}², the residual norm never increases. If the columns span ℝᴺ, then β = min over unit vectors u of maxⱼ |xⱼᵀu| is positive, the selected correlation satisfies c_{j_k}² ≥ β²‖r_{k−1}‖², and so ‖r_k‖ ≤ (1 − β²)^{k/2}‖y‖: geometric decay, but in general no exact zero after finitely many iterations.</p>
+<p><strong>OMP residuals are orthogonal to the selected columns.</strong> After iteration k, with S = S⁽ᵏ⁾, the refit θ̂_S solves the normal equations X_SᵀX_Sθ̂_S = X_Sᵀy, so X_Sᵀr⁽ᵏ⁾ = X_Sᵀy − X_SᵀX_Sθ̂_S = 0. Every selected column has correlation exactly 0 with r⁽ᵏ⁾. If r⁽ᵏ⁾ ≠ 0 and X has rank N, then Xᵀr⁽ᵏ⁾ ≠ 0, so some unselected column has a nonzero correlation and wins; that column is not in span(X_S), since r⁽ᵏ⁾ is orthogonal to that span. So the selected columns stay linearly independent, at most N can be selected, and when X has rank N, OMP reaches r = 0 within N iterations. The page skips selected columns explicitly as well, so rounding cannot bring one back.</p>
+<p><strong>MP residuals are orthogonal only to the last column.</strong> MP gives r⁽ᵏ⁾ ⊥ x_{jₖ}, but the next update subtracts a multiple of another column: x_{jₖ}ᵀr⁽ᵏ⁺¹⁾ = −a_{jₖ₊₁}·x_{jₖ}ᵀx_{jₖ₊₁}, which is nonzero whenever the two columns are not orthogonal. Earlier columns regain correlation and can be selected again; with an orthonormal set of columns, MP and OMP coincide.</p>
+<p><strong>MP still converges.</strong> Since ‖r⁽ᵏ⁾‖² = ‖r⁽ᵏ⁻¹⁾‖² − a_{jₖ}², the residual norm never increases. If the columns span ℝᴺ, then β = min over unit vectors u of maxⱼ |xⱼᵀu| is positive, the selected correlation satisfies a_{jₖ}² ≥ β²‖r⁽ᵏ⁻¹⁾‖², and so ‖r⁽ᵏ⁾‖ ≤ (1 − β²)^{k/2}‖y‖: geometric decay, but in general no exact zero after finitely many iterations.</p>
 </section>
 
-<section class="lab-panel" id="trials" aria-labelledby="trials-title"><h2 id="trials-title">4. Exact support over random trials</h2>
-<p>One seeded Gaussian matrix X with ℓ = 40 unit-norm columns is drawn for the chosen number of rows N. For each sparsity s, 20 seeded s-sparse vectors θ₀ (nonzero entries of size 1 to 2 with random signs) give y = Xθ₀, and each method runs s iterations (the known-sparsity rule). A trial succeeds when the selected set equals the support of θ₀; MP fails a trial if it selects a column twice within those s iterations.</p>
+<section class="lab-panel" id="guarantee" aria-labelledby="guarantee-title"><h2 id="guarantee-title">4. When OMP is guaranteed to succeed</h2>
+<p>Take noiseless data y = Xθ₀, where X has unit-norm columns and coherence μ(X), and s = ‖θ₀‖₀.</p>
+<p><strong>Theorem.</strong> If ‖θ₀‖₀ &lt; ½(1 + 1/μ(X)), then every iteration of OMP selects a column in the support of θ₀, and OMP returns θ₀ after exactly s iterations, with r⁽ˢ⁾ = 0.</p>
+<p>This is the same condition under which θ₀ is the unique minimizer of ‖θ‖₁ subject to Xθ = y (<a href="./sparse-recovery.html#spark">Find the sparse solution, Section 4</a>). One coherence test covers both routes: when it passes, basis pursuit and OMP both return θ₀. The inequality is strict, and the condition is sufficient, not necessary; the trials of Section 6 find exact supports beyond it.</p>
+<p>The three computations cost very different amounts for an N × ℓ matrix X:</p>
+<ul>
+<li><strong>The test.</strong> μ(X) needs every inner product xᵢᵀxⱼ, i &lt; j: ℓ(ℓ − 1)/2 of them at N multiplications each, so O(ℓ²N), once per matrix.</li>
+<li><strong>Basis pursuit.</strong> A linear program in 2ℓ nonnegative variables; it is solvable in polynomial time but costly when ℓ is large.</li>
+<li><strong>OMP.</strong> s iterations, each dominated by the Nℓ multiplications of Xᵀr⁽ᵏ⁻¹⁾ when s ≪ ℓ: about sNℓ in all.</li>
+</ul>
+<p>The coherent example of Section 2 lies outside the guarantee: its μ(X) ≈ 0.920 gives ½(1 + 1/μ(X)) ≈ 1.044, below s = 2.</p>
+<p class="lab-muted">Open source: <a href="https://en.wikipedia.org/wiki/Matching_pursuit" rel="noopener noreferrer">Wikipedia, “Matching pursuit”</a> (CC BY-SA 4.0).</p>
+</section>
+
+<section class="lab-panel" id="design" aria-labelledby="design-title"><h2 id="design-title">5. Designing X with small coherence</h2>
+<p>The guarantee rewards a small μ(X): s &lt; ½(1 + 1/μ(X)) is the same as μ(X) &lt; 1/(2s − 1), so covering s = 3 nonzeros needs μ(X) &lt; 0.2. How small can μ(X) be for N rows, and which matrices come close?</p>
+<ul>
+<li><strong>Welch bound.</strong> Every N × ℓ matrix with ℓ &gt; N, real or complex, has μ(X) ≥ √((ℓ − N)/(N(ℓ − 1))). For ℓ ≫ N this is about 1/√N, so with N rows the coherence condition can never cover more than about ½(1 + √N) nonzeros.</li>
+<li><strong>Random Gaussian X.</strong> Draw every entry independently from a Gaussian distribution and normalize the columns. Then μ(X) = O(√(log ℓ / N)) with high probability, once N is a modest multiple of log ℓ: within a factor of order √(log ℓ) of the Welch bound.</li>
+<li><strong>Random rows of the DFT.</strong> Let W be the unitary ℓ-point DFT matrix, with entry e^{−j2πkn/ℓ}/√ℓ in row k and column n, so its inverse W* has entry e^{+j2πnk/ℓ}/√ℓ in row n and column k. Keep each row of W* independently with probability N/ℓ, and call the result W̃*. Its coherence has the same scaling, μ(W̃*) = O(√(log ℓ / N)) with high probability, up to constants.</li>
+</ul>
+<p>For W̃* the coherence has a direct form. If the kept rows are the times n₁, …, n_M, every column has norm √(M/ℓ), and the normalized inner product of columns k and k′ is (1/M)Σᵢ e^{j2πnᵢ(k′ − k)/ℓ}, an average of unit phasors that depends only on the shift d = k′ − k. So μ(W̃*) is the largest magnitude of that average over d = 1, …, ℓ − 1.</p>
+<p>The figure fixes ℓ = 64. For each N from 8 to 48 it plots the Welch bound, the measured μ(X) of the first N rows of one seeded 48 × 64 Gaussian matrix with its columns normalized, and the measured μ(W̃*) of the partial inverse DFT that keeps the first N times of one seeded random ordering of the 64 times. Keeping exactly N rows is the fixed-size version of the model above.</p>
+<div class="lab-controls">
+<label for="ds-n">Rows N<input id="ds-n" type="range" min="8" max="48" step="1" value="16"><output id="ds-n-value" for="ds-n">16</output></label>
+</div>
+<div class="lab-actions"><button type="button" data-reset>Reset</button></div>
+<p id="ds-error" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>Welch bound w, and ½(1 + 1/w), the most any N × 64 matrix allows</small><strong id="ds-welch">—</strong></div>
+<div><small>Gaussian X: μ(X) and ½(1 + 1/μ(X))</small><strong id="ds-gauss">—</strong></div>
+<div><small>Partial DFT W̃*: μ(W̃*) and ½(1 + 1/μ(W̃*))</small><strong id="ds-dft">—</strong></div>
+</div>
+<div class="ld-plots"><figure class="sg-wide"><figcaption><strong>Coherence against the number of rows N, ℓ = 64</strong><span>Thin line: the Welch bound. First colour: Gaussian X. Second colour: partial DFT W̃*. Dashed: coherence 0.2, below which the condition covers s = 3. Vertical line: the chosen N.</span></figcaption><svg id="plot-design" viewBox="0 0 1040 300" role="img" aria-labelledby="plot-design-t"><title id="plot-design-t">Welch bound and measured coherence of Gaussian and partial-DFT matrices against the number of rows</title></svg></figure></div>
+<p>At this small size the Gaussian matrix stays far above the Welch bound: the scaling statement describes how μ(X) falls as N grows, not its constant. The partial DFT does better here, since its column inner products depend only on the shift d, which leaves far fewer distinct values to keep small than the 2016 column pairs of a 64-column Gaussian matrix.</p>
+<h3 class="ld-h3">Compressed sampling of a sparse spectrum</h3>
+<p>A spectrally sparse signal: x[n] = (1/√ℓ)Σₖ θ₀[k]e^{j2πkn/ℓ} for n = 0, …, 63, that is, x = W*θ₀, with three tones θ₀[6] = 1, θ₀[23] = −0.7 and θ₀[45] = 0.5 and every other bin 0. In this example the columns are indexed by the frequency bin k = 0, …, 63. Instead of all 64 samples, keep N of them, at the first N times of the same seeded ordering: ỹ = W̃*θ₀. OMP or ℓ1 minimization recovers θ₀ from ỹ whenever s = 3 &lt; ½(1 + 1/μ(W̃*)).</p>
+<p>At N = 16, μ(W̃*) ≈ 0.428 and ½(1 + 1/μ(W̃*)) ≈ 1.67, below 3, so the condition does not cover this θ₀. OMP still selects bins 6, 23 and 45 in three iterations and returns θ₀ exactly: the condition is sufficient, not necessary. With this ordering the condition holds for every N from 42 to 48; at N = 42, μ(W̃*) ≈ 0.179 and ½(1 + 1/μ(W̃*)) ≈ 3.29. With only N = 8 samples OMP fails: its third pick is bin 40.</p>
+<div class="lab-controls">
+<label for="cs-n">Samples kept N<input id="cs-n" type="range" min="6" max="48" step="1" value="16"><output id="cs-n-value" for="cs-n">16</output></label>
+</div>
+<div class="lab-actions"><button type="button" data-reset>Reset</button></div>
+<p id="cs-error" class="lab-error" role="status" aria-live="polite"></p>
+<div class="lab-output">
+<div><small>μ(W̃*) and ½(1 + 1/μ(W̃*))</small><strong id="cs-mu">—</strong></div>
+<div><small>Coherence condition for s = 3</small><strong id="cs-cond">—</strong></div>
+<div><small>Bins selected by OMP, in order</small><strong id="cs-picks">—</strong></div>
+<div><small>‖θ̂ − θ₀‖ after 3 iterations</small><strong id="cs-err">—</strong></div>
+</div>
+<div class="ld-plots"><figure class="sg-wide"><figcaption><strong>|θ₀| and the OMP estimate |θ̂| from N samples</strong><span>Filled stems: |θ₀|. Diamonds: |θ̂| after three OMP iterations.</span></figcaption><svg id="plot-tones" viewBox="0 0 1040 280" role="img" aria-labelledby="plot-tones-t"><title id="plot-tones-t">Magnitudes of the true spectrum and of the OMP estimate over the 64 frequency bins</title></svg></figure></div>
+<p class="lab-muted">Open sources: <a href="https://en.wikipedia.org/wiki/Welch_bounds" rel="noopener noreferrer">Wikipedia, “Welch bounds”</a> (CC BY-SA 4.0); <a href="https://en.wikipedia.org/wiki/Compressed_sensing" rel="noopener noreferrer">Wikipedia, “Compressed sensing”</a> (CC BY-SA 4.0).</p>
+</section>
+
+<section class="lab-panel" id="trials" aria-labelledby="trials-title"><h2 id="trials-title">6. Exact support over random trials</h2>
+<p>One seeded Gaussian matrix X with ℓ = 40 unit-norm columns is drawn for the chosen number of rows N. For each sparsity s, 20 seeded s-sparse vectors θ₀ (nonzero entries of size 1 to 2 with random signs) give y = Xθ₀, and each method runs s iterations (the known-sparsity rule). A trial succeeds when the selected set equals the support of θ₀; MP fails a trial if it selects a column twice within those s iterations. The coherence readout gives the range of s the guarantee of Section 4 covers; the bars show how far exact recovery reaches for these 20 draws.</p>
 <div class="lab-controls">
 <label for="tr-n">Rows N<input id="tr-n" type="range" min="10" max="30" step="1" value="20"><output id="tr-n-value" for="tr-n">20</output></label>
 <label for="tr-seed">Random seed<input id="tr-seed" type="number" min="0" max="4294967295" step="1" value="3" inputmode="numeric"></label>
@@ -109,15 +168,16 @@
 <div class="lab-actions"><button type="button" data-reset>Reset</button></div>
 <p id="tr-error" class="lab-error" role="status" aria-live="polite"></p>
 <div class="lab-output">
-<div><small>Coherence μ of X</small><strong id="tr-mu">—</strong></div>
+<div><small>Coherence μ(X)</small><strong id="tr-mu">—</strong></div>
+<div><small>Guarantee: OMP exact for every s &lt;</small><strong id="tr-lim">—</strong></div>
 <div><small>Largest s with all 20 trials exact: OMP</small><strong id="tr-omp">—</strong></div>
 <div><small>Largest s with all 20 trials exact: MP</small><strong id="tr-mp">—</strong></div>
 </div>
 <div class="ld-plots"><figure class="sg-wide"><figcaption><strong>Fraction of trials with the exact support, against s</strong><span>First colour: OMP. Second colour: MP. Both run s iterations.</span></figcaption><svg id="plot-trials" viewBox="0 0 1040 300" role="img" aria-labelledby="plot-trials-t"><title id="plot-trials-t">Exact-support rate of OMP and MP against sparsity</title></svg></figure></div>
 </section>
 
-<section class="lab-panel" id="decay" aria-labelledby="decay-title"><h2 id="decay-title">5. How fast the residual falls</h2>
-<p>For one seeded problem (N = 20, ℓ = 40, s nonzeros), the plot shows ‖r_k‖/‖y‖ on a log scale for 30 iterations. OMP stops once ‖r_k‖ ≤ 10⁻¹⁰‖y‖; when it has found the support, that happens at iteration s. MP keeps going, revisiting columns, with the geometric decay of Section 3.</p>
+<section class="lab-panel" id="decay" aria-labelledby="decay-title"><h2 id="decay-title">7. How fast the residual falls</h2>
+<p>For one seeded problem (N = 20, ℓ = 40, s nonzeros), the plot shows ‖r⁽ᵏ⁾‖/‖y‖ on a log scale for 30 iterations. OMP stops once ‖r⁽ᵏ⁾‖ ≤ 10⁻¹⁰‖y‖; when it has found the support, that happens at iteration s. MP keeps going, revisiting columns, with the geometric decay of Section 3.</p>
 <div class="lab-controls">
 <label for="dc-s">Nonzeros s<input id="dc-s" type="range" min="1" max="8" step="1" value="4"><output id="dc-s-value" for="dc-s">4</output></label>
 <label for="dc-seed">Random seed<input id="dc-seed" type="number" min="0" max="4294967295" step="1" value="2" inputmode="numeric"></label>
@@ -126,16 +186,21 @@
 <p id="dc-error" class="lab-error" role="status" aria-live="polite"></p>
 <div class="lab-output">
 <div><small>OMP: iterations until ‖r‖ ≤ 10⁻¹⁰‖y‖</small><strong id="dc-omp">—</strong></div>
-<div><small>MP: ‖r₃₀‖/‖y‖</small><strong id="dc-mp">—</strong></div>
+<div><small>MP: ‖r⁽³⁰⁾‖/‖y‖</small><strong id="dc-mp">—</strong></div>
 <div><small>MP: distinct columns used in 30 iterations</small><strong id="dc-cols">—</strong></div>
 </div>
-<div class="ld-plots"><figure class="sg-wide"><figcaption><strong>‖r_k‖/‖y‖ against the iteration k (log scale)</strong><span>First colour: OMP. Second colour: MP. The axis stops at 10⁻¹²; smaller values are drawn on it.</span></figcaption><svg id="plot-decay" viewBox="0 0 1040 300" role="img" aria-labelledby="plot-decay-t"><title id="plot-decay-t">Residual norm against iteration for OMP and MP</title></svg></figure></div>
+<div class="ld-plots"><figure class="sg-wide"><figcaption><strong>‖r⁽ᵏ⁾‖/‖y‖ against the iteration k (log scale)</strong><span>First colour: OMP. Second colour: MP. The axis stops at 10⁻¹²; smaller values are drawn on it.</span></figcaption><svg id="plot-decay" viewBox="0 0 1040 300" role="img" aria-labelledby="plot-decay-t"><title id="plot-decay-t">Residual norm against iteration for OMP and MP</title></svg></figure></div>
+</section>
+
+<section class="lab-panel" id="noisy" aria-labelledby="noisy-title"><h2 id="noisy-title">8. With noise</h2>
+<p>Greedy methods also work with noisy data y = Xθ₀ + e. The stopping rule becomes the residual threshold: stop once ‖r⁽ᵏ⁾‖ ≤ ε, with ε near the expected size of ‖e‖, instead of waiting for r⁽ᵏ⁾ = 0. The estimates are then comparable to those of ℓ1 solvers such as the iterative methods of <a href="./sparse-algorithms.html">Iterate to the ℓ1 solution</a>, and which approach is faster depends on the problem: its size, the sparsity of θ₀ and the accuracy wanted.</p>
 </section>
 
 <section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
 <dl class="ld-mis">
 <dt>“MP and OMP give the same answer after s iterations.”</dt><dd>They make the same first choice, from the same correlations Xᵀy. After that their residuals differ, MP can select a column again, and MP’s coefficients are not the least-squares fit on its columns.</dd>
 <dt>“Once OMP selects a wrong column, the estimate is ruined.”</dt><dd>The column stays selected, but later iterations and the refit can set its coefficient to zero, as in the coherent example. With the known-sparsity rule there is no room for that.</dd>
+<dt>“If the coherence condition fails, OMP fails.”</dt><dd>The condition is sufficient, not necessary. In Section 5, OMP finds all three tones from N = 16 samples although ½(1 + 1/μ(W̃*)) ≈ 1.67 there.</dd>
 <dt>“A zero residual means the support is right.”</dt><dd>It means y lies in the span of the selected columns. When X has rank N, OMP reaches a zero residual within N iterations whatever it selected.</dd>
 <dt>“OMP needs a fresh matrix inverse at every iteration.”</dt><dd>Updating a QR factorization of X_S adds one column per iteration, at about 2Nk multiplications.</dd>
 <dt>“Least squares on all ℓ columns would do as well.”</dt><dd>Least squares has many solutions when ℓ &gt; N; the data alone cannot choose among them, and sparsity is what selects one.</dd>
@@ -159,10 +224,11 @@
 <p><strong>Topics:</strong></p>
 <ul>
 <li>greedy selection of columns; matching pursuit and orthogonal matching pursuit; stopping by known sparsity or a residual threshold; the cost of an iteration.</li>
-<li>orthogonality of the OMP residual; reselection and geometric convergence of MP; wrong selections under high coherence; support recovery over random trials.</li>
+<li>orthogonality of the OMP residual; reselection and geometric convergence of MP; wrong selections under high coherence.</li>
+<li>the coherence condition for OMP and its cost; the Welch bound; random Gaussian and partial-DFT measurement matrices; compressed sampling of a sparse spectrum; support recovery over random trials; greedy methods with noise.</li>
 </ul>
-<p><strong>Open sources:</strong> <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">T. Hastie, R. Tibshirani and M. Wainwright, <em>Statistical Learning with Sparsity</em></a> (free to read). Further reading: J. A. Tropp and A. C. Gilbert, “Signal recovery from random measurements via orthogonal matching pursuit,” IEEE Transactions on Information Theory, 2007 (<a href="https://tropp.caltech.edu/papers.html" rel="noopener noreferrer">Tropp’s papers page, which includes the paper</a>); S. G. Mallat and Z. Zhang, “Matching pursuits with time-frequency dictionaries,” IEEE Transactions on Signal Processing, 1993.</p>
-<p>The matrices, presets, experiments, the practice generator and all graphics are original.</p>
+<p><strong>Open sources:</strong> <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">T. Hastie, R. Tibshirani and M. Wainwright, <em>Statistical Learning with Sparsity</em></a> (free to read); <a href="https://en.wikipedia.org/wiki/Matching_pursuit" rel="noopener noreferrer">Wikipedia, “Matching pursuit”</a>, <a href="https://en.wikipedia.org/wiki/Welch_bounds" rel="noopener noreferrer">“Welch bounds”</a> and <a href="https://en.wikipedia.org/wiki/Compressed_sensing" rel="noopener noreferrer">“Compressed sensing”</a> (CC BY-SA 4.0).</p>
+<p>The matrices, presets, the three-tone example, experiments, the practice generator and all graphics are original.</p>
 </section>
 <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./sparse-recovery.html" rel="prev">Find the sparse solution</a></span><span>Next: <a href="./sparse-algorithms.html" rel="next">Iterate to the ℓ1 solution</a></span></nav><!-- /lesson-sequence -->
 </main>

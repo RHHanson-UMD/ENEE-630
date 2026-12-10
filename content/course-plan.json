@@ -270,7 +270,7 @@
         {
           "id": "greedy-sparse",
           "title": "Greedy methods",
-          "summary": "Matching pursuit and orthogonal matching pursuit.",
+          "summary": "Orthogonal matching pursuit and matching pursuit, the coherence condition under which OMP recovers the sparse vector, and how random and partial-DFT measurement matrices keep coherence small.",
           "sources": [
             "https://hastie.su.domains/StatLearnSparsity/"
           ],

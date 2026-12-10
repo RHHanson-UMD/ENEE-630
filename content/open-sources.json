@@ -191,14 +191,24 @@
       "license": "See source"
     },
     {
-      "url": "https://tropp.caltech.edu/papers.html",
-      "title": "J. A. Tropp, papers page (includes Tropp & Gilbert, “Signal recovery from random measurements via orthogonal matching pursuit”)",
-      "license": "See source"
-    },
-    {
       "url": "https://web.stanford.edu/~boyd/papers/prox_algs.html",
       "title": "N. Parikh and S. Boyd, Proximal Algorithms",
       "license": "See source"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Matching_pursuit",
+      "title": "Wikipedia, “Matching pursuit”",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Welch_bounds",
+      "title": "Wikipedia, “Welch bounds”",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Compressed_sensing",
+      "title": "Wikipedia, “Compressed sensing”",
+      "license": "CC BY-SA 4.0"
     }
   ]
 }

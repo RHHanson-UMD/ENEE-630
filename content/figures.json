@@ -953,6 +953,26 @@
       }
     },
     {
+      "figure_id": "visualizations-sparse-greedy-html-svg-id-plot-design",
+      "page": "visualizations/sparse-greedy.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/sparse-greedy.js; site/visualizations/coherence-engine.js",
+      "reviewed": {
+        "date": "2026-12-09",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-sparse-greedy-html-svg-id-plot-tones",
+      "page": "visualizations/sparse-greedy.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/sparse-greedy.js; site/visualizations/coherence-engine.js",
+      "reviewed": {
+        "date": "2026-12-09",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
       "figure_id": "visualizations-sparse-greedy-html-svg-id-plot-trials",
       "page": "visualizations/sparse-greedy.html",
       "basis": "original-computed",

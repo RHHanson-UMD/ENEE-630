@@ -14,7 +14,7 @@
 <header class="site-header"><div class="container nav-row"><div class="brand"><a class="brand-mark" href="https://rhhanson-umd.github.io/" aria-label="RHH. Learning Lab home: all courses">RHH<span>.</span></a><a class="brand-label" href="./../index.html"><strong>ENEE 630</strong><small>Learning Lab · RHHanson / UMD</small></a></div><nav class="site-nav" aria-label="Primary"><a href="./../index.html#topics">Topics</a><a href="./../study-guide.html">Study guide</a><a href="./../resources.html">Resources</a><a href="./../search.html">Search</a><a href="https://rhhanson-umd.github.io/">All courses</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">&#9790;</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-630" rel="noopener noreferrer">Source ↗</a></div></div></header>
 <nav class="study-tools container" aria-label="Study tools"><a href="./../review.html">Mixed review</a><a href="./../reference.html">Reference sheet</a><a href="./../mastery.html">Mastery checks</a></nav>
 <!-- /site-nav -->
-<!-- on-this-page --><div class="container"><nav class="on-this-page" aria-label="On this page"><a href="#shrink">Shrink and threshold</a><a href="#geometry">Geometry</a><a href="#recovery">Recovery</a><a href="#practice">Practice</a></nav></div><!-- /on-this-page -->
+<!-- on-this-page --><div class="container"><nav class="on-this-page" aria-label="On this page"><a href="#shrink">Shrink and threshold</a><a href="#geometry">Geometry</a><a href="#recovery">Recovery</a><a href="#noisy">With noise</a><a href="#practice">Practice</a></nav></div><!-- /on-this-page -->
 <main class="lab-shell container" id="main">
 <p class="section-label">SPARSITY / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>Sparse recovery: shrink, threshold, and why ℓ1 finds the sparse solution</h1>
@@ -134,6 +134,16 @@
 <div><small>Largest s with every trial exact</small><strong id="r-best">—</strong></div>
 </div>
 <div class="ld-plots"><figure class="sp-wide"><figcaption><strong>Fraction of exact recoveries against s</strong><span>Dashed: the coherence guarantee.</span></figcaption><svg id="plot-rec" viewBox="0 0 1040 300" role="img" aria-labelledby="plot-rec-t"><title id="plot-rec-t">Recovery rate against sparsity</title></svg></figure></div>
+<h3 class="ld-h3" id="noisy">With noise: three formulations</h3>
+<p>With y = Xθ₀ + e, insisting on Xθ = y exactly would fit the noise. Three formulations relax the equality:</p>
+<ul>
+<li><strong>Basis pursuit denoising (BPDN).</strong> Minimize ‖θ‖₁ subject to ‖y − Xθ‖ ≤ δ.</li>
+<li><strong>LASSO.</strong> Minimize ‖y − Xθ‖² subject to ‖θ‖₁ ≤ ρ.</li>
+<li><strong>ℓ1-regularized least squares (ℓ1-LS).</strong> Minimize ‖y − Xθ‖² + λ‖θ‖₁, the ℓ1 estimator of Section 1.</li>
+</ul>
+<p>The three are equivalent reformulations: a solution of one, for a given δ, ρ or λ, solves each of the other two for a suitable value of its parameter. The correspondence between δ, ρ and λ depends on X and y, so it is not known in advance. ℓ1-LS is the Lagrangian form: λ acts as the multiplier of the constraint, and the penalty trades data fit against ‖θ‖₁ instead of fixing a bound on one of them. Here δ is the BPDN tolerance, not the eigenvalue of Section 2.</p>
+<p><strong>Stability.</strong> Under a coherence-type condition on X and the sparsity of θ₀, noise with ‖e‖ ≤ ε gives a BPDN estimate, with δ set to ε, that satisfies ‖θ̂ − θ₀‖ = O(ε): the error is proportional to the noise, so ℓ1 recovery does not amplify it. Least squares behaves differently. As Section 2 shows, noise along an eigenvector of XᵀX with a small eigenvalue is multiplied by the reciprocal of that eigenvalue, so the error can be far larger than ε.</p>
+<p>Next: <a href="./sparse-greedy.html#design">Pick columns one at a time</a> shows how random Gaussian matrices and random rows of the Fourier matrix keep the coherence small, and <a href="./sparse-algorithms.html">Iterate to the ℓ1 solution</a> solves the Lagrangian form iteratively. Open source for the three formulations: <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">Hastie, Tibshirani and Wainwright, <em>Statistical Learning with Sparsity</em></a>.</p>
 </section>
 
 <section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
@@ -162,7 +172,7 @@
 <p><strong>Topics:</strong></p>
 <ul>
 <li>the sparse model and its applications; least squares and ridge; the geometry of the penalties; the ℓ1 estimator and soft thresholding.</li>
-<li>the geometry of the solution set; ℓ0 and ℓ1 minimization, and ℓ1 as a linear program; spark and rank; coherence and the main theorem.</li>
+<li>the geometry of the solution set; ℓ0 and ℓ1 minimization, and ℓ1 as a linear program; spark and rank; coherence and the main theorem; the noisy formulations BPDN, LASSO and ℓ1-LS, and their stability.</li>
 </ul>
 <p><strong>Open sources:</strong> <a href="https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/" rel="noopener noreferrer">MIT OCW 18.065, <em>Matrix Methods in Data Analysis, Signal Processing, and Machine Learning</em></a> (CC BY-NC-SA); <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">T. Hastie, R. Tibshirani and M. Wainwright, <em>Statistical Learning with Sparsity</em></a> (free to read); <a href="https://web.stanford.edu/~boyd/cvxbook/" rel="noopener noreferrer">S. Boyd and L. Vandenberghe, <em>Convex Optimization</em></a> (free to read). Further reading: <a href="https://doi.org/10.1073/pnas.0437847100" rel="noopener noreferrer">D. L. Donoho and M. Elad, “Optimally sparse representation in general (nonorthogonal) dictionaries via ℓ1 minimization,” PNAS, 2003</a> (open access); R. Tibshirani, “Regression shrinkage and selection via the lasso,” J. Royal Statistical Society B, 1996.</p>
 <p>The models, matrices, presets, experiments, the practice generator and all graphics are original. The spikes-and-Hadamard matrix is a standard construction from the literature above.</p>

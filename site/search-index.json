@@ -144,13 +144,13 @@
       "title": "Sparse recovery: shrink, threshold, and why ℓ1 finds the sparse solution",
       "url": "visualizations/sparse-recovery.html",
       "area": "Sparsity-aware signal processing",
-      "text": "Sparse recovery: shrink, threshold, and why ℓ1 finds the sparse solution Objectives and prerequisites You will be able to Before you start 1. Shrink against threshold (orthonormal X) 2. Noise amplification and what ridge buys 3. Solution sets and the ℓ1 diamond Two unknowns, one equation Three unknowns, two equations 4. Spark, rank and coherence 5. The recovery picture Common misconceptions Practi"
+      "text": "Sparse recovery: shrink, threshold, and why ℓ1 finds the sparse solution Objectives and prerequisites You will be able to Before you start 1. Shrink against threshold (orthonormal X) 2. Noise amplification and what ridge buys 3. Solution sets and the ℓ1 diamond Two unknowns, one equation Three unknowns, two equations 4. Spark, rank and coherence 5. The recovery picture With noise: three formulatio"
     },
     {
       "title": "Greedy sparse recovery: matching pursuit and orthogonal matching pursuit",
       "url": "visualizations/sparse-greedy.html",
       "area": "Sparsity-aware signal processing",
-      "text": "Greedy sparse recovery: matching pursuit and orthogonal matching pursuit Objectives and prerequisites You will be able to Before you start 1. Two greedy algorithms Matching pursuit (MP) Orthogonal matching pursuit (OMP) Stopping rules Cost per iteration 2. Step through MP and OMP A wrong first pick 3. Why MP can select a column again and OMP never does 4. Exact support over random trials 5. How fa"
+      "text": "Greedy sparse recovery: matching pursuit and orthogonal matching pursuit Objectives and prerequisites You will be able to Before you start 1. Two greedy algorithms Orthogonal matching pursuit (OMP) Matching pursuit (MP): the cheaper variant without the refit Stopping rules Cost per iteration 2. Step through MP and OMP A wrong first pick 3. Why MP can select a column again and OMP never does 4. Whe"
     },
     {
       "title": "Sparse algorithms and guarantees: ISTA, FISTA and the restricted isometry property",
