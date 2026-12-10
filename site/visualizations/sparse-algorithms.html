@@ -46,7 +46,7 @@
 <h3 class="ld-h3">Gradient descent is an iterative solver</h3>
 <p>For the least-squares cost J_LS(θ) = ½‖y − Xθ‖² the gradient is ∇J_LS(θ) = −Xᵀ(y − Xθ), and a gradient step with step size μ is</p>
 <p class="lab-formula">θ⁽ᵏ⁾ = θ⁽ᵏ⁻¹⁾ − μ∇J_LS(θ⁽ᵏ⁻¹⁾) = θ⁽ᵏ⁻¹⁾ + μXᵀ(y − Xθ⁽ᵏ⁻¹⁾):</p>
-<p>the iterative solver with A = X and Q = μXᵀ. One step costs a product with X and one with Xᵀ, 2Nℓ multiplications. When ℓ &gt; N, least squares has many solutions; the ℓ1 penalty added in Section 2 is what selects a sparse one.</p>
+<p>the iterative solver with A = X and Q = μXᵀ. One step costs a product with X and one with Xᵀ, 2Nℓ multiplications. When ℓ &gt; N, least squares has many solutions; the ℓ1 penalty added in Section 2 favors small coefficients and can set some to zero. The design matrix and penalty weight determine the recovered coefficients.</p>
 <h3 class="ld-h3">The same shape in the Kalman predictor</h3>
 <p>The state update of the <a href="./kalman-predictor.html">Kalman predictor</a> is x̂(n+1|𝒴<sub>n</sub>) = F x̂(n|𝒴<sub>n−1</sub>) + G(n)α(n), with the innovation α(n) = y(n) − C x̂(n|𝒴<sub>n−1</sub>). For a constant state, F = I, it reads x̂ ← x̂ + G(n)(y(n) − C x̂): the measurement matrix C plays the role of A, the gain G(n) the role of Q, and the innovation the role of the residual. The difference is that the Kalman gain changes with n and each step brings a new observation y(n), while here y and Q stay fixed.</p>
 <h3 class="ld-h3">Each gradient step minimizes a quadratic model</h3>
@@ -211,7 +211,7 @@
 <dt>“O(1/k) means the error ‖θ⁽ᵏ⁾ − θ̂‖ shrinks like 1/k.”</dt><dd>Both rates bound the cost gap. Distance to θ̂ and the time at which the support settles are separate questions.</dd>
 <dt>“A larger step is always better.”</dt><dd>The bounds need μ ≤ 1/L_f, which is 1/‖X‖₂² here. A larger step can be faster on a particular problem, but nothing is then guaranteed, and from μ = 2/L_f on the gradient step can diverge. In the figure of Section 1, with steps above 1/0.45 the model parabola can cut below f.</dd>
 <dt>“Sampling many supports measures δ_s.”</dt><dd>Sampling gives a lower bound only. It can show that a matrix fails an RIP condition, never that it satisfies one.</dd>
-<dt>“Least squares on all ℓ columns would do as well.”</dt><dd>Least squares has many solutions when ℓ &gt; N; the data alone cannot choose among them, and the ℓ1 penalty is what selects a sparse one.</dd>
+<dt>“Least squares on all ℓ columns would do as well.”</dt><dd>Least squares has many solutions when ℓ &gt; N; the data alone cannot choose among them. An ℓ1 penalty encourages sparsity, but its minimizer can retain all coefficients. Even with noiseless data, the penalized fit can shrink true nonzero coefficients.</dd>
 </dl>
 </section>
 
