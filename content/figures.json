@@ -1263,6 +1263,16 @@
       }
     },
     {
+      "figure_id": "visualizations-sparse-algorithms-html-svg-id-plot-gd",
+      "page": "visualizations/sparse-algorithms.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/sparse-algorithms.js; site/visualizations/ista-engine.js",
+      "reviewed": {
+        "date": "2026-12-09",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
       "figure_id": "visualizations-sparse-algorithms-html-svg-id-plot-rates",
       "page": "visualizations/sparse-algorithms.html",
       "basis": "original-computed",

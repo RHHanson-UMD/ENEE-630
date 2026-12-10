@@ -373,7 +373,7 @@
     {
       "anchor": "ref-sparse-algorithms-1",
       "lesson": "sparse-algorithms",
-      "label": "<label class=\"ref-can\" for=\"can-sparse-algorithms-1\"><input type=\"checkbox\" id=\"can-sparse-algorithms-1\" data-mastery=\"sparse-algorithms-1\"> I can derive the ISTA update and its threshold λ/L for a cost with no ½.</label>"
+      "label": "<label class=\"ref-can\" for=\"can-sparse-algorithms-1\"><input type=\"checkbox\" id=\"can-sparse-algorithms-1\" data-mastery=\"sparse-algorithms-1\"> I can derive the ISTA update and its threshold μλ for J(θ) = ½‖y − Xθ‖² + λ‖θ‖₁, and convert it to a cost with no ½.</label>"
     },
     {
       "anchor": "ref-sparse-algorithms-2",
@@ -389,6 +389,11 @@
       "anchor": "ref-sparse-algorithms-4",
       "lesson": "sparse-algorithms",
       "label": "<label class=\"ref-can\" for=\"can-sparse-algorithms-4\"><input type=\"checkbox\" id=\"can-sparse-algorithms-4\" data-mastery=\"sparse-algorithms-4\"> I can define δ_s, compute it for one support, and state the RIP recovery guarantee.</label>"
+    },
+    {
+      "anchor": "ref-sparse-algorithms-5",
+      "lesson": "sparse-algorithms",
+      "label": "<label class=\"ref-can\" for=\"can-sparse-algorithms-5\"><input type=\"checkbox\" id=\"can-sparse-algorithms-5\" data-mastery=\"sparse-algorithms-5\"> I can write gradient descent on ½‖y − Xθ‖² as an iterative solver and show that each step minimizes a quadratic model of the cost.</label>"
     },
     {
       "topic": "multirate-basics",

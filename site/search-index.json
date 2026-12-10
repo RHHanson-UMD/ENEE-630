@@ -156,7 +156,7 @@
       "title": "Sparse algorithms and guarantees: ISTA, FISTA and the restricted isometry property",
       "url": "visualizations/sparse-algorithms.html",
       "area": "Sparsity-aware signal processing",
-      "text": "Sparse algorithms and guarantees: ISTA, FISTA and the restricted isometry property Objectives and prerequisites You will be able to Before you start 1. The proximal view: ISTA The gradient and its Lipschitz constant Majorize, then minimize What the iteration guarantees 2. FISTA: the same step at an extrapolated point 3. ISTA against FISTA 4. The iterate path in two dimensions 5. The restricted iso"
+      "text": "Sparse algorithms and guarantees: ISTA, FISTA and the restricted isometry property Objectives and prerequisites You will be able to Before you start 1. Iterative solvers Gradient descent is an iterative solver The same shape in the Kalman predictor Each gradient step minimizes a quadratic model 2. ISTA: a gradient step, then a soft threshold Step 1: a quadratic model of the least-squares part, plu"
     },
     {
       "title": "From advanced DSP models to reliable conclusions.",

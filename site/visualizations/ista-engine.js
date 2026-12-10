@@ -1,11 +1,14 @@
-/** Iterative shrinkage (ISTA and FISTA) and the restricted isometry property. Original models for ENEE 630.
- *  Pure functions, no DOM. Matrices are arrays of rows.
+/** Iterative solvers, gradient descent, iterative shrinkage (ISTA and FISTA) and the restricted isometry property.
+ *  Original models for ENEE 630. Pure functions, no DOM. Matrices are arrays of rows.
  *
- *  Model: y = Xθ (+ e), X ∈ ℝ^{N×ℓ}. The cost has no ½: J(θ) = f(θ) + λ‖θ‖₁ with f(θ) = ‖y − Xθ‖², so
- *  ∇f(θ) = 2Xᵀ(Xθ − y) and ∇f is Lipschitz with constant 2‖X‖₂² (twice the largest eigenvalue of XᵀX).
- *  With step 1/L, L ≥ 2‖X‖₂², the ISTA update is θ⁺ = S_{λ/L}(θ − ∇f(θ)/L), S_τ the soft threshold; for an
- *  orthonormal design (XᵀX = I, L = 2) one step from any θ gives S_{λ/2}(Xᵀy). θ = 0 minimizes J exactly when
- *  λ ≥ 2‖Xᵀy‖∞. Iterates are written θ⁽ᵏ⁾; θ₀ is the true vector of the model.
+ *  Model: y = Xθ (+ e), X ∈ ℝ^{N×ℓ}. The cost is J(θ) = J_LS(θ) + λ‖θ‖₁ with J_LS(θ) = ½‖y − Xθ‖², so
+ *  ∇J_LS(θ) = Xᵀ(Xθ − y) and ∇J_LS is Lipschitz with constant ‖X‖₂² (the largest eigenvalue of XᵀX). With a step
+ *  μ, 0 < μ ≤ 1/‖X‖₂², the ISTA update is θ⁺ = S_{μλ}(θ − μ∇J_LS(θ)), S_τ the soft threshold; for an orthonormal
+ *  design (XᵀX = I, μ = 1) one step from any θ gives S_λ(Xᵀy). θ = 0 minimizes J exactly when λ ≥ ‖Xᵀy‖∞.
+ *  Iterates are written θ⁽ᵏ⁾; θ₀ is the true vector of the model.
+ *
+ *  A cost written without ½, J′(θ) = ‖y − Xθ‖² + λ′‖θ‖₁ with step 1/L, is 2J with λ′ = 2λ; its step 1/L is μ = 2/L
+ *  here and its threshold λ′/L equals μλ.
  */
 import { transpose, matVec, matMul, dot, norm1, sub, soft, solve, gaussian, sparseVector, createUniform } from './sparse-engine.js';
 export { soft, sparseVector };
@@ -35,47 +38,99 @@ export function normSq(X) {
   const Xt = transpose(X), G = X.length <= X[0].length ? matMul(X, Xt) : matMul(Xt, X), ev = symEigenvalues(G);
   return ev[ev.length - 1];
 }
-/** Lipschitz constant of ∇f for f(θ) = ‖y − Xθ‖²: 2‖X‖₂². */
-export const lipschitz = X => 2 * normSq(X);
+/** Lipschitz constant of ∇J_LS for J_LS(θ) = ½‖y − Xθ‖²: ‖X‖₂². */
+export const lipschitz = X => normSq(X);
+/** The largest step covered by the descent property and the rate bounds: μ₀ = 1/‖X‖₂². */
+export const muMax = X => 1 / normSq(X);
 
-// ---------------------------------------------------------------- cost, gradient and one step
+// ---------------------------------------------------------------- 1. iterative solvers and gradient descent
+
+/** One step of the iterative solver x⁽ᵏ⁾ = x⁽ᵏ⁻¹⁾ + Q(y − Ax⁽ᵏ⁻¹⁾): no inverse of A, only products with A and Q. */
+export function solverStep(A, Q, y, x) {
+  const r = sub(y, matVec(A, x)), q = matVec(Q, r);
+  return { residual: r, x: x.map((v, i) => v + q[i]) };
+}
+/** One gradient step θ − μg. */
+export const gdStep = (theta, grad, mu) => theta.map((t, j) => t - mu * grad[j]);
+/** The quadratic model of a cost J at θₖ with curvature 1/μ, evaluated at θ:
+ *  m(θ) = J(θₖ) + ∇J(θₖ)ᵀ(θ − θₖ) + ‖θ − θₖ‖²/(2μ). Its minimizer is the gradient step θₖ − μ∇J(θₖ). */
+export function quadModel(Jk, gk, thetaK, mu, theta) {
+  const d = theta.map((t, j) => t - thetaK[j]);
+  return Jk + dot(gk, d) + dot(d, d) / (2 * mu);
+}
+
+/** The one-dimensional example f(θ) = log(1 + e^θ) + 0.1θ² (convex, smooth). f′(θ) = σ(θ) + 0.2θ with σ the logistic
+ *  function, and f″(θ) = σ(θ)(1 − σ(θ)) + 0.2 ≤ 0.45, the maximum at θ = 0. */
+export const GD1 = { start: 3, mu: 1.5, maxSteps: 25, theta0: -4, theta1: 4, curvMax: 0.45 };
+export const f1 = t => (t > 0 ? t + Math.log1p(Math.exp(-t)) : Math.log1p(Math.exp(t))) + 0.1 * t * t;
+const sigma = t => (t >= 0 ? 1 / (1 + Math.exp(-t)) : Math.exp(t) / (1 + Math.exp(t)));
+export const df1 = t => sigma(t) + 0.2 * t;
+/** The minimizer of f, where f′ = 0, by bisection (f′ is increasing). */
+export function f1Min() {
+  let a = -4, b = 0;
+  for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (df1(m) < 0) a = m; else b = m; }
+  return (a + b) / 2;
+}
+/** Gradient descent on f from GD1.start with step μ: the first k + 1 iterates, the model at the last one, and the
+ *  next iterate (the model's minimizer). `above` reports whether the model lies on or above f over the plotted range,
+ *  checked on a grid; it does for every μ ≤ 1/0.45. */
+export function gd1Run(mu, k) {
+  if (!(mu > 0) || !Number.isFinite(mu)) throw new RangeError('The step μ must be a finite positive number.');
+  if (!(Number.isInteger(k) && k >= 0 && k <= GD1.maxSteps)) throw new RangeError(`The step count must be a whole number from 0 to ${GD1.maxSteps}.`);
+  const its = [GD1.start];
+  for (let i = 0; i < k; i++) { const t = its[i]; its.push(t - mu * df1(t)); }
+  const t = its[k], fk = f1(t), gk = df1(t), next = t - mu * gk, model = th => fk + gk * (th - t) + (th - t) ** 2 / (2 * mu);
+  let above = true;
+  for (let i = 0; i <= 800; i++) { const th = GD1.theta0 + (GD1.theta1 - GD1.theta0) * i / 800; if (model(th) < f1(th) - 1e-12) { above = false; break; } }
+  return { mu, k, iterates: its, theta: t, f: fk, slope: gk, next, fNext: f1(next), modelMin: fk - mu * gk * gk / 2, model, above };
+}
+
+// ---------------------------------------------------------------- cost, gradient and one ISTA step
 
 const sq = v => dot(v, v);
-export const smoothPart = (X, y, theta) => sq(sub(y, matVec(X, theta)));
-/** J(θ) = ‖y − Xθ‖² + λ‖θ‖₁ (no ½). */
+/** J_LS(θ) = ½‖y − Xθ‖². */
+export const smoothPart = (X, y, theta) => sq(sub(y, matVec(X, theta))) / 2;
+/** J(θ) = ½‖y − Xθ‖² + λ‖θ‖₁. */
 export const cost = (X, y, lambda, theta) => smoothPart(X, y, theta) + lambda * norm1(theta);
-/** ∇f(θ) = 2Xᵀ(Xθ − y). */
-export const gradient = (X, y, theta) => matVec(transpose(X), sub(matVec(X, theta), y)).map(v => 2 * v);
-/** The smallest λ with θ = 0 a minimizer: 2‖Xᵀy‖∞. */
-export const lambdaMax = (X, y) => 2 * Math.max(...matVec(transpose(X), y).map(Math.abs));
-const check = (lambda, L) => {
+/** ∇J_LS(θ) = Xᵀ(Xθ − y). */
+export const gradient = (X, y, theta) => matVec(transpose(X), sub(matVec(X, theta), y));
+/** The smallest λ with θ = 0 a minimizer: ‖Xᵀy‖∞. */
+export const lambdaMax = (X, y) => Math.max(...matVec(transpose(X), y).map(Math.abs));
+const check = (lambda, mu) => {
   if (!(lambda >= 0) || !Number.isFinite(lambda)) throw new RangeError('λ must be a finite number ≥ 0.');
-  if (!(L > 0) || !Number.isFinite(L)) throw new RangeError('L must be a finite positive number.');
+  if (!(mu > 0) || !Number.isFinite(mu)) throw new RangeError('The step μ must be a finite positive number.');
 };
-/** One ISTA step from θ with step 1/L: the gradient, the gradient step v = θ − ∇f(θ)/L, the threshold
- *  τ = λ/L and θ⁺ = S_τ(v). */
-export function istaStep(X, y, lambda, theta, L) {
-  check(lambda, L);
-  const grad = gradient(X, y, theta), v = theta.map((t, j) => t - grad[j] / L), tau = lambda / L;
+/** One ISTA step from θ with step μ: the gradient, the gradient step v = θ − μ∇J_LS(θ), the threshold τ = μλ and
+ *  θ⁺ = S_τ(v). */
+export function istaStep(X, y, lambda, theta, mu) {
+  check(lambda, mu);
+  const grad = gradient(X, y, theta), v = gdStep(theta, grad, mu), tau = mu * lambda;
   return { grad, v, tau, theta: v.map(z => soft(z, tau) + 0) };
 }
 
+/** The FISTA weights: t₁ = 1, t_{k+1} = (1 + √(1 + 4t_k²))/2, and the momentum weight (t_k − 1)/t_{k+1} used after
+ *  step k. Returns t₁..t_{n+1} and the n weights. */
+export function fistaWeights(n) {
+  const t = [1]; for (let k = 0; k < n; k++) t.push((1 + Math.sqrt(1 + 4 * t[k] * t[k])) / 2);
+  return { t, beta: t.slice(0, n).map((tk, k) => (tk - 1) / t[k + 1]) };
+}
+
 /**
- * Run ISTA or FISTA for `iters` iterations with step 1/L from `start` (default 0).
- * FISTA: z⁽¹⁾ = θ⁽⁰⁾, t₁ = 1; θ⁽ᵏ⁾ = S_{λ/L}(z⁽ᵏ⁾ − ∇f(z⁽ᵏ⁾)/L), t_{k+1} = (1 + √(1 + 4t_k²))/2,
+ * Run ISTA or FISTA for `iters` iterations with step μ from `start` (default 0).
+ * FISTA: z⁽¹⁾ = θ⁽⁰⁾, t₁ = 1; θ⁽ᵏ⁾ = S_{μλ}(z⁽ᵏ⁾ − μ∇J_LS(z⁽ᵏ⁾)), t_{k+1} = (1 + √(1 + 4t_k²))/2,
  * z⁽ᵏ⁺¹⁾ = θ⁽ᵏ⁾ + ((t_k − 1)/t_{k+1})(θ⁽ᵏ⁾ − θ⁽ᵏ⁻¹⁾). ISTA is the same with z⁽ᵏ⁾ = θ⁽ᵏ⁻¹⁾.
  * Returns costs[0..iters] = J(θ⁽ᵏ⁾) and, when `keep` is set, the iterates θ⁽ᵏ⁾, the points z⁽ᵏ⁾ where the gradient
  * was taken and the gradient steps v⁽ᵏ⁾ (index k = 1..iters; index 0 holds θ⁽⁰⁾ for all three).
  */
-export function proxGradient(X, y, lambda, { method = 'ista', L, iters = 100, start, keep = false } = {}) {
+export function proxGradient(X, y, lambda, { method = 'ista', mu, iters = 100, start, keep = false } = {}) {
   if (method !== 'ista' && method !== 'fista') throw new RangeError('method must be "ista" or "fista".');
-  check(lambda, L);
-  const l = X[0].length, Xt = transpose(X), tau = lambda / L;
-  const grad = th => matVec(Xt, sub(matVec(X, th), y)).map(v => 2 * v);
+  check(lambda, mu);
+  const l = X[0].length, Xt = transpose(X), tau = mu * lambda;
+  const grad = th => matVec(Xt, sub(matVec(X, th), y));
   let theta = start ? start.slice() : new Array(l).fill(0), z = theta.slice(), t = 1;
   const costs = [cost(X, y, lambda, theta)], iterates = keep ? [theta.slice()] : null, zs = keep ? [z.slice()] : null, vs = keep ? [theta.slice()] : null;
   for (let k = 1; k <= iters; k++) {
-    const g = grad(z), v = z.map((zz, j) => zz - g[j] / L), next = v.map(w => soft(w, tau) + 0);
+    const g = grad(z), v = z.map((zz, j) => zz - mu * g[j]), next = v.map(w => soft(w, tau) + 0);
     if (method === 'fista') {
       const t1 = (1 + Math.sqrt(1 + 4 * t * t)) / 2, beta = (t - 1) / t1;
       z = next.map((w, j) => w + beta * (w - theta[j])); t = t1;
@@ -88,20 +143,20 @@ export function proxGradient(X, y, lambda, { method = 'ista', L, iters = 100, st
   return { theta, costs, iterates, points: zs, steps: vs, tau };
 }
 
-/** Rate bounds with step 1/L from θ⁽⁰⁾ (Beck–Teboulle, stated): ISTA L‖θ⁽⁰⁾ − θ̂‖²/(2k), FISTA 2L‖θ⁽⁰⁾ − θ̂‖²/(k + 1)². */
-export const istaBound = (L, dist2, k) => L * dist2 / (2 * k);
-export const fistaBound = (L, dist2, k) => 2 * L * dist2 / ((k + 1) ** 2);
+/** Rate bounds with step μ ≤ 1/‖X‖₂² from θ⁽⁰⁾ (stated): ISTA ‖θ⁽⁰⁾ − θ̂‖²/(2μk), FISTA 2‖θ⁽⁰⁾ − θ̂‖²/(μ(k + 1)²). */
+export const istaBound = (mu, dist2, k) => dist2 / (2 * mu * k);
+export const fistaBound = (mu, dist2, k) => 2 * dist2 / (mu * (k + 1) ** 2);
 
 // ---------------------------------------------------------------- exact minimizers
 
-/** Optimality test for J: 2Xᵀ(y − Xθ) equals λ·sign θⱼ on the support and has size at most λ off it (relative tol). */
+/** Optimality test for J: Xᵀ(y − Xθ) equals λ·sign θⱼ on the support and has size at most λ off it. */
 export function kktGap(X, y, lambda, theta) {
-  const c = matVec(transpose(X), sub(y, matVec(X, theta))).map(v => 2 * v);
+  const c = matVec(transpose(X), sub(y, matVec(X, theta)));
   return Math.max(0, ...c.map((v, j) => (theta[j] !== 0 ? Math.abs(v - lambda * Math.sign(theta[j])) : Math.max(0, Math.abs(v) - lambda))));
 }
-/** Solve the optimality conditions on support S with signs σ: X_SᵀX_S θ_S = X_Sᵀy − (λ/2)σ. Null if singular. */
+/** Solve the optimality conditions on support S with signs σ: X_SᵀX_S θ_S = X_Sᵀy − λσ. Null if singular. */
 function onSupport(X, y, lambda, S, sigma) {
-  const A = X.map(r => S.map(j => r[j])), At = transpose(A), G = matMul(At, A), rhs = matVec(At, y).map((v, i) => v - lambda / 2 * sigma[i]);
+  const A = X.map(r => S.map(j => r[j])), At = transpose(A), G = matMul(At, A), rhs = matVec(At, y).map((v, i) => v - lambda * sigma[i]);
   if (Math.abs(symEigenvalues(G)[0]) < 1e-12 * Math.max(1, ...G.map((r, i) => r[i]))) return null;
   const th = new Array(X[0].length).fill(0); solve(G, rhs).forEach((v, i) => { th[S[i]] = v; }); return th;
 }
@@ -144,23 +199,23 @@ export function rateProblem(seed) {
   return { X, theta0, y: matVec(X, theta0).map(v => v + sigma * g()) };
 }
 /**
- * Cost gaps of ISTA and FISTA. λ = lamFrac·λ_max; step = stepMul/L₀ with L₀ = 2‖X‖₂² (so the rate bounds, which need
- * step ≤ 1/L₀, apply when stepMul ≤ 1, with L = L₀/stepMul). J⋆ comes from a long FISTA run polished on its support.
+ * Cost gaps of ISTA and FISTA. λ = lamFrac·λ_max with λ_max = ‖Xᵀy‖∞; step μ = stepMul·μ₀ with μ₀ = 1/‖X‖₂² (so the
+ * rate bounds, which need μ ≤ μ₀, apply when stepMul ≤ 1). J⋆ comes from a long FISTA run polished on its support.
  */
 export function rateRun({ seed = 1, lamFrac = 0.1, stepMul = 1, iters = RATE.iters } = {}) {
   if (!(lamFrac > 0 && lamFrac <= 1)) throw new RangeError('λ/λ_max must lie in (0, 1].');
   if (!(stepMul > 0 && stepMul < 2)) throw new RangeError('The step multiplier must lie in (0, 2).');
-  const P = rateProblem(seed), { X, y } = P, L0 = lipschitz(X), lambda = lamFrac * lambdaMax(X, y), L = L0 / stepMul;
-  const ref = proxGradient(X, y, lambda, { method: 'fista', L: L0, iters: RATE.refIters });
+  const P = rateProblem(seed), { X, y } = P, mu0 = muMax(X), lambda = lamFrac * lambdaMax(X, y), mu = stepMul * mu0;
+  const ref = proxGradient(X, y, lambda, { method: 'fista', mu: mu0, iters: RATE.refIters });
   const pol = polishLasso(X, y, lambda, ref.theta), thetaHat = pol ?? ref.theta;
-  const ista = proxGradient(X, y, lambda, { method: 'ista', L, iters }), fista = proxGradient(X, y, lambda, { method: 'fista', L, iters });
+  const ista = proxGradient(X, y, lambda, { method: 'ista', mu, iters }), fista = proxGradient(X, y, lambda, { method: 'fista', mu, iters });
   const Jstar = Math.min(cost(X, y, lambda, thetaHat), ...ref.costs, ...ista.costs.filter(Number.isFinite), ...fista.costs.filter(Number.isFinite));
   const dist2 = sq(thetaHat), gap = c => c.map(v => Math.max(0, v - Jstar));
   const gi = gap(ista.costs), gf = gap(fista.costs);
-  const boundsHold = stepMul <= 1 ? gi.every((v, k) => k === 0 || v <= istaBound(L, dist2, k) * (1 + 1e-9) + 1e-12) && gf.every((v, k) => k === 0 || v <= fistaBound(L, dist2, k) * (1 + 1e-9) + 1e-12) : null;
+  const boundsHold = stepMul <= 1 ? gi.every((v, k) => k === 0 || v <= istaBound(mu, dist2, k) * (1 + 1e-9) + 1e-12) && gf.every((v, k) => k === 0 || v <= fistaBound(mu, dist2, k) * (1 + 1e-9) + 1e-12) : null;
   const first = (g, eps) => { const k = g.findIndex(v => v <= eps); return k < 0 ? null : k; };
   const eps = 1e-6 * Jstar;
-  return { ...P, lambda, L0, L, tau: lambda / L, Jstar, thetaHat, polished: !!pol, nnz: thetaHat.filter(v => v !== 0).length,
+  return { ...P, lambda, mu0, mu, tau: mu * lambda, Jstar, thetaHat, polished: !!pol, nnz: thetaHat.filter(v => v !== 0).length,
     ista: gi, fista: gf, dist2, boundsHold, istaReach: first(gi, eps), fistaReach: first(gf, eps),
     istaMonotone: ista.costs.every((v, k) => k === 0 || v <= ista.costs[k - 1] + 1e-12 * Math.abs(ista.costs[k - 1])),
     fistaMonotone: fista.costs.every((v, k) => k === 0 || v <= fista.costs[k - 1] + 1e-12 * Math.abs(fista.costs[k - 1])) };
@@ -170,13 +225,12 @@ export function rateRun({ seed = 1, lamFrac = 0.1, stepMul = 1, iters = RATE.ite
 
 /** A 3 × 2 design with independent columns, so J has a single minimizer for every λ ≥ 0. */
 export const PATH = { X: [[1, 0.4], [0.2, 1], [0.6, -0.3]], y: [1.6, 0.1, 0.9], start: [-1.2, 1.6] };
-export const pathLipschitz = () => lipschitz(PATH.X);
-/** Iterates, gradient steps and the exact minimizer for the 2-D problem. */
-export function pathRun({ lambda = 1, stepMul = 1, method = 'ista', iters = 30 } = {}) {
+/** Iterates, gradient steps and the exact minimizer for the 2-D problem, with step μ = stepMul·μ₀, μ₀ = 1/‖X‖₂². */
+export function pathRun({ lambda = 0.5, stepMul = 1, method = 'ista', iters = 30 } = {}) {
   if (!(stepMul > 0 && stepMul < 2)) throw new RangeError('The step multiplier must lie in (0, 2).');
-  const { X, y, start } = PATH, L0 = lipschitz(X), L = L0 / stepMul;
-  const run = proxGradient(X, y, lambda, { method, L, iters, start, keep: true }), ex = lassoExact(X, y, lambda);
-  return { L0, L, tau: lambda / L, lambda, iterates: run.iterates, points: run.points, steps: run.steps, costs: run.costs, thetaHat: ex.theta, Jstar: ex.J };
+  const { X, y, start } = PATH, mu0 = muMax(X), mu = stepMul * mu0;
+  const run = proxGradient(X, y, lambda, { method, mu, iters, start, keep: true }), ex = lassoExact(X, y, lambda);
+  return { mu0, mu, tau: mu * lambda, lambda, iterates: run.iterates, points: run.points, steps: run.steps, costs: run.costs, thetaHat: ex.theta, Jstar: ex.J };
 }
 /** Points of the level set J = level around the minimizer m, by bisection along rays (J is convex, so each ray from
  *  m crosses the level set once when level > J(m)). */
@@ -232,31 +286,31 @@ export const sLog = (s, l) => s * Math.log(l / s);
 // ---------------------------------------------------------------- 6. recovery over (s, N) by FISTA
 
 /** Solve the optimality conditions of J on the support and signs of θ, from G = XᵀX and b = Xᵀy:
- *  G_SS θ_S = b_S − (λ/2)σ. Returns the solution if it is finite, its signs match and |2(Gθ − b)ⱼ| ≤ λ off the
+ *  G_SS θ_S = b_S − λσ. Returns the solution if it is finite, its signs match and |(Gθ − b)ⱼ| ≤ λ off the
  *  support (relative tolerance 1e-9), else null. Supports larger than maxSize are not tried. */
 export function polishGram(G, b, lambda, theta, maxSize = b.length) {
   const l = b.length, top = Math.max(...theta.map(Math.abs)), S = theta.map((v, j) => (Math.abs(v) > 1e-9 * top ? j : -1)).filter(j => j >= 0);
-  if (!S.length) return 2 * Math.max(...b.map(Math.abs)) <= lambda ? new Array(l).fill(0) : null;
+  if (!S.length) return Math.max(...b.map(Math.abs)) <= lambda ? new Array(l).fill(0) : null;
   if (S.length > maxSize) return null;
-  let sol; try { sol = solve(S.map(i => S.map(j => G[i][j])), S.map(i => b[i] - lambda / 2 * Math.sign(theta[i]))); } catch { return null; }
+  let sol; try { sol = solve(S.map(i => S.map(j => G[i][j])), S.map(i => b[i] - lambda * Math.sign(theta[i]))); } catch { return null; }
   if (!sol.every(Number.isFinite) || !S.every((j, k) => sol[k] * theta[j] > 0)) return null;
   const th = new Array(l).fill(0); S.forEach((j, k) => { th[j] = sol[k]; });
   const tol = 1e-9 * Math.max(1, lambda);
   for (let i = 0; i < l; i++) {
-    let g = -b[i]; for (let k = 0; k < S.length; k++) g += G[i][S[k]] * sol[k]; g *= 2;
+    let g = -b[i]; for (let k = 0; k < S.length; k++) g += G[i][S[k]] * sol[k];
     if (th[i] !== 0 ? Math.abs(g + lambda * Math.sign(th[i])) > tol : Math.abs(g) > lambda + tol) return null;
   }
   return th;
 }
 /** FISTA on J from G = XᵀX and b = Xᵀy, warm-started at `start`, skipping the zero entries of the extrapolated
  *  point when forming Gz. Every 10 iterations it tries to finish exactly with polishGram (supports up to maxSize). */
-function fistaGram(G, b, lambda, L, start, maxIter, maxSize) {
-  const l = b.length, tau = lambda / L;
+function fistaGram(G, b, lambda, mu, start, maxIter, maxSize) {
+  const l = b.length, tau = mu * lambda;
   let theta = start.slice(), z = theta.slice(), t = 1;
   for (let k = 1; k <= maxIter; k++) {
     const Gz = new Array(l).fill(0);
     for (let j = 0; j < l; j++) if (z[j] !== 0) { const zj = z[j], Gj = G[j]; for (let i = 0; i < l; i++) Gz[i] += Gj[i] * zj; }
-    const next = z.map((zz, i) => soft(zz - 2 * (Gz[i] - b[i]) / L, tau) + 0);
+    const next = z.map((zz, i) => soft(zz - mu * (Gz[i] - b[i]), tau) + 0);
     const t1 = (1 + Math.sqrt(1 + 4 * t * t)) / 2, beta = (t - 1) / t1;
     z = next.map((w, i) => w + beta * (w - theta[i])); t = t1; theta = next;
     if (k % 10 === 0) { const p = polishGram(G, b, lambda, theta, maxSize); if (p) return { theta: p, iters: k, exact: true }; }
@@ -264,17 +318,17 @@ function fistaGram(G, b, lambda, L, start, maxIter, maxSize) {
   return { theta, iters: maxIter, exact: false };
 }
 /**
- * ℓ1 recovery of θ from y = Xθ: minimize J with a small λ = lamRel·λ_max by FISTA (step 1/L, L ≥ 2‖X‖₂²), reaching
+ * ℓ1 recovery of θ from y = Xθ: minimize J with a small λ = lamRel·λ_max by FISTA (step μ ≤ 1/‖X‖₂²), reaching
  * that λ through the continuation λ_max/10, λ_max/100, … with warm starts. N is the number of rows of X, the largest
  * support whose optimality conditions are tried. Returns the last stage's θ, the total iterations, and whether every
  * stage finished exactly.
  */
-export function l1Recover(G, b, L, N, { lamRel = 1e-3, maxIter = 1500 } = {}) {
-  const lmax = 2 * Math.max(...b.map(Math.abs)), stages = [];
+export function l1Recover(G, b, mu, N, { lamRel = 1e-3, maxIter = 1500 } = {}) {
+  const lmax = Math.max(...b.map(Math.abs)), stages = [];
   for (let r = 0.1; r > lamRel * 1.0001; r /= 10) stages.push(r);
   stages.push(lamRel);
   let theta = new Array(b.length).fill(0), iters = 0, exact = true;
-  for (const r of stages) { const out = fistaGram(G, b, r * lmax, L, theta, maxIter, N); theta = out.theta; iters += out.iters; exact = exact && out.exact; }
+  for (const r of stages) { const out = fistaGram(G, b, r * lmax, mu, theta, maxIter, N); theta = out.theta; iters += out.iters; exact = exact && out.exact; }
   return { theta, iters, lambda: lamRel * lmax, exact };
 }
 export const PHASE = { l: 40, Ns: [6, 10, 14, 18, 22, 26, 30, 34], ss: Array.from({ length: 10 }, (_, i) => i + 1), success: 1e-2 };
@@ -287,12 +341,12 @@ export function phaseGrid({ trials = 5, seed = 1 } = {}) {
   if (!(Number.isInteger(trials) && trials >= 1 && trials <= 30)) throw new RangeError('Trials per cell must be a whole number from 1 to 30.');
   const rows = PHASE.ss.map(() => []), iters = [];
   PHASE.Ns.forEach((N, n) => {
-    const X = gaussianMatrix(N, PHASE.l, (seed * 7919 + N + 1) >>> 0), Xt = transpose(X), G = matMul(Xt, X), L = lipschitz(X);
+    const X = gaussianMatrix(N, PHASE.l, (seed * 7919 + N + 1) >>> 0), Xt = transpose(X), G = matMul(Xt, X), mu = muMax(X);
     PHASE.ss.forEach((s, i) => {
       let ok = 0;
       for (let t = 0; t < trials; t++) {
         const th0 = sparseVector(PHASE.l, s, (seed * 131071 + N * 389 + s * 31 + t) >>> 0), b = matVec(Xt, matVec(X, th0));
-        const out = l1Recover(G, b, L, N); iters.push(out.iters);
+        const out = l1Recover(G, b, mu, N); iters.push(out.iters);
         if (recovered(out.theta, th0)) ok++;
       }
       rows[i].push(ok / trials);
@@ -303,13 +357,16 @@ export function phaseGrid({ trials = 5, seed = 1 } = {}) {
 
 // ---------------------------------------------------------------- practice: one ISTA step
 
-const LS = [4, 5, 8, 10, 16, 20, 25, 40, 50, 80, 100];
+/** Reciprocal steps 1/μ offered by the practice generator (exact binary numbers), so μ is a short decimal:
+ *  μ = 0.5, 0.4, 0.25, 0.2, 0.125, 0.1, 0.08, 0.05, 0.04, 0.025, 0.02. */
+const INV_STEPS = [2, 2.5, 4, 5, 8, 10, 12.5, 20, 25, 40, 50];
+export const PRACTICE_STEPS = INV_STEPS.map(v => 1 / v);
 const TAUS = [0.25, 0.5, 0.75, 1, 1.5];
 const THETAS = [-1, -0.5, 0, 0.5, 1];
 /** Seeded problem: X (2 × 3, integer entries from −2 to 2, no zero column), y (integers), a current θ (halves),
- *  L (the first value in a list of round numbers that is ≥ 2‖X‖₂²) and λ = τL with τ from a short list, so the
- *  threshold λ/L is a round number. Every |vⱼ| differs from τ by at least 0.05; θ⁺ has at least one zero and one
- *  nonzero entry. Answers: ∇f(θ), v and θ⁺. */
+ *  the step μ (the largest value in PRACTICE_STEPS that is ≤ 1/‖X‖₂²) and λ = τ/μ with τ from a short list, so the
+ *  threshold μλ is a round number. Every |vⱼ| differs from τ by at least 0.05; θ⁺ has at least one zero and one
+ *  nonzero entry. Answers: ∇J_LS(θ), v and θ⁺. */
 export function practiceProblem(seed) {
   const u = createUniform(seed >>> 0), pick = a => a[Math.floor(u() * a.length)], int = (lo, hi) => lo + Math.floor(u() * (hi - lo + 1));
   for (let attempt = 0; attempt < 1000; attempt++) {
@@ -317,12 +374,15 @@ export function practiceProblem(seed) {
     if ([0, 1, 2].some(j => X[0][j] === 0 && X[1][j] === 0)) continue;
     const y = [int(-3, 3), int(-3, 3)], theta = [0, 1, 2].map(() => pick(THETAS));
     if (y[0] === 0 && y[1] === 0) continue;
-    const L0 = lipschitz(X), L = LS.find(v => v >= L0 - 1e-12); if (L == null) continue;
-    const tau = pick(TAUS), lambda = tau * L, st = istaStep(X, y, lambda, theta, L);
+    const n2 = normSq(X), inv = INV_STEPS.find(v => v >= n2 - 5e-13); if (inv == null) continue;
+    // μ = 1/inv; the gradient step θ − μ∇J_LS(θ) is formed as θ − ∇J_LS(θ)/inv, with inv an exact binary number.
+    const mu = 1 / inv, mu0 = 1 / n2, tau = pick(TAUS), lambda = tau * inv, grad = gradient(X, y, theta);
+    const st = { grad, v: theta.map((t, j) => t - grad[j] / inv), theta: null };
+    st.theta = st.v.map(z => soft(z, tau) + 0);
     if (st.v.some(v => Math.abs(Math.abs(v) - tau) < 0.05)) continue;
     const zeros = st.theta.filter(v => v === 0).length;
     if (zeros === 0 || zeros === 3) continue;
-    return { seed, X, y, theta, L, L0, lambda, tau, answers: { grad: st.grad, v: st.v, next: st.theta } };
+    return { seed, X, y, theta, mu, mu0, lambda, tau, answers: { grad: st.grad, v: st.v, next: st.theta } };
   }
   throw new Error('no practice problem for this seed');
 }
@@ -336,21 +396,21 @@ export const vecText = v => `(${v.map(num).join(', ')})`;
 export const matText = X => `[${X.map(r => r.map(num).join(' ')).join('; ')}]`;
 /** The practice prompt as the page shows it, as plain text (without the "Problem #n:" label). */
 export function problemText(p) {
-  return `X = ${matText(p.X)} (2 × 3, rows separated by semicolons), y = ${vecText(p.y)}, the current iterate θ = ${vecText(p.theta)}, λ = ${num(p.lambda)} and L = ${num(p.L)} (2‖X‖₂² = ${fmt(p.L0, 3)}). Take one ISTA step with step 1/L for J(θ) = ‖y − Xθ‖² + λ‖θ‖₁: give the gradient ∇f(θ) = 2Xᵀ(Xθ − y), the gradient step v = θ − ∇f(θ)/L and θ⁺ = S_{λ/L}(v).`;
+  return `X = ${matText(p.X)} (2 × 3, rows separated by semicolons), y = ${vecText(p.y)}, the current iterate θ = ${vecText(p.theta)}, λ = ${num(p.lambda)} and the step μ = ${num(p.mu)} (1/‖X‖₂² = ${fmt(p.mu0, 3)}). Take one ISTA step for J(θ) = ½‖y − Xθ‖² + λ‖θ‖₁: give the gradient ∇J_LS(θ) = Xᵀ(Xθ − y), the gradient step v = θ − μ∇J_LS(θ) and θ⁺ = S_{μλ}(v).`;
 }
 export function solutionText(p) {
   const { X, y, theta } = p, Xth = matVec(X, theta), r = sub(Xth, y), A = p.answers;
   return [
-    `Xθ = ${vecText(Xth)}, so Xθ − y = ${vecText(r)} and ∇f(θ) = 2Xᵀ(Xθ − y) = ${vecText(A.grad)}.`,
-    `v = θ − ∇f(θ)/${num(p.L)} = ${vecText(A.v)}.`,
-    `The threshold is λ/L = ${num(p.lambda)}/${num(p.L)} = ${num(p.tau)}: entries with |vⱼ| ≤ ${num(p.tau)} become 0 and the others move ${num(p.tau)} toward 0, so θ⁺ = ${vecText(A.next)}.`,
+    `Xθ = ${vecText(Xth)}, so Xθ − y = ${vecText(r)} and ∇J_LS(θ) = Xᵀ(Xθ − y) = ${vecText(A.grad)}.`,
+    `v = θ − ${num(p.mu)}·∇J_LS(θ) = ${vecText(A.v)}.`,
+    `The threshold is μλ = ${num(p.mu)} × ${num(p.lambda)} = ${num(p.tau)}: entries with |vⱼ| ≤ ${num(p.tau)} become 0 and the others move ${num(p.tau)} toward 0, so θ⁺ = ${vecText(A.next)}.`,
   ];
 }
 /** The practice answer controls, in grading order. */
 export const PRACTICE_FIELDS = [
-  { id: 'ans-grad', label: 'Gradient ∇f(θ), three entries' },
+  { id: 'ans-grad', label: 'Gradient ∇J_LS(θ), three entries' },
   { id: 'ans-v', label: 'Gradient step v, three entries' },
-  { id: 'ans-next', label: 'θ⁺ = S_{λ/L}(v), three entries' },
+  { id: 'ans-next', label: 'θ⁺ = S_{μλ}(v), three entries' },
 ];
 /** Read three numbers separated by commas or spaces, with optional parentheses and a unicode minus. */
 export function parseTriple(s) {
