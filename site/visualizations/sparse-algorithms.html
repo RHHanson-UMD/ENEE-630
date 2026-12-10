@@ -211,7 +211,7 @@
 <dt>“O(1/k) means the error ‖θ⁽ᵏ⁾ − θ̂‖ shrinks like 1/k.”</dt><dd>Both rates bound the cost gap. Distance to θ̂ and the time at which the support settles are separate questions.</dd>
 <dt>“A larger step is always better.”</dt><dd>The bounds need μ ≤ 1/L_f, which is 1/‖X‖₂² here. A larger step can be faster on a particular problem, but nothing is then guaranteed, and from μ = 2/L_f on the gradient step can diverge. In the figure of Section 1, with steps above 1/0.45 the model parabola can cut below f.</dd>
 <dt>“Sampling many supports measures δ_s.”</dt><dd>Sampling gives a lower bound only. It can show that a matrix fails an RIP condition, never that it satisfies one.</dd>
-<dt>“Least squares on all ℓ columns would do as well.”</dt><dd>Least squares has many solutions when ℓ &gt; N; the data alone cannot choose among them. An ℓ1 penalty encourages sparsity, but its minimizer can retain all coefficients. Even with noiseless data, the penalized fit can shrink true nonzero coefficients.</dd>
+<dt>“Least squares on all ℓ columns would do as well.”</dt><dd>Among the many least-squares fits, the ℓ1 penalty favors sparse ones (when ℓ &gt; N some minimizer has at most N nonzeros), and it shrinks the coefficients it keeps, even with noiseless data.</dd>
 </dl>
 </section>
 

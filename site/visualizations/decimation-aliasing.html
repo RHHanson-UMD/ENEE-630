@@ -28,7 +28,8 @@
 <li>write Y<sub>D</sub>(ω) as the average of M stretched, shifted copies of X, and Y<sub>D</sub>(z) with W<sub>M</sub> = e<sup>−j2π/M</sup>;</li>
 <li>state when ↓M aliases a band [−ω₀, ω₀]: exactly when ω₀ &gt; π/M;</li>
 <li>explain what an ideal anti-alias low-pass filter with cutoff π/M keeps and what it removes;</li>
-<li>evaluate Y<sub>D</sub> at a given frequency by listing the copies that reach it.</li></ul></div>
+<li>evaluate Y<sub>D</sub> at a given frequency by listing the copies that reach it;</li>
+<li>show that ↓M and ↑L are linear, and track how a delay of the input moves their outputs.</li></ul></div>
 <div><h3 class="ld-h3">Before you start</h3><ul>
 <li>The DTFT X(ω) and its 2π-periodicity (refresher: <a href="https://rhhanson-umd.github.io/math/fourier-transform/">Fourier transforms</a>).</li>
 <li>Sampling and the Nyquist condition (<a href="./sampling-aliasing.html">prerequisite lesson</a>).</li>
@@ -39,6 +40,17 @@
 <p>The M-fold decimator keeps every M-th sample, y<sub>D</sub>[n] = x[Mn]. Its companion, the L-fold expander, inserts L − 1 zeros between samples: y<sub>E</sub>[n] = x[n/L] when L divides n, and 0 otherwise. The expander is the simpler of the two in the frequency domain. Its transform is</p>
 <p class="lab-formula">Y<sub>E</sub>(z) = X(z<sup>L</sup>),   Y<sub>E</sub>(ω) = X(Lω)</p>
 <p>so the spectrum is compressed by L, and L − 1 extra copies of the band, the images, appear in [−π, π]. Nothing is lost and nothing overlaps, but the images have to be filtered out. The decimator is the harder case, and the rest of this page is about it: its spectrum is an average of M stretched copies, which can overlap.</p>
+<h3 class="ld-h3" id="shifts">Linear, but not shift-invariant</h3>
+<p>Both rate changers are <strong>linear</strong>. Each output sample is one input sample or 0, so the input a x₁[n] + b x₂[n] gives a times the output for x₁ plus b times the output for x₂, for ↓M and for ↑L alike. Delays are a different matter: the rate changes, so a delay of the input does not come out as the same delay of the output.</p>
+<ul>
+<li><strong>↓M, input delayed by M samples.</strong> The input x[n − M] gives x[Mn − M] = x[M(n − 1)] = y<sub>D</sub>[n − 1]: the output is delayed by exactly 1 sample.</li>
+<li><strong>↓M, input delayed by 1 sample.</strong> The input x[n − 1] gives x[Mn − 1]. The decimator now keeps the samples at Mn − 1 instead of those at Mn, a different set of input samples, and the result is in general not a shifted copy of y<sub>D</sub>. So ↓M is not shift-invariant. It is <strong>periodically time-varying</strong>: a delay by a multiple kM of the input passes through as a delay of k at the output, and other delays do not pass through as delays at all.</li>
+<li><strong>↑L, input delayed by 1 sample.</strong> The input x[n − 1] gives x[n/L − 1] = x[(n − L)/L] when L divides n, and 0 otherwise; L divides n exactly when it divides n − L, so this is y<sub>E</sub>[n − L]. A delay of 1 input sample delays the output by L samples, and a delay of k by kL. Nothing is lost, but an LTI system would delay the output by k, so ↑L is not shift-invariant either.</li>
+</ul>
+<div class="ld-step"><p><strong>An impulse example with M = 4 and L = 3.</strong></p>
+<p>Decimator: x[n] = δ[n − 8] gives y<sub>D</sub>[n] = δ[n − 2], since sample 8 is kept as output sample 8/4 = 2. Delay the input by 4, x[n] = δ[n − 12]: y<sub>D</sub>[n] = δ[n − 3], one output sample later. Delay it by 1 instead, x[n] = δ[n − 9]: no index 4n equals 9, so y<sub>D</sub>[n] = 0 for every n. The all-zero sequence is not a shifted copy of δ[n − 2], so no output delay matches an input delay of 1.</p>
+<p>Expander: x[n] = δ[n − 2] gives y<sub>E</sub>[n] = δ[n − 6], and x[n] = δ[n − 3] gives y<sub>E</sub>[n] = δ[n − 9]: one input sample later, three output samples later.</p></div>
+<p class="lab-muted">Open sources: <a href="https://en.wikipedia.org/wiki/Downsampling_(signal_processing)" rel="noopener noreferrer">Wikipedia, “Downsampling (signal processing)”</a> and <a href="https://en.wikipedia.org/wiki/Upsampling" rel="noopener noreferrer">“Upsampling”</a> (CC BY-SA 4.0).</p>
 </section>
 
 <section class="lab-panel" id="experiment" aria-labelledby="exp-title"><h2 id="exp-title">Experiment</h2>
@@ -127,6 +139,7 @@
 <p><strong>Topics:</strong></p>
 <ul>
 <li>the expander, recalled as the companion of the decimator.</li>
+<li>linearity of ↓M and ↑L, and how a delay of the input moves their outputs, with an impulse example.</li>
 <li>the comb derivation, Y<sub>D</sub>(z) = (1/M) Σ<sub>k</sub> X(W<sub>M</sub><sup>k</sup>z<sup>1/M</sup>), the frequency-domain picture of the copies, the aliasing condition and the decimation filter.</li>
 <li><strong>[PPV] Ch. 4:</strong> multirate building blocks, for further reading.</li>
 </ul>

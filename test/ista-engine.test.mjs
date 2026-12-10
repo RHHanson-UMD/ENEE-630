@@ -280,3 +280,38 @@ test('a positive penalty can retain every coefficient and shrink a noiseless fit
   assert.deepEqual(result.theta, [2, -5]);
   assert.ok(J(design, observed, 2, result.theta) < J(design, observed, 2, observed));
 });
+
+test('a wide noiseless design (N = 3, ℓ = 6): ISTA converges to a minimizer with at most N nonzeros', () => {
+  const N = 3, l = 6, X = gaussianMatrix(N, l, 7), th0 = [1.2, -0.8, 0.5, 0.9, -1.1, 0.4];
+  const y = mv(X, th0);
+  // Every entry of the true vector is nonzero, and the data are noiseless.
+  assert.ok(th0.every(v => v !== 0));
+  const lam = 0.05 * Math.max(...mv(T(X), y).map(Math.abs));
+  // Step μ = 1/‖X‖₂²: ‖X‖₂² is the largest eigenvalue of the 3 × 3 matrix of row inner products, found here by power iteration.
+  const G = mm(X, T(X)); let u = [1, 1, 1];
+  for (let i = 0; i < 500; i++) { const w = mv(G, u), n = Math.hypot(...w); u = w.map(v => v / n); }
+  const mu = 1 / mv(G, u).reduce((s, v, i) => s + v * u[i], 0);
+  close(mu, muMax(X), 1e-9);
+  let theta = new Array(l).fill(0), diff = Infinity, k = 0;
+  while (diff >= 1e-12 && k < 100000) {
+    const next = istaStep(X, y, lam, theta, mu).theta;
+    diff = Math.max(...next.map((v, j) => Math.abs(v - theta[j]))); theta = next; k++;
+  }
+  assert.ok(diff < 1e-12, `successive iterates still differ by ${diff} after ${k} steps`);
+  const support = theta.map((v, j) => (Math.abs(v) > 1e-8 ? j : -1)).filter(j => j >= 0);
+  assert.ok(support.length >= 1 && support.length <= N, `support size ${support.length}`);
+  // Optimality, computed here: c = Xᵀ(y − Xθ) equals λ·sign θⱼ on the support and is below λ off it.
+  const c = mv(T(X), mv(X, theta).map((v, i) => y[i] - v));
+  for (let j = 0; j < l; j++) {
+    if (support.includes(j)) close(c[j], lam * Math.sign(theta[j]), 1e-9);
+    else assert.ok(Math.abs(c[j]) < lam - 1e-6, `column ${j}: |c| = ${Math.abs(c[j])}, λ = ${lam}`);
+  }
+  // Uniqueness: the columns where |c| = λ (here the support) are linearly independent.
+  const XS = X.map(r => support.map(j => r[j])), GS = mm(T(XS), XS);
+  const det = GS.length === 1 ? GS[0][0] : GS.length === 2 ? GS[0][0] * GS[1][1] - GS[0][1] * GS[1][0]
+    : GS[0][0] * (GS[1][1] * GS[2][2] - GS[1][2] * GS[2][1]) - GS[0][1] * (GS[1][0] * GS[2][2] - GS[1][2] * GS[2][0]) + GS[0][2] * (GS[1][0] * GS[2][1] - GS[1][1] * GS[2][0]);
+  assert.ok(det > 1e-6, `Gram determinant ${det}`);
+  // The penalized fit leaves a residual and costs less than the true vector, although y = Xθ₀ exactly.
+  assert.ok(Math.hypot(...mv(X, theta).map((v, i) => y[i] - v)) > 1e-3);
+  assert.ok(J(X, y, lam, theta) < J(X, y, lam, th0));
+});

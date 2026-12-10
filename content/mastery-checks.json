@@ -31,6 +31,11 @@
       "label": "<label class=\"ref-can\" for=\"can-decimation-aliasing-3\"><input type=\"checkbox\" id=\"can-decimation-aliasing-3\" data-mastery=\"decimation-aliasing-3\"> I can state when ↓M aliases a band and what an anti-alias filter with cutoff π/M does.</label>"
     },
     {
+      "anchor": "ref-decimation-aliasing-4",
+      "lesson": "decimation-aliasing",
+      "label": "<label class=\"ref-can\" for=\"can-decimation-aliasing-4\"><input type=\"checkbox\" id=\"can-decimation-aliasing-4\" data-mastery=\"decimation-aliasing-4\"> I can show that ↓M and ↑L are linear and track how a delay of the input moves their outputs.</label>"
+    },
+    {
       "anchor": "ref-polyphase-noble-1",
       "lesson": "polyphase-noble",
       "label": "<label class=\"ref-can\" for=\"can-polyphase-noble-1\"><input type=\"checkbox\" id=\"can-polyphase-noble-1\" data-mastery=\"polyphase-noble-1\"> I can state both noble identities.</label>"
@@ -99,6 +104,11 @@
       "anchor": "ref-m-channel-filter-bank-3",
       "lesson": "m-channel-filter-bank",
       "label": "<label class=\"ref-can\" for=\"can-m-channel-filter-bank-3\"><input type=\"checkbox\" id=\"can-m-channel-filter-bank-3\" data-mastery=\"m-channel-filter-bank-3\"> I can explain why a first-order all-pass section has a flat magnitude.</label>"
+    },
+    {
+      "anchor": "ref-m-channel-filter-bank-4",
+      "lesson": "m-channel-filter-bank",
+      "label": "<label class=\"ref-can\" for=\"can-m-channel-filter-bank-4\"><input type=\"checkbox\" id=\"can-m-channel-filter-bank-4\" data-mastery=\"m-channel-filter-bank-4\"> I can compute a quantizer step from its range and bits, and the coded rate of a subband bit allocation.</label>"
     },
     {
       "anchor": "ref-correlation-matrix-1",

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as E from '../site/visualizations/decimation-engine.js';
 import {DEFAULTS, PRESETS, fracPi} from '../site/visualizations/decimation-aliasing.js';
+import { downsample, upsample } from '../site/visualizations/polyphase-engine.js';
 
 const read = p => readFileSync(new URL(`../site/${p}`, import.meta.url), 'utf8');
 const html = read('visualizations/decimation-aliasing.html');
@@ -80,4 +81,58 @@ test('exactly one convention note states the frequency convention', () => {
   assert.equal(notes.length, 1);
   assert.match(notes[0], /[Tt]his page uses/);
   assert.match(notes[0], /rad\/sample/);
+});
+
+// Shift behaviour of the rate changers, checked from the definitions on two-sided finite-support sequences.
+// A sequence is a function of the integer index n, zero outside [lo, hi].
+const seq = (vals, lo) => n => (n >= lo && n < lo + vals.length ? vals[n - lo] : 0);
+const down = (x, M) => n => x(M * n);
+const up = (x, L) => n => (((n % L) + L) % L === 0 ? x(n / L) : 0);
+const delay = (x, k) => n => x(n - k);
+const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 - 0.5; }; };
+const same = (a, b, lo = -80, hi = 80) => { for (let n = lo; n <= hi; n++) if (a(n) !== b(n)) return false; return true; };
+
+test('↓M and ↑L are linear on seeded random inputs', () => {
+  const r = rng(620);
+  for (const F of [2, 3, 4, 5]) {
+    const x1 = seq(Array.from({ length: 30 }, r), -11), x2 = seq(Array.from({ length: 30 }, r), -7), a = 1.5, b = -0.75;
+    const mix = n => a * x1(n) + b * x2(n);
+    for (const op of [x => down(x, F), x => up(x, F)]) {
+      const lhs = op(mix), y1 = op(x1), y2 = op(x2);
+      for (let n = -80; n <= 80; n++) assert.ok(Math.abs(lhs(n) - (a * y1(n) + b * y2(n))) < 1e-12);
+    }
+  }
+});
+
+test('index maps: an input delay of M is an output delay of 1 for ↓M; an input delay of 1 is an output delay of L for ↑L', () => {
+  const r = rng(77);
+  for (const F of [2, 3, 4, 5, 6]) for (let trial = 0; trial < 5; trial++) {
+    const x = seq(Array.from({ length: 25 }, r), -9 + trial);
+    for (const k of [1, 2, 3]) {
+      assert.ok(same(down(delay(x, k * F), F), delay(down(x, F), k)), `↓${F}, delay ${k * F}`);
+      assert.ok(same(up(delay(x, k), F), delay(up(x, F), k * F)), `↑${F}, delay ${k}`);
+    }
+    // A delay of 1 into ↓M is not any delay of the output for a generic input.
+    const y = down(x, F), y1 = down(delay(x, 1), F);
+    for (let d = -40; d <= 40; d++) assert.ok(!same(y1, delay(y, d)), `↓${F}: delay 1 matched output delay ${d}`);
+  }
+  // The site's array operators agree with the definitions on causal sequences.
+  const xs = Array.from({ length: 24 }, r);
+  assert.deepEqual(downsample([0, 0, 0, ...xs], 3), [0, ...downsample(xs, 3)]);
+  assert.deepEqual(upsample([0, ...xs], 3), [0, 0, 0, ...upsample(xs, 3)]);
+});
+
+test('the impulse example on the page: M = 4 and L = 3', () => {
+  const imp = k => n => (n === k ? 1 : 0);
+  assert.ok(same(down(imp(8), 4), imp(2)));
+  assert.ok(same(down(imp(12), 4), imp(3)));
+  assert.ok(same(down(imp(9), 4), () => 0));
+  for (let d = -40; d <= 40; d++) assert.ok(!same(() => 0, delay(imp(2), d)));
+  assert.ok(same(up(imp(2), 3), imp(6)));
+  assert.ok(same(up(imp(3), 3), imp(9)));
+  const sec = html.match(/<section class="lab-panel" aria-labelledby="blocks-title">[\s\S]*?<\/section>/)[0].replace(/<[^>]+>/g, '');
+  for (const s of ['Both rate changers are linear', 'x[Mn − M] = x[M(n − 1)] = yD[n − 1]', 'periodically time-varying',
+    'x[n] = δ[n − 8] gives yD[n] = δ[n − 2]', 'x[n] = δ[n − 12]: yD[n] = δ[n − 3]', 'x[n] = δ[n − 9]: no index 4n equals 9, so yD[n] = 0 for every n',
+    'x[n] = δ[n − 2] gives yE[n] = δ[n − 6]', 'x[n] = δ[n − 3] gives yE[n] = δ[n − 9]', 'this is yE[n − L]'])
+    assert.ok(sec.includes(s), s);
 });

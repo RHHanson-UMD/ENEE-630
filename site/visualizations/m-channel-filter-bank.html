@@ -14,18 +14,19 @@
 <header class="site-header"><div class="container nav-row"><div class="brand"><a class="brand-mark" href="https://rhhanson-umd.github.io/" aria-label="RHH. Learning Lab home: all courses">RHH<span>.</span></a><a class="brand-label" href="./../index.html"><strong>ENEE 630</strong><small>Learning Lab · RHHanson / UMD</small></a></div><nav class="site-nav" aria-label="Primary"><a href="./../index.html#topics">Topics</a><a href="./../study-guide.html">Study guide</a><a href="./../resources.html">Resources</a><a href="./../search.html">Search</a><a href="https://rhhanson-umd.github.io/">All courses</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">&#9790;</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-630" rel="noopener noreferrer">Source ↗</a></div></div></header>
 <nav class="study-tools container" aria-label="Study tools"><a href="./../review.html">Mixed review</a><a href="./../reference.html">Reference sheet</a><a href="./../mastery.html">Mastery checks</a></nav>
 <!-- /site-nav -->
-<!-- on-this-page --><div class="container"><nav class="on-this-page" aria-label="On this page"><a href="#bank">Aliasing</a><a href="#polyphase">PR</a><a href="#dft">DFT bank</a><a href="#practice">Practice</a></nav></div><!-- /on-this-page -->
+<!-- on-this-page --><div class="container"><nav class="on-this-page" aria-label="On this page"><a href="#bank">Aliasing</a><a href="#polyphase">PR</a><a href="#dft">DFT bank</a><a href="#subband">Subband coding</a><a href="#practice">Practice</a></nav></div><!-- /on-this-page -->
 <main class="lab-shell container" id="main">
 <p class="section-label">MULTIRATE / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>M-channel maximally decimated filter banks</h1>
-<p>This lesson extends the two-channel bank: it asks what the general structure looks like when there are M channels. An M-channel bank splits x[n] with analysis filters H₀, …, H_{M−1}, keeps every M-th sample of each channel, and rebuilds the signal by expanding each channel by M, filtering with F₀, …, F_{M−1}, and adding. The bank is <strong>maximally decimated</strong> when the decimation factor equals the number of channels M, so the M subbands together carry exactly as many samples per second as x[n]. Decimation creates M − 1 shifted copies of the spectrum, and the synthesis filters must cancel all of them. This page shows those alias components, the compact polyphase test for perfect reconstruction, a DFT bank whose M filters cost little more than one, and the all-pass section used to build IIR banks.</p>
+<p>This lesson extends the two-channel bank: it asks what the general structure looks like when there are M channels. An M-channel bank splits x[n] with analysis filters H₀, …, H_{M−1}, keeps every M-th sample of each channel, and rebuilds the signal by expanding each channel by M, filtering with F₀, …, F_{M−1}, and adding. The bank is <strong>maximally decimated</strong> when the decimation factor equals the number of channels M, so the M subbands together carry exactly as many samples per second as x[n]. Decimation creates M − 1 shifted copies of the spectrum, and the synthesis filters must cancel all of them. This page shows those alias components, the compact polyphase test for perfect reconstruction, a DFT bank whose M filters cost little more than one, the all-pass section used to build IIR banks, and what quantizing the subbands costs in bits and adds in error.</p>
 
 <section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
 <div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
 <li>write the output of an M-channel bank as a sum of M alias components and state when it is alias-free;</li>
 <li>form the polyphase matrices E(z) and R(z) and test perfect reconstruction with R(z)E(z) = c z^{−m₀} I;</li>
 <li>build a uniform DFT bank from one prototype and count its multiplies against direct filtering;</li>
-<li>explain why a first-order all-pass section has a flat magnitude and what its phase does.</li></ul></div>
+<li>explain why a first-order all-pass section has a flat magnitude and what its phase does;</li>
+<li>compute a quantizer step from its range and bits per sample, and the coded rate of a subband allocation, and separate quantization loss from the reconstruction of an unquantized bank.</li></ul></div>
 <div><h3 class="ld-h3">Before you start</h3><ul>
 <li>Decimation, expansion, the noble identities, and the two-channel bank.</li>
 <li>Refreshers: <a href="https://rhhanson-umd.github.io/math/roots-of-unity/">roots of unity</a> and <a href="https://rhhanson-umd.github.io/math/z-transform/">the z-transform</a>.</li>
@@ -96,12 +97,39 @@
 </div>
 </section>
 
+<section class="lab-panel" id="subband" aria-labelledby="sb-title"><h2 id="sb-title">5. Subband coding: range, step and bit allocation</h2>
+<p>A filter bank is the first half of a subband coder. Each subband signal v<sub>k</sub>[n] is quantized with b<sub>k</sub> bits per sample, transmitted, and passed to the synthesis bank. The bank fixes how many samples per second each band carries; the bit allocation b₀, …, b<sub>M−1</sub> fixes what each of those samples costs.</p>
+<h3 class="ld-h3">Range and quantization step</h3>
+<p>A uniform quantizer covers an amplitude interval [−A, A]. Its width 2A is the quantizer's <strong>range</strong>, or dynamic range: samples outside it clip, so it is chosen to cover the band's samples. With b bits per sample the quantizer has 2<sup>b</sup> levels, and its <strong>step</strong> is</p>
+<p class="lab-formula">Δ = 2A / 2<sup>b</sup></p>
+<p>Each extra bit halves Δ, and so does halving the range at the same b. A band whose samples stay small therefore reaches a given step with fewer bits.</p>
+<h3 class="ld-h3">The total coded rate</h3>
+<p>In a maximally decimated bank, band k keeps one sample in M<sub>k</sub>, so it runs at f<sub>s</sub>/M<sub>k</sub> samples per second, and Σ<sub>k</sub> 1/M<sub>k</sub> = 1. With b<sub>k</sub> bits per sample the coded rate is</p>
+<p class="lab-formula">R = Σ<sub>k</sub> (f<sub>s</sub>/M<sub>k</sub>)·b<sub>k</sub> bits/s.</p>
+<p>In the uniform banks of this page every M<sub>k</sub> = M, so R = (f<sub>s</sub>/M)(b₀ + ⋯ + b<sub>M−1</sub>): f<sub>s</sub> times the average number of bits per band. Quantizing the full-band signal directly with b bits per sample costs f<sub>s</sub>·b.</p>
+<div class="ld-step"><p><strong>Example: M = 4 and f<sub>s</sub> = 32 kHz.</strong> Each band runs at 32000/4 = 8000 samples/s. Take an input whose samples stay within ±2 and whose subband samples stay within ±2, ±1, ±0.5 and ±0.25, largest in the lowest band, so the ranges are 4, 2, 1 and 0.5. Two allocations:</p>
+<div class="ld-table-wrap" tabindex="0" role="region" aria-label="Subband bit allocation table"><table class="ld-table"><caption>Bits per sample, step Δ<sub>k</sub> = range/2<sup>b<sub>k</sub></sup> and the modelled error variance Δ<sub>k</sub>²/12</caption>
+<thead><tr><th scope="col">Band k</th><th scope="col">Range</th><th scope="col">Equal steps: b<sub>k</sub></th><th scope="col">Δ<sub>k</sub></th><th scope="col">Coarser upper bands: b<sub>k</sub></th><th scope="col">Δ<sub>k</sub></th><th scope="col">Δ<sub>k</sub>²/12</th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>4</td><td>8</td><td>1/64</td><td>8</td><td>1/64</td><td>2.03 × 10⁻⁵</td></tr>
+<tr><th scope="row">1</th><td>2</td><td>7</td><td>1/64</td><td>6</td><td>1/32</td><td>8.14 × 10⁻⁵</td></tr>
+<tr><th scope="row">2</th><td>1</td><td>6</td><td>1/64</td><td>4</td><td>1/16</td><td>3.26 × 10⁻⁴</td></tr>
+<tr><th scope="row">3</th><td>0.5</td><td>5</td><td>1/64</td><td>2</td><td>1/8</td><td>1.30 × 10⁻³</td></tr>
+</tbody></table></div>
+<p>Equal steps: R = 8000·(8 + 7 + 6 + 5) = 208 000 bits/s = 208 kbit/s. Coarser upper bands: R = 8000·(8 + 6 + 4 + 2) = 160 kbit/s. The full-band signal, range 4, quantized directly with 8 bits per sample has the step 4/2⁸ = 1/64 and costs 32000·8 = 256 kbit/s. The equal-step allocation reaches the same step in every band for 48 kbit/s less, because the upper bands have narrower ranges; the second allocation saves a further 48 kbit/s by accepting coarser steps in the upper bands. The last column belongs to the second allocation.</p></div>
+<h3 class="ld-h3">Quantization adds loss that perfect reconstruction does not remove</h3>
+<p>Perfect reconstruction is a property of the bank acting on the unquantized subband signals: given the exact v<sub>k</sub>, a PR bank returns c·x[n − d]. The quantizer replaces v<sub>k</sub>[n] by v<sub>k</sub>[n] + q<sub>k</sub>[n]. The synthesis bank is linear, so its output is c·x[n − d] plus its response to the errors q<sub>k</sub>, and no choice of PR filters removes that second term. The loss is set by the steps, the bank only decides how the errors are filtered and added.</p>
+<p>A standard <strong>model</strong> of uniform quantization, not an exact result, treats each q<sub>k</sub>[n] as uniform on [−Δ<sub>k</sub>/2, Δ<sub>k</sub>/2] and uncorrelated with the signal, so it has mean 0 and variance Δ<sub>k</sub>²/12 per sample. It is accurate when the signal spans many steps and does not clip, and it is rough for very few bits, such as the 2 bits of band 3 above.</p>
+<p class="lab-muted">Open source for this section: <a href="https://waveletsandsubbandcoding.org/" rel="noopener noreferrer">Vetterli &amp; Kovačević, <em>Wavelets and Subband Coding</em></a>, the material on subband coding and quantization.</p>
+</section>
+
 <section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
 <dl class="ld-mis">
 <dt>“Good band-splitting filters give perfect reconstruction.”</dt><dd>The DFT bank’s filters split the band well, yet its alias components are not zero. The paraunitary banks split poorly and reconstruct exactly. PR is a condition on the whole bank, R(z)E(z) = c z^{−m₀} I.</dd>
 <dt>“Invert the AC matrix to find the synthesis filters.”</dt><dd>That puts det <strong>H</strong>(z) in the denominator, so FIR analysis filters give long IIR synthesis filters. Work with <strong>P</strong>(z) = <strong>R</strong>(z)<strong>E</strong>(z) instead, and ask for det E(z) to be a scaled delay.</dd>
 <dt>“Alias-free means perfect reconstruction.”</dt><dd>Alias-free only removes A₁, …, A_{M−1} (every A_ℓ with ℓ ≥ 1). T(z) must also be a scaled delay, with no amplitude or phase distortion.</dd>
 <dt>“An M-channel bank costs M times one filter.”</dt><dd>Run at the low rate through polyphase components and a DFT, a uniform bank costs about one prototype plus one transform.</dd>
+<dt>“A perfect-reconstruction bank makes subband coding lossless.”</dt><dd>PR holds for the unquantized subband signals. Quantizing them adds an error of order Δ<sub>k</sub>² per sample in each band, and the synthesis bank passes it to the output.</dd>
 <dt>“PR survives any small change to the coefficients.”</dt><dd>Rounding the synthesis filters to two decimals leaves small but nonzero alias components and a non-identity R(z)E(z).</dd>
 </dl>
 </section>
@@ -122,9 +150,10 @@
 <p><strong>Topics:</strong></p>
 <ul>
 <li>the all-pass section; the M-channel bank; alias-free and perfect-reconstruction conditions in matrix form; the polyphase route.</li>
+<li>subband coding: quantizer range and step, the coded rate of a bit allocation, and quantization error against perfect reconstruction.</li>
 </ul>
 <p><strong>Open source:</strong> <a href="https://waveletsandsubbandcoding.org/" rel="noopener noreferrer">Vetterli &amp; Kovačević, <em>Wavelets and Subband Coding</em></a> (free to read).</p>
-<p>The banks, the prototype, the practice generator and all graphics are original.</p>
+<p>The banks, the prototype, the bit-allocation example, the practice generator and all graphics are original.</p>
 </section>
 <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./qmf-perfect-reconstruction.html" rel="prev">Rebuild a signal from two subbands</a></span><span>Next: <a href="./correlation-matrix.html" rel="next">Look inside the correlation matrix</a></span></nav><!-- /lesson-sequence -->
 </main>

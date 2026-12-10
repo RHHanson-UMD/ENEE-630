@@ -134,3 +134,8 @@ test('the lesson is linked from the course pages', () => {
   assert.match(read('study-guide.html'), /href="\.\/visualizations\/sparse-algorithms\.html"/);
   assert.doesNotMatch(read('index.html'), /id="sparse-algorithms-title">Algorithms and guarantees <span class="subtopic-badge">Coming/);
 });
+
+test('the least-squares misconception states the support-size guarantee and the shrinkage', () => {
+  const mis = text(html.match(/<section class="lab-panel" aria-labelledby="mis-title">[\s\S]*?<\/section>/)[0]);
+  assert.ok(mis.includes('Among the many least-squares fits, the ℓ1 penalty favors sparse ones (when ℓ > N some minimizer has at most N nonzeros), and it shrinks the coefficients it keeps, even with noiseless data.'));
+});
