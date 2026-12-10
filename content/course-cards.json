@@ -145,9 +145,9 @@
       "guideLine": "Matching pursuit and OMP, stopping rules, cost per iteration, a wrong first pick, and support-recovery trials"
     },
     "visualizations/sparse-algorithms.html": {
-      "line": "Derive ISTA as a gradient step plus a soft threshold, compare its O(1/k) rate with the O(1/k²) of FISTA, follow the iterates in the plane, sample restricted-isometry constants of Gaussian matrices and map where ℓ1 recovery succeeds.",
+      "line": "Read gradient descent as repeated quadratic models, derive ISTA as a gradient step plus a soft threshold, compare its O(1/k) rate with the O(1/k²) of FISTA, follow the iterates in the plane, sample restricted-isometry constants of Gaussian matrices and map where ℓ1 recovery succeeds.",
       "guideTitle": "Interactive: ISTA, FISTA and the RIP",
-      "guideLine": "Proximal gradient steps, ISTA and FISTA rates, the iterate path, sampled restricted-isometry constants and a recovery grid"
+      "guideLine": "Iterative solvers and gradient descent, ISTA and FISTA with their rates, the iterate path, sampled restricted-isometry constants, a recovery grid and ℓ1 penalties on other losses"
     }
   },
   "sources": {

@@ -1,14 +1,14 @@
 // Controller for the sparse algorithms and guarantees lesson. All mathematics lives in ista-engine.js.
 import {
-  rateRun, istaBound, fistaBound, RATE, pathRun, PATH, levelCurve, cost, ripCurve, RIP, sLog, phaseGrid, PHASE,
-  practiceProblem, problemText, solutionText, grade, PRACTICE_FIELDS,
+  gd1Run, GD1, f1, f1Min, rateRun, istaBound, fistaBound, RATE, pathRun, PATH, levelCurve, cost, ripCurve, RIP, sLog,
+  phaseGrid, PHASE, practiceProblem, problemText, solutionText, grade, PRACTICE_FIELDS,
 } from './ista-engine.js';
 
 export { solutionText, problemText };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
-export const DEFAULTS = { 'rt-lam': 0.1, 'rt-step': 1, 'rt-seed': 1, 'pa-lam': 1, 'pa-step': 1, 'pa-k': 4, 'rp-s': 2, 'rp-t': 100, 'rp-n': 40, 'rp-seed': 1, 'gr-trials': 5, 'gr-s': 4, 'gr-seed': 1 };
+export const DEFAULTS = { 'gd-mu': 1.5, 'rt-lam': 0.1, 'rt-step': 1, 'rt-seed': 1, 'pa-lam': 0.5, 'pa-step': 1, 'pa-k': 4, 'rp-s': 2, 'rp-t': 100, 'rp-n': 40, 'rp-seed': 1, 'gr-trials': 5, 'gr-s': 4, 'gr-seed': 1 };
 /** Notation used in generated labels, kept in one place. */
 const SUP = { '−': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 const sup = n => String(n).replace(/-/g, '−').split('').map(ch => SUP[ch] ?? ch).join('');
@@ -49,7 +49,40 @@ const seedOf = id => {
 };
 const polyline = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
 
-// ---------------------------------------------------------------- 3. ISTA against FISTA
+// ---------------------------------------------------------------- 1. gradient descent as repeated quadratic models
+
+export const GDPLOT = { y0: -1, y1: 6 };
+export const THETA_MIN = f1Min();
+export function gdModel(mu, k) { return gd1Run(mu, k); }
+let gdK = 0;
+function updateGd() {
+  const mu = Number($('gd-mu').value);
+  $('gd-mu-value').textContent = mu.toFixed(2);
+  let M; try { M = gdModel(mu, gdK); $('gd-error').textContent = ''; } catch (e) { $('gd-error').textContent = e.message; return; }
+  $('gd-k').textContent = String(M.k);
+  $('gd-theta').textContent = fmt(M.theta, 4);
+  $('gd-slope').textContent = fmt(M.slope, 4);
+  $('gd-next').textContent = fmt(M.next, 4);
+  $('gd-f').textContent = `${fmt(M.f, 4)} → ${fmt(M.fNext, 4)}`;
+  $('gd-above').textContent = M.above ? 'yes' : 'no';
+  $('gd-step').disabled = M.k >= GD1.maxSteps;
+  const W = width($('plot-gd')), H = 300, { theta0: x0, theta1: x1 } = GD1, { y0, y1 } = GDPLOT;
+  const F = frame($('plot-gd'), W, H, { x0, x1, y0, y1, xlabel: 'θ', ylabel: 'f(θ)', xticks: [-4, -2, 0, 2, 4], yticks: [0, 2, 4, 6], axisAt: 0 });
+  const clipId = 'gd-clip', defs = el('defs'), cp = el('clipPath', { id: clipId });
+  cp.append(el('rect', { x: F.l, y: F.t, width: W - F.l - F.r, height: H - F.t - F.b })); defs.append(cp); F.g.append(defs);
+  const inner = el('g', { 'clip-path': `url(#${clipId})` }), n = 240, xs = Array.from({ length: n + 1 }, (_, i) => x0 + (x1 - x0) * i / n);
+  inner.append(el('path', { d: polyline(xs.map(x => [F.px(x), F.py(f1(x))])), fill: 'none', stroke: F.c.a, 'stroke-width': 2.4 }));
+  inner.append(el('path', { d: polyline(xs.map(x => [F.px(x), F.py(Math.max(y0 - 1, Math.min(y1 + 1, M.model(x))))])), fill: 'none', stroke: F.c.b, 'stroke-width': 2, 'stroke-dasharray': '7 5' }));
+  inner.append(el('line', { x1: F.px(THETA_MIN), x2: F.px(THETA_MIN), y1: F.py(y0), y2: F.py(y1), stroke: F.c.line, 'stroke-width': 1.4, 'stroke-dasharray': '3 4' }));
+  M.iterates.slice(0, -1).forEach(t => inner.append(el('circle', { cx: F.px(t), cy: F.py(f1(t)), r: 3, fill: F.c.ink, opacity: 0.6 })));
+  inner.append(el('line', { x1: F.px(M.next), x2: F.px(M.next), y1: F.py(M.modelMin), y2: F.py(M.fNext), stroke: F.c.b, 'stroke-width': 1.4 }));
+  inner.append(el('circle', { cx: F.px(M.theta), cy: F.py(M.f), r: 6, fill: F.c.a }));
+  inner.append(el('circle', { cx: F.px(M.next), cy: F.py(M.modelMin), r: 6, fill: 'none', stroke: F.c.b, 'stroke-width': 2.2 }));
+  inner.append(el('circle', { cx: F.px(M.next), cy: F.py(M.fNext), r: 4, fill: F.c.b }));
+  F.g.append(inner);
+}
+
+// ---------------------------------------------------------------- 4. ISTA against FISTA
 
 export const FLOOR = -10;
 export function rateModel(lamFrac, stepMul, seed) {
@@ -66,28 +99,28 @@ function updateRates() {
     const seed = seedOf('rt-seed'), key = `${lam}|${step}|${seed}`;
     R = rateCache.get(key) ?? rateModel(lam, step, seed); rateCache.set(key, R); $('rt-error').textContent = '';
   } catch (e) { $('rt-error').textContent = e.message; return; }
-  $('rt-l').textContent = fmt(R.L0, 3);
-  $('rt-tau').textContent = `λ = ${fmt(R.lambda, 3)}, ${SYM.thr} = ${fmt(R.tau, 4)}`;
+  $('rt-mu').textContent = fmt(R.mu0, 4);
+  $('rt-tau').textContent = `λ = ${fmt(R.lambda, 3)}, μλ = ${fmt(R.tau, 4)}`;
   $('rt-nnz').textContent = String(R.nnz);
   $('rt-jstar').textContent = fmt(R.Jstar, 4);
   $('rt-reach').textContent = reachText(R);
   $('rt-gap').textContent = `ISTA ${sci(R.ista[RATE.iters])}, FISTA ${sci(R.fista[RATE.iters])}`;
   $('rt-bounds').textContent = boundsText(R);
-  $('rt-status').textContent = R.nnz === 0 ? `${SYM.hat} = 0 because λ ≥ λ_max = 2‖Xᵀy‖∞; ISTA reaches it in one step from 0.` : '';
+  $('rt-status').textContent = R.nnz === 0 ? `${SYM.hat} = 0 because λ ≥ λ_max = ‖Xᵀy‖∞; ISTA reaches it in one step from 0.` : '';
   const top = Math.ceil(Math.log10(Math.max(R.ista[0], R.fista[0], 1e-10))) + 1, W = width($('plot-rates'));
   const ly = v => Math.max(FLOOR, Math.min(top, Math.log10(Math.max(v, 1e-300))));
   const yt = []; for (let e = FLOOR; e <= top; e += 2) yt.push(e);
   const F = frame($('plot-rates'), W, 320, { x0: 0, x1: RATE.iters, y0: FLOOR, y1: top, xlabel: 'k', xticks: [0, 50, 100, 150, 200], yticks: yt, ytext: v => `10${sup(v)}`, l: 62, axisAt: FLOOR });
   if (R.stepMul <= 1) {
     for (const [fn, col] of [[istaBound, F.c.a], [fistaBound, F.c.b]]) {
-      const pts = []; for (let k = 1; k <= RATE.iters; k++) pts.push([F.px(k), F.py(ly(fn(R.L, R.dist2, k)))]);
+      const pts = []; for (let k = 1; k <= RATE.iters; k++) pts.push([F.px(k), F.py(ly(fn(R.mu, R.dist2, k)))]);
       F.g.append(el('path', { d: polyline(pts), fill: 'none', stroke: col, 'stroke-width': 1.6, 'stroke-dasharray': '6 5', opacity: 0.8 }));
     }
   }
   for (const [vals, col] of [[R.ista, F.c.a], [R.fista, F.c.b]]) F.g.append(el('path', { d: polyline(vals.map((v, k) => [F.px(k), F.py(ly(v))])), fill: 'none', stroke: col, 'stroke-width': 2.4 }));
 }
 
-// ---------------------------------------------------------------- 4. iterate path
+// ---------------------------------------------------------------- 5. iterate path
 
 export const PLANE = { x0: -1.8, x1: 2.4, y0: -1.2, y1: 2.2 };
 export function pathModel(lambda, stepMul, method, k) {
@@ -141,7 +174,7 @@ function updatePath() {
   svg.append(g);
 }
 
-// ---------------------------------------------------------------- 5. sampled RIP constants
+// ---------------------------------------------------------------- 6. sampled RIP constants
 
 const ripCache = new Map();
 export function ripModel(s, trials, seed, N) {
@@ -168,7 +201,7 @@ function updateRip() {
   }
 }
 
-// ---------------------------------------------------------------- 6. recovery grid
+// ---------------------------------------------------------------- 7. recovery grid
 
 const gridCache = new Map();
 export function gridModel(trials, seed, s) {
@@ -214,8 +247,11 @@ function showPractice() {
 
 // ---------------------------------------------------------------- wiring
 
-function redrawAll() { updateRates(); updatePath(); updateRip(); updateGrid(); }
+function redrawAll() { updateGd(); updateRates(); updatePath(); updateRip(); updateGrid(); }
 function init() {
+  $('gd-mu').addEventListener('input', updateGd);
+  $('gd-step').addEventListener('click', () => { if (gdK < GD1.maxSteps) gdK++; updateGd(); });
+  $('gd-reset').addEventListener('click', () => { gdK = 0; updateGd(); });
   for (const id of ['rt-lam', 'rt-step', 'rt-seed']) $(id).addEventListener('input', updateRates);
   $('rt-seed').addEventListener('change', updateRates);
   for (const id of ['pa-lam', 'pa-step', 'pa-k']) $(id).addEventListener('input', updatePath);
