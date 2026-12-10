@@ -2,7 +2,7 @@
  *  Pure functions, no DOM. Matrices are arrays of rows.
  *
  *  Model: y = Xθ (+ e), X ∈ ℝ^{N×ℓ} with unit-norm columns x_j; θ₀ is the true vector and s = ‖θ₀‖₀.
- *  Both methods start from r₀ = y and select j = argmax |x_jᵀ r|, ties going to the smallest index.
+ *  Both methods start from r⁽⁰⁾ = y and select j = argmax |x_jᵀ r|, ties going to the smallest index.
  *  MP adds (x_jᵀ r) to θ_j and subtracts the projection (x_jᵀ r) x_j from r; it may select a column again.
  *  OMP adds j to the support S, refits θ_S by least squares on the columns in S, and sets r = y − X_S θ_S, so r is
  *  orthogonal to every selected column; it skips columns already in S.
@@ -37,11 +37,11 @@ export function lsOnSupport(X, y, S) {
 }
 
 /**
- * Run MP or OMP from r₀ = y.
+ * Run MP or OMP from r⁽⁰⁾ = y.
  * Stopping rules: at most `maxIter` iterations (known sparsity: maxIter = s), and stop before an iteration once
  * ‖r‖ ≤ tol (residual threshold). Both also stop when every candidate correlation is 0 (to 1e-12·‖y‖).
  * Returns steps[0..K]: steps[k] is the state after k iterations (support, θ̂, r, ‖r‖) together with the correlations
- * Xᵀr_{k−1} and the column j_k that iteration k used (k ≥ 1).
+ * Xᵀr⁽ᵏ⁻¹⁾ and the column jₖ that iteration k used (k ≥ 1).
  */
 export function greedy(X, y, { method = 'omp', maxIter, tol = 0 } = {}) {
   if (method !== 'omp' && method !== 'mp') throw new RangeError('method must be "omp" or "mp".');
@@ -72,7 +72,7 @@ export function selectedCorrelation(X, step) {
   return Math.max(...step.support.map(j => Math.abs(c[j])));
 }
 
-/** First k with ‖r_k‖ ≤ eps, or null if none of the recorded steps gets there. */
+/** First k with ‖r⁽ᵏ⁾‖ ≤ eps, or null if none of the recorded steps gets there. */
 export const thresholdStep = (steps, eps) => steps.find(s => s.rnorm <= eps)?.k ?? null;
 
 // ---------------------------------------------------------------- step-through presets (original)
@@ -106,7 +106,7 @@ export function supportTrials(X, sMax, trials, seed) {
   }
   return out;
 }
-/** ‖r_k‖/‖y‖ for k = 0..iters for both methods on one seeded problem; OMP stops once ‖r‖ ≤ 10⁻¹⁰‖y‖. */
+/** ‖r⁽ᵏ⁾‖/‖y‖ for k = 0..iters for both methods on one seeded problem; OMP stops once ‖r‖ ≤ 10⁻¹⁰‖y‖. */
 export function residualDecay({ N = 20, s = 4, seed = 2, iters = 30 } = {}) {
   const X = trialMatrix(N, seed), th0 = sparseVector(TRIAL_COLUMNS, s, (seed * 31 + s) >>> 0), y = matVec(X, th0), ny = norm2(y);
   const run = m => greedy(X, y, { method: m, maxIter: iters, tol: 1e-10 * ny });
@@ -121,7 +121,7 @@ export function residualDecay({ N = 20, s = 4, seed = 2, iters = 30 } = {}) {
 const POOL = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.6, 0.8, 0], [0.8, 0, 0.6], [0, 0.6, -0.8], [0.6, 0, -0.8], [-0.8, 0.6, 0], [0, 0.8, 0.6], [0.8, -0.6, 0]];
 const parallel = (a, b) => Math.abs(Math.abs(dot(a, b)) - 1) < 1e-9;
 /** Seeded problem: X (3 × 4, unit-norm columns), y with integer entries, and the OMP iteration to carry out:
- *  stage 1 from r₀ = y, or stage 2 after the first pick a. Answers: the selected column (1-based), its coefficient
+ *  stage 1 from r⁽⁰⁾ = y, or stage 2 after the first pick a. Answers: the selected column (1-based), its coefficient
  *  after the least-squares refit, and the residual norm after the iteration. Margins between the two largest
  *  correlations are at least 0.1, so the choice is clear by hand; ‖r‖ ≥ 0.1 after the iteration; and at stage 2 the two
  *  columns have |x_aᵀx_j| ≥ 0.3, so the refit changes the coefficients. */
@@ -155,21 +155,21 @@ export const columnsText = X => X[0].map((_, j) => `x${'₁₂₃₄'[j]} = ${ve
 export function problemText(p) {
   const head = `X has unit-norm columns ${columnsText(p.X)}, and y = ${vec(p.y)}.`;
   return p.stage === 1
-    ? `${head} Run the first OMP iteration from r₀ = y: give the selected column j, its coefficient θ̂_j, and ‖r₁‖.`
-    : `${head} The first OMP iteration selected column ${p.first + 1}. Run the second iteration: give the selected column j, its coefficient θ̂_j after the least-squares refit on both columns, and ‖r₂‖.`;
+    ? `${head} Run the first OMP iteration from r⁽⁰⁾ = y: give the selected column j, its coefficient θ̂_j, and ‖r⁽¹⁾‖.`
+    : `${head} The first OMP iteration selected column ${p.first + 1}. Run the second iteration: give the selected column j, its coefficient θ̂_j after the least-squares refit on both columns, and ‖r⁽²⁾‖.`;
 }
 export function solutionText(p) {
   const st = p.steps[p.stage], j = st.pick, c = st.corr, prev = p.steps[p.stage - 1];
-  const corrLine = `Correlations x_jᵀr${p.stage === 1 ? '₀' : '₁'} = ${'('}${c.map(v => fmt(v, 3)).join(', ')}): the largest in absolute value${p.stage === 2 ? ` among the unselected columns (column ${p.first + 1} has correlation 0, since r₁ ⊥ x${'₁₂₃₄'[p.first]})` : ''} is column ${j + 1}.`;
+  const corrLine = `Correlations x_jᵀr${p.stage === 1 ? '⁽⁰⁾' : '⁽¹⁾'} = ${'('}${c.map(v => fmt(v, 3)).join(', ')}): the largest in absolute value${p.stage === 2 ? ` among the unselected columns (column ${p.first + 1} has correlation 0, since r⁽¹⁾ ⊥ x${'₁₂₃₄'[p.first]})` : ''} is column ${j + 1}.`;
   if (p.stage === 1) {
     return [corrLine,
       `θ̂_${j + 1} = x${'₁₂₃₄'[j]}ᵀy = ${fmt(c[j], 3)}, since the column has unit norm.`,
-      `‖r₁‖² = ‖y‖² − (x${'₁₂₃₄'[j]}ᵀy)² = ${fmt(norm2(p.y) ** 2, 3)} − ${fmt(c[j] ** 2, 4)}, so ‖r₁‖ = ${fmt(st.rnorm, 4)}.`];
+      `‖r⁽¹⁾‖² = ‖y‖² − (x${'₁₂₃₄'[j]}ᵀy)² = ${fmt(norm2(p.y) ** 2, 3)} − ${fmt(c[j] ** 2, 4)}, so ‖r⁽¹⁾‖ = ${fmt(st.rnorm, 4)}.`];
   }
   const a = p.first, g = dot(column(p.X, a), column(p.X, j));
-  return [`After the first iteration r₁ = ${vec(prev.r.map(v => Math.round(v * 1e4) / 1e4))}. ${corrLine}`,
+  return [`After the first iteration r⁽¹⁾ = ${vec(prev.r.map(v => Math.round(v * 1e4) / 1e4))}. ${corrLine}`,
     `Refit on columns ${a + 1} and ${j + 1}: the Gram matrix is [1, ${fmt(g, 2)}; ${fmt(g, 2)}, 1] and X_Sᵀy = (${fmt(dot(column(p.X, a), p.y), 2)}, ${fmt(dot(column(p.X, j), p.y), 2)}), so θ̂_${a + 1} = ${fmt(st.theta[a], 4)} and θ̂_${j + 1} = ${fmt(st.theta[j], 4)}.`,
-    `r₂ = y − θ̂_${a + 1}x${'₁₂₃₄'[a]} − θ̂_${j + 1}x${'₁₂₃₄'[j]} = (${st.r.map(v => fmt(v, 4)).join(', ')}), so ‖r₂‖ = ${fmt(st.rnorm, 4)}.`];
+    `r⁽²⁾ = y − θ̂_${a + 1}x${'₁₂₃₄'[a]} − θ̂_${j + 1}x${'₁₂₃₄'[j]} = (${st.r.map(v => fmt(v, 4)).join(', ')}), so ‖r⁽²⁾‖ = ${fmt(st.rnorm, 4)}.`];
 }
 /** The practice answer controls, in grading order. */
 export const PRACTICE_FIELDS = [

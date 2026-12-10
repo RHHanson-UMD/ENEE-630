@@ -361,6 +361,16 @@
       "label": "<label class=\"ref-can\" for=\"can-sparse-greedy-4\"><input type=\"checkbox\" id=\"can-sparse-greedy-4\" data-mastery=\"sparse-greedy-4\"> I can build a coherent example where the first greedy choice is wrong.</label>"
     },
     {
+      "anchor": "ref-sparse-greedy-5",
+      "lesson": "sparse-greedy",
+      "label": "<label class=\"ref-can\" for=\"can-sparse-greedy-5\"><input type=\"checkbox\" id=\"can-sparse-greedy-5\" data-mastery=\"sparse-greedy-5\"> I can state the coherence condition under which OMP returns the sparse vector, and check it from μ(X).</label>"
+    },
+    {
+      "anchor": "ref-sparse-greedy-6",
+      "lesson": "sparse-greedy",
+      "label": "<label class=\"ref-can\" for=\"can-sparse-greedy-6\"><input type=\"checkbox\" id=\"can-sparse-greedy-6\" data-mastery=\"sparse-greedy-6\"> I can state the Welch bound and compare the coherence of random Gaussian and partial-DFT matrices with it.</label>"
+    },
+    {
       "anchor": "ref-sparse-algorithms-1",
       "lesson": "sparse-algorithms",
       "label": "<label class=\"ref-can\" for=\"can-sparse-algorithms-1\"><input type=\"checkbox\" id=\"can-sparse-algorithms-1\" data-mastery=\"sparse-algorithms-1\"> I can derive the ISTA update and its threshold μλ for J(θ) = ½‖y − Xθ‖² + λ‖θ‖₁, and convert it to a cost with no ½.</label>"

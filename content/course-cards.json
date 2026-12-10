@@ -140,9 +140,9 @@
       "guideLine": "Least squares, ridge and soft thresholding, solution-set geometry, spark and coherence, and basis pursuit as a linear program"
     },
     "visualizations/sparse-greedy.html": {
-      "line": "Step through matching pursuit and orthogonal matching pursuit, see why MP selects a column again and OMP never does, watch a coherent column take the first pick, and compare exact-support rates over random trials.",
+      "line": "Step through orthogonal matching pursuit and matching pursuit, see why MP selects a column again and OMP never does, watch a coherent column take the first pick, check the coherence condition under which OMP recovers the sparse vector, compare random and partial-DFT matrices with the Welch bound, and compare exact-support rates over random trials.",
       "guideTitle": "Interactive: greedy sparse recovery",
-      "guideLine": "Matching pursuit and OMP, stopping rules, cost per iteration, a wrong first pick, and support-recovery trials"
+      "guideLine": "OMP and matching pursuit, stopping rules, cost per iteration, a wrong first pick, the coherence guarantee, the Welch bound and random measurement matrices, and support-recovery trials"
     },
     "visualizations/sparse-algorithms.html": {
       "line": "Read gradient descent as repeated quadratic models, derive ISTA as a gradient step plus a soft threshold, compare its O(1/k) rate with the O(1/k²) of FISTA, follow the iterates in the plane, sample restricted-isometry constants of Gaussian matrices and map where ℓ1 recovery succeeds.",

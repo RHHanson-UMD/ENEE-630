@@ -1,14 +1,15 @@
-// Controller for the greedy sparse-recovery lesson. All mathematics lives in greedy-engine.js.
+// Controller for the greedy sparse-recovery lesson. All mathematics lives in greedy-engine.js and coherence-engine.js.
 import {
   greedy, correlations, argmaxAbs, selectedCorrelation, thresholdStep, PRESETS, presetY, supportOf, coherence,
   trialMatrix, supportTrials, residualDecay, practiceProblem, problemText, solutionText, grade, PRACTICE_FIELDS,
 } from './greedy-engine.js';
+import { coherenceCurve, sparsityLimit, toneRecovery, DESIGN, TONES } from './coherence-engine.js';
 
 export { solutionText, problemText };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
-export const DEFAULTS = { 'st-k': 1, 'st-eps': -2, 'tr-n': 20, 'tr-seed': 3, 'dc-s': 4, 'dc-seed': 2 };
+export const DEFAULTS = { 'st-k': 1, 'st-eps': -2, 'ds-n': 16, 'cs-n': 16, 'tr-n': 20, 'tr-seed': 3, 'dc-s': 4, 'dc-seed': 2 };
 /** Iteration caps: MP in the step-through, both methods in the decay plot. */
 export const MP_STEPS = 12, DECAY_ITERS = 30, TRIALS = 20, TRIAL_SMAX = 10;
 /** Notation used in generated labels, kept in one place. */
@@ -88,7 +89,7 @@ function updateSteps() {
   const l = M.P.X[0].length, N = M.P.X.length, W = width('plot-corr');
   // correlation bars
   const top = Math.max(0.5, ...correlations(M.P.X, M.y).map(Math.abs)) * 1.1;
-  const F = frame($('plot-corr'), W, 300, { x0: 0.4, x1: l + 0.6, y0: 0, y1: top, xlabel: 'column j', ylabel: `|xⱼᵀ${SYM.resid}_k|`, xticks: colTicks(l), yticks: [0, +(top / 2).toFixed(1), +top.toFixed(1)], b: 46 });
+  const F = frame($('plot-corr'), W, 300, { x0: 0.4, x1: l + 0.6, y0: 0, y1: top, xlabel: 'column j', ylabel: `|xⱼᵀ${SYM.resid}⁽ᵏ⁾|`, xticks: colTicks(l), yticks: [0, +(top / 2).toFixed(1), +top.toFixed(1)], b: 46 });
   const bw = Math.min(46, (F.px(1.8) - F.px(1)));
   M.corr.forEach((v, j) => {
     const sel = M.st.support.includes(j), h = Math.max(0, F.py(0) - F.py(Math.abs(v)));
@@ -110,7 +111,60 @@ function updateSteps() {
   $('st-caption').textContent = `X (${N} × ${l}, unit-norm columns) and y; last row: θ₀ (s = ${M.s})`;
 }
 
-// ---------------------------------------------------------------- 4. trials
+// ---------------------------------------------------------------- 5. designing X with small coherence
+
+/** The coherence curves for ℓ = 64, computed once (they do not depend on any control). */
+let curveCache = null;
+export const designCurve = () => (curveCache ??= coherenceCurve());
+/** Readouts at N: each coherence with its sparsity limit ½(1 + 1/μ). */
+export function designModel(N) {
+  const p = designCurve().find(q => q.N === N);
+  if (!p) throw new RangeError(`N must be a whole number from ${DESIGN.nMin} to ${DESIGN.nMax}.`);
+  return { ...p, welchLimit: sparsityLimit(p.welch), gaussLimit: sparsityLimit(p.gauss), dftLimit: sparsityLimit(p.dft) };
+}
+export const pairText = (mu, lim) => `${fmt(mu, 3)}; ${fmt(lim, 2)}`;
+/** Coherence of 0.2 = 1/(2·3 − 1): below it the condition covers s = 3. */
+export const MU_S3 = 1 / (2 * 3 - 1);
+function updateDesign() {
+  $('ds-n-value').textContent = $('ds-n').value;
+  let M; try { M = designModel(Number($('ds-n').value)); $('ds-error').textContent = ''; } catch (e) { $('ds-error').textContent = e.message; return; }
+  $('ds-welch').textContent = pairText(M.welch, M.welchLimit);
+  $('ds-gauss').textContent = pairText(M.gauss, M.gaussLimit);
+  $('ds-dft').textContent = pairText(M.dft, M.dftLimit);
+  const C0 = designCurve(), W = width('plot-design');
+  const { g, px, py, c } = frame($('plot-design'), W, 300, { x0: DESIGN.nMin, x1: DESIGN.nMax, y0: 0, y1: 1, xlabel: 'rows N', ylabel: 'coherence', xticks: [8, 16, 24, 32, 40, 48], yticks: [0, 0.2, 0.5, 1], ytext: v => fmt(v, v === 0 || v === 1 ? 0 : 1) });
+  g.append(el('line', { x1: px(DESIGN.nMin), x2: px(DESIGN.nMax), y1: py(MU_S3), y2: py(MU_S3), stroke: c.ink, 'stroke-width': 1.4, 'stroke-dasharray': '6 5' }));
+  g.append(el('line', { x1: px(M.N), x2: px(M.N), y1: py(0), y2: py(1), stroke: c.text, 'stroke-width': 1.2, opacity: 0.55 }));
+  const path = key => C0.map((q, i) => `${i ? 'L' : 'M'}${px(q.N).toFixed(1)},${py(q[key]).toFixed(1)}`).join('');
+  g.append(el('path', { d: path('welch'), fill: 'none', stroke: c.text, 'stroke-width': 1.4 }));
+  for (const [key, col] of [['gauss', c.a], ['dft', c.b]]) {
+    g.append(el('path', { d: path(key), fill: 'none', stroke: col, 'stroke-width': 2.2 }));
+    g.append(el('circle', { cx: px(M.N), cy: py(M[key]), r: 5, fill: col }));
+  }
+}
+
+/** The three-tone example at N kept samples. */
+export function toneModel(N) { return toneRecovery(N); }
+export const condText = R => (R.covered ? `holds: 3 < ${fmt(R.limit, 2)}` : `fails: ${fmt(R.limit, 2)} ≤ 3`);
+export const picksText = R => `${R.run.support.join(', ')}${R.exact ? ': the support of θ₀' : ': not the support of θ₀'}`;
+function updateTones() {
+  $('cs-n-value').textContent = $('cs-n').value;
+  let R; try { R = toneModel(Number($('cs-n').value)); $('cs-error').textContent = ''; } catch (e) { $('cs-error').textContent = e.message; return; }
+  $('cs-mu').textContent = pairText(R.mu, R.limit);
+  $('cs-cond').textContent = condText(R);
+  $('cs-picks').textContent = picksText(R);
+  $('cs-err').textContent = R.err < 5e-10 ? '0 (to rounding)' : fmt(R.err, 3);
+  const l = DESIGN.l, W = width('plot-tones');
+  const { g, px, py, c } = frame($('plot-tones'), W, 280, { x0: -1, x1: l, y0: 0, y1: 1.2, xlabel: 'bin k', ylabel: 'magnitude', xticks: [0, 16, 32, 48, 63], yticks: [0, 0.5, 1] });
+  const mag = (v, k) => Math.hypot(v.re[k], v.im[k]);
+  for (const t of TONES) { const v = Math.abs(t.a); g.append(el('line', { x1: px(t.k), x2: px(t.k), y1: py(0), y2: py(v), stroke: c.text, 'stroke-width': 2 })); g.append(el('circle', { cx: px(t.k), cy: py(v), r: 4.5, fill: c.text })); }
+  for (let k = 0; k < l; k++) {
+    const v = Math.min(1.2, mag(R.run.theta, k)); if (v < 1e-9) continue;
+    const x = px(k), y = py(v), s = 6; g.append(el('path', { d: `M${x},${y - s}L${x + s},${y}L${x},${y + s}L${x - s},${y}Z`, fill: c.a }));
+  }
+}
+
+// ---------------------------------------------------------------- 6. trials
 
 export function trialModel(N, seed) {
   const X = trialMatrix(N, seed), curve = supportTrials(X, TRIAL_SMAX, TRIALS, seed);
@@ -120,7 +174,7 @@ export function trialModel(N, seed) {
 function updateTrials() {
   $('tr-n-value').textContent = $('tr-n').value;
   let M; try { M = trialModel(Number($('tr-n').value), seedOf('tr-seed')); $('tr-error').textContent = ''; } catch (e) { $('tr-error').textContent = e.message; return; }
-  $('tr-mu').textContent = fmt(M.mu, 3); $('tr-omp').textContent = String(M.omp); $('tr-mp').textContent = String(M.mp);
+  $('tr-mu').textContent = fmt(M.mu, 3); $('tr-lim').textContent = fmt(sparsityLimit(M.mu), 3); $('tr-omp').textContent = String(M.omp); $('tr-mp').textContent = String(M.mp);
   const W = width('plot-trials'), { g, px, py, c } = frame($('plot-trials'), W, 300, { x0: 0.4, x1: TRIAL_SMAX + 0.6, y0: 0, y1: 1, xlabel: 's', ylabel: 'exact', xticks: M.curve.map(p => p.s), yticks: [0, 0.5, 1] });
   const bw = (px(1.4) - px(1)) * 0.9;
   M.curve.forEach(p => {
@@ -129,7 +183,7 @@ function updateTrials() {
   });
 }
 
-// ---------------------------------------------------------------- 5. residual decay
+// ---------------------------------------------------------------- 7. residual decay
 
 export const FLOOR = -12;
 export function decayModel(s, seed) {
@@ -166,10 +220,12 @@ function showPractice() {
 
 // ---------------------------------------------------------------- wiring
 
-function redrawAll() { updateSteps(); updateTrials(); updateDecay(); }
+function redrawAll() { updateSteps(); updateDesign(); updateTones(); updateTrials(); updateDecay(); }
 function init() {
   for (const id of ['st-preset', 'st-method']) $(id).addEventListener('change', updateSteps);
   for (const id of ['st-k', 'st-eps']) $(id).addEventListener('input', updateSteps);
+  $('ds-n').addEventListener('input', updateDesign);
+  $('cs-n').addEventListener('input', updateTones);
   for (const id of ['tr-n', 'tr-seed']) $(id).addEventListener('input', updateTrials);
   $('tr-seed').addEventListener('change', updateTrials);
   for (const id of ['dc-s', 'dc-seed']) $(id).addEventListener('input', updateDecay);

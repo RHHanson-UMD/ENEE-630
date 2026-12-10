@@ -60,3 +60,17 @@ test('the lesson is linked from the course pages', () => {
   assert.match(read('index.html'), /href="\.\/visualizations\/sparse-recovery\.html"/);
   assert.match(read('study-guide.html'), /href="\.\/visualizations\/sparse-recovery\.html"/);
 });
+
+test('the noisy formulations: BPDN, LASSO and ℓ1-LS, their equivalence and the general stability statement', () => {
+  const body = html.match(/<h3 class="ld-h3" id="noisy">[\s\S]*?<\/section>/)[0];
+  const t = body.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ');
+  for (const f of ['Minimize ‖θ‖₁ subject to ‖y − Xθ‖ ≤ δ', 'Minimize ‖y − Xθ‖² subject to ‖θ‖₁ ≤ ρ', 'Minimize ‖y − Xθ‖² + λ‖θ‖₁']) assert.ok(t.includes(f), f);
+  assert.match(t, /equivalent reformulations/);
+  assert.match(t, /ℓ1-LS is the Lagrangian form/);
+  assert.match(t, /‖e‖ ≤ ε gives a BPDN estimate[^.]*‖θ̂ − θ₀‖ = O\(ε\)/);
+  assert.match(t, /Section 2 shows/);
+  assert.match(body, /href="\.\/sparse-greedy\.html#design"/);
+  assert.match(body, /href="\.\/sparse-algorithms\.html"/);
+  assert.match(body, /href="https:\/\/hastie\.su\.domains\/StatLearnSparsity\/"/);
+  assert.match(html, /<nav class="on-this-page"[^>]*>[\s\S]*?<a href="#noisy">With noise<\/a>/);
+});

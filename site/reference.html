@@ -336,19 +336,27 @@
 </article>
 <h3 class="ref-subtopic" id="ref-greedy-sparse">Greedy methods</h3>
 <article class="ref-entry" id="ref-sparse-greedy-1" data-lesson="sparse-greedy">
-<p class="ref-statement"><strong>MP and OMP.</strong> Both start from r₀ = y and select the column with the largest |xⱼᵀr|. MP adds c = xⱼᵀr to θ̂ⱼ and sets r ← r − c xⱼ; OMP adds j to S, refits θ̂_S by least squares on X_S and sets r = y − X_Sθ̂_S.</p>
+<p class="ref-statement"><strong>OMP and MP.</strong> Both start from S⁽⁰⁾ = ∅, θ̂⁽⁰⁾ = 0 and r⁽⁰⁾ = y and select the column jₖ with the largest cⱼ = |xⱼᵀr⁽ᵏ⁻¹⁾|. OMP adds jₖ to S⁽ᵏ⁾, refits θ̂⁽ᵏ⁾ by least squares on the columns in S⁽ᵏ⁾ and sets r⁽ᵏ⁾ = y − Xθ̂⁽ᵏ⁾. MP, without the refit, adds a_{jₖ} = x_{jₖ}ᵀr⁽ᵏ⁻¹⁾ to entry jₖ of θ̂ and sets r⁽ᵏ⁾ = r⁽ᵏ⁻¹⁾ − a_{jₖ}x_{jₖ}.</p>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/sparse-greedy.html" data-short="sparse-greedy">Greedy Sparse Recovery: Matching Pursuit and OMP</a> · <span class="ref-source">Open source: <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">Hastie, Tibshirani &amp; Wainwright, <em>Statistical Learning with Sparsity</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-sparse-greedy-2" data-lesson="sparse-greedy">
-<p class="ref-statement"><strong>Orthogonal residual.</strong> For OMP, X_Sᵀr = 0, so a selected column has correlation 0 and is never selected again; with X of rank N, OMP reaches r = 0 within N iterations. MP gives r ⊥ only the last column, so it can select a column again; ‖r_k‖² = ‖r_{k−1}‖² − c².</p>
+<p class="ref-statement"><strong>Orthogonal residual.</strong> For OMP, X_Sᵀr = 0, so a selected column has correlation 0 and is never selected again; with X of rank N, OMP reaches r = 0 within N iterations. MP gives r ⊥ only the last column, so it can select a column again; ‖r⁽ᵏ⁾‖² = ‖r⁽ᵏ⁻¹⁾‖² − a_{jₖ}².</p>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/sparse-greedy.html" data-short="sparse-greedy">Greedy Sparse Recovery: Matching Pursuit and OMP</a> · <span class="ref-source">Open source: <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">Hastie, Tibshirani &amp; Wainwright, <em>Statistical Learning with Sparsity</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-sparse-greedy-3" data-lesson="sparse-greedy">
-<p class="ref-statement"><strong>Stopping and cost.</strong> Stop after s iterations when s is known, or once ‖r_k‖ ≤ ε. One iteration costs Nℓ multiplications for Xᵀr, plus N for MP or about 2Nk for OMP with an updated QR factorization.</p>
+<p class="ref-statement"><strong>Stopping and cost.</strong> Stop after s iterations when s is known, or once ‖r⁽ᵏ⁾‖ ≤ ε. One iteration costs Nℓ multiplications for Xᵀr, plus N for MP or about 2Nk for OMP with an updated QR factorization.</p>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/sparse-greedy.html" data-short="sparse-greedy">Greedy Sparse Recovery: Matching Pursuit and OMP</a> · <span class="ref-source">Open source: <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">Hastie, Tibshirani &amp; Wainwright, <em>Statistical Learning with Sparsity</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-sparse-greedy-4" data-lesson="sparse-greedy">
 <p class="ref-statement"><strong>Wrong first pick.</strong> A column that correlates with several columns of the support can have the largest |xⱼᵀy| and be selected first. OMP keeps it, but later refits can set its coefficient to zero.</p>
+<p class="ref-meta"><a class="ref-lesson" href="./visualizations/sparse-greedy.html" data-short="sparse-greedy">Greedy Sparse Recovery: Matching Pursuit and OMP</a> · <span class="ref-source">Open source: <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">Hastie, Tibshirani &amp; Wainwright, <em>Statistical Learning with Sparsity</em></a></span></p>
+</article>
+<article class="ref-entry" id="ref-sparse-greedy-5" data-lesson="sparse-greedy">
+<p class="ref-statement"><strong>Coherence guarantee.</strong> With unit-norm columns and y = Xθ₀, if ‖θ₀‖₀ &lt; ½(1 + 1/μ(X)), every OMP iteration selects a column in the support of θ₀ and OMP returns θ₀ after exactly s iterations. The same condition makes θ₀ the unique ℓ1 minimizer. It is sufficient, not necessary.</p>
+<p class="ref-meta"><a class="ref-lesson" href="./visualizations/sparse-greedy.html" data-short="sparse-greedy">Greedy Sparse Recovery: Matching Pursuit and OMP</a> · <span class="ref-source">Open source: <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">Hastie, Tibshirani &amp; Wainwright, <em>Statistical Learning with Sparsity</em></a></span></p>
+</article>
+<article class="ref-entry" id="ref-sparse-greedy-6" data-lesson="sparse-greedy">
+<p class="ref-statement"><strong>Small coherence.</strong> Welch bound: every N × ℓ matrix with ℓ &gt; N has μ(X) ≥ √((ℓ − N)/(N(ℓ − 1))), about 1/√N for ℓ ≫ N. A Gaussian X with normalized columns, and random rows of the unitary inverse DFT, have μ(X) = O(√(log ℓ / N)) with high probability.</p>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/sparse-greedy.html" data-short="sparse-greedy">Greedy Sparse Recovery: Matching Pursuit and OMP</a> · <span class="ref-source">Open source: <a href="https://hastie.su.domains/StatLearnSparsity/" rel="noopener noreferrer">Hastie, Tibshirani &amp; Wainwright, <em>Statistical Learning with Sparsity</em></a></span></p>
 </article>
 <h3 class="ref-subtopic" id="ref-sparse-algorithms">Algorithms and guarantees</h3>
