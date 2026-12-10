@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {prohibitedWording} from './lib/no-dates.mjs';
 
 const site = fileURLToPath(new URL('../site/', import.meta.url));
 const SCANNED = new Set(['.html', '.js', '.mjs', '.json', '.css', '.md', '.svg', '.xml', '.webmanifest']);
@@ -73,4 +74,16 @@ test('no page or script cites a lecture, slides, the syllabus or an instructor',
     });
   }
   assert.deepEqual(offenders, []);
+});
+
+test('section labels on the homepage carry no "NN / " numbering',()=>{
+ const html=readFileSync(new URL('../site/index.html',import.meta.url),'utf8');
+ const labels=[...html.matchAll(/class="section-label"[^>]*>([^<]*)</g)].map(m=>m[1].trim());
+ assert.ok(labels.length>0,'index.html has no section labels');
+ for(const label of labels)assert.doesNotMatch(label,/^\d+\s*\/\s/,label);
+});
+
+test('a numbered section label right after "Lesson" reads as a lesson number',()=>{
+ assert.ok(prohibitedWording('<p>Lesson</p><div>03 / EXTRA RESOURCES</div>').length);
+ assert.deepEqual(prohibitedWording('<p>Lesson</p><div>EXTRA RESOURCES</div>'),[]);
 });
