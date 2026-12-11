@@ -18,7 +18,7 @@
       "title": "Decimation: stretched copies and aliasing",
       "url": "visualizations/decimation-aliasing.html",
       "area": "Multirate signal processing",
-      "text": "Decimation: stretched copies and aliasing Objectives and prerequisites You will be able to Before you start The two rate changers Experiment When do the copies overlap? The lowpass filters around the rate changers Why the formula has M terms: the comb Worked examples Common misconceptions Beyond the core material: a spectrum that is not symmetric Practice Source and scope MULTIRATE / ORIGINAL SYNT"
+      "text": "Decimation: stretched copies and aliasing Objectives and prerequisites You will be able to Before you start The two rate changers Linear, but not shift-invariant Experiment When do the copies overlap? The lowpass filters around the rate changers Why the formula has M terms: the comb Worked examples Common misconceptions Beyond the core material: a spectrum that is not symmetric Practice Source and"
     },
     {
       "title": "Polyphase and the noble identities: run every filter at the low rate",
@@ -42,7 +42,7 @@
       "title": "M-channel maximally decimated filter banks",
       "url": "visualizations/m-channel-filter-bank.html",
       "area": "Multirate signal processing",
-      "text": "M-channel maximally decimated filter banks Objectives and prerequisites You will be able to Before you start 1. The M alias components 2. The polyphase route to perfect reconstruction 3. A uniform DFT filter bank 4. The first-order all-pass section Common misconceptions Practice Source and scope MULTIRATE / ORIGINAL SYNTHETIC EXAMPLE"
+      "text": "M-channel maximally decimated filter banks Objectives and prerequisites You will be able to Before you start 1. The M alias components 2. The polyphase route to perfect reconstruction 3. A uniform DFT filter bank 4. The first-order all-pass section 5. Subband coding: range, step and bit allocation Range and quantization step The total coded rate Quantization adds loss that perfect reconstruction d"
     },
     {
       "title": "The correlation matrix: Toeplitz, Hermitian, nonnegative, and what its eigenvalues say",

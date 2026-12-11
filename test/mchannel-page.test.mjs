@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DEFAULTS, SELECTS, bankState, dftState, problemText, solutionText, grade, fmt } from '../site/visualizations/m-channel-filter-bank.js';
-import { PRESETS, practiceProblem } from '../site/visualizations/mchannel-engine.js';
+import { PRESETS, practiceProblem, makeBank } from '../site/visualizations/mchannel-engine.js';
+const close1 = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} vs ${b}`);
 
 const read = p => readFileSync(new URL(`../site/${p}`, import.meta.url), 'utf8');
 const html = read('visualizations/m-channel-filter-bank.html');
@@ -64,4 +65,57 @@ test('the index and learning guide list the lesson in the multirate topic', () =
     assert.match(block, /href="\.\/visualizations\/m-channel-filter-bank\.html"/, page);
     assert.match(block, /· 7 interactives/, page);
   }
+});
+
+test('subband coding: the steps, the rates and the variances printed on the page', () => {
+  const sec = html.match(/<section class="lab-panel" id="subband"[\s\S]*?<\/section>/)[0];
+  const txt = sec.replace(/<[^>]+>/g, '');
+  const fs = 32000, M = 4, ranges = [4, 2, 1, 0.5], equal = [8, 7, 6, 5], coarse = [8, 6, 4, 2];
+  const frac = s => { const [a, b] = s.split('/').map(Number); return b ? a / b : a; };
+  const sci = v => { const e = Math.floor(Math.log10(v)); const m = (v / 10 ** e).toFixed(2); const sup = String(e).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]); return `${m} × 10${sup}`; };
+  const rows = [...sec.match(/<tbody>([\s\S]*?)<\/tbody>/)[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(r => [...r[1].matchAll(/<t[hd][^>]*>([^<]*)<\/t[hd]>/g)].map(c => c[1]));
+  assert.equal(rows.length, M);
+  rows.forEach((r, k) => {
+    assert.equal(Number(r[0]), k); assert.equal(Number(r[1]), ranges[k]);
+    assert.equal(Number(r[2]), equal[k]); assert.equal(frac(r[3]), ranges[k] / 2 ** equal[k]);
+    assert.equal(Number(r[4]), coarse[k]); assert.equal(frac(r[5]), ranges[k] / 2 ** coarse[k]);
+    assert.equal(r[6], sci((ranges[k] / 2 ** coarse[k]) ** 2 / 12));
+  });
+  // The equal-step allocation gives the same step 1/64 in every band, the step of the full-band 8-bit coder of range 4.
+  for (let k = 0; k < M; k++) assert.equal(ranges[k] / 2 ** equal[k], 4 / 2 ** 8);
+  let rEq = 0, rCo = 0; for (let k = 0; k < M; k++) { rEq += (fs / M) * equal[k]; rCo += (fs / M) * coarse[k]; }
+  assert.equal(rEq, 208000); assert.equal(rCo, 160000); assert.equal(fs * 8, 256000);
+  assert.equal(fs * 8 - rEq, 48000); assert.equal(rEq - rCo, 48000);
+  for (const s of ['Each band runs at 32000/4 = 8000 samples/s', 'R = 8000·(8 + 7 + 6 + 5) = 208 000 bits/s = 208 kbit/s', 'R = 8000·(8 + 6 + 4 + 2) = 160 kbit/s',
+    'the step 4/2⁸ = 1/64 and costs 32000·8 = 256 kbit/s', 'for 48 kbit/s less', 'a further 48 kbit/s', 'Δ = 2A / 2b', 'variance Δk²/12 per sample'])
+    assert.ok(txt.includes(s), s);
+  assert.match(txt, /standard model of uniform quantization, not an exact result/);
+});
+
+test('subband coding: a paraunitary bank reconstructs exactly, and quantizing its subbands adds error of the modelled size', () => {
+  const bank = makeBank('pu4', DEFAULTS.btheta), M = bank.M, H = bank.H.map(h => h.map(c => c[0])), F = bank.F.map(h => h.map(c => c[0]));
+  const conv = (a, b) => { const y = new Array(a.length + b.length - 1).fill(0); a.forEach((u, i) => b.forEach((v, j) => { y[i + j] += u * v; })); return y; };
+  let s = 2024; const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648 - 0.5; };
+  const x = Array.from({ length: 4000 }, () => 2 * rnd());
+  const run = q => {
+    let y = null;
+    H.forEach((h, k) => {
+      const v = conv(h, x).filter((_, n) => n % M === 0).map(q), u = [];
+      v.forEach(t => { u.push(t); for (let i = 1; i < M; i++) u.push(0); });
+      const w = conv(F[k], u); y = y ? y.map((t, n) => t + (w[n] ?? 0)) : w;
+    });
+    return y;
+  };
+  const exact = run(v => v);
+  // Delay and gain of the unquantized bank, found by matching the output to x.
+  let d = 0, best = -Infinity;
+  for (let t = 0; t < 40; t++) { const c = x.reduce((a, v, n) => a + v * exact[n + t], 0); if (Math.abs(c) > best) { best = Math.abs(c); d = t; } }
+  const c = x.reduce((a, v, n) => a + v * exact[n + d], 0) / x.reduce((a, v) => a + v * v, 0);
+  close1(c, 1, 1e-10);
+  assert.ok(x.every((v, n) => Math.abs(exact[n + d] - v) < 1e-10));
+  const delta = 1 / 64, quant = v => delta * (Math.floor(v / delta) + 0.5);
+  const y = run(quant), start = 100, stop = x.length - 100;
+  let e2 = 0; for (let n = start; n < stop; n++) e2 += (y[n + d] - x[n]) ** 2;
+  const perSample = e2 / (stop - start), model = delta ** 2 / 12;
+  assert.ok(perSample > 0.8 * model && perSample < 1.2 * model, `${perSample} against ${model}`);
 });

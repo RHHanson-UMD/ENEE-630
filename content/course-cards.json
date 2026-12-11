@@ -55,9 +55,9 @@
       "guideLine": "Distortion and alias terms, alias cancellation, QMF, linear-phase prototypes and polyphase perfect reconstruction"
     },
     "visualizations/m-channel-filter-bank.html": {
-      "line": "See the M alias components of a maximally decimated bank, test perfect reconstruction with R(z)E(z), build a DFT bank from one prototype, and check an all-pass section.",
+      "line": "See the M alias components of a maximally decimated bank, test perfect reconstruction with R(z)E(z), build a DFT bank from one prototype, check an all-pass section, and work out the bit rate of a subband coder.",
       "guideTitle": "Go from two channels to M",
-      "guideLine": "See the M alias components of a maximally decimated bank, test perfect reconstruction with R(z)E(z), build a DFT bank from one prototype, and check an all-pass section."
+      "guideLine": "See the M alias components of a maximally decimated bank, test perfect reconstruction with R(z)E(z), build a DFT bank from one prototype, check an all-pass section, and work out the bit rate of a subband coder."
     },
     "visualizations/correlation-matrix.html": {
       "line": "Build R for five WSS models, check that it is Toeplitz, Hermitian and nonnegative, compare its eigenvalues with the PSD, see the rank of a harmonic, and test mean ergodicity.",
