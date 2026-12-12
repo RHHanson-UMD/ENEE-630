@@ -26,7 +26,7 @@
 <section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
 <div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
 <li>write Y<sub>D</sub>(ω) as the average of M stretched, shifted copies of X, and Y<sub>D</sub>(z) with W<sub>M</sub> = e<sup>−j2π/M</sup>;</li>
-<li>state when ↓M aliases a band [−ω₀, ω₀]: exactly when ω₀ &gt; π/M;</li>
+<li>state when ↓M aliases a band [−ω₀, ω₀]: exactly when ω₀ &gt; π/M, for spectra that vanish on the band edge, as every spectrum here does; for a general spectrum, a band strictly below π/M;</li>
 <li>explain what an ideal anti-alias low-pass filter with cutoff π/M keeps and what it removes;</li>
 <li>evaluate Y<sub>D</sub> at a given frequency by listing the copies that reach it;</li>
 <li>show that ↓M and ↑L are linear, and track how a delay of the input moves their outputs.</li></ul></div>
@@ -82,7 +82,9 @@
 <section class="lab-panel" aria-labelledby="cond-title"><h2 id="cond-title">When do the copies overlap?</h2>
 <p>For a band [−ω₀, ω₀], the k = 0 term occupies |ω| &lt; Mω₀ and the k = 1 term starts at 2π − Mω₀. They miss each other exactly when Mω₀ ≤ 2π − Mω₀, that is when</p>
 <p class="lab-formula">ω₀ ≤ π/M  (no aliasing)      ω₀ &gt; π/M  (aliasing)</p>
-<p>The inequality is strict. At ω₀ = π/M the copies meet at the single frequency ω = π, where both are zero, so nothing overlaps; try the "Copies just touch" preset. The two-band shape has a gap around ω = 0, but the gap is too narrow for another copy to fit into, so the same condition is exact for it too. The page’s tests check all three shapes at every M and every ω₀ on the slider.</p>
+<p>The inequality is strict. At ω₀ = π/M the copies meet at the single frequency ω = π. Every spectrum on this page is zero on its band edge, so both copies are zero there and nothing overlaps; try the "Copies just touch" preset. That zero is what makes the equality case safe, the same boundary condition as in the sampling theorem: X(ω) = 0 for |ω| ≥ π/M. For a general spectrum, a band strictly below π/M leaves no question at the edge.</p>
+<p id="edge-line"><strong>A spectral line on the edge is lost.</strong> With M = 2, x[n] = sin(πn/2) has its lines at ω = ±π/2 = ±π/M. Then y<sub>D</sub>[n] = x[2n] = sin(πn) = 0 for every n: the two copies of each line land on ω = π with opposite signs and cancel, and the decimated sine is gone.</p>
+<p>The two-band shape has a gap around ω = 0, but the gap is too narrow for another copy to fit into, so the same condition is exact for it too. The page’s tests check all three shapes at every M and every ω₀ on the slider.</p>
 <h3 class="ld-h3">The lowpass filters around the rate changers</h3>
 <ul>
 <li><strong>Before ↓M:</strong> an anti-aliasing lowpass with cutoff π/M and gain 1, so that the band edge entering the decimator is at most π/M.</li>
@@ -115,7 +117,7 @@
 <section class="lab-panel" aria-labelledby="mis-title"><h2 id="mis-title">Common misconceptions</h2>
 <dl class="ld-mis">
 <dt>“Y<sub>D</sub>(ω) is just X(ω/M).”</dt><dd>That is only the k = 0 term, and it is missing the factor 1/M. The other M − 1 terms are always present; they just happen to be zero on [−π, π] when there is no aliasing.</dd>
-<dt>“At ω₀ = π/M the decimator aliases.”</dt><dd>No. The copies meet at ω = π, where each is zero. Overlap needs ω₀ &gt; π/M, strictly.</dd>
+<dt>“At ω₀ = π/M the decimator aliases.”</dt><dd>Not for a spectrum that is zero on its band edge, as every spectrum here is: the copies meet at ω = π, where each is zero, and overlap needs ω₀ &gt; π/M, strictly. A spectral line exactly at π/M is different: ↓2 turns sin(πn/2) into sin(πn) = 0. A band strictly below π/M is safe for any spectrum.</dd>
 <dt>“The anti-alias filter makes decimation lossless.”</dt><dd>It prevents overlap by removing everything above π/M first. If x had content there, that content is gone; the output is alias-free but describes the filtered signal.</dd>
 <dt>“Aliasing only adds energy at high frequencies.”</dt><dd>A copy can fold anywhere in [−π, π]. Set M = 6 and ω₀ = π: every copy covers the whole interval and all of them add up everywhere.</dd>
 <dt>“Decimation keeps the spectrum's height.”</dt><dd>The 1/M factor scales every copy, so without aliasing the peak of Y<sub>D</sub> is 1/M times the peak of X. The area over one period is unchanged, because the band is M times wider: (1/2π)∫Y<sub>D</sub> dω = y<sub>D</sub>[0] = x[0] = (1/2π)∫X dω.</dd>

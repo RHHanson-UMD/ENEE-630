@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DEFAULTS, SELECTS, view, formula, factorText, problemText, solutionText, grade, fmt } from '../site/visualizations/z-transform-roc.js';
-import { PRESETS, practiceProblem, rings, system, describe } from '../site/visualizations/ztransform-engine.js';
+import { PRESETS, practiceProblem, rings, system, describe, H } from '../site/visualizations/ztransform-engine.js';
 
 const read = p => readFileSync(new URL(`../site/${p}`, import.meta.url), 'utf8');
 const html = read('visualizations/z-transform-roc.html');
@@ -74,4 +74,37 @@ test('exactly one convention note states the frequency convention', () => {
   assert.equal(notes.length, 1);
   assert.match(notes[0], /[Tt]his page uses/);
   assert.match(notes[0], /rad\/sample/);
+});
+
+test('an exterior ROC gives a right-sided sequence; causality also needs z = ∞ in the ROC', () => {
+  // x[n] = aⁿu[n + 2]: right-sided, first nonzero sample at n = −2.
+  const cm = (p, q) => [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]];
+  const cd = (p, q) => { const d = q[0] ** 2 + q[1] ** 2; return [(p[0] * q[0] + p[1] * q[1]) / d, (p[1] * q[0] - p[0] * q[1]) / d]; };
+  const pw = (z, k) => { let r = [1, 0]; const b = k < 0 ? cd([1, 0], z) : z; for (let i = 0; i < Math.abs(k); i++) r = cm(r, b); return r; };
+  const closed = (a, z) => cd(cm([a ** -2, 0], pw(z, 2)), [1 - cd([a, 0], z)[0], -cd([a, 0], z)[1]]);
+  const x = (a, n) => (n >= -2 ? a ** n : 0);
+  for (const a of [0.6, -0.8]) {
+    assert.equal(x(a, -3), 0); assert.ok(Math.abs(x(a, -2) - a ** -2) < 1e-12 && x(a, -2) !== 0);
+    for (const z of [[1.5 * Math.cos(0.7), 1.5 * Math.sin(0.7)], [-1.1, 0.2], [0, 2.4]]) {
+      let sum = [0, 0];
+      for (let n = -2; n <= 600; n++) { const t = pw(z, -n); sum = [sum[0] + x(a, n) * t[0], sum[1] + x(a, n) * t[1]]; }
+      const want = closed(a, z);
+      assert.ok(Math.hypot(sum[0] - want[0], sum[1] - want[1]) < 1e-9, `a=${a} z=${z}`);
+    }
+    // The exterior ROC |a| < |z| < ∞ stops short of ∞: |X(z)|/|z|² → a⁻² as |z| grows.
+    for (const R of [1e2, 1e3, 1e4]) { const v = closed(a, [R, 0]); assert.ok(Math.abs(Math.hypot(...v) / R ** 2 - a ** -2) < 2 / R * a ** -2, `R=${R}`); }
+  }
+  // The editor form tends to 1 at ∞, so its exterior ring gives h[n] = 0 for n < 0.
+  for (const [k, d] of Object.entries(PRESETS)) {
+    const S = system(d), big = H(S, { re: 1e6, im: 3e5 });
+    assert.ok(Math.abs(big.re - 1) < 1e-4 && Math.abs(big.im) < 1e-4, k);
+    const V = view(d.poles, d.zeros), mid = (V.h.length - 1) / 2;
+    assert.ok(V.h.slice(0, mid).every(v => Math.abs(v) < 1e-9), k); assert.ok(describe(S, V.ring).causal, k);
+  }
+  assert.match(html, /x\[n\] = aⁿu\[n \+ 2\], with a ≠ 0, is right-sided but starts at n = −2/);
+  assert.match(html, /a⁻²z²\/\(1 − az⁻¹\), with ROC \|a\| &lt; \|z\| &lt; ∞/);
+  assert.match(html, /the system is causal when h\[n\] = 0 for n &lt; 0, which is the same as the ROC including z = ∞/);
+  const ref = read('reference.html').match(/<article class="ref-entry" id="ref-z-transform-roc-2"[\s\S]*?<\/article>/)[0];
+  assert.match(ref, /exactly when h\[n\] = 0 for n &lt; 0, that is, when the ROC includes z = ∞/);
+  assert.match(ref, /right-sided sequence, which may still start at a negative index/);
 });

@@ -136,3 +136,29 @@ test('the impulse example on the page: M = 4 and L = 3', () => {
     'x[n] = δ[n − 2] gives yE[n] = δ[n − 6]', 'x[n] = δ[n − 3] gives yE[n] = δ[n − 9]', 'this is yE[n − L]'])
     assert.ok(sec.includes(s), s);
 });
+
+test('the band edge: the presets vanish there, and a spectral line at π/M is lost', () => {
+  // Every preset spectrum is zero at ±ω₀, so the copies that touch at ω = π at equality add nothing there.
+  for (const shape of Object.keys(E.SHAPES)) for (const j of [E.J_MIN, 12, 20, 30, E.J_MAX]) {
+    const w0 = E.omegaFromGrid(j), segs = E.makeSpectrum(shape, w0).segments;
+    const lo = segs.find(s => Math.abs(s.a + w0) < 1e-15), hi = segs.find(s => Math.abs(s.b - w0) < 1e-15);
+    assert.equal(lo.va, 0, `${shape} j=${j}`); assert.equal(hi.vb, 0, `${shape} j=${j}`);
+  }
+  // M = 2, x[n] = sin(πn/2): y[n] = x[2n] = sin(πn) = 0 for every n.
+  const x = n => Math.sin(Math.PI * n / 2);
+  assert.ok(Math.max(...Array.from({length: 41}, (_, i) => Math.abs(x(i - 20)))) === 1);
+  for (let n = -50; n <= 50; n++) assert.ok(Math.abs(x(2 * n)) < 1e-12, `n=${n}`);
+  // In frequency: the lines (1/2j)e^{jπn/2} and −(1/2j)e^{−jπn/2} both move to ω = ±π ≡ π after ↓2 and cancel.
+  const lines = [{w: Math.PI / 2, c: [0, -0.5]}, {w: -Math.PI / 2, c: [0, 0.5]}], M = 2;
+  const wrap = w => { const t = ((w + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return Math.abs(t + Math.PI) < 1e-12 ? Math.PI : t; };
+  const out = new Map();
+  for (const {w, c} of lines) { const k = wrap(M * w).toFixed(9), v = out.get(k) ?? [0, 0]; out.set(k, [v[0] + c[0], v[1] + c[1]]); }
+  assert.deepEqual([...out.keys()], [Math.PI.toFixed(9)]);
+  assert.ok(Math.hypot(...out.get(Math.PI.toFixed(9))) < 1e-15);
+  // The page and the reference state the qualifier and the example.
+  assert.match(text, /exactly when ω₀ &gt; π\/M, for spectra that vanish on the band edge/);
+  assert.match(text, /X\(ω\) = 0 for \|ω\| ≥ π\/M/);
+  assert.match(text, /With M = 2, x\[n\] = sin\(πn\/2\) has its lines at ω = ±π\/2 = ±π\/M\. Then yD\[n\] = x\[2n\] = sin\(πn\) = 0 for every n/);
+  assert.match(text, /A spectral line exactly at π\/M is different: ↓2 turns sin\(πn\/2\) into sin\(πn\) = 0\./);
+  assert.match(read('reference.html'), /nothing overlaps when X vanishes on the band edge; a spectral line at π\/M is lost/);
+});
