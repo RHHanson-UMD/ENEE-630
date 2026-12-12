@@ -42,7 +42,7 @@
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/z-transform-roc.html" data-short="z-transform-roc">Poles, Zeros and the Region of Convergence</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-z-transform-roc-2" data-lesson="z-transform-roc">
-<p class="ref-statement"><strong>Causality and BIBO stability.</strong> The system is causal exactly when the ROC is the outside of the outermost pole, reaching |z| = ∞, and BIBO stable, Σₙ|h[n]| &lt; ∞, exactly when the ROC contains the unit circle |z| = 1.</p>
+<p class="ref-statement"><strong>Causality and BIBO stability.</strong> An exterior ROC, outside the outermost pole, gives a right-sided sequence, which may still start at a negative index. The system is causal exactly when h[n] = 0 for n &lt; 0, that is, when the ROC includes z = ∞. For H(z) in nonnegative powers of z⁻¹ over a denominator with constant term 1, as in the pole-zero editor, the exterior ROC always includes ∞, so there it gives a causal system. The system is BIBO stable, Σₙ|h[n]| &lt; ∞, exactly when the ROC contains the unit circle |z| = 1.</p>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/z-transform-roc.html" data-short="z-transform-roc">Poles, Zeros and the Region of Convergence</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-z-transform-roc-3" data-lesson="z-transform-roc">
@@ -58,7 +58,7 @@
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/decimation-aliasing.html" data-short="decimation-aliasing">Decimation: Stretched Copies and Aliasing</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-decimation-aliasing-3" data-lesson="decimation-aliasing">
-<p class="ref-statement"><strong>Aliasing condition.</strong> ↓M aliases a band [−ω₀, ω₀] exactly when ω₀ &gt; π/M. At ω₀ = π/M the copies meet only at ω = π, so nothing overlaps; an ideal anti-alias low-pass filter with cutoff π/M before ↓M removes the content above π/M.</p>
+<p class="ref-statement"><strong>Aliasing condition.</strong> ↓M aliases a band [−ω₀, ω₀] exactly when ω₀ &gt; π/M. At ω₀ = π/M the copies meet only at ω = π, so nothing overlaps when X vanishes on the band edge; a spectral line at π/M is lost (↓2 turns sin(πn/2) into sin(πn) = 0), and a band strictly below π/M is safe for any spectrum; an ideal anti-alias low-pass filter with cutoff π/M before ↓M removes the content above π/M.</p>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/decimation-aliasing.html" data-short="decimation-aliasing">Decimation: Stretched Copies and Aliasing</a> · <span class="ref-source">Open source: <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/" rel="noopener noreferrer">MIT OCW 6.341, <em>Discrete-Time Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-decimation-aliasing-4" data-lesson="decimation-aliasing">
@@ -237,7 +237,7 @@
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/acf-estimation.html" data-short="acf-estimation">Autocorrelation Estimation: 1/N versus 1/(N−k)</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-periodogram-1" data-lesson="periodogram">
-<p class="ref-statement"><strong>Averaging segments.</strong> For 0 &lt; f &lt; ½ the periodogram is asymptotically unbiased, with variance ≈ P(f)² that does not shrink with N. Averaging K roughly independent segment periodograms, P̂^AVPER, cuts the variance by about K, at the cost of resolution.</p>
+<p class="ref-statement"><strong>Averaging segments.</strong> For a continuous PSD the periodogram is asymptotically unbiased. For a real, zero-mean Gaussian process and 0 &lt; f &lt; ½ (f in cycles/sample), its variance tends to P(f)² and does not shrink with N. Averaging K segment periodograms, P̂^AVPER, cuts the variance by about K when the segment estimates are effectively independent, at the cost of resolution.</p>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/periodogram.html" data-short="periodogram">Periodogram Explorer</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-periodogram-2" data-lesson="periodogram">
@@ -245,7 +245,7 @@
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/periodogram.html" data-short="periodogram">Periodogram Explorer</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-periodogram-3" data-lesson="periodogram">
-<p class="ref-statement"><strong>Asymptotic variance.</strong> For a continuous PSD and 0 &lt; f &lt; ½, Var P̂(f) ≈ P²(f) as N → ∞. The variance does not shrink as N grows: the periodogram is not consistent.</p>
+<p class="ref-statement"><strong>Asymptotic variance.</strong> A continuous PSD makes the periodogram asymptotically unbiased; on its own it does not fix the variance. For a real, zero-mean Gaussian process with a continuous PSD and 0 &lt; f &lt; ½ (f in cycles/sample), Var P̂(f) → P²(f) as N → ∞. The variance does not shrink as N grows: the periodogram is not consistent.</p>
 <p class="ref-meta"><a class="ref-lesson" href="./visualizations/periodogram.html" data-short="periodogram">Periodogram Explorer</a> · <span class="ref-source">Open source: <a href="https://ccrma.stanford.edu/~jos/sasp/" rel="noopener noreferrer">J. O. Smith III, <em>Spectral Audio Signal Processing</em></a></span></p>
 </article>
 <article class="ref-entry" id="ref-spectral-leakage-1" data-lesson="spectral-leakage">

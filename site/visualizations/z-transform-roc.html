@@ -18,7 +18,7 @@
 <main class="lab-shell container" id="main">
 <p class="section-label">FOUNDATIONS / ORIGINAL SYNTHETIC EXAMPLE</p>
 <h1>Poles, zeros and the region of convergence</h1>
-<p>A rational z-transform does not name a sequence on its own. The same poles and zeros describe a right-sided sequence, a left-sided one, or a two-sided one, depending on which ring of the z-plane is declared the region of convergence (ROC). The ring decides causality and stability too: the system is causal exactly when the ROC is the outside of the outermost pole, so that it reaches |z| = ∞, and BIBO stable exactly when the ROC contains the unit circle, where the z-transform becomes the DTFT. Place poles and zeros, pick a ring, and watch the sequence change.</p>
+<p>A rational z-transform does not name a sequence on its own. The same poles and zeros describe a right-sided sequence, a left-sided one, or a two-sided one, depending on which ring of the z-plane is declared the region of convergence (ROC). The ring decides causality and stability too. An exterior ROC, outside the outermost pole, gives a right-sided sequence; the system is causal when h[n] = 0 for n &lt; 0, which is the same as the ROC including z = ∞. For the form the editor uses, nonnegative powers of z⁻¹ over a denominator with constant term 1, the exterior ROC always includes ∞, so there it gives a causal system. The system is BIBO stable exactly when the ROC contains the unit circle, where the z-transform becomes the DTFT. Place poles and zeros, pick a ring, and watch the sequence change.</p>
 
 <section class="lab-panel" aria-labelledby="goals-title"><h2 id="goals-title">Objectives and prerequisites</h2>
 <div class="ld-two"><div><h3 class="ld-h3">You will be able to</h3><ul>
@@ -37,6 +37,7 @@
 
 <section class="lab-panel" id="editor" aria-labelledby="editor-title"><h2 id="editor-title">1. Poles, zeros and the ROC</h2>
 <p>For each pole p_i, partial fractions give a term A_i/(1 − p_i z⁻¹). If the ROC lies outside |p_i| the term is A_i p_iⁿ for n ≥ 0; if inside, it is −A_i p_iⁿ for n ≤ −1. Each ring of the z-plane between consecutive pole radii is one valid ROC.</p>
+<p id="right-sided"><strong>Right-sided and causal.</strong> The sequence x[n] = aⁿu[n + 2], with a ≠ 0, is right-sided but starts at n = −2. Its transform is X(z) = Σ_{n≥−2} aⁿz⁻ⁿ = a⁻²z²/(1 − az⁻¹), with ROC |a| &lt; |z| &lt; ∞: an exterior ROC, yet the factor z² grows without bound as |z| → ∞, so z = ∞ is not in it and the sequence is not causal. The editor builds H(z) = Π_k(1 − z_k z⁻¹)/Π_i(1 − p_i z⁻¹), which tends to 1 as |z| → ∞, so its exterior ROC includes ∞ and its exterior sequence is causal.</p>
 <div class="lab-controls">
 <label for="zpreset">Preset<select id="zpreset"><option value="straddle" selected>Real poles at 0.55 and −1.3, zero at −0.35</option><option value="bandpass">Pole pair 0.85∠±60°, zeros at +1 and −1</option><option value="outside">Poles at 0.4 and 1.15, zero pair 0.7∠±120°</option><option value="fir">FIR: zero pair 0.6∠±72° and a zero at 1.6 (poles only at z = 0)</option></select></label>
 <label for="zel">Edit<select id="zel"></select></label>
